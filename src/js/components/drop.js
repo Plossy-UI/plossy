@@ -1,4 +1,4 @@
-import { Component, register, $$, uid, queryTargets, animationsDone, showLayer, hideLayer, autoPlace } from '../core.js';
+import { Component, register, $$, uid, queryTargets, animationsDone, showLayer, hideLayer, autoPlace, isRtl } from '../core.js';
 
 /**
  * Drop — pływająca karta / menu przypięte do przełącznika.
@@ -69,7 +69,7 @@ class Drop extends Component {
     this.parentDrop = el.parentElement?.closest('.pl-drop, [data-pl-drop]') || null;
     this.nested = Boolean(this.parentDrop);
     this.mode = options.mode === 'hover' || (options.mode == null && this.nested) ? 'hover' : 'click';
-    this.placement = normalizePlacement(options.pos || (this.nested ? 'right-start' : 'bottom-start'));
+    this.placement = normalizePlacement(options.pos || (this.nested ? (isRtl(el) ? 'left-start' : 'right-start') : 'bottom-start'));
     this.offset = options.offset ?? (this.nested ? 4 : 8);
 
     const toggle = options.toggle ? queryTargets(el, options.toggle)[0] : el.previousElementSibling;

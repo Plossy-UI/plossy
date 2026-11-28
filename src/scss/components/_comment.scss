@@ -85,7 +85,7 @@
     display: inline-block;
     width: 3px;
     height: 3px;
-    margin-right: 0.5rem;
+    margin-inline-end: 0.5rem;
     border-radius: 50%;
     background: currentColor;
     vertical-align: middle;
@@ -95,7 +95,7 @@
 
 .pl-comment-body {
   margin-top: 0.35rem;
-  padding-left: var(--pl-comment-indent);
+  padding-inline-start: var(--pl-comment-indent);
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--pl-text-muted);
@@ -167,7 +167,7 @@
 // Znaczek przy autorze (np. „Autor”, „Zespół”).
 .pl-comment-badge {
   display: inline-block;
-  margin-left: 0.4em;
+  margin-inline-start: 0.4em;
   padding: 0.2em 0.5em;
   border-radius: var(--pl-radius-pill);
   background: var(--pl-spark);
@@ -216,7 +216,8 @@
     --pl-comment-offset: 0rem;
     --pl-comment-x: calc(var(--pl-comment-avatar) / 2 + var(--pl-comment-offset) - var(--pl-comment-indent));
     margin: 0;
-    padding: 0 0 0 var(--pl-comment-indent);
+    padding-block: 0;
+    padding-inline: var(--pl-comment-indent) 0;
     list-style: none;
 
     > li {
@@ -228,12 +229,13 @@
         content: '';
         position: absolute;
         top: 0;
-        left: var(--pl-comment-x);
+        inset-inline-start: var(--pl-comment-x);
         width: calc(var(--pl-comment-x) * -1 - 0.4rem);
         height: calc(var(--pl-comment-space) + var(--pl-comment-avatar) / 2);
         border: solid var(--pl-comment-line);
-        border-width: 0 0 1.5px 1.5px;
-        border-bottom-left-radius: 0.875rem;
+        border-block-width: 0 1.5px;
+        border-inline-width: 1.5px 0;
+        border-end-start-radius: 0.875rem;
         pointer-events: none;
       }
 
@@ -243,8 +245,8 @@
         position: absolute;
         top: 0;
         bottom: 0;
-        left: var(--pl-comment-x);
-        border-left: 1.5px solid var(--pl-comment-line);
+        inset-inline-start: var(--pl-comment-x);
+        border-inline-start: 1.5px solid var(--pl-comment-line);
         pointer-events: none;
       }
     }
@@ -256,8 +258,8 @@
     position: absolute;
     top: calc(var(--pl-comment-pad) + var(--pl-comment-avatar) + 0.4rem);
     bottom: 0;
-    left: calc(var(--pl-comment-pad) + var(--pl-comment-avatar) / 2);
-    border-left: 1.5px solid var(--pl-comment-line);
+    inset-inline-start: calc(var(--pl-comment-pad) + var(--pl-comment-avatar) / 2);
+    border-inline-start: 1.5px solid var(--pl-comment-line);
     pointer-events: none;
   }
 

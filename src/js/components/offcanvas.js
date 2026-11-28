@@ -1,4 +1,4 @@
-import { register, t } from '../core.js';
+import { register, t, isRtl } from '../core.js';
 import { Overlay, delegateOpen } from './modal.js';
 
 /**
@@ -17,7 +17,7 @@ const SIDES = ['left', 'right', 'top', 'bottom'];
 class Offcanvas extends Overlay {
   static defaults = {
     ...Overlay.defaults,
-    side: 'left', // left | right | top | bottom
+    side: 'left', // left | right | top | bottom | start | end (start/end — według kierunku tekstu)
     overlay: true, // false = bez przyciemnienia tła
     swipe: true, // zamykanie gestem przesunięcia (panele boczne, dotyk)
     anchorClose: true, // kliknięcie odnośnika do kotwicy (#sekcja) zamyka panel
@@ -29,7 +29,8 @@ class Offcanvas extends Overlay {
 
   setup() {
     const el = this.el;
-    const side = SIDES.includes(this.options.side) ? this.options.side : 'left';
+    const logical = { start: isRtl(el) ? 'right' : 'left', end: isRtl(el) ? 'left' : 'right' }[this.options.side];
+    const side = logical || (SIDES.includes(this.options.side) ? this.options.side : 'left');
     this.side = side;
     SIDES.forEach((name) => el.classList.toggle(`pl-offcanvas-${name}`, name === side));
     el.classList.toggle('pl-offcanvas-no-overlay', !this.options.overlay);

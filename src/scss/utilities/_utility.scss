@@ -34,6 +34,11 @@
 
 .pl-float-left { float: left !important; }
 .pl-float-right { float: right !important; }
+.pl-float-start { float: inline-start !important; }
+.pl-float-end { float: inline-end !important; }
+
+// Ikona kierunkowa (strzałka, chevron) odwrócona na stronie od prawej do lewej.
+.pl-flip-rtl { scale: var(--pl-dir, 1) 1; }
 .pl-float-none { float: none !important; }
 
 [class*='pl-float-'] {
@@ -134,6 +139,8 @@ $object-positions: (
 .pl-border-bottom { border-bottom: 1px solid var(--pl-border) !important; }
 .pl-border-left { border-left: 1px solid var(--pl-border) !important; }
 .pl-border-right { border-right: 1px solid var(--pl-border) !important; }
+.pl-border-start { border-inline-start: 1px solid var(--pl-border) !important; }
+.pl-border-end { border-inline-end: 1px solid var(--pl-border) !important; }
 .pl-border-strong { border-color: var(--pl-border-strong) !important; }
 .pl-border-dashed { border-style: dashed !important; }
 .pl-border-remove { border: 0 !important; }
@@ -230,8 +237,9 @@ $shadows: (
 // ── Typografia ──────────────────────────────────────────────────────────
 .pl-dropcap::first-letter,
 .pl-dropcap > p:first-of-type::first-letter {
-  float: left;
-  margin: 0.06em 0.12em 0 0;
+  float: inline-start;
+  margin-block: 0.06em 0;
+  margin-inline: 0 0.12em;
   font-family: var(--pl-font-display);
   font-size: 3.6em;
   font-weight: var(--pl-display-weight, 640);

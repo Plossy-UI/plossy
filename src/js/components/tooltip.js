@@ -1,4 +1,4 @@
-import { Component, register, animationsDone, showLayer, hideLayer, place } from '../core.js';
+import { Component, register, animationsDone, showLayer, hideLayer, place, isRtl } from '../core.js';
 
 /**
  * Tooltip — krótka podpowiedź po najechaniu lub sfokusowaniu; na dotyku po stuknięciu
@@ -206,6 +206,7 @@ class Tooltip extends Component {
     const node = this.render();
     node.className = `pl-tooltip ${options.cls || ''} ${instant ? 'pl-tooltip-instant' : ''}`.trim();
     node.classList.add('pl-open');
+    node.dir = isRtl(el) ? 'rtl' : 'ltr';
     showLayer(node);
     place(node, el, { placement: options.pos, offset: options.offset });
     if (!this.labelled) {

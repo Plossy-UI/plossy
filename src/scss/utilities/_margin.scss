@@ -25,6 +25,8 @@ $margin-sizes: (
   .pl-margin#{$name}-bottom { margin-bottom: $value !important; }
   .pl-margin#{$name}-left { margin-left: $value !important; }
   .pl-margin#{$name}-right { margin-right: $value !important; }
+  .pl-margin#{$name}-start { margin-inline-start: $value !important; }
+  .pl-margin#{$name}-end { margin-inline-end: $value !important; }
 }
 
 // ── Auto i usuwanie (z wariantami responsywnymi) ────────────────────────
@@ -36,6 +38,8 @@ $margin-sizes: (
 
   .pl-margin-auto-left#{$s} { margin-left: auto !important; }
   .pl-margin-auto-right#{$s} { margin-right: auto !important; }
+  .pl-margin-auto-start#{$s} { margin-inline-start: auto !important; }
+  .pl-margin-auto-end#{$s} { margin-inline-end: auto !important; }
   .pl-margin-auto-top#{$s} { margin-top: auto !important; }
   .pl-margin-auto-bottom#{$s} { margin-bottom: auto !important; }
 
@@ -49,6 +53,8 @@ $margin-sizes: (
   .pl-margin-remove-bottom#{$s} { margin-bottom: 0 !important; }
   .pl-margin-remove-left#{$s} { margin-left: 0 !important; }
   .pl-margin-remove-right#{$s} { margin-right: 0 !important; }
+  .pl-margin-remove-start#{$s} { margin-inline-start: 0 !important; }
+  .pl-margin-remove-end#{$s} { margin-inline-end: 0 !important; }
 
   .pl-margin-remove-vertical#{$s} {
     margin-top: 0 !important;

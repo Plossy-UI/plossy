@@ -87,7 +87,7 @@
 
   > li > a:hover,
   > li > button:hover {
-    transform: translateX(2px);
+    transform: translateX(calc(var(--pl-dir, 1) * 2px));
   }
 }
 

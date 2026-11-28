@@ -1,4 +1,4 @@
-import { Component, register, $$, clamp, queryTargets, langOf } from '../core.js';
+import { Component, register, $$, clamp, queryTargets, langOf, isRtl } from '../core.js';
 
 
 /**
@@ -204,7 +204,8 @@ class Range extends Component {
     const rect = this.el.getBoundingClientRect();
     const thumb = this.thumbSize();
     const usable = rect.width - thumb;
-    return usable > 0 ? clamp((clientX - rect.left - thumb / 2) / usable, 0, 1) : 0;
+    const offset = isRtl(this.el) ? rect.right - clientX : clientX - rect.left;
+    return usable > 0 ? clamp((offset - thumb / 2) / usable, 0, 1) : 0;
   }
 
   nearest(ratio) {

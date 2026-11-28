@@ -2,6 +2,7 @@
 @use '../abstracts' as *;
 
 .pl-otp {
+  direction: ltr; // kody wpisuje się od lewej także na stronach RTL
   --pl-otp-size: 3rem;
   --pl-otp-gap: 0.5rem;
   --pl-otp-radius: var(--pl-radius-md);
@@ -162,7 +163,7 @@
 
   .pl-otp-box {
     border-radius: 0;
-    margin-left: -1px;
+    margin-inline-start: -1px;
 
     &:focus {
       position: relative;
@@ -171,14 +172,14 @@
     }
 
     &:first-child {
-      margin-left: 0;
-      border-top-left-radius: var(--pl-otp-radius);
-      border-bottom-left-radius: var(--pl-otp-radius);
+      margin-inline-start: 0;
+      border-start-start-radius: var(--pl-otp-radius);
+      border-end-start-radius: var(--pl-otp-radius);
     }
 
     &:last-child {
-      border-top-right-radius: var(--pl-otp-radius);
-      border-bottom-right-radius: var(--pl-otp-radius);
+      border-start-end-radius: var(--pl-otp-radius);
+      border-end-end-radius: var(--pl-otp-radius);
     }
   }
 

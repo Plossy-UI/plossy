@@ -109,7 +109,8 @@
 
 .pl-alert-close {
   flex: none;
-  margin: -0.25rem -0.4rem -0.25rem 0;
+  margin-block: -0.25rem;
+  margin-inline: 0 -0.4rem;
   color: var(--pl-tone-text);
 }
 
@@ -141,7 +142,7 @@
 
 // Biała karta z kolorowym paskiem akcentu po lewej.
 .pl-alert-accent {
-  padding-left: calc(var(--pl-alert-px) + 0.5rem);
+  padding-inline-start: calc(var(--pl-alert-px) + 0.5rem);
   border-color: var(--pl-border);
   background: var(--pl-surface);
   box-shadow: var(--pl-shadow-sm);
@@ -149,7 +150,8 @@
   &::before {
     content: '';
     position: absolute;
-    inset: 0.7rem auto 0.7rem 0.55rem;
+    inset-block: 0.7rem;
+    inset-inline: 0.55rem auto;
     width: 3px;
     border-radius: 3px;
     background: var(--pl-tone);
@@ -161,7 +163,7 @@
   content: '';
   position: absolute;
   top: -0.25rem;
-  left: -0.25rem;
+  inset-inline-start: -0.25rem;
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 50%;
@@ -205,7 +207,8 @@
   .pl-alert-close {
     --pl-close-size: 1.5rem;
     --pl-close-icon: 0.6875rem;
-    margin: -0.1rem -0.3rem -0.1rem 0;
+    margin-block: -0.1rem;
+    margin-inline: 0 -0.3rem;
   }
 }
 

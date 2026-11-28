@@ -97,12 +97,16 @@
   // Zaokrąglone końce pasków.
   tbody td:first-child,
   tbody th:first-child {
-    border-radius: var(--pl-radius-sm) 0 0 var(--pl-radius-sm);
+    border-radius: 0;
+    border-start-start-radius: var(--pl-radius-sm);
+    border-end-start-radius: var(--pl-radius-sm);
   }
 
   tbody td:last-child,
   tbody th:last-child {
-    border-radius: 0 var(--pl-radius-sm) var(--pl-radius-sm) 0;
+    border-radius: 0;
+    border-start-end-radius: var(--pl-radius-sm);
+    border-end-end-radius: var(--pl-radius-sm);
   }
 }
 
@@ -155,12 +159,12 @@
   th:first-child,
   td:first-child,
   caption {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   th:last-child,
   td:last-child {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 }
 

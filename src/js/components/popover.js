@@ -1,4 +1,4 @@
-import { Component, register, uid, queryTargets, focusables, animationsDone, showLayer, hideLayer, autoPlace, t } from '../core.js';
+import { Component, register, uid, queryTargets, focusables, animationsDone, showLayer, hideLayer, autoPlace, t, isRtl } from '../core.js';
 
 /**
  * Popover — karta ze strzałką przypięta do elementu wyzwalającego.
@@ -222,6 +222,7 @@ class Popover extends Component {
     // Wewnątrz modala popover musi być jego potomkiem (reszta dokumentu jest „inert").
     const host = el.closest('dialog, .pl-popover') || document.body;
     if (pop.parentElement !== host) host.append(pop);
+    pop.dir = isRtl(el) ? 'rtl' : 'ltr';
     return pop;
   }
 

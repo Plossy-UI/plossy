@@ -1,4 +1,4 @@
-import { Component, register, $, $$, clamp, uid, getInstance, prefersReducedMotion, t } from '../core.js';
+import { Component, register, $, $$, clamp, uid, getInstance, prefersReducedMotion, t, isRtl } from '../core.js';
 
 // ── Fizyka ────────────────────────────────────────────────────────────────
 
@@ -127,7 +127,8 @@ export class Carousel extends Component {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target.closest(NO_DRAG) || !this.owns(event.target)) return;
       const count = this.slides.length;
-      const target = { ArrowLeft: 'previous', ArrowRight: 'next', Home: 0, End: count - 1 }[event.key];
+      const [back, forward] = isRtl(this.el) ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
+      const target = { [back]: 'previous', [forward]: 'next', Home: 0, End: count - 1 }[event.key];
       if (target === undefined) return;
       event.preventDefault();
       this.show(target);
@@ -399,13 +400,17 @@ class Slider extends Carousel {
     const { options } = this;
     const box = getComputedStyle(this.container);
     const track = getComputedStyle(this.list);
+    // Tor od prawej do lewej: położenia liczone od prawej krawędzi, przesunięcia z odwrotnym znakiem.
+    const sign = (this.sign = track.direction === 'rtl' ? -1 : 1);
     this.viewW = this.container.clientWidth - (parseFloat(box.paddingLeft) || 0) - (parseFloat(box.paddingRight) || 0);
     // Siatka z rynnami (.pl-grid) cofa tor ujemnym marginesem — uwzględnij to przesunięcie.
-    const lead = (this.lead = Math.min(0, parseFloat(track.marginLeft) || 0));
+    const lead = (this.lead = Math.min(0, parseFloat(sign < 0 ? track.marginRight : track.marginLeft) || 0));
     const gap = parseFloat(track.columnGap) || 0;
-    const base = slides[0]?.offsetLeft || 0;
+    const first = slides[0];
+    const base = first ? (sign < 0 ? first.offsetLeft + first.offsetWidth : first.offsetLeft) : 0;
+    const startOf = (el) => (sign < 0 ? base - el.offsetLeft - el.offsetWidth : el.offsetLeft - base);
     const old = new Map(this.metrics.map((m) => [m.el, m.k]));
-    this.metrics = slides.map((el) => ({ el, left: el.offsetLeft - base, width: el.offsetWidth, k: old.get(el) || 0 }));
+    this.metrics = slides.map((el) => ({ el, left: startOf(el), width: el.offsetWidth, k: old.get(el) || 0 }));
     const m = this.metrics;
     const n = m.length;
     if (!n) return;
@@ -469,14 +474,14 @@ class Slider extends Carousel {
 
   render() {
     const { pos } = this;
-    this.list.style.transform = `translate3d(${-pos}px, 0, 0)`;
+    this.list.style.transform = `translate3d(${-pos * this.sign}px, 0, 0)`;
     if (!this.loop) return;
     // Zapętlenie bez klonów: każdy element przeskakuje o wielokrotność długości toru.
     for (const item of this.metrics) {
       const k = Math.round((pos + this.viewW / 2 - (item.left + item.width / 2)) / this.total);
       if (k !== item.k) {
         item.k = k;
-        item.el.style.transform = k ? `translate3d(${k * this.total}px, 0, 0)` : '';
+        item.el.style.transform = k ? `translate3d(${k * this.total * this.sign}px, 0, 0)` : '';
       }
     }
   }
@@ -645,8 +650,8 @@ class Slider extends Carousel {
         this.el.classList.add('pl-slider-dragging');
         this.pause('drag');
       }
-      this.pos = this.bounded(d.pos0 - (event.clientX - d.x0));
-      d.tracker.add(event.clientX, event.timeStamp);
+      this.pos = this.bounded(d.pos0 - (event.clientX - d.x0) * this.sign);
+      d.tracker.add(event.clientX * this.sign, event.timeStamp);
       this.render();
     });
 
@@ -681,7 +686,7 @@ class Slider extends Carousel {
         event.preventDefault();
         this.anim?.stop();
         this.anim = null;
-        const delta = event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX;
+        const delta = (event.deltaMode === 1 ? event.deltaX * 16 : event.deltaX) * this.sign;
         this.pos = this.loop ? this.pos + delta : clamp(this.pos + delta, this.min, this.max);
         this.render();
         clearTimeout(this.wheelTimer);

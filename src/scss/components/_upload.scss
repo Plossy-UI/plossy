@@ -153,7 +153,7 @@
   flex-direction: row;
   justify-content: flex-start;
   gap: var(--pl-space-3);
-  text-align: left;
+  text-align: start;
 
   .pl-upload-icon {
     width: 2.25rem;
@@ -164,7 +164,7 @@
   }
 
   .pl-upload-hint {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 
@@ -240,7 +240,7 @@
 
   &.pl-upload-item-leave {
     opacity: 0;
-    transform: scale(0.96) translateX(8px);
+    transform: scale(0.96) translateX(calc(var(--pl-dir, 1) * 8px));
     transition-duration: var(--pl-dur-2);
   }
 }
@@ -321,9 +321,9 @@
 // Pasek postępu — cienka linia na dolnej krawędzi pozycji.
 .pl-upload-progress {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  left: 0;
+  inset-inline-start: 0;
   height: 3px;
   background: var(--pl-muted-strong);
   opacity: 0;
@@ -334,7 +334,9 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
   background: var(--pl-primary);
   transform: scaleX(var(--pl-upload-value, 0));
   transform-origin: left;
@@ -376,7 +378,7 @@
   &::after {
     content: '';
     position: absolute;
-    right: -0.3rem;
+    inset-inline-end: -0.3rem;
     bottom: -0.3rem;
     width: 0.95rem;
     height: 0.95rem;
@@ -430,7 +432,7 @@
     }
 
     &::after {
-      right: 0.35rem;
+      inset-inline-end: 0.35rem;
       bottom: 0.35rem;
     }
   }
@@ -442,7 +444,7 @@
   .pl-upload-remove {
     position: absolute;
     top: 0.7rem;
-    right: 0.7rem;
+    inset-inline-end: 0.7rem;
     background: var(--pl-surface);
     box-shadow: var(--pl-shadow-sm);
     color: var(--pl-text-muted);

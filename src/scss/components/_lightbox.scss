@@ -89,7 +89,7 @@ a[data-pl-lightbox] {
 .pl-lightbox .pl-lightbox-close {
   --pl-close-size: 2.75rem;
   --pl-close-icon: 1.05rem;
-  margin-left: auto;
+  margin-inline-start: auto;
   border: 1px solid var(--pl-border);
   background: color-mix(in oklab, var(--pl-surface-raised) 70%, transparent);
   color: var(--pl-text);
@@ -279,11 +279,15 @@ iframe.pl-lightbox-media {
 }
 
 .pl-lightbox .pl-lightbox-previous {
-  left: var(--pl-lightbox-gap);
+  inset-inline-start: var(--pl-lightbox-gap);
 }
 
 .pl-lightbox .pl-lightbox-next {
-  right: var(--pl-lightbox-gap);
+  inset-inline-end: var(--pl-lightbox-gap);
+}
+
+.pl-lightbox-nav svg {
+  scale: var(--pl-dir, 1) 1;
 }
 
 // Na telefonach strzałki chowamy — zostaje gest przesunięcia.
@@ -407,14 +411,14 @@ iframe.pl-lightbox-media {
 
 @keyframes pl-lightbox-slide-in {
   from {
-    transform: translateX(calc(var(--pl-lightbox-dir) * 4rem)) scale(0.97);
+    transform: translateX(calc(var(--pl-lightbox-dir) * var(--pl-dir, 1) * 4rem)) scale(0.97);
   }
 }
 
 @keyframes pl-lightbox-slide-out {
   to {
     opacity: 0;
-    transform: translateX(calc(var(--pl-lightbox-dir) * -4rem)) scale(0.97);
+    transform: translateX(calc(var(--pl-lightbox-dir) * var(--pl-dir, 1) * -4rem)) scale(0.97);
   }
 }
 

@@ -48,6 +48,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
     height: 1.05em;
     background: currentColor;
     mask: $arrow center / contain no-repeat;
+    scale: var(--pl-dir, 1) 1;
     transition: transform var(--pl-dur-3) var(--pl-ease-spring);
   }
 }

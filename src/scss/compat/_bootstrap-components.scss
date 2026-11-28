@@ -54,7 +54,7 @@
 .card-img-top { border-radius: calc(var(--pl-radius-lg) - 1px) calc(var(--pl-radius-lg) - 1px) 0 0; }
 .card-img-bottom { border-radius: 0 0 calc(var(--pl-radius-lg) - 1px) calc(var(--pl-radius-lg) - 1px); }
 .card-img { border-radius: calc(var(--pl-radius-lg) - 1px); }
-.card-link + .card-link { margin-left: 1rem; }
+.card-link + .card-link { margin-inline-start: 1rem; }
 
 // ── Formularze ──────────────────────────────────────────────────────────
 .form-control { @extend .pl-input !optional; }
@@ -85,7 +85,7 @@ textarea.form-control { @extend .pl-textarea !optional; }
 
 .form-check-inline {
   display: inline-flex;
-  margin-right: 1rem;
+  margin-inline-end: 1rem;
 }
 
 :not(.form-switch) > .form-check-input[type='checkbox'] { @extend .pl-checkbox !optional; }

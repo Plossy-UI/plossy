@@ -361,7 +361,7 @@ export interface OffcanvasOptions {
   /** Pozwala otworzyć nakładkę nad inną. */
   stack?: boolean;
   /** Left | right | top | bottom. */
-  side?: 'left' | 'right' | 'top' | 'bottom';
+  side?: 'left' | 'right' | 'top' | 'bottom' | 'start' | 'end';
   /** False = bez przyciemnienia tła. */
   overlay?: boolean;
   /** Zamykanie gestem przesunięcia (panele boczne, dotyk) */
@@ -1070,6 +1070,8 @@ export interface PlossyUtil {
   rafThrottle<F extends (...args: any[]) => void>(fn: F): F;
   debounce<F extends (...args: any[]) => void>(fn: F, wait?: number): F;
   prefersReducedMotion(): boolean;
+  /** Czy element jest w tekście od prawej do lewej (`dir="rtl"`). */
+  isRtl(el: Element): boolean;
 }
 
 export interface PlossyApi {
@@ -1182,6 +1184,7 @@ export const unlockScroll: PlossyUtil['unlockScroll'];
 export const rafThrottle: PlossyUtil['rafThrottle'];
 export const debounce: PlossyUtil['debounce'];
 export const prefersReducedMotion: PlossyUtil['prefersReducedMotion'];
+export const isRtl: PlossyUtil['isRtl'];
 
 // ── Zdarzenia i obiekt globalny ───────────────────────────────────────────
 

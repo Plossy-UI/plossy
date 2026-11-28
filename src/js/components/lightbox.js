@@ -1,4 +1,4 @@
-import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion, t } from '../core.js';
+import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion, t, isRtl } from '../core.js';
 
 /**
  * Lightbox
@@ -148,10 +148,11 @@ class LightboxPanel {
     el.addEventListener('keydown', (event) => {
       if (event.defaultPrevented) return;
       const typing = event.target.matches?.('video, input, textarea, select');
+      const [back, forward] = isRtl(el) ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
       const actions = {
         Escape: () => this.hide(),
-        ArrowLeft: () => !typing && this.prev(),
-        ArrowRight: () => !typing && this.next(),
+        [back]: () => !typing && this.prev(),
+        [forward]: () => !typing && this.next(),
         Home: () => !typing && this.go(0),
         End: () => !typing && this.go(this.items.length - 1),
       };
@@ -184,7 +185,7 @@ class LightboxPanel {
     stage.addEventListener('pointerdown', (event) => {
       this.swiped = false;
       if (event.pointerType === 'mouse' || event.target.closest('video, iframe, button')) return;
-      drag = { x: event.clientX, y: event.clientY, dx: 0, dy: 0, axis: null, item: this.current };
+      drag = { x: event.clientX, y: event.clientY, dx: 0, dy: 0, axis: null, item: this.current, sign: isRtl(this.el) ? -1 : 1 };
     });
 
     stage.addEventListener('pointermove', (event) => {
@@ -197,7 +198,7 @@ class LightboxPanel {
         drag.item.classList.remove('pl-lightbox-snap', 'pl-lightbox-enter', 'pl-lightbox-first');
       }
       if (drag.axis === 'x') {
-        const blocked = this.target(this.index + (drag.dx < 0 ? 1 : -1)) === null;
+        const blocked = this.target(this.index + (drag.dx * drag.sign < 0 ? 1 : -1)) === null;
         drag.item.style.translate = `${drag.dx * (blocked ? 0.25 : 1)}px 0px`;
       } else {
         drag.item.style.translate = `0px ${drag.dy}px`;
@@ -207,7 +208,8 @@ class LightboxPanel {
 
     const end = (event) => {
       if (!drag) return;
-      const { dx, dy, axis, item } = drag;
+      const { dy, axis, item } = drag;
+      const dx = drag.dx * drag.sign;
       drag = null;
       if (!axis || !item) return;
       this.swiped = true;
@@ -358,8 +360,7 @@ class LightboxPanel {
       });
       const active = this.thumbs.children[index];
       if (active) {
-        const left = active.offsetLeft - (this.thumbs.clientWidth - active.offsetWidth) / 2;
-        this.thumbs.scrollTo({ left, behavior: first || prefersReducedMotion() ? 'auto' : 'smooth' });
+        active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: first || prefersReducedMotion() ? 'auto' : 'smooth' });
       }
     }
     if (this.prevButton) this.prevButton.disabled = this.target(index - 1) === null;

@@ -289,11 +289,15 @@
   }
 
   &:first-child:not(.pl-datepicker-range-end) {
-    border-radius: var(--pl-radius-sm) 0 0 var(--pl-radius-sm);
+    border-radius: 0;
+    border-start-start-radius: var(--pl-radius-sm);
+    border-end-start-radius: var(--pl-radius-sm);
   }
 
   &:last-child:not(.pl-datepicker-range-start) {
-    border-radius: 0 var(--pl-radius-sm) var(--pl-radius-sm) 0;
+    border-radius: 0;
+    border-start-end-radius: var(--pl-radius-sm);
+    border-end-end-radius: var(--pl-radius-sm);
   }
 
   > .pl-datepicker-day:not(.pl-datepicker-selected, .pl-disabled) {
@@ -445,7 +449,7 @@
 @keyframes pl-datepicker-slide {
   from {
     opacity: 0;
-    transform: translateX(var(--pl-datepicker-from));
+    transform: translateX(calc(var(--pl-dir, 1) * var(--pl-datepicker-from)));
   }
 }
 
@@ -460,4 +464,8 @@
   from {
     transform: scale(0.8);
   }
+}
+
+.pl-datepicker-nav svg {
+  scale: var(--pl-dir, 1) 1;
 }

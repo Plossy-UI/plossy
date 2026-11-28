@@ -232,11 +232,11 @@
       translate var(--pl-dur-4) var(--pl-ease-spring);
 
     &[data-pl-slideshow-item='previous'] {
-      translate: -0.5rem 0;
+      translate: calc(var(--pl-dir, 1) * -0.5rem) 0;
     }
 
     &[data-pl-slideshow-item='next'] {
-      translate: 0.5rem 0;
+      translate: calc(var(--pl-dir, 1) * 0.5rem) 0;
     }
   }
 
@@ -256,7 +256,8 @@
   margin-top: var(--pl-space-4);
 
   > .pl-slideshow-nav {
-    margin: 0 auto 0 0;
+    margin-block: 0;
+    margin-inline: 0 auto;
   }
 }
 

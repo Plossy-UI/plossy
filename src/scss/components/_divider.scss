@@ -35,8 +35,8 @@
     background: var(--pl-divider-color);
   }
 
-  &::before { margin-right: 0.7rem; }
-  &::after { margin-left: 0.7rem; }
+  &::before { margin-inline-end: 0.7rem; }
+  &::after { margin-inline-start: 0.7rem; }
 }
 
 // ── Krótka kreska ───────────────────────────────────────────────────────
@@ -65,7 +65,7 @@
   height: var(--pl-divider-h, 6rem);
   margin: var(--pl-divider-gap) auto;
   border: 0;
-  border-left: 1px solid var(--pl-divider-color);
+  border-inline-start: 1px solid var(--pl-divider-color);
 }
 
 // W wierszu flex / siatce rozciąga się na wysokość sąsiadów.
@@ -79,7 +79,7 @@
 // ── Style linii ─────────────────────────────────────────────────────────
 .pl-divider-dashed { border-style: dashed; }
 .pl-divider-dotted { border-style: dotted; border-top-width: 2px; }
-.pl-divider-vertical.pl-divider-dotted { border-top-width: 0; border-left-width: 2px; }
+.pl-divider-vertical.pl-divider-dotted { border-top-width: 0; border-inline-start-width: 2px; }
 .pl-divider-strong { --pl-divider-color: var(--pl-border-strong); }
 
 // Linia zanikająca ku końcom.

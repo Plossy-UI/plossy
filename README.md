@@ -11,7 +11,7 @@ Plossy is a UI component library made of clean, token-based CSS and small vanill
 
 **[Documentation](https://plossyui.com/docs/start/introduction/)** · **[Guides](https://plossyui.com/docs/guides/migration/)** · **[Components](https://plossyui.com/docs/elements/button/)** · **[Examples](https://plossyui.com/examples/)** · **[Theme builder](https://plossyui.com/builder/)** · [Dokumentacja po polsku](https://plossyui.com/pl/)
 
-![Plossy — One framework. Many personalities.](https://plossyui.com/og.png)
+![Plossy — One framework. Many personalities.](https://plossyui.com/og.png?v=2)
 
 ## Why Plossy
 
@@ -38,11 +38,20 @@ import 'plossy/dist/plossy.min.css';
 import Plossy from 'plossy';
 ```
 
+Or import only the components you use — they share one core:
+
+```js
+import { modal } from 'plossy/modal';     // ~10 kB gzipped with the core
+import { tooltip } from 'plossy/tooltip';
+```
+
+SCSS sources are included too: `@use 'pkg:plossy/scss/components/modal';` (Sass 1.71+).
+
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.5/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.5/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.6/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.6/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -119,13 +128,15 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
 - **patch** releases (`0.4.0 → 0.4.1`) contain only fixes.
 
-The CDN links above use `plossy@0.5`, so you get fixes automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.6`, so you get fixes automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
 The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events and the `Plossy` JavaScript API.
 
 ## Languages
 
 Texts the library adds by itself — button labels, validation messages, screen reader announcements — follow the page language (`<html lang="…">`). English and Polish are built in; any other language can be added with `Plossy.addLocale('de', { … })`, and `Plossy.config.locale` forces one for the whole page. See [Localization](https://plossyui.com/docs/start/localization/). The documentation itself is available in English and [Polish](https://plossyui.com/pl/).
+
+Right-to-left languages work with `dir="rtl"` — one stylesheet for both directions. See [RTL](https://plossyui.com/docs/start/rtl/).
 
 ## For AI assistants
 

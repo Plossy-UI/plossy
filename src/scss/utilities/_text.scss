@@ -114,6 +114,8 @@
 @include responsive using ($s) {
   .pl-text-left#{$s} { text-align: left !important; }
   .pl-text-right#{$s} { text-align: right !important; }
+  .pl-text-start#{$s} { text-align: start !important; }
+  .pl-text-end#{$s} { text-align: end !important; }
   .pl-text-center#{$s} { text-align: center !important; }
 }
 

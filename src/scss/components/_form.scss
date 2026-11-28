@@ -83,7 +83,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 // Select — własna strzałka rysowana gradientami (bierze kolor z tokenu).
 .pl-select {
   --pl-select-chevron: var(--pl-text-muted);
-  padding-right: calc(var(--pl-form-px) + 1.5rem);
+  padding-inline-end: calc(var(--pl-form-px) + 1.5rem);
   background-image:
     linear-gradient(45deg, transparent calc(50% - 1.3px), var(--pl-select-chevron) calc(50% - 0.8px), var(--pl-select-chevron) calc(50% + 0.8px), transparent calc(50% + 1.3px)),
     linear-gradient(135deg, transparent calc(50% - 1.3px), var(--pl-select-chevron) calc(50% - 0.8px), var(--pl-select-chevron) calc(50% + 0.8px), transparent calc(50% + 1.3px));
@@ -137,7 +137,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 
   &::-webkit-calendar-picker-indicator {
-    margin-right: -0.2rem;
+    margin-inline-end: -0.2rem;
     padding: 0.25rem;
     border-radius: var(--pl-radius-xs);
     opacity: 0.55;
@@ -164,7 +164,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
   // Plik
   &[type='file'] {
-    padding: 0 var(--pl-form-px) 0 0;
+    padding-block: 0;
+    padding-inline: 0 var(--pl-form-px);
     overflow: hidden;
     color: var(--pl-text-muted);
     line-height: calc(var(--pl-form-h) - 2px);
@@ -173,10 +174,11 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
   &[type='file']::file-selector-button {
     height: calc(var(--pl-form-h) - 2px);
-    margin: 0 0.8rem 0 0;
+    margin-block: 0;
+    margin-inline: 0 0.8rem;
     padding: 0 0.95rem;
     border: 0;
-    border-right: 1px solid var(--pl-form-border);
+    border-inline-end: 1px solid var(--pl-form-border);
     background: var(--pl-muted);
     color: var(--pl-text);
     font: inherit;
@@ -362,7 +364,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     content: '';
     position: absolute;
     top: var(--pl-switch-gap);
-    left: var(--pl-switch-gap);
+    inset-inline-start: var(--pl-switch-gap);
     width: calc(var(--pl-switch-thumb) + var(--pl-switch-stretch));
     height: var(--pl-switch-thumb);
     border-radius: var(--pl-radius-pill);
@@ -388,7 +390,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     background: var(--pl-form-accent);
 
     &::before {
-      transform: translateX(calc(var(--pl-switch-w) - var(--pl-switch-h) - var(--pl-switch-stretch)));
+      transform: translateX(calc(var(--pl-dir, 1) * (var(--pl-switch-w) - var(--pl-switch-h) - var(--pl-switch-stretch))));
     }
 
     &:hover {
@@ -555,7 +557,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 }
 
 .pl-form-card-meta {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--pl-text);
   font-family: var(--pl-font-mono);
   font-size: var(--pl-text-sm);
@@ -644,7 +646,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   > :is(.pl-icon, [data-pl-icon], button, a) {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     z-index: 1;
     display: inline-flex;
     align-items: center;
@@ -693,18 +695,18 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 
   &:not(.pl-form-icon-flip) > :is(.pl-icon, [data-pl-icon], button, a):not(.pl-form-icon-flip) ~ :is(.pl-input, .pl-select) {
-    padding-left: calc(var(--pl-form-icon-w) - 0.1rem);
+    padding-inline-start: calc(var(--pl-form-icon-w) - 0.1rem);
   }
 
   &.pl-form-icon-flip > :is(.pl-icon, [data-pl-icon], button, a),
   > .pl-form-icon-flip {
-    right: 0;
-    left: auto;
+    inset-inline-end: 0;
+    inset-inline-start: auto;
   }
 
   &.pl-form-icon-flip > .pl-input,
   &:has(> .pl-form-icon-flip) > .pl-input {
-    padding-right: calc(var(--pl-form-icon-w) - 0.1rem);
+    padding-inline-end: calc(var(--pl-form-icon-w) - 0.1rem);
   }
 }
 
@@ -872,7 +874,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 
   > :not(:first-child) {
-    margin-left: -1px;
+    margin-inline-start: -1px;
   }
 
   // Wspólne zaokrąglenie: tylko skrajne rogi.
@@ -943,8 +945,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   > label {
     position: absolute;
     top: 0;
-    left: calc(var(--pl-floating-px) + 1px);
-    right: var(--pl-floating-px);
+    inset-inline-start: calc(var(--pl-floating-px) + 1px);
+    inset-inline-end: var(--pl-floating-px);
     display: flex;
     align-items: center;
     height: var(--pl-floating-h);
@@ -1002,13 +1004,13 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 // Gwiazdka pola wymaganego i dopisek „opcjonalne".
 .pl-form-required::after {
   content: '*';
-  margin-left: 0.2em;
+  margin-inline-start: 0.2em;
   color: var(--pl-danger);
   font-weight: 600;
 }
 
 .pl-form-optional {
-  margin-left: 0.4em;
+  margin-inline-start: 0.4em;
   color: var(--pl-text-subtle);
   font-size: var(--pl-text-xs);
   font-weight: 400;
@@ -1024,7 +1026,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   > .pl-icon {
     width: 1em;
     height: 1em;
-    margin-right: 0.3em;
+    margin-inline-end: 0.3em;
     vertical-align: -0.12em;
   }
 }
@@ -1045,8 +1047,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
 .pl-form-count {
   flex: none;
-  text-align: right;
-  margin-left: auto;
+  text-align: end;
+  margin-inline-start: auto;
   color: var(--pl-text-subtle);
   font-family: var(--pl-font-mono);
   font-size: var(--pl-text-xs);
@@ -1185,7 +1187,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     }
 
     .pl-form-actions {
-      padding-left: calc(var(--pl-form-label-w) + var(--pl-space-5));
+      padding-inline-start: calc(var(--pl-form-label-w) + var(--pl-space-5));
     }
   }
 }

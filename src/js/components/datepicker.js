@@ -1,5 +1,5 @@
-import { Component, register, uid, focusables, showLayer, hideLayer, autoPlace, animationsDone, t, langOf } from '../core.js';
-import icons from '../icons.js';
+import { Component, register, uid, focusables, showLayer, hideLayer, autoPlace, animationsDone, t, langOf, isRtl } from '../core.js';
+import icons from '../icons-ui.js';
 
 const svg = (name) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
@@ -690,9 +690,10 @@ class Datepicker extends Component {
       const date = toDate(target.dataset.date);
       const weekStart = Number(this.options.weekStart) || 0;
       const dow = (date.getDay() - weekStart + 7) % 7;
+      const back = isRtl(target) ? 1 : -1;
       const moves = {
-        ArrowLeft: () => addDays(date, -1),
-        ArrowRight: () => addDays(date, 1),
+        ArrowLeft: () => addDays(date, back),
+        ArrowRight: () => addDays(date, -back),
         ArrowUp: () => addDays(date, -7),
         ArrowDown: () => addDays(date, 7),
         Home: () => addDays(date, -dow),
@@ -711,7 +712,8 @@ class Datepicker extends Component {
     if (target.classList?.contains('pl-datepicker-cell')) {
       const cells = [...this.body.querySelectorAll('.pl-datepicker-cell')];
       const index = cells.indexOf(target);
-      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[key];
+      const back = isRtl(target) ? 1 : -1;
+      const step = { ArrowLeft: back, ArrowRight: -back, ArrowUp: -3, ArrowDown: 3 }[key];
       let next = null;
       if (step) next = index + step;
       else if (key === 'Home') next = 0;
@@ -748,6 +750,8 @@ class Datepicker extends Component {
     let host = el.closest('dialog, [data-pl-theme], [data-pl-accent]');
     if (!host || host === document.documentElement) host = document.body;
     if (picker.parentElement !== host) host.append(picker);
+    // Okienko poza polem przejmuje jego kierunek tekstu (fragment RTL na stronie LTR i odwrotnie).
+    picker.dir = isRtl(el) ? 'rtl' : 'ltr';
     picker.classList.remove('pl-datepicker-out');
     this.render();
     showLayer(picker);

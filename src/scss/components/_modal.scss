@@ -98,7 +98,8 @@
   padding: var(--pl-modal-py) var(--pl-modal-px);
 
   > .pl-close {
-    margin: -0.2rem -0.5rem -0.2rem 0;
+    margin-block: -0.2rem;
+    margin-inline: 0 -0.5rem;
   }
 }
 
@@ -168,14 +169,14 @@
 .pl-modal .pl-modal-close-default {
   position: absolute;
   top: 0.85rem;
-  right: 0.85rem;
+  inset-inline-end: 0.85rem;
   z-index: 2;
 }
 
 .pl-modal .pl-modal-close-outside {
   position: absolute;
   top: 0;
-  right: -2.75rem;
+  inset-inline-end: -2.75rem;
   z-index: 2;
   color: oklch(1 0 0 / 0.95);
   opacity: 0.85;
@@ -187,7 +188,7 @@
   // Na wąskich ekranach nie ma miejsca obok panelu — przycisk ląduje nad nim.
   @include down(s) {
     top: -2.5rem;
-    right: 0;
+    inset-inline-end: 0;
   }
 }
 

@@ -58,7 +58,7 @@
   li > a > .pl-badge,
   li > a > .pl-label,
   li > a > .pl-nav-meta {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   li.pl-disabled > a {
@@ -108,7 +108,7 @@
       content: '';
       position: absolute;
       top: 50%;
-      left: 0;
+      inset-inline-start: 0;
       width: 3px;
       height: 1.1em;
       margin-top: -0.55em;
@@ -191,7 +191,7 @@
       flex: none;
       width: 0;
       height: 0.32em;
-      margin-right: -0.65em;
+      margin-inline-end: -0.65em;
       border-radius: 50%;
       background: var(--pl-spark);
       box-shadow: 0 0 0 1px color-mix(in oklab, var(--pl-on-spark) 25%, transparent);
@@ -206,7 +206,7 @@
 
     &:hover {
       color: var(--pl-text);
-      transform: translateX(0.2em);
+      transform: translateX(calc(var(--pl-dir, 1) * 0.2em));
     }
   }
 
@@ -215,7 +215,7 @@
 
     &::before {
       width: 0.32em;
-      margin-right: -0.25em;
+      margin-inline-end: -0.25em;
       opacity: 1;
       transform: scale(1);
     }
@@ -232,7 +232,8 @@
   flex: none;
   width: 0.42em;
   height: 0.42em;
-  margin: -0.2em 0.2em 0 auto;
+  margin: -0.2em 0 0;
+  margin-inline: auto 0.2em;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
   opacity: 0.6;
@@ -241,7 +242,7 @@
 }
 
 .pl-nav .pl-parent > a:has(> .pl-badge, > .pl-label, > .pl-nav-meta)::after {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .pl-nav .pl-parent.pl-open > a::after {
@@ -254,8 +255,9 @@
   flex-direction: column;
   gap: 1px;
   margin: 0.2rem 0 0.35rem calc(var(--pl-nav-px, 0.75rem) + 0.55em);
-  padding: 0 0 0 0.6rem;
-  border-left: 1px solid var(--pl-border);
+  padding-block: 0;
+  padding-inline: 0.6rem 0;
+  border-inline-start: 1px solid var(--pl-border);
 
   &[hidden] {
     display: none;
@@ -278,7 +280,7 @@
     position: absolute;
     top: 0.3rem;
     bottom: 0.3rem;
-    left: calc(-0.6rem - 1px);
+    inset-inline-start: calc(-0.6rem - 1px);
     width: 1px;
     background: var(--pl-primary);
     transform: scaleY(0);
@@ -306,17 +308,17 @@
   > li > a > .pl-badge,
   > li > a > .pl-label,
   > li > a > .pl-nav-meta {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .pl-parent > a::after {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .pl-nav-sub {
-    margin-left: 0;
-    padding-left: 0;
-    border-left: 0;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
 
     li > a::before {
       display: none;

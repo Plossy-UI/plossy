@@ -25,7 +25,7 @@
   gap: var(--pl-space-3);
   width: 100%;
   padding: var(--pl-accordion-py) var(--pl-accordion-px);
-  padding-right: calc(var(--pl-accordion-px) + 2.25rem);
+  padding-inline-end: calc(var(--pl-accordion-px) + 2.25rem);
   font-family: var(--pl-font-display);
   font-size: var(--pl-text-lg);
   font-weight: var(--pl-display-weight, 560);
@@ -33,7 +33,7 @@
   letter-spacing: var(--pl-display-tracking, -0.012em);
   color: var(--pl-text);
   text-decoration: none;
-  @include transition('color, padding-left', var(--pl-dur-2));
+  @include transition('color, padding-inline-start', var(--pl-dur-2));
 
   // Ikona plus → minus z dwóch kresek.
   &::before,
@@ -41,7 +41,7 @@
     content: '';
     position: absolute;
     top: 50%;
-    right: calc(var(--pl-accordion-px) + 0.35rem);
+    inset-inline-end: calc(var(--pl-accordion-px) + 0.35rem);
     width: 0.8rem;
     height: 1.5px;
     border-radius: 2px;
@@ -144,18 +144,18 @@
 // Ikona po lewej stronie.
 .pl-accordion-icon-left {
   .pl-accordion-title {
-    padding-right: var(--pl-accordion-px);
-    padding-left: calc(var(--pl-accordion-px) + 2rem);
+    padding-inline-end: var(--pl-accordion-px);
+    padding-inline-start: calc(var(--pl-accordion-px) + 2rem);
 
     &::before,
     &::after {
-      right: auto;
-      left: calc(var(--pl-accordion-px) + 0.25rem);
+      inset-inline-end: auto;
+      inset-inline-start: calc(var(--pl-accordion-px) + 0.25rem);
     }
   }
 
   .pl-accordion-content {
-    padding-right: var(--pl-accordion-px);
-    padding-left: calc(var(--pl-accordion-px) + 2rem);
+    padding-inline-end: var(--pl-accordion-px);
+    padding-inline-start: calc(var(--pl-accordion-px) + 2rem);
   }
 }

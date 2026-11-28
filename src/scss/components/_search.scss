@@ -243,7 +243,7 @@ button.pl-search-icon {
   // Przycisk „Szukaj" dosunięty do krawędzi.
   > .pl-button {
     flex: none;
-    margin-right: calc(0.5rem - var(--pl-search-px));
+    margin-inline-end: calc(0.5rem - var(--pl-search-px));
   }
 }
 

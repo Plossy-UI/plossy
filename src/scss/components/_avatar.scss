@@ -209,7 +209,7 @@ button.pl-avatar {
       margin var(--pl-dur-3) var(--pl-ease-spring);
 
     &:not(:first-child) {
-      margin-left: calc(var(--pl-avatar-size) * var(--pl-avatar-overlap) * -1);
+      margin-inline-start: calc(var(--pl-avatar-size) * var(--pl-avatar-overlap) * -1);
     }
 
     &:hover {
@@ -221,7 +221,7 @@ button.pl-avatar {
 
 // Rozsuwa stos po najechaniu.
 .pl-avatar-group-expand:hover > .pl-avatar:not(:first-child) {
-  margin-left: calc(var(--pl-avatar-size) * -0.08);
+  margin-inline-start: calc(var(--pl-avatar-size) * -0.08);
 }
 
 // Licznik „+N”.

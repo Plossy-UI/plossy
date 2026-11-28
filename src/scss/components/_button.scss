@@ -65,6 +65,10 @@
   }
 
   // Ikona-strzałka na końcu delikatnie „ucieka" przy hoverze.
+  > .pl-button-arrow {
+    scale: var(--pl-dir, 1) 1;
+  }
+
   &:hover > .pl-button-arrow {
     transform: translateX(3px);
   }
@@ -247,14 +251,14 @@
     height: 1.1em;
     margin: auto;
     border: 2px solid var(--pl-on-tone, var(--pl-text));
-    border-right-color: transparent;
+    border-inline-end-color: transparent;
     border-radius: 50%;
     animation: pl-button-spin 0.7s linear infinite;
   }
 
   &:is(.pl-button-soft, .pl-button-outline, .pl-button-ghost)::before {
     border-color: var(--pl-tone-text);
-    border-right-color: transparent;
+    border-inline-end-color: transparent;
   }
 }
 
@@ -273,7 +277,7 @@
     border-radius: 0;
 
     &:not(:first-child) {
-      margin-left: -1px;
+      margin-inline-start: -1px;
     }
 
     &:first-child {

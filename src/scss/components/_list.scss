@@ -39,7 +39,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 .pl-list-square,
 .pl-list-decimal,
 .pl-list-hyphen {
-  padding-left: var(--pl-list-indent);
+  padding-inline-start: var(--pl-list-indent);
 
   > ::marker {
     color: var(--pl-list-marker);
@@ -68,14 +68,14 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 
   > * {
     position: relative;
-    padding-left: 1.9em;
+    padding-inline-start: 1.9em;
 
     &::before,
     &::after {
       content: '';
       position: absolute;
       top: 0.2em;
-      left: 0;
+      inset-inline-start: 0;
       width: 1.2em;
       height: 1.2em;
       border-radius: 50%;
@@ -122,12 +122,12 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 }
 
 .pl-list-check.pl-list-striped > * {
-  padding-left: calc(0.85rem + 1.9em);
+  padding-inline-start: calc(0.85rem + 1.9em);
 
   &::before,
   &::after {
     top: calc(var(--pl-list-gap) + 0.2em);
-    left: 0.85rem;
+    inset-inline-start: 0.85rem;
   }
 }
 
@@ -185,9 +185,12 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   &::before {
     content: '';
     position: absolute;
-    inset: 0.55rem auto 0.55rem 0;
+    inset-block: 0.55rem;
+    inset-inline: 0 auto;
     width: 3px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
     background: var(--pl-primary);
     transform: scaleY(0);
     transition: transform var(--pl-dur-3) var(--pl-ease-spring);
@@ -205,7 +208,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   > .pl-label,
   > .pl-list-group-meta {
     flex: none;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 
   &.pl-active {
@@ -333,7 +336,7 @@ label.pl-list-group-item {
       flex: 1 1 0;
       justify-content: center;
       border-top: 0;
-      border-left: 1px solid var(--pl-border);
+      border-inline-start: 1px solid var(--pl-border);
       border-radius: 0;
 
       &::before {
@@ -349,7 +352,7 @@ label.pl-list-group-item {
       }
 
       &:first-child {
-        border-left: 0;
+        border-inline-start: 0;
         border-radius: calc(var(--pl-list-group-radius) - 1px) 0 0 calc(var(--pl-list-group-radius) - 1px);
       }
 
@@ -360,7 +363,7 @@ label.pl-list-group-item {
       > .pl-badge,
       > .pl-label,
       > .pl-list-group-meta {
-        margin-left: 0;
+        margin-inline-start: 0;
       }
     }
   }

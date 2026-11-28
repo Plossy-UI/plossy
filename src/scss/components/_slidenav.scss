@@ -78,14 +78,16 @@
 
 .pl-slidenav-previous {
   &::before {
-    margin-left: calc(var(--pl-slidenav-arrow) * 0.35);
+    margin-inline-start: calc(var(--pl-slidenav-arrow) * 0.35);
+    scale: var(--pl-dir, 1) 1;
     transform: rotate(-135deg);
   }
 }
 
 .pl-slidenav-next {
   &::before {
-    margin-right: calc(var(--pl-slidenav-arrow) * 0.35);
+    margin-inline-end: calc(var(--pl-slidenav-arrow) * 0.35);
+    scale: var(--pl-dir, 1) 1;
     transform: rotate(45deg);
   }
 }
@@ -141,11 +143,13 @@
 .pl-slidenav-vertical {
   &.pl-slidenav-previous::before {
     margin: calc(var(--pl-slidenav-arrow) * 0.35) 0 0;
+    scale: none;
     transform: rotate(-45deg);
   }
 
   &.pl-slidenav-next::before {
     margin: 0 0 calc(var(--pl-slidenav-arrow) * 0.35);
+    scale: none;
     transform: rotate(135deg);
   }
 }

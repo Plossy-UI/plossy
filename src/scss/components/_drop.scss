@@ -23,7 +23,7 @@
   padding: var(--pl-drop-padding);
   font-size: var(--pl-text-sm);
   line-height: 1.55;
-  text-align: left;
+  text-align: start;
   transform-origin: top left;
 
   &.pl-open,
@@ -180,8 +180,9 @@
     // Skrót klawiszowy / dodatkowa informacja dosunięta do prawej.
     > kbd,
     > .pl-dropdown-meta {
-      margin-left: auto;
-      padding: 0 0 0 var(--pl-space-5);
+      margin-inline-start: auto;
+      padding-block: 0;
+      padding-inline: var(--pl-space-5) 0;
       border: 0;
       background: none;
       color: var(--pl-text-subtle);
@@ -193,7 +194,7 @@
 
     > .pl-badge,
     > .pl-label {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
 
     &:hover,
@@ -207,7 +208,7 @@
       > .pl-icon,
       > svg {
         color: var(--pl-text);
-        transform: translateX(1px) scale(1.06);
+        transform: translateX(calc(var(--pl-dir, 1) * 1px)) scale(1.06);
       }
     }
 
@@ -226,10 +227,11 @@
       flex: none;
       width: 0.375rem;
       height: 0.375rem;
-      margin-left: auto;
+      margin-inline-start: auto;
       border-top: 1.5px solid currentColor;
       border-right: 1.5px solid currentColor;
       opacity: 0.5;
+      scale: var(--pl-dir, 1) 1;
       transform: rotate(45deg);
       transition: transform var(--pl-dur-3) var(--pl-ease-spring);
     }

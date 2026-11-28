@@ -26,7 +26,7 @@
     min-width: 0;
     max-width: 100%;
     margin: 0;
-    padding-left: var(--pl-grid-x);
+    padding-inline-start: var(--pl-grid-x);
   }
 
   // Ostatni akapit itp. w komórce nie dokłada marginesu.
@@ -93,14 +93,14 @@
   > *::before {
     top: 0;
     bottom: 0;
-    left: calc(var(--pl-grid-x) / 2);
-    border-left: 1px solid var(--pl-border);
+    inset-inline-start: calc(var(--pl-grid-x) / 2);
+    border-inline-start: 1px solid var(--pl-border);
   }
 
   > *::after {
     top: calc(var(--pl-grid-y) / -2);
-    right: 0;
-    left: var(--pl-grid-x);
+    inset-inline-end: 0;
+    inset-inline-start: var(--pl-grid-x);
     border-top: 1px solid var(--pl-border);
   }
 }

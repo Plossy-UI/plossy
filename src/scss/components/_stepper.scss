@@ -245,7 +245,7 @@
   > li::after {
     position: absolute;
     top: 0;
-    left: calc(50% + var(--pl-stepper-size) / 2 + 0.5rem);
+    inset-inline-start: calc(50% + var(--pl-stepper-size) / 2 + 0.5rem);
     width: calc(100% - var(--pl-stepper-size) - 1rem);
     min-width: 0;
   }
@@ -281,7 +281,7 @@
     position: absolute;
     top: calc(var(--pl-stepper-size) + 0.35rem);
     bottom: 0.35rem;
-    left: calc((var(--pl-stepper-size) - var(--pl-stepper-line)) / 2);
+    inset-inline-start: calc((var(--pl-stepper-size) - var(--pl-stepper-line)) / 2);
     width: var(--pl-stepper-line);
     min-width: 0;
     height: auto;

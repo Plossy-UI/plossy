@@ -100,6 +100,9 @@ export const camel = (str) => str.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCas
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Element w tekście od prawej do lewej (dir="rtl"). */
+export const isRtl = (el) => getComputedStyle(el).direction === 'rtl';
+
 /**
  * Znajduje elementy docelowe względem `el`.
  * Obsługuje: 'next', 'prev', 'parent', '> .dziecko' (względem el) oraz zwykły selektor CSS.
@@ -583,7 +586,9 @@ export function place(floating, reference, options = {}) {
   let y;
   if (vertical) {
     y = side === 'top' ? ref.top - fh - offset : ref.bottom + offset;
-    x = align === 'start' ? ref.left : align === 'end' ? ref.right - fw : ref.left + (ref.width - fw) / 2;
+    // -start / -end według kierunku tekstu: w RTL „start" to prawa krawędź.
+    const edge = align !== 'center' && isRtl(floating) ? { start: 'end', end: 'start' }[align] : align;
+    x = edge === 'start' ? ref.left : edge === 'end' ? ref.right - fw : ref.left + (ref.width - fw) / 2;
     if (shift) x = clamp(x, padding, Math.max(padding, vw - fw - padding));
   } else {
     x = side === 'left' ? ref.left - fw - offset : ref.right + offset;
@@ -689,5 +694,6 @@ Object.assign(api, {
     rafThrottle,
     debounce,
     prefersReducedMotion,
+    isRtl,
   },
 });

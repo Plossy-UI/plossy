@@ -1,4 +1,4 @@
-import { register, $, clamp } from '../core.js';
+import { register, $, clamp, isRtl } from '../core.js';
 import { Carousel, spring, rubber, velocityTracker } from './slider.js';
 
 const tx = (value) => `translate3d(${(value * 100).toFixed(3)}%, 0, 0)`;
@@ -161,7 +161,7 @@ class Slideshow extends Carousel {
     const slides = this.slides;
     const from = slides[this.index];
     const to = toIndex >= 0 ? slides[toIndex] : null;
-    this.tr = { from, to, fromIndex: this.index, toIndex, dir, p: 0, committed: false, anim: null };
+    this.tr = { from, to, fromIndex: this.index, toIndex, dir, sign: isRtl(this.el) ? -1 : 1, p: 0, committed: false, anim: null };
     from.classList.add('pl-transition-active');
     to?.classList.add('pl-transition-active');
     this.renderTransition();
@@ -204,7 +204,8 @@ class Slideshow extends Carousel {
   }
 
   renderTransition() {
-    const { from, to, dir, p } = this.tr;
+    const { from, to, p } = this.tr;
+    const dir = this.tr.dir * this.tr.sign;
     if (!to) {
       from.style.transform = tx(-dir * Math.max(p, 0));
       return;
@@ -241,14 +242,14 @@ class Slideshow extends Carousel {
       if (!this.options.draggable || this.drag || !this.slides.length) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (event.target.closest(NO_DRAG) || !this.owns(event.target)) return;
-      this.drag = { id: event.pointerId, x0: event.clientX, y0: event.clientY, active: false, tracker: velocityTracker() };
+      this.drag = { id: event.pointerId, x0: event.clientX, y0: event.clientY, sign: isRtl(this.el) ? -1 : 1, active: false, tracker: velocityTracker() };
     });
 
     this.on(window, 'pointermove', (event) => {
       const d = this.drag;
       if (!d || event.pointerId !== d.id) return;
       const dy = event.clientY - d.y0;
-      let dx = event.clientX - d.x0;
+      let dx = (event.clientX - d.x0) * d.sign;
       if (!d.active) {
         if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
         if (event.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx)) {
@@ -276,7 +277,7 @@ class Slideshow extends Carousel {
       }
       const distance = Math.abs(dx);
       this.tr.p = this.tr.to ? clamp(distance / d.width, 0, 1) : rubber(distance, d.width) / d.width / 2.5;
-      d.tracker.add(event.clientX, event.timeStamp);
+      d.tracker.add(event.clientX * d.sign, event.timeStamp);
       this.renderTransition();
     });
 

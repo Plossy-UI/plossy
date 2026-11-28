@@ -168,7 +168,7 @@
   &::after {
     content: '';
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     width: 0.14em;
     height: 0.14em;
     border-radius: 50%;

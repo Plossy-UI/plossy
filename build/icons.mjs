@@ -1,4 +1,4 @@
-// Generuje src/js/icons.js z wybranych ikon Lucide (lucide-static).
+// Generuje z wybranych ikon Lucide (lucide-static) src/js/icons-ui.js (ikony samych komponentów) i src/js/icons.js (pełny zestaw).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -49,9 +49,15 @@ for (const name of names) {
   out[name] = body;
 }
 
-const lines = Object.entries(out).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`);
+// Ikony wstawiane przez combobox, datepicker i upload — moduły tych komponentów nie ładują pełnego zestawu.
+const UI = ['x', 'plus', 'check', 'chevron-left', 'chevron-right', 'circle-alert'];
+const head = '// Plik generowany przez build/icons.mjs — nie edytuj ręcznie.\n// Ikony: Lucide (https://lucide.dev), licencja ISC.\n';
+const lines = (entries) => entries.map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
+const entries = Object.entries(out);
+writeFileSync(join(root, 'src/js/icons-ui.js'), `${head}export default {\n${lines(entries.filter(([k]) => UI.includes(k)))}\n};\n`);
+// Ten sam obiekt co icons-ui.js: Plossy.icons.add() podmienia ikony także w komponentach.
 writeFileSync(
   join(root, 'src/js/icons.js'),
-  `// Plik generowany przez build/icons.mjs — nie edytuj ręcznie.\n// Ikony: Lucide (https://lucide.dev), licencja ISC.\nexport default {\n${lines.join('\n')}\n};\n`,
+  `${head}import ui from './icons-ui.js';\n\nexport default Object.assign(ui, {\n${lines(entries.filter(([k]) => !UI.includes(k)))}\n});\n`,
 );
 console.log(`ikony: ${Object.keys(out).length}${missing.length ? `, brak: ${missing.join(', ')}` : ''}`);

@@ -67,10 +67,14 @@
     outline: 0;
   }
 
+  &:dir(rtl) {
+    --pl-range-to: left;
+  }
+
   // WebKit / Blink
   &::-webkit-slider-runnable-track {
     @include range-track;
-    background: linear-gradient(to right, var(--pl-range-accent) var(--pl-range-fill), var(--pl-range-rail) var(--pl-range-fill));
+    background: linear-gradient(to var(--pl-range-to, right), var(--pl-range-accent) var(--pl-range-fill), var(--pl-range-rail) var(--pl-range-fill));
   }
 
   &::-webkit-slider-thumb {
@@ -170,7 +174,7 @@
 
   position: absolute;
   top: -0.4rem;
-  left: calc(var(--pl-range-thumb) / 2 + var(--pl-range-ratio) * (100% - var(--pl-range-thumb)));
+  inset-inline-start: calc(var(--pl-range-thumb) / 2 + var(--pl-range-ratio) * (100% - var(--pl-range-thumb)));
   z-index: 3;
   padding: 0.22rem 0.5rem;
   border-radius: var(--pl-radius-sm);
@@ -298,7 +302,7 @@
   }
 
   &::after {
-    left: calc(var(--pl-range-thumb) / 2 + var(--pl-range-start) * (100% - var(--pl-range-thumb)));
+    inset-inline-start: calc(var(--pl-range-thumb) / 2 + var(--pl-range-start) * (100% - var(--pl-range-thumb)));
     width: calc((var(--pl-range-end) - var(--pl-range-start)) * (100% - var(--pl-range-thumb)));
     background: var(--pl-range-accent);
   }

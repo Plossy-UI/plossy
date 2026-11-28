@@ -97,8 +97,8 @@
     content: '';
     width: 1px;
     height: 1em;
-    margin-left: calc(var(--pl-subnav-gap) / -2);
-    margin-right: calc(var(--pl-subnav-gap) / 2);
+    margin-inline-start: calc(var(--pl-subnav-gap) / -2);
+    margin-inline-end: calc(var(--pl-subnav-gap) / 2);
     background: var(--pl-border-strong);
   }
 }
@@ -158,7 +158,7 @@
       content: '';
       position: absolute;
       top: 0;
-      left: 0;
+      inset-inline-start: 0;
       width: var(--pl-indicator-w, 0);
       height: var(--pl-indicator-h, 0);
       border-radius: var(--pl-subnav-radius);

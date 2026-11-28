@@ -220,7 +220,8 @@ a.pl-image {
 
 // Podpis jako pływająca, rozmyta pigułka.
 .pl-image-caption-chip {
-  inset: auto auto 0.75rem 0.75rem;
+  inset-block: auto 0.75rem;
+  inset-inline: 0.75rem auto;
   max-width: calc(100% - 1.5rem);
   padding: 0.45rem 0.8rem;
   border-radius: var(--pl-radius-pill);

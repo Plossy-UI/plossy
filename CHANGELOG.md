@@ -3,6 +3,24 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.6.0] — 2026-11-29
+
+### Added
+
+- **Import single components:** `import { modal } from 'plossy/modal'`, `plossy/tooltip`, `plossy/datepicker`… Each module exports the component class (also as `default`) and its API function, and starts automatic setup of its own component. The modal with the core is about 10 kB gzipped instead of 78 kB for the whole library. All modules — and `import 'plossy'` — share one core, so they can be mixed without components starting twice.
+- `plossy/core`: just the core (`register`, `Component`, `config`, `api`) for your own components.
+- **SCSS sources in the package:** `@use 'pkg:plossy/scss/components/modal'` (Sass 1.71+ with the package importer), or `@use 'pkg:plossy'` for everything.
+- Type declarations for every module, and npm keywords.
+- **Right-to-left languages (RTL):** add `dir="rtl"` and Plossy mirrors the layout — one stylesheet for both directions, also for parts of a page. Components use CSS logical properties; arrows, chevrons and slide animations mirror; Slider, Slideshow, Lightbox, Datepicker, Range, Sortable and Switcher swap ←/→ and drag direction; `-start`/`-end` placements of Drop, Tooltip and Popover follow the text direction.
+- Logical utility classes: `pl-margin-start`/`-end` (all sizes), `pl-margin-auto-start`/`-end`, `pl-margin-remove-start`/`-end`, `pl-padding-remove-start`/`-end`, `pl-text-start`/`-end`, `pl-float-start`/`-end`, `pl-align-start`/`-end`, `pl-border-start`/`-end`, and `pl-flip-rtl` for directional icons.
+- Offcanvas `side: start` and `side: end`. `Plossy.util.isRtl(element)` and the `--pl-dir` CSS variable (`1` / `-1`).
+
+### Changed
+
+- Bootstrap compatibility classes with start/end in their name (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `float-end`, `border-start`, `rounded-end`, `start-*`, `end-*`) are now logical, as in Bootstrap 5 — identical in left-to-right pages, mirrored in right-to-left ones.
+- Combobox, Datepicker and Upload modules no longer load the whole icon set — only the few icons they use.
+- `import 'plossy'` in bundlers now loads the modular build (`dist/esm/`) instead of the single `dist/plossy.esm.js`. The API is the same, and `dist/plossy.esm.js`, `plossy.js`, `plossy.min.js` and all CSS files are still in the package under the same paths.
+
 ## [0.5.3] — 2026-11-28
 
 ### Added
@@ -119,6 +137,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[0.6.0]: https://github.com/plossy-ui/plossy/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/plossy-ui/plossy/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/plossy-ui/plossy/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/plossy-ui/plossy/compare/v0.5.0...v0.5.1

@@ -33,7 +33,7 @@
 @keyframes pl-switcher-enter {
   from {
     opacity: 0;
-    transform: translate3d(calc(var(--pl-switcher-dir, 1) * var(--pl-switcher-shift, 10px)), 0, 0);
+    transform: translate3d(calc(var(--pl-dir, 1) * var(--pl-switcher-dir, 1) * var(--pl-switcher-shift, 10px)), 0, 0);
   }
 
   to {

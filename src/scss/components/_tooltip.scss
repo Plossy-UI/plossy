@@ -105,7 +105,7 @@
   }
 
   kbd {
-    margin-left: 0.375rem;
+    margin-inline-start: 0.375rem;
     padding: 0 0.3em;
     border: 0;
     background: color-mix(in oklab, currentColor 16%, transparent);
@@ -168,11 +168,11 @@
   padding: 0.625rem 0.875rem;
   border-radius: var(--pl-radius-md);
   font-size: var(--pl-text-sm);
-  text-align: left;
+  text-align: start;
 }
 
 .pl-tooltip-left {
-  text-align: left;
+  text-align: start;
 }
 
 // Element, który sam nie jest interaktywny, a ma tooltip (np. skrót, termin).

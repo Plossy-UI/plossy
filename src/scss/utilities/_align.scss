@@ -29,4 +29,16 @@
     margin-top: 0;
     margin-left: var(--pl-gutter);
   }
+
+  .pl-align-start#{$s} {
+    float: inline-start;
+    margin-top: 0;
+    margin-inline-end: var(--pl-gutter);
+  }
+
+  .pl-align-end#{$s} {
+    float: inline-end;
+    margin-top: 0;
+    margin-inline-start: var(--pl-gutter);
+  }
 }

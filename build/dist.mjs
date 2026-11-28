@@ -78,4 +78,65 @@ await build({ ...common, format: 'esm', outfile: join(dist, 'plossy.esm.js') });
 // Deklaracje typów (utrzymywane ręcznie w src/types/).
 writeFileSync(join(dist, 'plossy.d.ts'), readFileSync(join(root, 'src/types/plossy.d.ts'), 'utf8'));
 
+// ESM z podziałem na moduły: `plossy`, `plossy/core` i `plossy/<komponent>` dzielą jeden rdzeń (dist/esm/).
+const jsDir = join(root, 'src/js');
+const esmDir = join(dist, 'esm');
+rmSync(esmDir, { recursive: true, force: true });
+const pascal = (name) => name.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
+const camelName = (name) => name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const EXTRA = { lightbox: ['lightboxPanel'], icon: ['icons'] };
+const entries = {};
+const types = {};
+for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWith('.js')).sort()) {
+  const name = file.slice(0, -3);
+  const source = readFileSync(join(jsDir, 'components', file), 'utf8');
+  const registered = [...source.matchAll(/register\('([a-z-]+)'/g)].map((m) => m[1]);
+  const named = new Set([...source.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((s) => s.trim())));
+  const main = source.match(/^export default (\w+);/m)?.[1];
+  const classes = registered.map(pascal);
+  const factories = [...registered.map(camelName), ...(EXTRA[name] || [])];
+  const imports = [main && `default as ${main}`, ...classes.filter((c) => c !== main && named.has(c))].filter(Boolean);
+  const exported = new Set([main, ...imports.map((i) => i.split(' as ').pop())]);
+  const missing = classes.filter((c) => !exported.has(c));
+  if (missing.length) throw new Error(`${file}: brak eksportu klas ${missing.join(', ')}`);
+  entries[name] = [
+    `import { api, start } from ${JSON.stringify(join(jsDir, 'core.js'))};`,
+    `import { ${imports.join(', ')} } from ${JSON.stringify(join(jsDir, 'components', file))};`,
+    `export default ${main};`,
+    `export { ${[...exported].join(', ')} };`,
+    ...factories.map((f) => `export const ${f} = api.${f};`),
+    'start();',
+  ].join('\n');
+  types[name] = [
+    "import type { PlossyApi } from '../plossy';",
+    `export { ${main} as default, ${classes.join(', ')} } from '../plossy';`,
+    ...factories.map((f) => `export declare const ${f}: PlossyApi['${f}'];`),
+  ].join('\n');
+}
+await build({
+  entryPoints: [
+    { in: join(jsDir, 'index.js'), out: 'index' },
+    { in: join(jsDir, 'core.js'), out: 'core' },
+    ...Object.keys(entries).map((name) => ({ in: `plossy-entry:${name}`, out: name })),
+  ],
+  bundle: true,
+  splitting: true,
+  format: 'esm',
+  target: 'es2020',
+  outdir: esmDir,
+  chunkNames: 'chunks/[name]-[hash]',
+  banner: { js: banner },
+  plugins: [
+    {
+      name: 'plossy-entries',
+      setup(b) {
+        b.onResolve({ filter: /^plossy-entry:/ }, (args) => ({ path: args.path.slice(13), namespace: 'plossy-entry' }));
+        b.onLoad({ filter: /.*/, namespace: 'plossy-entry' }, (args) => ({ contents: entries[args.path], resolveDir: jsDir, loader: 'js' }));
+      },
+    },
+  ],
+});
+writeFileSync(join(esmDir, 'core.d.ts'), "export * from '../plossy';\n");
+for (const [name, dts] of Object.entries(types)) writeFileSync(join(esmDir, `${name}.d.ts`), `${dts}\n`);
+
 console.log('dist/ gotowe');

@@ -14,7 +14,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  text-align: left;
+  text-align: start;
 
   &.pl-form-small {
     --pl-combobox-h: var(--pl-control-h-sm);
@@ -92,7 +92,7 @@
 
 .pl-combobox-clearable .pl-combobox-control,
 .pl-combobox-control:has(> .pl-combobox-clear) {
-  padding-right: calc(var(--pl-combobox-px) + 3rem);
+  padding-inline-end: calc(var(--pl-combobox-px) + 3rem);
 }
 
 .pl-combobox-input {
@@ -140,7 +140,7 @@
 }
 
 .pl-combobox-caret {
-  right: calc(var(--pl-combobox-px) - 0.3rem);
+  inset-inline-end: calc(var(--pl-combobox-px) - 0.3rem);
   pointer-events: none;
   transition:
     color var(--pl-dur-2) var(--pl-ease),
@@ -159,7 +159,7 @@
 .pl-combobox-clear {
   @include button-reset;
   display: grid;
-  right: calc(var(--pl-combobox-px) + 1.25rem);
+  inset-inline-end: calc(var(--pl-combobox-px) + 1.25rem);
   border-radius: var(--pl-radius-xs);
   transition:
     color var(--pl-dur-2) var(--pl-ease),
@@ -212,7 +212,8 @@
   max-width: 100%;
   height: calc(var(--pl-combobox-h) - 0.5rem - 2px - 0.25rem);
   min-height: 1.35rem;
-  padding: 0 0.2rem 0 0.55rem;
+  padding-block: 0;
+  padding-inline: 0.55rem 0.2rem;
   border-radius: var(--pl-radius-xs);
   background: var(--pl-primary-soft);
   color: var(--pl-primary-text);
@@ -391,7 +392,7 @@
 .pl-combobox-check {
   display: grid;
   flex: none;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--pl-primary);
   opacity: 0;
   transform: scale(0.4) rotate(-20deg);

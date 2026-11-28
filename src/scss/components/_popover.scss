@@ -23,7 +23,7 @@
   background: var(--pl-popover-bg);
   font-size: var(--pl-text-sm);
   line-height: 1.55;
-  text-align: left;
+  text-align: start;
   transform-origin: var(--pl-arrow-x, 50%) 100%;
 
   &.pl-open,
@@ -126,7 +126,8 @@
   .pl-close {
     --pl-close-size: 1.625rem;
     --pl-close-icon: 0.6875rem;
-    margin: -0.125rem -0.375rem -0.125rem 0;
+    margin-block: -0.125rem;
+    margin-inline: 0 -0.375rem;
   }
 }
 
@@ -153,8 +154,9 @@
   > .pl-close:first-child {
     --pl-close-size: 1.625rem;
     --pl-close-icon: 0.6875rem;
-    float: right;
-    margin: -0.25rem -0.5rem 0 var(--pl-space-2);
+    float: inline-end;
+    margin-block: -0.25rem 0;
+    margin-inline: var(--pl-space-2) -0.5rem;
   }
 }
 

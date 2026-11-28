@@ -52,10 +52,10 @@ $bs-containers: (
   --bs-gutter-x: 1.5rem;
   --bs-gutter-y: 0;
   width: 100%;
-  margin-right: auto;
-  margin-left: auto;
-  padding-right: calc(var(--bs-gutter-x) * 0.5);
-  padding-left: calc(var(--bs-gutter-x) * 0.5);
+  margin-inline-end: auto;
+  margin-inline-start: auto;
+  padding-inline-end: calc(var(--bs-gutter-x) * 0.5);
+  padding-inline-start: calc(var(--bs-gutter-x) * 0.5);
 }
 
 $bs-container-names: ();
@@ -75,16 +75,16 @@ $bs-container-names: ();
   display: flex;
   flex-wrap: wrap;
   margin-top: calc(-1 * var(--bs-gutter-y));
-  margin-right: calc(-0.5 * var(--bs-gutter-x));
-  margin-left: calc(-0.5 * var(--bs-gutter-x));
+  margin-inline-end: calc(-0.5 * var(--bs-gutter-x));
+  margin-inline-start: calc(-0.5 * var(--bs-gutter-x));
 
   > * {
     flex-shrink: 0;
     width: 100%;
     max-width: 100%;
     margin-top: var(--bs-gutter-y);
-    padding-right: calc(var(--bs-gutter-x) * 0.5);
-    padding-left: calc(var(--bs-gutter-x) * 0.5);
+    padding-inline-end: calc(var(--bs-gutter-x) * 0.5);
+    padding-inline-start: calc(var(--bs-gutter-x) * 0.5);
   }
 }
 
@@ -120,7 +120,7 @@ $bs-container-names: ();
   @for $n from 0 through 11 {
     @if not ($i == '' and $n == 0) {
       .offset#{$i}-#{$n} {
-        margin-left: math.percentage(math.div($n, 12));
+        margin-inline-start: math.percentage(math.div($n, 12));
       }
     }
   }
@@ -148,8 +148,8 @@ $bs-container-names: ();
   }
 
   // float
-  .float#{$i}-start { float: left !important; }
-  .float#{$i}-end { float: right !important; }
+  .float#{$i}-start { float: inline-start !important; }
+  .float#{$i}-end { float: inline-end !important; }
   .float#{$i}-none { float: none !important; }
 
   // object-fit
@@ -197,20 +197,20 @@ $bs-container-names: ();
   // odstępy: m / p + strony, gap
   @each $key, $value in $bs-spacers {
     .m#{$i}-#{$key} { margin: $value !important; }
-    .mx#{$i}-#{$key} { margin-right: $value !important; margin-left: $value !important; }
+    .mx#{$i}-#{$key} { margin-inline-end: $value !important; margin-inline-start: $value !important; }
     .my#{$i}-#{$key} { margin-top: $value !important; margin-bottom: $value !important; }
     .mt#{$i}-#{$key} { margin-top: $value !important; }
-    .me#{$i}-#{$key} { margin-right: $value !important; }
+    .me#{$i}-#{$key} { margin-inline-end: $value !important; }
     .mb#{$i}-#{$key} { margin-bottom: $value !important; }
-    .ms#{$i}-#{$key} { margin-left: $value !important; }
+    .ms#{$i}-#{$key} { margin-inline-start: $value !important; }
 
     .p#{$i}-#{$key} { padding: $value !important; }
-    .px#{$i}-#{$key} { padding-right: $value !important; padding-left: $value !important; }
+    .px#{$i}-#{$key} { padding-inline-end: $value !important; padding-inline-start: $value !important; }
     .py#{$i}-#{$key} { padding-top: $value !important; padding-bottom: $value !important; }
     .pt#{$i}-#{$key} { padding-top: $value !important; }
-    .pe#{$i}-#{$key} { padding-right: $value !important; }
+    .pe#{$i}-#{$key} { padding-inline-end: $value !important; }
     .pb#{$i}-#{$key} { padding-bottom: $value !important; }
-    .ps#{$i}-#{$key} { padding-left: $value !important; }
+    .ps#{$i}-#{$key} { padding-inline-start: $value !important; }
 
     .gap#{$i}-#{$key} { gap: $value !important; }
     .row-gap#{$i}-#{$key} { row-gap: $value !important; }
@@ -219,26 +219,26 @@ $bs-container-names: ();
     // marginesy ujemne (w Bootstrapie opcjonalne — tu włączone)
     @if $key != 0 {
       .m#{$i}-n#{$key} { margin: -$value !important; }
-      .mx#{$i}-n#{$key} { margin-right: -$value !important; margin-left: -$value !important; }
+      .mx#{$i}-n#{$key} { margin-inline-end: -$value !important; margin-inline-start: -$value !important; }
       .my#{$i}-n#{$key} { margin-top: -$value !important; margin-bottom: -$value !important; }
       .mt#{$i}-n#{$key} { margin-top: -$value !important; }
-      .me#{$i}-n#{$key} { margin-right: -$value !important; }
+      .me#{$i}-n#{$key} { margin-inline-end: -$value !important; }
       .mb#{$i}-n#{$key} { margin-bottom: -$value !important; }
-      .ms#{$i}-n#{$key} { margin-left: -$value !important; }
+      .ms#{$i}-n#{$key} { margin-inline-start: -$value !important; }
     }
   }
 
   .m#{$i}-auto { margin: auto !important; }
-  .mx#{$i}-auto { margin-right: auto !important; margin-left: auto !important; }
+  .mx#{$i}-auto { margin-inline-end: auto !important; margin-inline-start: auto !important; }
   .my#{$i}-auto { margin-top: auto !important; margin-bottom: auto !important; }
   .mt#{$i}-auto { margin-top: auto !important; }
-  .me#{$i}-auto { margin-right: auto !important; }
+  .me#{$i}-auto { margin-inline-end: auto !important; }
   .mb#{$i}-auto { margin-bottom: auto !important; }
-  .ms#{$i}-auto { margin-left: auto !important; }
+  .ms#{$i}-auto { margin-inline-start: auto !important; }
 
   // tekst
-  .text#{$i}-start { text-align: left !important; }
-  .text#{$i}-end { text-align: right !important; }
+  .text#{$i}-start { text-align: start !important; }
+  .text#{$i}-end { text-align: end !important; }
   .text#{$i}-center { text-align: center !important; }
 
   // pozycja przyklejona
@@ -350,7 +350,7 @@ $bs-container-names: ();
 
 .list-unstyled,
 .list-inline {
-  padding-left: 0;
+  padding-inline-start: 0;
   list-style: none;
 }
 
@@ -358,7 +358,7 @@ $bs-container-names: ();
   display: inline-block;
 
   &:not(:last-child) {
-    margin-right: 0.5rem;
+    margin-inline-end: 0.5rem;
   }
 }
 
@@ -426,13 +426,13 @@ $bs-container-names: ();
 .border { border: 1px solid var(--pl-border) !important; }
 .border-0 { border: 0 !important; }
 .border-top { border-top: 1px solid var(--pl-border) !important; }
-.border-end { border-right: 1px solid var(--pl-border) !important; }
+.border-end { border-inline-end: 1px solid var(--pl-border) !important; }
 .border-bottom { border-bottom: 1px solid var(--pl-border) !important; }
-.border-start { border-left: 1px solid var(--pl-border) !important; }
+.border-start { border-inline-start: 1px solid var(--pl-border) !important; }
 .border-top-0 { border-top: 0 !important; }
-.border-end-0 { border-right: 0 !important; }
+.border-end-0 { border-inline-end: 0 !important; }
 .border-bottom-0 { border-bottom: 0 !important; }
-.border-start-0 { border-left: 0 !important; }
+.border-start-0 { border-inline-start: 0 !important; }
 .border-light { border-color: var(--pl-border) !important; }
 .border-dark { border-color: var(--pl-ink) !important; }
 .border-white { border-color: oklch(1 0 0) !important; }
@@ -453,17 +453,17 @@ $bs-radii: (
 );
 
 .rounded { border-radius: var(--pl-radius-md) !important; }
-.rounded-top { border-top-left-radius: var(--pl-radius-md) !important; border-top-right-radius: var(--pl-radius-md) !important; }
-.rounded-end { border-top-right-radius: var(--pl-radius-md) !important; border-bottom-right-radius: var(--pl-radius-md) !important; }
-.rounded-bottom { border-bottom-right-radius: var(--pl-radius-md) !important; border-bottom-left-radius: var(--pl-radius-md) !important; }
-.rounded-start { border-bottom-left-radius: var(--pl-radius-md) !important; border-top-left-radius: var(--pl-radius-md) !important; }
+.rounded-top { border-start-start-radius: var(--pl-radius-md) !important; border-start-end-radius: var(--pl-radius-md) !important; }
+.rounded-end { border-start-end-radius: var(--pl-radius-md) !important; border-end-end-radius: var(--pl-radius-md) !important; }
+.rounded-bottom { border-end-end-radius: var(--pl-radius-md) !important; border-end-start-radius: var(--pl-radius-md) !important; }
+.rounded-start { border-end-start-radius: var(--pl-radius-md) !important; border-start-start-radius: var(--pl-radius-md) !important; }
 
 @each $key, $value in $bs-radii {
   .rounded-#{$key} { border-radius: $value !important; }
-  .rounded-top-#{$key} { border-top-left-radius: $value !important; border-top-right-radius: $value !important; }
-  .rounded-end-#{$key} { border-top-right-radius: $value !important; border-bottom-right-radius: $value !important; }
-  .rounded-bottom-#{$key} { border-bottom-right-radius: $value !important; border-bottom-left-radius: $value !important; }
-  .rounded-start-#{$key} { border-bottom-left-radius: $value !important; border-top-left-radius: $value !important; }
+  .rounded-top-#{$key} { border-start-start-radius: $value !important; border-start-end-radius: $value !important; }
+  .rounded-end-#{$key} { border-start-end-radius: $value !important; border-end-end-radius: $value !important; }
+  .rounded-bottom-#{$key} { border-end-end-radius: $value !important; border-end-start-radius: $value !important; }
+  .rounded-start-#{$key} { border-end-start-radius: $value !important; border-start-start-radius: $value !important; }
 }
 
 .shadow-none { box-shadow: none !important; }
@@ -479,16 +479,16 @@ $bs-radii: (
 @each $key, $value in (0: 0, 50: 50%, 100: 100%) {
   .top-#{$key} { top: $value !important; }
   .bottom-#{$key} { bottom: $value !important; }
-  .start-#{$key} { left: $value !important; }
-  .end-#{$key} { right: $value !important; }
+  .start-#{$key} { inset-inline-start: $value !important; }
+  .end-#{$key} { inset-inline-end: $value !important; }
 }
 
 .translate-middle { transform: translate(-50%, -50%) !important; }
 .translate-middle-x { transform: translateX(-50%) !important; }
 .translate-middle-y { transform: translateY(-50%) !important; }
 
-.fixed-top { position: fixed; top: 0; right: 0; left: 0; z-index: 1030; }
-.fixed-bottom { position: fixed; right: 0; bottom: 0; left: 0; z-index: 1030; }
+.fixed-top { position: fixed; top: 0; inset-inline-end: 0; inset-inline-start: 0; z-index: 1030; }
+.fixed-bottom { position: fixed; inset-inline-end: 0; bottom: 0; inset-inline-start: 0; z-index: 1030; }
 
 .z-n1 { z-index: -1 !important; }
 @for $n from 0 through 3 {
@@ -595,7 +595,7 @@ $bs-radii: (
   > * {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 100%;
     height: 100%;
   }

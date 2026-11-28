@@ -23,6 +23,8 @@
   .pl-padding-remove-bottom#{$s} { padding-bottom: 0 !important; }
   .pl-padding-remove-left#{$s} { padding-left: 0 !important; }
   .pl-padding-remove-right#{$s} { padding-right: 0 !important; }
+  .pl-padding-remove-start#{$s} { padding-inline-start: 0 !important; }
+  .pl-padding-remove-end#{$s} { padding-inline-end: 0 !important; }
 
   .pl-padding-remove-vertical#{$s} {
     padding-top: 0 !important;

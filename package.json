@@ -1,12 +1,55 @@
 {
   "name": "plossy",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "Plossy — jeden framework, wiele osobowości. Biblioteka komponentów UI (CSS + vanilla JS) z przełączanymi stylami, motywami i akcentami.",
+  "keywords": [
+    "ui",
+    "ui-components",
+    "component-library",
+    "css-framework",
+    "css",
+    "scss",
+    "vanilla-js",
+    "javascript",
+    "design-system",
+    "design-tokens",
+    "dark-mode",
+    "themes",
+    "accessibility",
+    "modal",
+    "datepicker",
+    "combobox",
+    "slider",
+    "tooltip",
+    "bootstrap-alternative",
+    "tailwind",
+    "no-dependencies"
+  ],
   "type": "module",
   "license": "MIT",
-  "main": "dist/plossy.esm.js",
+  "main": "dist/esm/index.js",
   "types": "dist/plossy.d.ts",
   "style": "dist/plossy.css",
+  "sass": "src/scss/plossy.scss",
+  "exports": {
+    ".": {
+      "types": "./dist/plossy.d.ts",
+      "sass": "./src/scss/plossy.scss",
+      "style": "./dist/plossy.css",
+      "default": "./dist/esm/index.js"
+    },
+    "./core": {
+      "types": "./dist/esm/core.d.ts",
+      "default": "./dist/esm/core.js"
+    },
+    "./scss/*": "./src/scss/*",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./dist/esm/*.d.ts",
+      "default": "./dist/esm/*.js"
+    }
+  },
   "scripts": {
     "dev": "astro dev --root docs",
     "docs": "node build/clean-docs-cache.mjs && astro build --root docs",
@@ -40,9 +83,10 @@
     "sass": "^1.108.2"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "src/scss/"
   ],
-  "module": "dist/plossy.esm.js",
+  "module": "dist/esm/index.js",
   "author": "Katarzyna Płoska",
   "homepage": "https://plossyui.com",
   "repository": {

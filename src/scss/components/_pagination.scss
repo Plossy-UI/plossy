@@ -105,16 +105,17 @@
   height: 0.45em;
   border: solid currentColor;
   border-width: 1.5px 1.5px 0 0;
+  scale: var(--pl-dir, 1) 1;
   transition: translate var(--pl-dur-3) var(--pl-ease-spring);
 }
 
 .pl-pagination-previous {
-  margin-left: 0.15em;
+  margin-inline-start: 0.15em;
   transform: rotate(-135deg);
 }
 
 .pl-pagination-next {
-  margin-right: 0.15em;
+  margin-inline-end: 0.15em;
   transform: rotate(45deg);
 }
 
@@ -194,7 +195,7 @@
 
 // Dosuwa pozycję (i kolejne) do prawej krawędzi.
 .pl-pagination > .pl-pagination-push {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 // ── Pager: poprzednia / następna ────────────────────────────────────────
@@ -223,7 +224,8 @@
     flex-direction: column;
     gap: 0.2rem;
     min-width: 0;
-    padding: 0.9rem 1.1rem 0.95rem 2.75rem;
+    padding-block: 0.9rem 0.95rem;
+    padding-inline: 2.75rem 1.1rem;
     border: 1px solid var(--pl-border);
     border-radius: var(--pl-radius-md);
     background: var(--pl-surface);
@@ -240,12 +242,13 @@
       content: '';
       position: absolute;
       top: 50%;
-      left: 1.2rem;
+      inset-inline-start: 1.2rem;
       width: 0.5rem;
       height: 0.5rem;
       margin-top: -0.25rem;
       border: solid var(--pl-text-subtle);
       border-width: 1.5px 1.5px 0 0;
+      scale: var(--pl-dir, 1) 1;
       transform: rotate(-135deg);
       transition:
         translate var(--pl-dur-3) var(--pl-ease-spring),
@@ -259,7 +262,7 @@
 
       &::before {
         border-color: var(--pl-primary);
-        translate: -3px 0;
+        translate: calc(var(--pl-dir, 1) * -3px) 0;
       }
     }
 
@@ -272,18 +275,19 @@
 
   > li:last-child:not(:first-child) > a,
   > .pl-pager-next > a {
-    padding: 0.9rem 2.75rem 0.95rem 1.1rem;
+    padding-block: 0.9rem 0.95rem;
+    padding-inline: 1.1rem 2.75rem;
     align-items: flex-end;
-    text-align: right;
+    text-align: end;
 
     &::before {
-      right: 1.2rem;
-      left: auto;
+      inset-inline-end: 1.2rem;
+      inset-inline-start: auto;
       transform: rotate(45deg);
     }
 
     &:hover::before {
-      translate: 3px 0;
+      translate: calc(var(--pl-dir, 1) * 3px) 0;
     }
   }
 

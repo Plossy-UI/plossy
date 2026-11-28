@@ -36,12 +36,12 @@
 // Znosi boczny margines kontenera po wybranej stronie (np. zdjęcie „na spad").
 .pl-container-item-padding-remove-left,
 .pl-container-item-padding-remove {
-  margin-left: calc(-1 * var(--pl-container-pad));
+  margin-inline-start: calc(-1 * var(--pl-container-pad));
 }
 
 .pl-container-item-padding-remove-right,
 .pl-container-item-padding-remove {
-  margin-right: calc(-1 * var(--pl-container-pad));
+  margin-inline-end: calc(-1 * var(--pl-container-pad));
 }
 
 // Kontener bez bocznych marginesów (np. wewnątrz karty).

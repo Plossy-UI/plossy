@@ -206,7 +206,8 @@ class Switcher extends Component {
         const items = this.items;
         // Bez zapętlania — gest na skraju nic nie robi.
         let index = this.current;
-        do index += dx < 0 ? 1 : -1;
+        const forward = (dx < 0) !== (getComputedStyle(this.el).direction === 'rtl');
+        do index += forward ? 1 : -1;
         while (items[index] && this.disabled(items[index]));
         if (items[index]) this.show(index);
       },

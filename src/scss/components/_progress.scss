@@ -117,7 +117,9 @@
   }
 
   &:last-child {
-    border-radius: 0 var(--pl-radius-pill) var(--pl-radius-pill) 0;
+    border-radius: 0;
+    border-start-end-radius: var(--pl-radius-pill);
+    border-end-end-radius: var(--pl-radius-pill);
   }
 }
 
@@ -159,11 +161,11 @@
 
 @keyframes pl-progress-slide {
   from {
-    transform: translateX(-100%);
+    transform: translateX(calc(var(--pl-dir, 1) * -100%));
   }
 
   to {
-    transform: translateX(250%);
+    transform: translateX(calc(var(--pl-dir, 1) * 250%));
   }
 }
 

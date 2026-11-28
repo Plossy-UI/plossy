@@ -56,6 +56,34 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 
 Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Po kompresji gzip waży ok. 65 kB zamiast 85 kB pełnego pliku; pojedynczy preset to 1–2 kB, a warstwa Bootstrapa ok. 25 kB.
 
+### Wybrane komponenty JavaScript
+
+Z bundlerem możesz importować pojedyncze komponenty zamiast całej biblioteki. Każdy import uruchamia automatyczną inicjalizację swojego komponentu z atrybutów `data-pl-*`:
+
+```js
+import { modal } from 'plossy/modal';        // modal('#okno').show(), modal.confirm('…')
+import { Drop } from 'plossy/drop';          // klasa — np. do instanceof albo rozszerzania
+import { tooltip } from 'plossy/tooltip';
+```
+
+Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. 10 kB po gzip, a cała biblioteka ok. 78 kB.
+
+Wszystkie importy korzystają z jednego wspólnego rdzenia, więc można je mieszać z `import Plossy from 'plossy'` — żaden element nie uruchomi się dwa razy. `plossy/core` daje sam rdzeń: `register`, `Component`, `config`, `api` — do [własnych komponentów](/docs/start/javascript/#własny-komponent). Import pojedynczych komponentów nie tworzy globalnego `window.Plossy`.
+
+### Źródła SCSS
+
+Paczka zawiera źródła SCSS. Z Sassem 1.71+ (importer `pkg:`) możesz zbudować arkusz tylko z potrzebnych części:
+
+```scss
+@use 'pkg:plossy/scss/tokens';               // zmienne CSS: kolory, odstępy, motywy, akcenty
+@use 'pkg:plossy/scss/base';                 // style bazowe elementów
+@use 'pkg:plossy/scss/components/button';
+@use 'pkg:plossy/scss/components/close';
+@use 'pkg:plossy/scss/components/modal';
+```
+
+`@use 'pkg:plossy'` wczytuje całość (to samo co `plossy.css`). Kompilator potrzebuje importera paczek — w Sassie z Node: `sass.compile(plik, { importers: [new sass.NodePackageImporter()] })`, z wiersza poleceń: `sass --pkg-importer=node`. Wygląd zmieniasz zmiennymi CSS (`--pl-…`, zob. [Motywy i tokeny](/docs/start/motywy/)), nie zmiennymi Sassa — w kolejnych wersjach nazwy plików SCSS mogą się zmieniać, stabilne są klasy i zmienne CSS.
+
 ### Pliki w paczce
 
 | Plik | Do czego |
@@ -65,12 +93,14 @@ Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie
 | `dist/presets/{nazwa}.min.css` | Jeden styl (`flat`, `glass`, `pop`…), ładowany po rdzeniu. |
 | `dist/plossy.bootstrap.min.css` | Klasy Bootstrapa, ładowane po rdzeniu. |
 | `dist/plossy.min.js` | Skrypt dla tagu `<script>` (globalne `Plossy`). |
-| `dist/plossy.esm.js` | Moduł ES dla bundlerów — to on ładuje się przy `import Plossy from 'plossy'`. |
+| `dist/esm/` | Moduły ES dla bundlerów: `import Plossy from 'plossy'`, `plossy/core` i `plossy/{komponent}`. |
+| `dist/plossy.esm.js` | Cała biblioteka w jednym module ES — do bezpośredniego ładowania, np. z CDN. |
 | `dist/plossy.d.ts` | Deklaracje typów dla TypeScriptu — ładują się same. |
+| `src/scss/` | Źródła SCSS (`pkg:plossy/scss/…`). |
 
 Każdy plik CSS i `plossy.js` ma też wersję czytelną, bez `.min`.
 
-Źródła SCSS i JS nie wchodzą do paczki NPM. Jeśli chcesz zmieniać zmienne Sass albo budować własną wersję, pobierz [repozytorium z GitHuba](https://github.com/plossy-ui/plossy) i uruchom `npm install`, a potem `npm run dist`.
+Źródła JavaScriptu nie wchodzą do paczki NPM. Jeśli chcesz zbudować własną wersję, pobierz [repozytorium z GitHuba](https://github.com/plossy-ui/plossy) i uruchom `npm install`, a potem `npm run dist`.
 
 Biblioteka nie dołącza krojów pisma. Domyślne tokeny wskazują na **Geist** (tekst), **Bricolage Grotesque** (nagłówki) i **Geist Mono** (kod) z bezpiecznymi zamiennikami systemowymi — kroje podmienisz zmiennymi `--pl-font-sans`, `--pl-font-display` i `--pl-font-mono`.
 

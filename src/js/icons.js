@@ -1,6 +1,8 @@
 // Plik generowany przez build/icons.mjs — nie edytuj ręcznie.
 // Ikony: Lucide (https://lucide.dev), licencja ISC.
-export default {
+import ui from './icons-ui.js';
+
+export default Object.assign(ui, {
   "arrow-down": "<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />",
   "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />",
   "arrow-right": "<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />",
@@ -8,20 +10,14 @@ export default {
   "arrow-up-right": "<path d=\"M7 7h10v10\" /><path d=\"M7 17 17 7\" />",
   "arrow-down-left": "<path d=\"M17 7 7 17\" /><path d=\"M17 17H7V7\" />",
   "chevron-down": "<path d=\"m6 9 6 6 6-6\" />",
-  "chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
-  "chevron-right": "<path d=\"m9 18 6-6-6-6\" />",
   "chevron-up": "<path d=\"m18 15-6-6-6 6\" />",
   "chevrons-left": "<path d=\"m11 17-5-5 5-5\" /><path d=\"m18 17-5-5 5-5\" />",
   "chevrons-right": "<path d=\"m6 17 5-5-5-5\" /><path d=\"m13 17 5-5-5-5\" />",
   "chevrons-up-down": "<path d=\"m7 15 5 5 5-5\" /><path d=\"m7 9 5-5 5 5\" />",
-  "check": "<path d=\"M20 6 9 17l-5-5\" />",
   "check-check": "<path d=\"M18 6 7 17l-5-5\" /><path d=\"m22 10-7.5 7.5L13 16\" />",
-  "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />",
-  "plus": "<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />",
   "minus": "<path d=\"M5 12h14\" />",
   "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />",
   "circle-x": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m15 9-6 6\" /><path d=\"m9 9 6 6\" />",
-  "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
   "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />",
   "circle-plus": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M8 12h8\" /><path d=\"M12 8v8\" />",
   "circle-minus": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M8 12h8\" />",
@@ -202,4 +198,4 @@ export default {
   "dot": "<circle cx=\"12\" cy=\"12\" r=\"1\" />",
   "loader": "<path d=\"M12 2v4\" /><path d=\"m16.2 7.8 2.9-2.9\" /><path d=\"M18 12h4\" /><path d=\"m16.2 16.2 2.9 2.9\" /><path d=\"M12 18v4\" /><path d=\"m4.9 19.1 2.9-2.9\" /><path d=\"M2 12h4\" /><path d=\"m4.9 4.9 2.9 2.9\" />",
   "loader-circle": "<path d=\"M21 12a9 9 0 1 1-6.219-8.56\" />",
-};
+});

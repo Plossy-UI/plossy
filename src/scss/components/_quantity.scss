@@ -157,11 +157,11 @@
 // Przyciski oddzielone liniami od pola.
 .pl-quantity-divided .pl-quantity-button {
   &.pl-quantity-minus {
-    border-right: var(--pl-border-w, 1px) solid var(--pl-border);
+    border-inline-end: var(--pl-border-w, 1px) solid var(--pl-border);
   }
 
   &.pl-quantity-plus {
-    border-left: var(--pl-border-w, 1px) solid var(--pl-border);
+    border-inline-start: var(--pl-border-w, 1px) solid var(--pl-border);
   }
 }
 

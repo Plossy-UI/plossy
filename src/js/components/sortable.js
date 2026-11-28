@@ -1,4 +1,4 @@
-import { Component, register, getInstance, prefersReducedMotion, t } from '../core.js';
+import { Component, register, getInstance, prefersReducedMotion, t, isRtl } from '../core.js';
 
 const IGNORE = 'input, textarea, select, option, button, [contenteditable]:not([contenteditable="false"]), .pl-sortable-nodrag';
 const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
@@ -333,7 +333,8 @@ class Sortable extends Component {
       // Większy cel ustępuje dopiero, gdy wskaźnik wejdzie w jego dalszą część.
       const sameRow = t.top < r.bottom - 1 && t.bottom > r.top + 1;
       if (sameRow && t.width > r.width + 1) {
-        if (before ? s.x > t.left + r.width : s.x < t.right - r.width) return;
+        const toStart = before !== isRtl(sortable.el); // cel po lewej stronie przeciąganego
+        if (toStart ? s.x > t.left + r.width : s.x < t.right - r.width) return;
       } else if (!sameRow && t.height > r.height + 1) {
         if (before ? s.y > t.top + r.height : s.y < t.bottom - r.height) return;
       }
@@ -341,7 +342,7 @@ class Sortable extends Component {
       const sibling = target.nextElementSibling || target.previousElementSibling;
       const sr = sibling?.getBoundingClientRect();
       const horizontal = sr ? sr.top < t.bottom - 1 && sr.bottom > t.top + 1 : false;
-      before = horizontal ? s.x < t.left + t.width / 2 : s.y < t.top + t.height / 2;
+      before = horizontal ? s.x < t.left + t.width / 2 !== isRtl(sortable.el) : s.y < t.top + t.height / 2;
     }
     this.insert(sortable, before ? target : target.nextElementSibling);
   }
@@ -452,8 +453,9 @@ class Sortable extends Component {
   neighbor(item, key) {
     const items = this.items;
     const i = items.indexOf(item);
-    if (key === 'ArrowLeft') return items[i - 1];
-    if (key === 'ArrowRight') return items[i + 1];
+    const back = isRtl(this.el) ? 'ArrowRight' : 'ArrowLeft';
+    if (key === back) return items[i - 1];
+    if (key === 'ArrowLeft' || key === 'ArrowRight') return items[i + 1];
     const up = key === 'ArrowUp';
     const r = item.getBoundingClientRect();
     const cx = r.left + r.width / 2;
@@ -501,7 +503,7 @@ class Sortable extends Component {
       event.preventDefault();
       const other = this.neighbor(item, key);
       if (!other) return;
-      const before = key === 'ArrowUp' || key === 'ArrowLeft';
+      const before = key === 'ArrowUp' || key === (isRtl(this.el) ? 'ArrowRight' : 'ArrowLeft');
       this.kbMoving = true;
       flip([this.el], () => move(this.el, item, before ? other : other.nextElementSibling), this.options.animation);
       item.focus({ preventScroll: true });
