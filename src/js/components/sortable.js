@@ -1,4 +1,4 @@
-import { Component, register, getInstance, prefersReducedMotion } from '../core.js';
+import { Component, register, getInstance, prefersReducedMotion, t } from '../core.js';
 
 const IGNORE = 'input, textarea, select, option, button, [contenteditable]:not([contenteditable="false"]), .pl-sortable-nodrag';
 const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
@@ -50,8 +50,7 @@ function a11yNodes() {
     helpText = document.createElement('div');
     helpText.id = 'pl-sortable-help';
     helpText.hidden = true;
-    helpText.textContent =
-      'Naciśnij spację, aby podnieść element. Strzałkami zmień jego pozycję, spacją lub Enterem upuść, klawiszem Escape anuluj.';
+    helpText.textContent = t('sortable.help');
     liveRegion = document.createElement('div');
     liveRegion.setAttribute('aria-live', 'assertive');
     liveRegion.setAttribute('aria-atomic', 'true');
@@ -172,7 +171,7 @@ class Sortable extends Component {
       if (!item.dataset.plSortableTab && item.hasAttribute('tabindex')) continue; // tabindex autora
       item.dataset.plSortableTab = item === current ? '0' : '-1';
       item.tabIndex = item === current ? 0 : -1;
-      item.setAttribute('aria-roledescription', 'element sortowalny');
+      item.setAttribute('aria-roledescription', t('sortable.role', {}, this.el));
       item.setAttribute('aria-describedby', help.id);
     }
   }
@@ -487,7 +486,7 @@ class Sortable extends Component {
         if (!this.emit('start', { item, index, from: index }, true)) return;
         this.kb = { item, next: item.nextElementSibling, index };
         item.classList.add('pl-sortable-grabbed');
-        announce(`Podniesiono: ${this.label(item)}. Pozycja ${index + 1} z ${count}. Strzałkami zmień pozycję, spacją upuść, Escape anuluje.`);
+        announce(t('sortable.lifted', { label: this.label(item), n: index + 1, count }, this.el));
       } else if (arrow || key === 'Home' || key === 'End') {
         const next = key === 'Home' ? this.items[0] : key === 'End' ? this.items[count - 1] : this.neighbor(item, key);
         if (next) {
@@ -508,7 +507,7 @@ class Sortable extends Component {
       item.focus({ preventScroll: true });
       this.kbMoving = false;
       item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      announce(`Pozycja ${this.items.indexOf(item) + 1} z ${count}.`);
+      announce(t('sortable.moved', { n: this.items.indexOf(item) + 1, count }, this.el));
     } else if (key === ' ' || key === 'Enter') {
       event.preventDefault();
       this.dropKey();
@@ -537,8 +536,8 @@ class Sortable extends Component {
     const count = this.items.length;
     announce(
       cancelled
-        ? `Anulowano. ${this.label(item)} wraca na pozycję ${to + 1} z ${count}.`
-        : `Upuszczono: ${this.label(item)}. Pozycja ${to + 1} z ${count}.`,
+        ? t('sortable.cancelled', { label: this.label(item), n: to + 1, count }, this.el)
+        : t('sortable.dropped', { label: this.label(item), n: to + 1, count }, this.el),
     );
     if (to !== k.index) this.emit('moved', { item, from: k.index, to });
     this.emit('stop', { item, from: k.index, to, target: this, cancelled });

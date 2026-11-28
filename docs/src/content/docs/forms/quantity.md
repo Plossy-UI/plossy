@@ -96,8 +96,8 @@ document.getElementById('demo-quantity').addEventListener('pl:change', (event) =
 | `max` | number | atrybut `max` lub brak | Największa wartość. |
 | `step` | number | atrybut `step` lub `1` | Krok zmiany. |
 | `repeat` | boolean | `true` | Przytrzymanie przycisku powtarza zmianę. |
-| `minus-label` | string | `'Mniej'` | Etykieta ARIA przycisku −. |
-| `plus-label` | string | `'Więcej'` | Etykieta ARIA przycisku +. |
+| `minus-label` | string | wg języka strony: `'Mniej'` | Etykieta ARIA przycisku −. |
+| `plus-label` | string | wg języka strony: `'Więcej'` | Etykieta ARIA przycisku +. |
 
 ### Metody
 

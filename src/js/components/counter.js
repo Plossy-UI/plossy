@@ -1,4 +1,4 @@
-import { Component, register, prefersReducedMotion } from '../core.js';
+import { Component, register, prefersReducedMotion, langOf } from '../core.js';
 
 const EASINGS = {
   linear: (t) => t,
@@ -18,11 +18,11 @@ class Counter extends Component {
     duration: 1600,
     delay: 0,
     decimals: 0,
-    separator: null, // separator tysięcy; domyślnie wg locale (pl-PL: spacja niełamiąca)
-    decimal: null, // separator dziesiętny; domyślnie wg locale (pl-PL: przecinek)
+    separator: null, // separator tysięcy; domyślnie wg języka (pl: spacja niełamiąca, en: przecinek)
+    decimal: null, // separator dziesiętny; domyślnie wg języka (pl: przecinek, en: kropka)
     prefix: '',
     suffix: '',
-    locale: 'pl-PL',
+    locale: null, // domyślnie język strony (atrybut lang)
     easing: 'ease-out', // linear | ease-out | ease-in-out
     once: true, // animuj tylko przy pierwszym wejściu w widok
     autostart: true, // start po wejściu w widok
@@ -37,9 +37,18 @@ class Counter extends Component {
     this.done = false;
 
     const text = el.textContent.trim();
+    options.locale ??= langOf(el);
     if (options.to === null || options.to === '') {
-      // „12 500,5" → 12500.5
-      const parsed = parseFloat(text.replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+      // Liczba z treści według zapisu języka: „12 500,5" (pl) albo „12,500.5" (en) → 12500.5
+      const decimal = (() => {
+        try {
+          return new Intl.NumberFormat(options.locale).format(1.5).replace(/\d/g, '') || '.';
+        } catch {
+          return '.';
+        }
+      })();
+      const digits = text.replace(new RegExp(`[^\\d\\-${decimal === '.' ? '\\.' : decimal}]`, 'g'), '');
+      const parsed = parseFloat(decimal === '.' ? digits : digits.replace(decimal, '.'));
       this.to = Number.isNaN(parsed) ? 0 : parsed;
     } else {
       this.to = Number(options.to) || 0;
@@ -47,13 +56,13 @@ class Counter extends Component {
     this.from = Number(options.from) || 0;
 
     try {
-      this.formatter = new Intl.NumberFormat(options.locale || 'pl-PL', {
+      this.formatter = new Intl.NumberFormat(options.locale || 'en', {
         minimumFractionDigits: options.decimals,
         maximumFractionDigits: options.decimals,
         useGrouping: 'always',
       });
     } catch {
-      this.formatter = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: options.decimals, maximumFractionDigits: options.decimals });
+      this.formatter = new Intl.NumberFormat('en', { minimumFractionDigits: options.decimals, maximumFractionDigits: options.decimals });
     }
 
     // Czytniki ekranu dostają od razu wartość końcową; animowana część jest dla nich ukryta.

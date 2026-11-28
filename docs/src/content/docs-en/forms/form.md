@@ -205,7 +205,7 @@ A `.pl-form-clear` button with `data-pl-form-clear` clears the field in the same
 | --- | --- | --- | --- |
 | `target` | string | `''` | Selector of the password field. Defaults to the field in the same wrapper. |
 | `icon-show` / `icon-hide` | string | `eye` / `eye-off` | Icon names for both states. |
-| `label-show` / `label-hide` | string | `Pokaż hasło` / `Ukryj hasło` | `aria-label` texts ("Show password" / "Hide password"). |
+| `label-show` / `label-hide` | string | page language: `Show password` / `Hide password` | `aria-label` texts. |
 
 `data-pl-char-count`
 

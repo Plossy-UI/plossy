@@ -80,7 +80,7 @@ If you want the whole item to respond instantly to touch as well, give the items
 
 ## Keyboard
 
-Items are focusable (one <kbd>Tab</kbd> stop per list; arrow keys move focus). <kbd>Space</kbd> picks an item up, arrow keys move it (in a grid, vertically too), <kbd>Space</kbd> or <kbd>Enter</kbd> drops it, and <kbd>Esc</kbd> cancels and puts it back where it was. Each step is announced to screen readers in Polish, e.g. "Podniesiono: Sharpen the crampons. Pozycja 3 z 5." ("Picked up: … Position 3 of 5.")
+Items are focusable (one <kbd>Tab</kbd> stop per list; arrow keys move focus). <kbd>Space</kbd> picks an item up, arrow keys move it (in a grid, vertically too), <kbd>Space</kbd> or <kbd>Enter</kbd> drops it, and <kbd>Esc</kbd> cancels and puts it back where it was. Each step is announced to screen readers in the page language, e.g. "Picked up: Sharpen the crampons. Position 3 of 5."
 
 ## Events and reading the order
 

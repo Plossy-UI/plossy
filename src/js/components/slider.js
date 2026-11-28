@@ -1,4 +1,4 @@
-import { Component, register, $, $$, clamp, uid, getInstance, prefersReducedMotion } from '../core.js';
+import { Component, register, $, $$, clamp, uid, getInstance, prefersReducedMotion, t } from '../core.js';
 
 // ── Fizyka ────────────────────────────────────────────────────────────────
 
@@ -84,14 +84,6 @@ const NO_DRAG = 'input, textarea, select, [contenteditable]:not([contenteditable
  */
 export class Carousel extends Component {
   static prefix = 'slider';
-  static labels = {
-    carousel: 'karuzela',
-    slide: 'slajd',
-    of: 'z',
-    previous: 'Poprzedni slajd',
-    next: 'Następny slajd',
-    goto: 'Slajd',
-  };
 
   /** Wspólna konfiguracja. Zwraca false, gdy brakuje listy slajdów. */
   setup() {
@@ -111,11 +103,11 @@ export class Carousel extends Component {
     this._remaining = 0;
     this._startedAt = 0;
 
-    const L = this.constructor.labels;
+    const carousel = t('slider.carousel', {}, el);
     if (!el.hasAttribute('role')) el.setAttribute('role', 'region');
-    el.setAttribute('aria-roledescription', L.carousel);
+    el.setAttribute('aria-roledescription', carousel);
     if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) {
-      el.setAttribute('aria-label', L.carousel[0].toUpperCase() + L.carousel.slice(1));
+      el.setAttribute('aria-label', carousel[0].toUpperCase() + carousel.slice(1));
     }
     if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
     this.list.id ||= uid(`pl-${p}`);
@@ -182,21 +174,20 @@ export class Carousel extends Component {
 
   /** Opisuje slajdy dla czytników ekranu. */
   labelSlides() {
-    const L = this.constructor.labels;
     const slides = this.slides;
+    const role = t('slider.slide', {}, this.el);
     slides.forEach((slide, i) => {
       if (!slide.matches('li')) slide.setAttribute('role', 'group');
-      slide.setAttribute('aria-roledescription', L.slide);
+      slide.setAttribute('aria-roledescription', role);
       if (slide.hasAttribute('aria-label') && !slide.dataset.plAuto) return; // własna etykieta autora
       slide.dataset.plAuto = '1';
-      slide.setAttribute('aria-label', `${i + 1} ${L.of} ${slides.length}`);
+      slide.setAttribute('aria-label', t('slider.position', { n: i + 1, count: slides.length }, this.el));
     });
   }
 
   /** Buduje kropki w pustych `.pl-{p}-nav` i numeruje pozycje własnych nawigacji. */
   buildNav() {
     const p = this.constructor.prefix;
-    const L = this.constructor.labels;
     const indexes = this.navIndexes();
     for (const nav of $$(`.pl-${p}-nav`, this.el)) {
       if (!this.owns(nav)) continue;
@@ -205,7 +196,7 @@ export class Carousel extends Component {
         const current = [...nav.children].map((li) => li.getAttribute(this.attr)).join();
         if (current !== indexes.join()) {
           nav.innerHTML = indexes
-            .map((i) => `<li ${this.attr}="${i}"><a href="#" role="button" aria-label="${L.goto} ${i + 1}"></a></li>`)
+            .map((i) => `<li ${this.attr}="${i}"><a href="#" role="button" aria-label="${t('slider.goto', { n: i + 1 }, this.el)}"></a></li>`)
             .join('');
         }
       } else {

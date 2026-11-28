@@ -1,6 +1,6 @@
 ---
 title: Validation
-description: Error and success states, messages under fields, native validation in pure CSS, and a JavaScript helper with built-in (Polish) messages that shakes invalid fields.
+description: Error and success states, messages under fields, native validation in pure CSS, and a JavaScript helper with built-in messages that shakes invalid fields.
 ---
 
 ## States and messages
@@ -80,7 +80,7 @@ document.querySelector('#demo-native').addEventListener('submit', (event) => {
 
 ## Validation with JavaScript
 
-The `data-pl-form-validate` attribute on a form turns off the browser's bubbles and replaces them with messages under the fields, based on the native attributes (`required`, `type`, `minlength`, `pattern`, `min`, `max`…). The built-in messages are in Polish; override any of them with the `data-pl-message-*` attributes, as the ZIP code and consent fields below do. A field is checked when you leave it, and the error disappears as soon as it's fixed. When you try to submit, the invalid fields shake and focus moves to the first one.
+The `data-pl-form-validate` attribute on a form turns off the browser's bubbles and replaces them with messages under the fields, based on the native attributes (`required`, `type`, `minlength`, `pattern`, `min`, `max`…). The built-in messages follow the page language (see [Localization](/docs/start/jezyki/)); override any of them with the `data-pl-message-*` attributes, as the ZIP code and consent fields below do. A field is checked when you leave it, and the error disappears as soon as it's fixed. When you try to submit, the invalid fields shake and focus moves to the first one.
 
 ```html example narrow
 <form data-pl-form-validate id="demo-js-form">

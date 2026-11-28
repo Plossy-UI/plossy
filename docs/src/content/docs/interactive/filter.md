@@ -198,7 +198,7 @@ Składnia `filter: …; group: …` pozwala łączyć niezależne kryteria — e
 
 ## Sortowanie
 
-`sort: atrybut; order: asc|desc` układa elementy według wartości atrybutu (liczby są porównywane liczbowo, tekst — według polskiego alfabetu). Sortowanie i filtry można łączyć, także w jednej kontrolce.
+`sort: atrybut; order: asc|desc` układa elementy według wartości atrybutu (liczby są porównywane liczbowo, tekst — według alfabetu języka strony). Sortowanie i filtry można łączyć, także w jednej kontrolce.
 
 ```html example
 <div data-pl-filter="target: .js-filter-sort">

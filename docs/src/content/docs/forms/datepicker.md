@@ -206,7 +206,7 @@ Opcje przekazujesz w atrybucie: `data-pl-datepicker="range: true; min: today"`.
 | `max` | string | `null` | Najpóźniejsza data. |
 | `disabled-days` | string | `''` | Wyłączone dni tygodnia, np. `0,6`. |
 | `disabled-dates` | string | `''` | Wyłączone daty ISO rozdzielone przecinkami. |
-| `locale` | string | `'pl'` | Język nazw miesięcy i dni (`Intl.DateTimeFormat`). |
+| `locale` | string | język strony | Język nazw miesięcy i dni (`Intl.DateTimeFormat`). |
 | `format` | string | `'dd.MM.yyyy'` | Format wyświetlania i odczytu. |
 | `separator` | string | `' – '` | Łącznik dat w zakresie. |
 | `week-start` | number | `1` | Pierwszy dzień tygodnia (0 = niedziela, 1 = poniedziałek). |

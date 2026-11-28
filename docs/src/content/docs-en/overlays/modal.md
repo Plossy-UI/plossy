@@ -349,7 +349,7 @@ By default, opening a modal closes the one that's already visible. With the `sta
 
 ## System dialogs
 
-The `alert()`, `confirm()` and `prompt()` replacements return Promises and come with Polish button labels by default. `Plossy.modal.dialog(html)` creates a modal from any content, shows it, and removes it from the document after closing.
+The `alert()`, `confirm()` and `prompt()` replacements return Promises; their button labels follow the page language. `Plossy.modal.dialog(html)` creates a modal from any content, shows it, and removes it from the document after closing.
 
 ```html example center
 <button class="pl-button" id="demo-modal-alert" type="button">Alert</button>

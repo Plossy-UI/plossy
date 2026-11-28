@@ -1,0 +1,93 @@
+---
+title: Plossy w e-commerce
+description: Dlaczego Plossy pasuje do sklepów internetowych — listy produktów podmieniane AJAX-em, koszyki, które same się odświeżają, filtry, galerie i zamówienia — i jak dodać go do istniejącego sklepu bez przebudowy frontu.
+order: 2
+badge: Nowy
+---
+
+## Dlaczego pasuje
+
+Sklepy internetowe rzadko doczekują się przepisania od zera. Front to zwykle mieszanka szablonów serwerowych, skryptów samej platformy (często jQuery), modułów zewnętrznych i fragmentów odświeżanych AJAX-em. Plossy powstał właśnie z myślą o tym:
+
+- **Deklaratywnie.** Zachowanie siedzi w atrybutach HTML (`data-pl-quantity`, `data-pl-slider`, `data-pl-filter`), więc szablony serwerowe i bloki CMS-a mogą z niego korzystać bez pisania JavaScriptu.
+- **Bez zależności i bez budowania.** Dwa pliki ładowane obok tego, czego platforma już używa. Nic do bundlowania, nic, co gryzie się z jQuery.
+- **Stworzony dla zmieniającego się DOM-u.** Komponenty w HTML-u wstawionym później — przeładowanej liście produktów, odświeżonym minikoszyku, modalu szybkiego podglądu — uruchamiają się same. Usunięte są sprzątane automatycznie (nasłuchy, liczniki, tooltipy, trwające zapytania), więc strona, która podmienia treść setki razy, nie ma wycieków pamięci.
+- **Marka w tokenach.** Kolor marki, zaokrąglenia i cienie to kilka zmiennych CSS; jeden z dziesięciu [stylów](/docs/start/style/) nada całemu sklepowi inny charakter.
+- **Komponenty gotowe na sklep:** [quantity](/docs/forms/quantity/), wyszukiwarka w [comboboksie](/docs/forms/combobox/) z podpowiedziami z serwera, [filter](/docs/interactive/filter/) z sortowaniem, [slider](/docs/interactive/slider/) i [slideshow](/docs/interactive/slideshow/), galerie w [lightboksie](/docs/overlays/lightbox/), koszyki i panele filtrów w [offcanvas](/docs/overlays/offcanvas/), [stepper](/docs/navigation/stepper/) do składania zamówienia, [walidacja](/docs/forms/validation/) i [rating](/docs/forms/rating/).
+
+Kompletne strony zbudowane wyłącznie z Plossy znajdziesz w przykładach: [strona główna sklepu](/examples/sklep/), [kategoria](/examples/kategoria/), [produkt](/examples/produkt/) oraz [koszyk i zamówienie](/examples/koszyk/).
+
+## Koszyk odświeżany AJAX-em
+
+Platforma zwraca nowy HTML koszyka, a Ty podmieniasz stary fragment — to wszystko. Pola ilości, tooltipy i accordion w nowym HTML-u uruchamiają się automatycznie, a stare instancje są niszczone.
+
+```html example
+<div class="pl-card" style="max-width: 30rem">
+  <div class="pl-card-body" id="demo-shop-cart">
+    <p class="pl-text-muted pl-margin-remove">Twój koszyk jest pusty.</p>
+  </div>
+  <div class="pl-card-footer">
+    <button class="pl-button pl-button-primary" type="button" id="demo-shop-add">Dodaj produkt (symulowany AJAX)</button>
+  </div>
+</div>
+```
+
+```js example-js
+let items = 0;
+document.querySelector('#demo-shop-add').addEventListener('click', async () => {
+  items++;
+  // Wyobraź sobie, że ten HTML przychodzi z serwera: fetch('/cart/fragment').then((r) => r.text())
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  document.querySelector('#demo-shop-cart').innerHTML = Array.from({ length: items }, (_, i) => `
+    <div class="pl-flex pl-flex-middle pl-flex-between pl-gap-small pl-margin-small-bottom">
+      <span>Lniana poduszka #${i + 1}</span>
+      <div class="pl-quantity pl-quantity-small" data-pl-quantity="min: 1; max: 9">
+        <input type="number" value="1" aria-label="Ilość: poduszka ${i + 1}">
+      </div>
+      <button class="pl-button pl-button-small pl-button-ghost" type="button" data-pl-tooltip="Usuń z koszyka">✕</button>
+    </div>`).join('');
+  Plossy.notification('Dodano do koszyka', { status: 'success' });
+});
+```
+
+Żadnych wywołań `init()` po podmianie i żadnego `destroy()` przed nią — oba załatwia [cykl życia](/docs/start/javascript/).
+
+## Dodanie do istniejącego sklepu
+
+1. **Załaduj pliki** w layoucie sklepu — z CDN-u albo własnego serwera:
+
+   ```html
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+   ```
+
+   Użyj `plossy.core.min.css` (bez warstwy zgodności z Bootstrapem), gdy motyw sklepu już korzysta z Bootstrapa — prefiks `pl-` sprawi wtedy, że klasy Plossy nigdy nie zderzą się z klasami motywu.
+
+2. **Zacznij od jednego obszaru** — np. galerii na stronie produktu albo minikoszyka — i tylko tam używaj klas `pl-*`. Reszta sklepu działa jak dotąd.
+
+3. **Ustaw markę** raz:
+
+   ```css
+   :root {
+     --pl-accent-h: 25;   /* ciepły pomarańcz */
+     --pl-accent-c: 0.17;
+     --pl-accent-l: 0.62;
+   }
+   ```
+
+4. **Ustaw język** — `<html lang="…">` decyduje o języku tekstów komponentów („Dodaj”, „Brak wyników”, komunikaty walidacji). Patrz [Języki](/docs/start/jezyki/).
+
+5. **Podepnij się pod zdarzenia** tam, gdzie platforma musi wiedzieć o zmianach: `pl:change` z quantity, `pl:valid` z walidacji, `pl:shown` z modali.
+
+O PrestaShopie piszemy osobno w przewodniku [Plossy w PrestaShop](/docs/guides/prestashop/).
+
+## Wydajność
+
+Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawienie **1000 kart produktów** — 3000 komponentów (quantity, tooltip, accordion) — razem z parsowaniem HTML-a, układem strony i uruchomieniem komponentów zajęło około **175 ms**; usunięcie ich z automatycznym sprzątaniem około **15 ms**. 100 kart to około 35 ms. Telefon ze średniej półki jest kilka razy wolniejszy, więc długie listy jak zwykle dziel na strony albo doładowuj.
+
+## Uczciwie o ograniczeniach
+
+- **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
+- **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
+- **Brak układu od prawej do lewej (RTL)** — na dziś nie nadaje się do sklepów po arabsku czy hebrajsku.
+- **Rozmiary:** pełny CSS to 87 kB po kompresji gzip, rdzeń 66 kB, a JavaScript 76 kB (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.

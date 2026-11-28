@@ -1,4 +1,4 @@
-import { Component, register, $, uid, clamp } from '../core.js';
+import { Component, register, $, uid, clamp, t } from '../core.js';
 
 /**
  * Rating — wybór oceny gwiazdkami.
@@ -13,7 +13,7 @@ class Rating extends Component {
     name: '', // nazwa pól radio (wartość trafia do formularza)
     readonly: false,
     clearable: true, // ponowne kliknięcie wybranej gwiazdki zeruje ocenę
-    label: 'Ocena',
+    label: null, // domyślnie z tekstów języka strony
     star: 'gwiazdka|gwiazdki|gwiazdek', // odmiana do etykiet ARIA
   };
   static primary = 'value';
@@ -27,7 +27,7 @@ class Rating extends Component {
     el.classList.toggle('pl-rating-readonly', !!options.readonly);
     el.style.setProperty('--pl-rating-max', max);
     el.setAttribute('role', 'radiogroup');
-    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', options.label);
+    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', options.label ?? t('rating.label', {}, el));
 
     const name = options.name || uid('pl-rating');
     const make = (value) => {

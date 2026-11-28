@@ -214,7 +214,7 @@ upload.clear();
 | Zdarzenie | Opis |
 | --- | --- |
 | `pl:select` | Dodano pliki. `detail.files` — zaakceptowane pliki. |
-| `pl:error` | Plik odrzucony lub błąd wysyłki. `detail.type`: `size`, `type`, `count`, `upload`; `detail.message` — komunikat po polsku. |
+| `pl:error` | Plik odrzucony lub błąd wysyłki. `detail.type`: `size`, `type`, `count`, `upload`; `detail.message` — komunikat w języku strony. |
 | `pl:beforesend` | Przed wysłaniem żądania; `detail.xhr`, `detail.data` (`FormData`). Można anulować lub dodać nagłówki. |
 | `pl:progress` | Postęp wysyłki. `detail.percent`, `detail.file`. |
 | `pl:complete` | Plik przesłany. `detail.response` — odpowiedź serwera (JSON, jeśli się da). |

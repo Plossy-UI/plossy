@@ -1,4 +1,4 @@
-import { register } from '../core.js';
+import { register, t } from '../core.js';
 import { Overlay, delegateOpen } from './modal.js';
 
 /**
@@ -33,7 +33,7 @@ class Offcanvas extends Overlay {
     this.side = side;
     SIDES.forEach((name) => el.classList.toggle(`pl-offcanvas-${name}`, name === side));
     el.classList.toggle('pl-offcanvas-no-overlay', !this.options.overlay);
-    if (!el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Panel boczny');
+    if (!el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', t('offcanvas.label', {}, el));
 
     this.on(el, 'click', (event) => {
       if (!this.options.anchorClose) return;

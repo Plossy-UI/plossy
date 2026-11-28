@@ -144,7 +144,7 @@ Opcje przekazujesz w atrybucie: `data-pl-strength="min-length: 10; rules: true"`
 | `min-length` | number | `8` | Minimalna długość hasła. |
 | `rules` | boolean | `false` | Tworzy listę wymagań odhaczanych na żywo. |
 | `label` | boolean | `true` | Pokazuje etykietę słowną. |
-| `labels` | string / array | `Słabe, Średnie, Dobre, Silne` | Etykiety czterech poziomów (rozdzielone przecinkami). |
+| `labels` | string / array | wg języka strony: `Słabe, Średnie, Dobre, Silne` | Etykiety czterech poziomów (rozdzielone przecinkami). |
 | `empty-label` | string | `''` | Etykieta dla pustego pola. |
 | `input` | string | `''` | Selektor pola hasła, jeśli leży poza komponentem. |
 

@@ -148,7 +148,7 @@ Opcje przekazujesz w atrybucie: `data-pl-otp="length: 6; separator: 3"`. Sama li
 | `name` | string | `''` | Nazwa pola ukrytego, gdy w kontenerze nie ma własnego `<input>`. |
 | `autofocus` | boolean | `false` | Ustawia fokus na pierwszym pustym polu po inicjalizacji. |
 | `submit` | boolean | `false` | Wysyła formularz po wpisaniu całego kodu. |
-| `label` | string | `'Kod jednorazowy'` | Etykieta ARIA grupy, gdy brak `aria-label` / `aria-labelledby`. |
+| `label` | string | wg języka strony: `'Kod jednorazowy'` | Etykieta ARIA grupy, gdy brak `aria-label` / `aria-labelledby`. |
 
 ### Metody
 

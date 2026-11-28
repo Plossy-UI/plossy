@@ -147,7 +147,7 @@ Pass options in the attribute: `data-pl-otp="length: 6; separator: 3"`. A number
 | `name` | string | `''` | Name of the hidden field when the container has no `<input>` of its own. |
 | `autofocus` | boolean | `false` | Focuses the first empty box after initialization. |
 | `submit` | boolean | `false` | Submits the form once the whole code is entered. |
-| `label` | string | `'Kod jednorazowy'` | ARIA label for the group when there's no `aria-label` / `aria-labelledby` ("One-time code"). |
+| `label` | string | page language: `'One-time code'` | ARIA label for the group when there's no `aria-label` / `aria-labelledby`. |
 
 ### Methods
 

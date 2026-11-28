@@ -89,7 +89,7 @@ The `.pl-rating-primary`, `.pl-rating-danger` and `.pl-rating-ink` classes, or t
 | `name` | string | `''` | Name of the radio buttons; the rating goes into the form under it. |
 | `readonly` | boolean | `false` | Blocks changes. |
 | `clearable` | boolean | `true` | Clicking the selected star again resets the rating. |
-| `label` | string | `'Ocena'` | ARIA label for the group when there's no `aria-label` / `aria-labelledby` ("Rating"). |
+| `label` | string | page language: `'Rating'` | ARIA label for the group when there's no `aria-label` / `aria-labelledby`. |
 
 ### Methods
 

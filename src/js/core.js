@@ -8,7 +8,12 @@
  * Cykl życia: instancja elementu usuniętego z dokumentu jest niszczona automatycznie
  * (destroy()), a po ponownym wstawieniu elementu wraca do życia ta sama instancja
  * (ponowne init()). Przeniesienie elementu w obrębie DOM niczego nie niszczy.
+ *
+ * Teksty interfejsu (etykiety, komunikaty) pochodzą z plików locale/*.js — patrz `t()`.
+ * W komponentach nie wpisujemy napisów na sztywno.
  */
+import en from './locale/en.js';
+import pl from './locale/pl.js';
 
 const registry = new Map();
 /** element → Map(nazwa → instancja) — instancje żywe. */
@@ -31,7 +36,50 @@ const PERSIST = 'data-pl-persist';
 export const config = {
   /** Niszczy instancje elementów usuniętych z dokumentu. `false` — dawne zachowanie (instancje żyją dalej). */
   autoDestroy: true,
+  /** Język tekstów interfejsu (np. 'pl'). `null` — według atrybutu `lang` elementu lub strony, domyślnie angielski. */
+  locale: null,
 };
+
+// ── Języki ────────────────────────────────────────────────────────────────
+
+/** Wbudowane teksty interfejsu: { kod: { klucz: tekst } }. Kolejne języki: Plossy.addLocale(). */
+export const locales = { en, pl };
+
+/** Znacznik języka dla elementu: Plossy.config.locale, najbliższy [lang], <html lang>, 'en'. */
+export function langOf(el) {
+  if (config.locale) return String(config.locale);
+  const owner = el?.closest?.('[lang]') || document.documentElement;
+  return owner.getAttribute('lang') || 'en';
+}
+
+/** Kod języka tekstów dla elementu — dokładny ('pt-br'), potem ogólny ('pt'), w ostateczności 'en'. */
+export function localeOf(el) {
+  const tag = langOf(el).toLowerCase();
+  if (locales[tag]) return tag;
+  const base = tag.split('-')[0];
+  return locales[base] ? base : 'en';
+}
+
+/**
+ * Tekst interfejsu w języku elementu: t('combobox.empty', {}, el).
+ * {nazwa} zastępuje wartością z `vars`; dla obiektu z formami liczby mnogiej wybiera formę według `vars.n`.
+ * Brakujący klucz → tekst angielski.
+ */
+export function t(key, vars = {}, el = null) {
+  const lang = localeOf(el);
+  let text = locales[lang][key] ?? locales.en[key] ?? key;
+  if (typeof text === 'object') {
+    const form = new Intl.PluralRules(lang).select(Number(vars.n) || 0);
+    text = text[form] ?? text.other;
+  }
+  return String(text).replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
+}
+
+/** Dodaje lub uzupełnia język: Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse', … }). Brakujące klucze — po angielsku. */
+export function addLocale(code, messages) {
+  const key = String(code).toLowerCase();
+  locales[key] = { ...(locales[key] || {}), ...messages };
+}
 
 /** Publiczne API (window.Plossy). Moduły mogą dopisywać własne funkcje. */
 export const api = {};
@@ -589,6 +637,8 @@ Object.assign(api, {
   scan,
   getInstance,
   config,
+  addLocale,
+  locales,
   Component,
   util: {
     $,
@@ -596,6 +646,8 @@ Object.assign(api, {
     uid,
     clamp,
     parseOptions,
+    t,
+    langOf,
     queryTargets,
     focusables,
     animationsDone,

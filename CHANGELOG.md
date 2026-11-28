@@ -3,10 +3,25 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
-## [Unreleased]
+## [0.5.0] — 2026-11-28
+
+### Added
+
+- **Built-in UI texts follow the page language.** Labels, validation messages and screen reader announcements of all components now come from language files. English and Polish are built in; the language is taken from the nearest `lang` attribute (usually `<html lang>`), with English as the fallback.
+- `Plossy.config.locale` to force a language for the whole page.
+- `Plossy.addLocale(code, texts)` to add a language or override selected texts; plural forms are chosen with `Intl.PluralRules`.
+- `Plossy.locales`, and `Plossy.util.t()` / `Plossy.util.langOf()` for custom components.
+- Number, date and sorting formats (Counter, Datepicker, Range, Upload, Filter) follow the page language as well.
+
+### Changed
+
+- **Pages without `lang="pl"` now get English texts** (previously always Polish). Polish sites with `<html lang="pl">` keep Polish texts without any change. To keep Polish everywhere, set `Plossy.config.locale = 'pl'`.
+- Text options now default to the page language instead of fixed Polish strings: Combobox `emptyText`, `loadingText`, `createText`; Datepicker `locale` and `labels`; Counter `locale`; Quantity `minusLabel`, `plusLabel`; Rating and OTP `label`; Password toggle `labelShow`, `labelHide`; Password strength `labels`. Values you set yourself still win.
+- `Plossy.modal.labels` is now an override layer: it is empty by default, and labels you set there still take precedence.
 
 ### Fixed
 
+- Counter reads the starting number from the element's text according to the page language (e.g. `48,300` in English, `48 300` in Polish).
 - `.pl-background-aurora` renders smooth, high-quality gradients instead of a large `blur()` filter, which showed visible banding and pixelation (especially while animating). The default `--pl-aurora-blur` is now `0px`; a custom value still works.
 
 ## [0.4.0] — 2026-11-27
@@ -78,7 +93,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
-[Unreleased]: https://github.com/plossy-ui/plossy/compare/v0.4.0...HEAD
+[0.5.0]: https://github.com/plossy-ui/plossy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/plossy-ui/plossy/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/plossy-ui/plossy/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/plossy-ui/plossy/compare/v0.2.2...v0.3.0

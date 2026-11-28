@@ -1,6 +1,6 @@
 ---
 title: Counter
-description: An animated counter that counts up to a target value when it scrolls into view. It formats numbers for the locale (Polish by default) and doesn't cause layout shift.
+description: An animated counter that counts up to a target value when it scrolls into view. It formats numbers for the page language and doesn't cause layout shift.
 ---
 
 ## Basic usage
@@ -48,21 +48,21 @@ You can also write the value inside the element. Handy when the number should be
 
 ## Formatting
 
-By default, numbers are formatted with `Intl.NumberFormat('pl-PL')`: a space as the thousands separator and a decimal comma. The `separator` and `decimal` options swap those characters, and `locale` changes the whole format.
+By default, numbers are formatted for the page language with `Intl.NumberFormat` — in English a comma as the thousands separator and a decimal point. The `separator` and `decimal` options swap those characters, and `locale` changes the whole format.
 
 ```html example
 <div class="pl-grid pl-child-width-1-3@s" style="text-align: center">
   <div>
     <div class="demo-counter" data-pl-counter="to: 1000; decimals: 2"></div>
-    <p>default (pl-PL)</p>
+    <p>default (page language)</p>
   </div>
   <div>
     <div class="demo-counter" data-pl-counter="to: 1000; decimals: 2; separator: '.'"></div>
     <p><code>separator: '.'</code></p>
   </div>
   <div>
-    <div class="demo-counter" data-pl-counter="to: 1000; decimals: 2; locale: en-US"></div>
-    <p><code>locale: en-US</code></p>
+    <div class="demo-counter" data-pl-counter="to: 1000; decimals: 2; locale: de-DE"></div>
+    <p><code>locale: de-DE</code></p>
   </div>
 </div>
 ```
@@ -176,7 +176,7 @@ A bare attribute value (`data-pl-counter="12500"`) goes to the `to` option.
 | `decimal` | string | from `locale` | Decimal separator. |
 | `prefix` | string | — | Text before the number. |
 | `suffix` | string | — | Text after the number. Spaces need quotes: `suffix: ' kg'`. |
-| `locale` | string | `pl-PL` | Locale used for formatting. |
+| `locale` | string | page language | Locale used for formatting. |
 | `easing` | string | `ease-out` | `linear`, `ease-out`, `ease-in-out`. |
 | `once` | boolean | `true` | Animate only the first time it comes into view. |
 | `autostart` | boolean | `true` | Start when it comes into view. |

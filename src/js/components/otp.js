@@ -1,4 +1,4 @@
-import { Component, register, $ } from '../core.js';
+import { Component, register, $, t } from '../core.js';
 
 /**
  * OTP — kod jednorazowy wpisywany w osobnych polach.
@@ -14,7 +14,7 @@ class Otp extends Component {
     name: '', // nazwa tworzonego pola ukrytego (gdy brak własnego <input>)
     autofocus: false,
     submit: false, // po wpisaniu całego kodu wysyła formularz
-    label: 'Kod jednorazowy',
+    label: null, // domyślnie z tekstów języka strony
   };
   static primary = 'length';
 
@@ -41,7 +41,7 @@ class Otp extends Component {
     const initial = this.sanitize(this.input.value || '');
 
     el.setAttribute('role', 'group');
-    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', options.label);
+    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', options.label ?? t('otp.label', {}, el));
 
     this.boxes = [];
     this.generated = [];
@@ -70,7 +70,7 @@ class Otp extends Component {
       box.spellcheck = false;
       box.disabled = disabled;
       box.style.setProperty('--pl-otp-index', i);
-      box.setAttribute('aria-label', `Znak ${i + 1} z ${length}`);
+      box.setAttribute('aria-label', t('otp.char', { n: i + 1, count: length }, this.el));
       group.append(box);
       this.boxes.push(box);
     }

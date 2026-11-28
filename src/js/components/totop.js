@@ -1,4 +1,4 @@
-import { Component, register, clamp, rafThrottle, prefersReducedMotion } from '../core.js';
+import { Component, register, clamp, rafThrottle, prefersReducedMotion, t } from '../core.js';
 
 /**
  * Totop — płynny powrót na górę strony.
@@ -22,7 +22,7 @@ class Totop extends Component {
     this.active = null;
 
     if (!el.hasAttribute('aria-label') && !el.textContent.trim()) {
-      el.setAttribute('aria-label', 'Wróć na górę strony');
+      el.setAttribute('aria-label', t('totop.label', {}, el));
     }
     // Element inny niż link / przycisk musi być osiągalny z klawiatury.
     if (!el.matches('a[href], button')) {

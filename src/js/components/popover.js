@@ -1,4 +1,4 @@
-import { Component, register, uid, queryTargets, focusables, animationsDone, showLayer, hideLayer, autoPlace } from '../core.js';
+import { Component, register, uid, queryTargets, focusables, animationsDone, showLayer, hideLayer, autoPlace, t } from '../core.js';
 
 /**
  * Popover — karta ze strzałką przypięta do elementu wyzwalającego.
@@ -177,7 +177,7 @@ class Popover extends Component {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'pl-close';
-      button.setAttribute('aria-label', 'Zamknij');
+      button.setAttribute('aria-label', t('close', {}, this.el));
       button.setAttribute('data-pl-popover-close', '');
       return button;
     };

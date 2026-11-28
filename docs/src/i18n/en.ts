@@ -40,6 +40,7 @@ const en: Record<keyof typeof pl, string> = {
 
   // ── Documentation ──
   'group.start': 'Get started',
+  'group.guides': 'Guides',
   'group.layout': 'Layout',
   'group.elements': 'Elements',
   'group.navigation': 'Navigation',

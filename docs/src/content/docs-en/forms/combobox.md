@@ -303,9 +303,9 @@ Pass options in the attribute, `data-pl-combobox="clearable: true; placeholder: 
 | `delay` | number | `220` | Debounce for `source` requests (ms). |
 | `placement` | string | `'bottom-start'` | List position; flips when there isn't enough room. |
 | `offset` | number | `6` | Gap between the list and the field (px). |
-| `empty-text` | string | `'Brak wyników'` | Empty list text ("No results"). |
-| `loading-text` | string | `'Szukam…'` | Text shown while loading ("Searching…"). |
-| `create-text` | string | `'Dodaj'` | Label of the create item ("Add"). |
+| `empty-text` | string | page language: `'No results'` | Empty list text. |
+| `loading-text` | string | page language: `'Searching…'` | Text shown while loading. |
+| `create-text` | string | page language: `'Add'` | Label of the create item. |
 
 ### Methods
 

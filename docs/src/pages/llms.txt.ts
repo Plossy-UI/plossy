@@ -23,7 +23,7 @@ Key facts:
 - Styles: \`data-pl-style="flat"\` on \`<html>\` (soft, flat, elegant, tender, round, pop, editorial, paper, glass, toy). Theme: \`data-pl-theme="dark"\`. Accent: \`data-pl-accent="…"\`.
 - Bootstrap utility classes and grid (\`d-flex\`, \`col-md-6\`…) are supported.
 - TypeScript types ship with the package (\`dist/plossy.d.ts\`).
-- Built-in UI messages of the library (e.g. "Brak wyników", validation messages) are in Polish; override them with options or \`data-pl-message-*\` attributes.
+- Built-in UI texts (labels, validation messages, screen reader announcements) follow the page language: \`<html lang>\` or the nearest \`[lang]\`; English and Polish are built in, English is the fallback. Force one with \`Plossy.config.locale = 'pl'\`, add languages with \`Plossy.addLocale('de', {...})\`, override single texts with component options or \`data-pl-message-*\` attributes.
 - Needs current Chrome, Edge, Firefox or Safari (uses oklch, color-mix, :has, the Popover API).
 
 Every documentation page is available as Markdown by replacing the trailing slash with \`.md\`. The whole English documentation in one file: ${SITE}/llms-full.txt. Polish documentation: ${SITE}/pl/ (Markdown: /pl/docs/….md).

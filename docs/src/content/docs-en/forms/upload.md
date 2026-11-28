@@ -213,7 +213,7 @@ upload.clear();
 | Event | Description |
 | --- | --- |
 | `pl:select` | Files were added. `detail.files` holds the accepted files. |
-| `pl:error` | A file was rejected or the upload failed. `detail.type`: `size`, `type`, `count`, `upload`; `detail.message` is the message (in Polish). |
+| `pl:error` | A file was rejected or the upload failed. `detail.type`: `size`, `type`, `count`, `upload`; `detail.message` is the message (in the page language). |
 | `pl:beforesend` | Before the request is sent; `detail.xhr`, `detail.data` (`FormData`). You can cancel it or add headers. |
 | `pl:progress` | Upload progress. `detail.percent`, `detail.file`. |
 | `pl:complete` | File uploaded. `detail.response` is the server response (parsed as JSON when possible). |

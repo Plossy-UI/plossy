@@ -1,0 +1,91 @@
+---
+title: Plossy for e-commerce
+description: Why Plossy fits online stores — product lists swapped by AJAX, carts that refresh themselves, filters, galleries and checkouts — and how to add it to an existing shop without rebuilding the front end.
+---
+
+## Why it fits
+
+Online stores rarely get a clean rewrite. The front end is usually a mix of server templates, a platform's own scripts (often jQuery), third-party modules and fragments refreshed by AJAX. Plossy was designed for exactly that:
+
+- **Declarative.** Behavior lives in HTML attributes (`data-pl-quantity`, `data-pl-slider`, `data-pl-filter`), so server templates and CMS blocks can use it without writing JavaScript.
+- **No dependencies, no build step.** Two files, loaded next to whatever the platform already uses. Nothing to bundle, nothing that conflicts with jQuery.
+- **Made for a changing DOM.** Components inside HTML inserted later — a reloaded product list, a refreshed mini cart, a quick-view modal — start on their own. Removed ones are cleaned up automatically (listeners, timers, tooltips, pending requests), so a page that swaps its content hundreds of times doesn't leak memory.
+- **Branding through tokens.** Your brand color, corner radius and shadows are a few CSS variables; one of ten [styles](/docs/start/style/) gives the whole shop a different character.
+- **Shop-ready components:** [quantity](/docs/forms/quantity/), [combobox](/docs/forms/combobox/) search with server suggestions, [filter](/docs/interactive/filter/) with sorting, [slider](/docs/interactive/slider/) and [slideshow](/docs/interactive/slideshow/), [lightbox](/docs/overlays/lightbox/) galleries, [offcanvas](/docs/overlays/offcanvas/) carts and filter panels, [stepper](/docs/navigation/stepper/) for checkout, [validation](/docs/forms/validation/) and [rating](/docs/forms/rating/).
+
+See complete pages built only from Plossy in the examples: [shop home](/examples/sklep/), [category](/examples/kategoria/), [product](/examples/produkt/) and [cart and checkout](/examples/koszyk/).
+
+## A cart refreshed by AJAX
+
+The platform returns new HTML for the cart; you replace the old fragment — that's all. The quantity fields, tooltips and accordion inside the new HTML start automatically, and the old instances are destroyed.
+
+```html example
+<div class="pl-card" style="max-width: 30rem">
+  <div class="pl-card-body" id="demo-shop-cart">
+    <p class="pl-text-muted pl-margin-remove">Your cart is empty.</p>
+  </div>
+  <div class="pl-card-footer">
+    <button class="pl-button pl-button-primary" type="button" id="demo-shop-add">Add a product (simulated AJAX)</button>
+  </div>
+</div>
+```
+
+```js example-js
+let items = 0;
+document.querySelector('#demo-shop-add').addEventListener('click', async () => {
+  items++;
+  // Imagine this HTML comes from the server: fetch('/cart/fragment').then((r) => r.text())
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  document.querySelector('#demo-shop-cart').innerHTML = Array.from({ length: items }, (_, i) => `
+    <div class="pl-flex pl-flex-middle pl-flex-between pl-gap-small pl-margin-small-bottom">
+      <span>Linen pillow #${i + 1}</span>
+      <div class="pl-quantity pl-quantity-small" data-pl-quantity="min: 1; max: 9">
+        <input type="number" value="1" aria-label="Quantity of pillow ${i + 1}">
+      </div>
+      <button class="pl-button pl-button-small pl-button-ghost" type="button" data-pl-tooltip="Remove from cart">✕</button>
+    </div>`).join('');
+  Plossy.notification('Added to cart', { status: 'success' });
+});
+```
+
+No `init()` calls after the swap, and no `destroy()` before it — the [lifecycle](/docs/start/javascript/) handles both.
+
+## Adding it to an existing shop
+
+1. **Load the files** in the shop's layout — CDN or your own server:
+
+   ```html
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+   ```
+
+   Use `plossy.core.min.css` (without the Bootstrap layer) when the shop theme already uses Bootstrap — Plossy's `pl-` prefix then never collides with the theme's classes.
+
+2. **Start with one area** — e.g. the product page gallery or the mini cart — and use `pl-*` classes only there. The rest of the shop keeps working as before.
+
+3. **Set the brand** once:
+
+   ```css
+   :root {
+     --pl-accent-h: 25;   /* warm orange */
+     --pl-accent-c: 0.17;
+     --pl-accent-l: 0.62;
+   }
+   ```
+
+4. **Set the language** — `<html lang="…">` decides the language of component texts ("Add", "No results", validation messages). See [Localization](/docs/start/jezyki/).
+
+5. **Hook into events** where the platform needs to know about changes: `pl:change` from quantity, `pl:valid` from validation, `pl:shown` from modals.
+
+For PrestaShop specifically, see [Plossy for PrestaShop](/docs/guides/prestashop/).
+
+## Performance
+
+Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting **1,000 product cards** — 3,000 components (quantity, tooltip, accordion) — including HTML parsing, layout and component start took about **175 ms**; removing them with automatic cleanup about **15 ms**. 100 cards take about 35 ms. A mid-range phone is several times slower, so paginate or lazy-load long lists as usual.
+
+## Honest limits
+
+- **Not a store platform.** Plossy is the UI layer: it doesn't render products, manage a cart or talk to your API — your platform does, Plossy makes the result interactive.
+- **Modern browsers only** (current Chrome, Edge, Firefox, Safari). If your analytics show a meaningful share of very old browsers, test first.
+- **No right-to-left layout yet** — not suitable for Arabic or Hebrew storefronts today.
+- **Sizes:** the full CSS is 87 kB gzipped, the core 66 kB and the JavaScript 76 kB (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.

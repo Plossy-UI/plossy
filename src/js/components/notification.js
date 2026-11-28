@@ -1,4 +1,4 @@
-import { Component, register, api, animationsDone, showLayer, hideLayer, prefersReducedMotion } from '../core.js';
+import { Component, register, api, animationsDone, showLayer, hideLayer, prefersReducedMotion, t } from '../core.js';
 
 /**
  * Notification — powiadomienia (toasty) układane w stos.
@@ -143,7 +143,7 @@ class Toast {
       const close = document.createElement('button');
       close.type = 'button';
       close.className = 'pl-close pl-notification-close';
-      close.setAttribute('aria-label', 'Zamknij powiadomienie');
+      close.setAttribute('aria-label', t('notification.close'));
       close.addEventListener('click', () => this.close());
       el.append(close);
     }

@@ -1,4 +1,4 @@
-import { Component, register, uid, focusables, showLayer, hideLayer, autoPlace, animationsDone } from '../core.js';
+import { Component, register, uid, focusables, showLayer, hideLayer, autoPlace, animationsDone, t, langOf } from '../core.js';
 import icons from '../icons.js';
 
 const svg = (name) =>
@@ -33,19 +33,8 @@ function toDate(value) {
 
 const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d/g;
 
-const LABELS = {
-  dialog: 'Wybierz datę',
-  prevMonth: 'Poprzedni miesiąc',
-  nextMonth: 'Następny miesiąc',
-  prevYear: 'Poprzedni rok',
-  nextYear: 'Następny rok',
-  prevYears: 'Poprzednie lata',
-  nextYears: 'Następne lata',
-  pickMonth: 'Wybierz miesiąc',
-  pickYear: 'Wybierz rok',
-  today: 'Dziś',
-  clear: 'Wyczyść',
-};
+/** Teksty interfejsu kalendarza (klucze opcji `labels`) — z tekstów języka strony. */
+const LABEL_KEYS = ['dialog', 'prevMonth', 'nextMonth', 'prevYear', 'nextYear', 'prevYears', 'nextYears', 'pickMonth', 'pickYear', 'today', 'clear'];
 
 /**
  * Datepicker
@@ -61,7 +50,7 @@ class Datepicker extends Component {
     max: null,
     disabledDays: '', // dni tygodnia: 0 = niedziela … 6 = sobota, np. "0,6"
     disabledDates: '', // konkretne daty ISO rozdzielone przecinkami
-    locale: 'pl',
+    locale: null, // domyślnie język strony (atrybut lang)
     format: 'dd.MM.yyyy',
     separator: ' – ', // łącznik dat zakresu
     weekStart: 1, // 1 = poniedziałek
@@ -78,7 +67,9 @@ class Datepicker extends Component {
     this.isInput = el.tagName === 'INPUT';
     this.inline = !!options.inline || !this.isInput;
     this.input = this.isInput ? el : null;
-    this.labels = { ...LABELS, ...(options.labels || {}) };
+    options.locale ??= langOf(el);
+    const defaults = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(`datepicker.${key}`, {}, el)]));
+    this.labels = { ...defaults, ...(options.labels || {}) };
     this.isOpen = false;
     this.view = 'days';
     this.start = null;
@@ -147,7 +138,7 @@ class Datepicker extends Component {
       try {
         return new Intl.DateTimeFormat(options.locale, opts);
       } catch {
-        return new Intl.DateTimeFormat('pl', opts);
+        return new Intl.DateTimeFormat('en', opts);
       }
     };
     this.fmt = {

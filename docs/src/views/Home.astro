@@ -13,7 +13,8 @@ interface Props {
 const { lang } = Astro.props;
 const t = useT(lang);
 const nav = await getNav(lang);
-const groups = nav.filter((group) => group.id !== 'start');
+// Strona główna liczy komponenty — bez działów Start i Przewodniki.
+const groups = nav.filter((group) => group.id !== 'start' && group.id !== 'guides');
 const count = groups.reduce((sum, group) => sum + group.items.length, 0);
 const intro = pathFor(lang, 'docs/start/wprowadzenie');
 // Dane strukturalne: witryna + biblioteka (dla wyszukiwarek i asystentów AI).

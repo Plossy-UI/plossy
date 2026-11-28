@@ -1,6 +1,5 @@
-import { Component, register, $$, clamp, queryTargets } from '../core.js';
+import { Component, register, $$, clamp, queryTargets, langOf } from '../core.js';
 
-const numberFormat = typeof Intl !== 'undefined' ? new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 6 }) : null;
 
 /**
  * Range — suwak z wypełnieniem, dymkiem wartości i podziałką.
@@ -143,7 +142,8 @@ class Range extends Component {
   }
 
   format(value) {
-    const text = numberFormat ? numberFormat.format(value) : String(value);
+    this.numberFormat ??= new Intl.NumberFormat(langOf(this.el), { maximumFractionDigits: 6 });
+    const text = this.numberFormat.format(value);
     return `${this.options.prefix}${text}${this.options.suffix}`;
   }
 

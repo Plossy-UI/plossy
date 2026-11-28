@@ -39,6 +39,7 @@ export default {
 
   // ── Dokumentacja ──
   'group.start': 'Start',
+  'group.guides': 'Przewodniki',
   'group.layout': 'Układ',
   'group.elements': 'Elementy',
   'group.navigation': 'Nawigacja',

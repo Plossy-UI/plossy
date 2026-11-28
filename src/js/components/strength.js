@@ -1,11 +1,6 @@
-import { Component, register, $, uid } from '../core.js';
+import { Component, register, $, uid, t } from '../core.js';
 
-const RULES = {
-  length: (min) => `Co najmniej ${min} znaków`,
-  case: () => 'Mała i wielka litera',
-  digit: () => 'Co najmniej jedna cyfra',
-  symbol: () => 'Znak specjalny (np. ! @ # ?)',
-};
+const RULES = ['length', 'case', 'digit', 'symbol'];
 
 /**
  * Strength — miernik siły hasła.
@@ -20,7 +15,7 @@ class Strength extends Component {
     minLength: 8,
     rules: false, // lista wymagań odhaczanych na żywo
     label: true, // etykieta słowna
-    labels: ['Słabe', 'Średnie', 'Dobre', 'Silne'],
+    labels: null, // cztery poziomy; domyślnie z tekstów języka strony
     input: '', // selektor pola, gdy leży poza komponentem
     emptyLabel: '',
   };
@@ -29,6 +24,7 @@ class Strength extends Component {
     const { el, options } = this;
     el.classList.add('pl-strength');
     this.input = (options.input && $(options.input)) || $('input', el);
+    options.labels ??= t('strength.levels', {}, el);
     if (typeof options.labels === 'string') options.labels = options.labels.split(',').map((label) => label.trim());
     this.created = [];
     this.score = 0;
@@ -47,7 +43,7 @@ class Strength extends Component {
       for (let i = 0; i < 4; i++) this.meter.append(this.make('span', 'pl-strength-segment'));
     }
     this.meter.setAttribute('role', 'meter');
-    this.meter.setAttribute('aria-label', 'Siła hasła');
+    this.meter.setAttribute('aria-label', t('strength.meter', {}, el));
     this.meter.setAttribute('aria-valuemin', '0');
     this.meter.setAttribute('aria-valuemax', '4');
 
@@ -68,10 +64,10 @@ class Strength extends Component {
       this.created.push(this.rulesEl);
     }
     if (this.rulesEl && !this.rulesEl.children.length) {
-      for (const [rule, text] of Object.entries(RULES)) {
+      for (const rule of RULES) {
         const item = this.make('li', 'pl-strength-rule');
         item.dataset.rule = rule;
-        item.textContent = text(options.minLength);
+        item.textContent = t(`strength.rule.${rule}`, { n: options.minLength }, el);
         this.rulesEl.append(item);
       }
     }
@@ -127,13 +123,13 @@ class Strength extends Component {
     this.el.dataset.score = score;
     [...this.meter.children].forEach((segment, i) => segment.classList.toggle('pl-active', i < score));
     this.meter.setAttribute('aria-valuenow', score);
-    this.meter.setAttribute('aria-valuetext', label || 'Brak hasła');
+    this.meter.setAttribute('aria-valuetext', label || t('strength.empty', {}, this.el));
     if (this.labelEl) this.labelEl.textContent = label;
     if (this.rulesEl) {
       for (const item of this.rulesEl.querySelectorAll('[data-rule]')) {
         const met = !!rules[item.dataset.rule];
         item.classList.toggle('pl-active', met);
-        item.setAttribute('aria-label', `${item.textContent} — ${met ? 'spełnione' : 'niespełnione'}`);
+        item.setAttribute('aria-label', `${item.textContent} — ${t(met ? 'strength.met' : 'strength.unmet', {}, this.el)}`);
       }
     }
     const changed = score !== this.score;

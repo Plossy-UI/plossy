@@ -1,8 +1,7 @@
-import { Component, register, $$, parseOptions, prefersReducedMotion } from '../core.js';
+import { Component, register, $$, parseOptions, prefersReducedMotion, langOf } from '../core.js';
 
 const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
 const CONTROL = '[data-pl-filter-control]';
-const collator = typeof Intl !== 'undefined' ? new Intl.Collator('pl', { numeric: true, sensitivity: 'base' }) : null;
 
 /** Rozbiera atrybut kontrolki na { filter, group, sort, order }. */
 function parseControl(control) {
@@ -168,7 +167,8 @@ class Filter extends Component {
     const [attribute, order] = this.state.sort;
     let sorted = children;
     if (attribute) {
-      const compare = (a, b) => (collator ? collator.compare(a, b) : a < b ? -1 : a > b ? 1 : 0);
+      const collator = new Intl.Collator(langOf(this.el), { numeric: true, sensitivity: 'base' });
+      const compare = (a, b) => collator.compare(a, b);
       sorted = [...children].sort(
         (a, b) => compare(a.getAttribute(attribute) || '', b.getAttribute(attribute) || '') * (order === 'desc' ? -1 : 1),
       );

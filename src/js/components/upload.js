@@ -1,4 +1,4 @@
-import { Component, register, $, uid } from '../core.js';
+import { Component, register, $, uid, t, langOf } from '../core.js';
 import icons from '../icons.js';
 
 const svg = (name) =>
@@ -7,14 +7,14 @@ const svg = (name) =>
 const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** Rozmiar pliku w czytelnej postaci (1,4 MB). */
-export function formatSize(bytes) {
+export function formatSize(bytes, lang = 'en') {
   const units = ['B', 'KB', 'MB', 'GB'];
   let i = 0;
   while (bytes >= 1024 && i < units.length - 1) {
     bytes /= 1024;
     i++;
   }
-  return `${bytes.toLocaleString('pl-PL', { maximumFractionDigits: i ? 1 : 0 })} ${units[i]}`;
+  return `${bytes.toLocaleString(lang, { maximumFractionDigits: i ? 1 : 0 })} ${units[i]}`;
 }
 
 function typeIcon(file) {
@@ -79,7 +79,7 @@ class Upload extends Component {
       this.input.type = 'file';
       this.input.tabIndex = -1;
       this.input.name = options.name;
-      this.input.setAttribute('aria-label', 'Wybierz pliki');
+      this.input.setAttribute('aria-label', t('upload.choose', {}, el));
       this.input.hidden = true; // strefa sama jest przyciskiem — pole nie może być drugim elementem klikalnym
       el.append(this.input);
       if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
@@ -186,14 +186,14 @@ class Upload extends Component {
     for (const file of files) {
       let error = null;
       if (!matchesAccept(file, options.accept)) {
-        error = { type: 'type', message: `Plik „${file.name}” ma niedozwolony format.` };
+        error = { type: 'type', message: t('upload.type', { name: file.name }, this.el) };
       } else if (options.maxSize && file.size > options.maxSize * 1024 * 1024) {
         error = {
           type: 'size',
-          message: `Plik „${file.name}” jest za duży (${formatSize(file.size)}). Maksymalny rozmiar to ${options.maxSize} MB.`,
+          message: t('upload.size', { name: file.name, size: formatSize(file.size, langOf(this.el)), max: options.maxSize }, this.el),
         };
       } else if (options.maxFiles && this.entries.length + accepted.length >= options.maxFiles) {
-        error = { type: 'count', message: `Można dodać najwyżej ${options.maxFiles} ${plural(options.maxFiles)}.` };
+        error = { type: 'count', message: t('upload.count', { n: options.maxFiles }, this.el) };
       }
       if (error) {
         if (error.type !== 'count' || !errors.some((other) => other.type === 'count')) errors.push({ ...error, file });
@@ -230,8 +230,8 @@ class Upload extends Component {
     item.innerHTML =
       `<span class="pl-upload-thumb">${thumb}</span>` +
       `<span class="pl-upload-info"><span class="pl-upload-name" title="${name}">${name}</span><span class="pl-upload-meta"></span></span>` +
-      `<button class="pl-upload-remove" type="button" aria-label="Usuń plik ${name}">${svg('x')}</button>` +
-      `<span class="pl-upload-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Postęp przesyłania: ${name}"><span class="pl-upload-bar"></span></span>`;
+      `<button class="pl-upload-remove" type="button" aria-label="${escapeHtml(t('upload.remove', { name: file.name }, this.el))}">${svg('x')}</button>` +
+      `<span class="pl-upload-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${escapeHtml(t('upload.progress', { name: file.name }, this.el))}"><span class="pl-upload-bar"></span></span>`;
     entry.el = item;
     this.list.append(item);
     this.describe(entry);
@@ -242,7 +242,7 @@ class Upload extends Component {
   describe(entry, text) {
     const { file } = entry;
     const ext = file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : '';
-    const base = [formatSize(file.size), ext].filter(Boolean).join(' · ');
+    const base = [formatSize(file.size, langOf(this.el)), ext].filter(Boolean).join(' · ');
     const meta = $('.pl-upload-meta', entry.el);
     if (meta) meta.textContent = text ? `${text}` : base;
     entry.base = base;
@@ -264,7 +264,7 @@ class Upload extends Component {
     entry.el.classList.remove('pl-upload-item-error');
     entry.el.style.setProperty('--pl-upload-value', percent / 100);
     $('.pl-upload-progress', entry.el)?.setAttribute('aria-valuenow', percent);
-    this.describe(entry, `Przesyłanie… ${percent}%`);
+    this.describe(entry, t('upload.uploading', { percent }, this.el));
     this.emit('progress', { file: entry.file, percent, ...detail });
   }
 
@@ -278,13 +278,13 @@ class Upload extends Component {
     entry.el.classList.remove('pl-upload-item-uploading', 'pl-upload-item-error');
     entry.el.classList.add('pl-upload-item-done');
     this.describe(entry);
-    this.describe(entry, `${entry.base} · Przesłano`);
+    this.describe(entry, `${entry.base} · ${t('upload.done', {}, this.el)}`);
     this.emit('complete', { file: entry.file, response, xhr });
     if (this.entries.every((other) => other.status === 'done')) this.emit('completeall', { files: this.files });
   }
 
   /** Oznacza plik jako nieprzesłany. */
-  fail(target, message = 'Nie udało się przesłać pliku.', xhr = null) {
+  fail(target, message = t('upload.failed', {}, this.el), xhr = null) {
     const entry = this.find(target);
     if (!entry) return;
     entry.status = 'error';
@@ -323,12 +323,12 @@ class Upload extends Component {
         }
         this.complete(entry, response, xhr);
       } else {
-        this.fail(entry, `Nie udało się przesłać pliku (błąd ${xhr.status}).`, xhr);
+        this.fail(entry, t('upload.failedStatus', { status: xhr.status }, this.el), xhr);
       }
     });
     xhr.addEventListener('error', () => {
       entry.xhr = null;
-      this.fail(entry, 'Nie udało się przesłać pliku — sprawdź połączenie.', xhr);
+      this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);
     });
     if (!this.emit('beforesend', { file: entry.file, xhr, data }, true)) {
       entry.xhr = null;
@@ -403,13 +403,6 @@ class Upload extends Component {
     this.errorEl?.remove();
     this.el.classList.remove('pl-upload-invalid');
   }
-}
-
-function plural(n) {
-  if (n === 1) return 'plik';
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  return mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14) ? 'pliki' : 'plików';
 }
 
 register('upload', Upload);

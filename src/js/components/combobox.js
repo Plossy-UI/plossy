@@ -1,4 +1,4 @@
-import { Component, register, uid, debounce, showLayer, hideLayer, autoPlace, animationsDone } from '../core.js';
+import { Component, register, uid, debounce, showLayer, hideLayer, autoPlace, animationsDone, t } from '../core.js';
 import icons from '../icons.js';
 
 const svg = (name) =>
@@ -41,13 +41,16 @@ class Combobox extends Component {
     delay: 220, // opóźnienie zapytań `source` (ms)
     placement: 'bottom-start',
     offset: 6,
-    emptyText: 'Brak wyników',
-    loadingText: 'Szukam…',
-    createText: 'Dodaj',
+    emptyText: null, // domyślnie z tekstów języka strony
+    loadingText: null,
+    createText: null,
   };
 
   init() {
     const { el, options } = this;
+    options.emptyText ??= t('combobox.empty', {}, el);
+    options.loadingText ??= t('combobox.loading', {}, el);
+    options.createText ??= t('combobox.create', {}, el);
     this.isSelect = el.tagName === 'SELECT';
     this.multiple = this.isSelect && el.multiple;
     this.isOpen = false;
@@ -128,7 +131,7 @@ class Combobox extends Component {
     this.clearButton.type = 'button';
     this.clearButton.className = 'pl-combobox-clear';
     this.clearButton.tabIndex = -1;
-    this.clearButton.setAttribute('aria-label', 'Wyczyść');
+    this.clearButton.setAttribute('aria-label', t('clear', {}, el));
     this.clearButton.innerHTML = svg('x');
     this.clearButton.hidden = true;
     if (options.clearable) control.append(this.clearButton);
@@ -145,7 +148,7 @@ class Combobox extends Component {
     list.hidden = true;
     if (this.multiple) list.setAttribute('aria-multiselectable', 'true');
     if (input.getAttribute('aria-labelledby')) list.setAttribute('aria-labelledby', input.getAttribute('aria-labelledby'));
-    else list.setAttribute('aria-label', this.placeholder || 'Opcje');
+    else list.setAttribute('aria-label', this.placeholder || t('combobox.options', {}, el));
 
     wrapper.append(control, list);
 
@@ -306,7 +309,7 @@ class Combobox extends Component {
         const chip = document.createElement('span');
         chip.className = 'pl-combobox-chip';
         chip.dataset.value = item.value;
-        chip.innerHTML = `<span class="pl-combobox-chip-label">${escapeHtml(item.label)}</span><button class="pl-combobox-chip-remove" type="button" tabindex="-1" aria-label="Usuń: ${escapeHtml(item.label)}">${svg('x')}</button>`;
+        chip.innerHTML = `<span class="pl-combobox-chip-label">${escapeHtml(item.label)}</span><button class="pl-combobox-chip-remove" type="button" tabindex="-1" aria-label="${escapeHtml(t('combobox.remove', { label: item.label }, this.el))}">${svg('x')}</button>`;
         control.insertBefore(chip, input);
       }
       chips.forEach((chip) => chip.remove());
@@ -452,7 +455,7 @@ class Combobox extends Component {
         this.request++;
         this.setLoading(false);
         this.items = this.isSelect ? [...this.selected] : [];
-        this.renderList(options.minLength > 0 ? `Wpisz co najmniej ${options.minLength} zn., aby wyszukać` : options.emptyText);
+        this.renderList(options.minLength > 0 ? t('combobox.minLength', { n: options.minLength }, this.el) : options.emptyText);
         return;
       }
       this.setLoading(true);
@@ -483,7 +486,7 @@ class Combobox extends Component {
     } catch (error) {
       if (signal.aborted || token !== this.request) return;
       this.setLoading(false);
-      this.renderMessage('Nie udało się pobrać wyników');
+      this.renderMessage(t('combobox.error', {}, this.el));
       this.emit('error', { error });
     }
   }

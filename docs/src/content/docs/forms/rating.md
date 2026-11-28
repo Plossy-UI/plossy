@@ -90,7 +90,7 @@ Kolor wypełnienia zmieniają klasy `.pl-rating-primary`, `.pl-rating-danger` i 
 | `name` | string | `''` | Nazwa pól radio — pod nią ocena trafia do formularza. |
 | `readonly` | boolean | `false` | Blokuje zmianę. |
 | `clearable` | boolean | `true` | Ponowne kliknięcie wybranej gwiazdki zeruje ocenę. |
-| `label` | string | `'Ocena'` | Etykieta ARIA grupy, gdy brak `aria-label` / `aria-labelledby`. |
+| `label` | string | wg języka strony: `'Ocena'` | Etykieta ARIA grupy, gdy brak `aria-label` / `aria-labelledby`. |
 
 ### Metody
 

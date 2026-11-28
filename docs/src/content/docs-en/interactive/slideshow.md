@@ -359,8 +359,8 @@ show.el.addEventListener('pl:itemshow', (event) => {
 
 ## Accessibility
 
-- Container: `role="region"`, `aria-roledescription="karuzela"` (Polish for "carousel"); give it a name with `aria-label`.
-- Slides: `aria-roledescription="slajd"` ("slide") and a label like "2 z 5" ("2 of 5"); the list has `aria-live="polite"` (`off` during autoplay).
+- Container: `role="region"`, `aria-roledescription="carousel"`; give it a name with `aria-label`.
+- Slides: `aria-roledescription="slide"` and a label like "2 of 5"; the list has `aria-live="polite"` (`off` during autoplay).
 - Keyboard: <kbd>←</kbd> / <kbd>→</kbd> change slides, <kbd>Home</kbd> / <kbd>End</kbd> jump to the first and last.
 - A vertical swipe scrolls the page; a horizontal one changes the slide.
 - A video in a slide is paused when you leave the slide; a video with the `autoplay` attribute starts when you arrive.

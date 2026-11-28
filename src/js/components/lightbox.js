@@ -1,4 +1,4 @@
-import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion } from '../core.js';
+import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion, t } from '../core.js';
 
 /**
  * Lightbox
@@ -84,24 +84,24 @@ class LightboxPanel {
     const el = document.createElement('dialog');
     el.className = `pl-lightbox pl-lightbox-${animation === 'fade' ? 'fade' : 'slide'}`;
     el.dataset.plTheme = 'dark';
-    el.setAttribute('aria-label', 'Galeria');
-    el.setAttribute('aria-roledescription', 'galeria');
+    el.setAttribute('aria-label', t('lightbox.label', {}, el));
+    el.setAttribute('aria-roledescription', t('lightbox.role', {}, el));
     el.innerHTML = `
       <div class="pl-lightbox-backdrop"></div>
       <div class="pl-lightbox-toolbar">
         ${counter && many ? '<span class="pl-lightbox-counter" aria-live="polite"></span>' : ''}
-        <button class="pl-close pl-lightbox-close" type="button" aria-label="Zamknij"></button>
+        <button class="pl-close pl-lightbox-close" type="button" aria-label="${t('close', {}, el)}"></button>
       </div>
       <div class="pl-lightbox-stage"></div>
       ${
         many
-          ? `<button class="pl-lightbox-nav pl-lightbox-previous pl-slidenav-previous" type="button" aria-label="Poprzedni">${ICONS.previous}</button>
-             <button class="pl-lightbox-nav pl-lightbox-next pl-slidenav-next" type="button" aria-label="Następny">${ICONS.next}</button>`
+          ? `<button class="pl-lightbox-nav pl-lightbox-previous pl-slidenav-previous" type="button" aria-label="${t('previous', {}, el)}">${ICONS.previous}</button>
+             <button class="pl-lightbox-nav pl-lightbox-next pl-slidenav-next" type="button" aria-label="${t('next', {}, el)}">${ICONS.next}</button>`
           : ''
       }
       <div class="pl-lightbox-footer">
         <div class="pl-lightbox-caption"></div>
-        ${thumbs && many ? '<div class="pl-lightbox-thumbs" role="tablist" aria-label="Miniatury"></div>' : ''}
+        ${thumbs && many ? `<div class="pl-lightbox-thumbs" role="tablist" aria-label="${t('lightbox.thumbs', {}, el)}"></div>` : ''}
       </div>`;
 
     this.el = el;
@@ -118,7 +118,7 @@ class LightboxPanel {
         button.type = 'button';
         button.className = 'pl-lightbox-thumb';
         button.setAttribute('role', 'tab');
-        button.setAttribute('aria-label', `Pozycja ${i + 1}${item.caption ? `: ${item.caption}` : ''}`);
+        button.setAttribute('aria-label', `${t('lightbox.item', { n: i + 1 }, this.el)}${item.caption ? `: ${item.caption}` : ''}`);
         const src = item.thumb || (item.type === 'image' ? item.source : '');
         if (src) {
           const img = document.createElement('img');
@@ -242,7 +242,7 @@ class LightboxPanel {
     const spinner = document.createElement('div');
     spinner.className = 'pl-lightbox-spinner';
     spinner.setAttribute('role', 'status');
-    spinner.setAttribute('aria-label', 'Wczytywanie');
+    spinner.setAttribute('aria-label', t('loading', {}, this.el));
 
     const done = () => {
       wrap.classList.remove('pl-loading');
@@ -252,7 +252,7 @@ class LightboxPanel {
       done();
       const error = document.createElement('div');
       error.className = 'pl-lightbox-error';
-      error.textContent = 'Nie udało się wczytać zawartości.';
+      error.textContent = t('lightbox.error', {}, this.el);
       wrap.querySelector('.pl-lightbox-media')?.replaceWith(error);
     };
 
@@ -270,7 +270,7 @@ class LightboxPanel {
       media = document.createElement('iframe');
       media.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
       media.allowFullscreen = true;
-      media.title = item.caption || 'Osadzona treść';
+      media.title = item.caption || t('lightbox.embed', {}, this.el);
       media.addEventListener('load', done, { once: true });
       media.src = embedUrl(item.source);
     } else {

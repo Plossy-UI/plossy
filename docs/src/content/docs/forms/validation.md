@@ -1,6 +1,6 @@
 ---
 title: Walidacja
-description: Stany błędu i sukcesu, komunikaty pod polami, natywna walidacja w samym CSS oraz pomocnik JavaScript z polskimi komunikatami i potrząśnięciem błędnych pól.
+description: Stany błędu i sukcesu, komunikaty pod polami, natywna walidacja w samym CSS oraz pomocnik JavaScript z wbudowanymi komunikatami i potrząśnięciem błędnych pól.
 badge: JS
 order: 7
 ---
@@ -82,7 +82,7 @@ document.querySelector('#demo-native').addEventListener('submit', (event) => {
 
 ## Walidacja z JavaScriptem
 
-Atrybut `data-pl-form-validate` na formularzu wyłącza dymki przeglądarki i zastępuje je komunikatami pod polami — po polsku, na podstawie natywnych atrybutów (`required`, `type`, `minlength`, `pattern`, `min`, `max`…). Pole jest sprawdzane po opuszczeniu, a błąd znika od razu po poprawieniu. Przy próbie wysłania błędne pola potrząsają się, a fokus trafia do pierwszego z nich.
+Atrybut `data-pl-form-validate` na formularzu wyłącza dymki przeglądarki i zastępuje je komunikatami pod polami — w języku strony (zob. [Języki](/docs/start/jezyki/)), na podstawie natywnych atrybutów (`required`, `type`, `minlength`, `pattern`, `min`, `max`…). Pole jest sprawdzane po opuszczeniu, a błąd znika od razu po poprawieniu. Przy próbie wysłania błędne pola potrząsają się, a fokus trafia do pierwszego z nich.
 
 ```html example narrow
 <form data-pl-form-validate id="demo-js-form">

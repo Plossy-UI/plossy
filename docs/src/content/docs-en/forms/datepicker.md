@@ -1,6 +1,6 @@
 ---
 title: Datepicker
-description: A calendar for picking a date or a date range, in a popup next to the field or embedded in the page. Names come from Intl (Polish by default), weeks start on Monday, and the keyboard works everywhere.
+description: A calendar for picking a date or a date range, in a popup next to the field or embedded in the page. Names come from Intl in the page language, weeks start on Monday, and the keyboard works everywhere.
 ---
 
 ## Basic usage
@@ -17,7 +17,7 @@ Add `data-pl-datepicker` to a text input. A click (or <kbd>↓</kbd>) opens the 
 </div>
 ```
 
-Today is marked with a lime dot. Clicking the title (e.g. "marzec 2026", since the default locale is Polish) switches to a quick month picker, and clicking again to a year picker.
+Today is marked with a lime dot. Clicking the title (e.g. "March 2026") switches to a quick month picker, and clicking again to a year picker.
 
 ### Keyboard
 
@@ -53,7 +53,7 @@ input.addEventListener('pl:change', (event) => {
 });
 ```
 
-The `footer: true` option adds "Dziś" ("Today") and "Wyczyść" ("Clear") buttons.
+The `footer: true` option adds "Today" and "Clear" buttons.
 
 ## Date format
 
@@ -205,12 +205,12 @@ Pass options in the attribute: `data-pl-datepicker="range: true; min: today"`.
 | `max` | string | `null` | Latest date. |
 | `disabled-days` | string | `''` | Disabled days of the week, e.g. `0,6`. |
 | `disabled-dates` | string | `''` | Comma-separated disabled ISO dates. |
-| `locale` | string | `'pl'` | Language for month and day names (`Intl.DateTimeFormat`). |
+| `locale` | string | page language | Language for month and day names (`Intl.DateTimeFormat`). |
 | `format` | string | `'dd.MM.yyyy'` | Display and parse format. |
 | `separator` | string | `' – '` | Separator between the dates in a range. |
 | `week-start` | number | `1` | First day of the week (0 = Sunday, 1 = Monday). |
 | `name` | string | `''` | Name of the hidden field holding the ISO value. |
-| `footer` | boolean | `false` | "Dziś" ("Today") and "Wyczyść" ("Clear") buttons. |
+| `footer` | boolean | `false` | "Today" and "Clear" buttons. |
 | `close-on-select` | boolean | `true` | Closes the popup after a pick. |
 | `placement` | string | `'bottom-start'` | Popup position; flips when there isn't enough room. |
 | `offset` | number | `6` | Gap between the popup and the field (px). |

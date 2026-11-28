@@ -1,4 +1,4 @@
-import { Component, register, $ } from '../core.js';
+import { Component, register, $, t } from '../core.js';
 
 const UNITS = [
   ['days', 86400],
@@ -7,7 +7,6 @@ const UNITS = [
   ['seconds', 1],
 ];
 
-const LABELS = { days: 'dni', hours: 'godz.', minutes: 'min', seconds: 's' };
 
 /**
  * Countdown — odliczanie do daty lub przez zadaną liczbę sekund.
@@ -72,7 +71,7 @@ class Countdown extends Component {
     if (date !== '' && date !== null && date !== undefined) {
       const time = typeof date === 'number' ? date : Date.parse(date);
       if (!Number.isNaN(time)) return time;
-      console.warn(`[Plossy] countdown: nieprawidłowa data „${date}"`);
+      console.warn(`[Plossy] countdown: invalid date "${date}"`);
     }
     return Date.now() + Math.max(0, Number(seconds) || 0) * 1000;
   }
@@ -169,7 +168,7 @@ class Countdown extends Component {
     // Czytniki ekranu: odświeżenie tylko przy zmianie minut (lub braku komórki sekund).
     const key = Object.entries(values)
       .filter(([unit]) => unit !== 'seconds' || Object.keys(values).length === 1)
-      .map(([unit, value]) => `${value} ${LABELS[unit]}`)
+      .map(([unit, value]) => `${value} ${t(`countdown.${unit}`, {}, this.el)}`)
       .join(' ');
     if (key !== this.srKey) {
       this.srKey = key;

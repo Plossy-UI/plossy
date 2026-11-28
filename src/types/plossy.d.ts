@@ -64,7 +64,15 @@ export interface PlossyConfig {
    * z kontenera z tym atrybutem. `false` — dawne zachowanie.
    */
   autoDestroy: boolean;
+  /**
+   * Język tekstów interfejsu (etykiety, komunikaty), np. `'pl'`. `null` (domyślnie) — według atrybutu `lang`
+   * najbliższego przodka elementu lub `<html lang>`; bez tłumaczenia — angielski.
+   */
+  locale: string | null;
 }
+
+/** Teksty jednego języka: klucz → tekst z miejscami `{nazwa}` albo formy liczby mnogiej (`Intl.PluralRules`). */
+export type PlossyMessages = Record<string, string | Partial<Record<Intl.LDMLPluralRule, string>>>;
 
 // ── Opcje komponentów ─────────────────────────────────────────────────────
 
@@ -123,9 +131,9 @@ export interface ComboboxOptions {
   delay?: number;
   placement?: Placement;
   offset?: number;
-  emptyText?: string;
-  loadingText?: string;
-  createText?: string;
+  emptyText?: string | null;
+  loadingText?: string | null;
+  createText?: string | null;
 }
 
 export interface CountdownOptions {
@@ -147,13 +155,13 @@ export interface CounterOptions {
   duration?: number;
   delay?: number;
   decimals?: number;
-  /** Separator tysięcy; domyślnie wg locale (pl-PL: spacja niełamiąca) */
+  /** Separator tysięcy; domyślnie wg języka (pl: spacja niełamiąca, en: przecinek) */
   separator?: string | null;
-  /** Separator dziesiętny; domyślnie wg locale (pl-PL: przecinek) */
+  /** Separator dziesiętny; domyślnie wg języka (pl: przecinek, en: kropka) */
   decimal?: string | null;
   prefix?: string;
   suffix?: string;
-  locale?: string;
+  locale?: string | null;
   /** Linear | ease-out | ease-in-out. */
   easing?: 'linear' | 'ease-out' | 'ease-in-out';
   /** Animuj tylko przy pierwszym wejściu w widok. */
@@ -175,7 +183,7 @@ export interface DatepickerOptions {
   disabledDays?: string;
   /** Konkretne daty ISO rozdzielone przecinkami. */
   disabledDates?: string;
-  locale?: string;
+  locale?: string | null;
   format?: string;
   /** Łącznik dat zakresu. */
   separator?: string;
@@ -235,8 +243,8 @@ export interface PasswordToggleOptions {
   target?: string;
   iconShow?: string;
   iconHide?: string;
-  labelShow?: string;
-  labelHide?: string;
+  labelShow?: string | null;
+  labelHide?: string | null;
 }
 
 export interface CharCountOptions {
@@ -432,8 +440,8 @@ export interface QuantityOptions {
   step?: number | null;
   /** Przytrzymanie przycisku powtarza zmianę. */
   repeat?: boolean;
-  minusLabel?: string;
-  plusLabel?: string;
+  minusLabel?: string | null;
+  plusLabel?: string | null;
 }
 
 export interface RangeOptions {
@@ -1043,6 +1051,10 @@ export interface PlossyUtil {
   uid(prefix?: string): string;
   clamp(value: number, min: number, max: number): number;
   parseOptions(value: string | null, defaults?: Record<string, any>, primary?: string | null): Record<string, any>;
+  /** Tekst interfejsu w języku elementu: `t('combobox.empty', {}, el)`; `{n}` wybiera też formę liczby mnogiej. */
+  t(key: string, vars?: Record<string, string | number>, el?: Element | null): string;
+  /** Znacznik języka elementu: `Plossy.config.locale`, najbliższy `[lang]`, `<html lang>` albo `'en'`. */
+  langOf(el?: Element | null): string;
   queryTargets(el: Element, target: Target | null | undefined): Element[];
   focusables(el: Element): HTMLElement[];
   animationsDone(el: Element): Promise<unknown>;
@@ -1122,6 +1134,10 @@ export interface PlossyApi {
   getInstance<C = Component<any>>(el: Element, name: string): C | null;
   /** Ustawienia globalne. */
   config: PlossyConfig;
+  /** Dodaje język albo nadpisuje wybrane teksty: `Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse' })`. */
+  addLocale(code: string, messages: PlossyMessages): void;
+  /** Wbudowane i dodane języki: `{ en: {…}, pl: {…} }`. */
+  locales: Record<string, PlossyMessages>;
   Component: typeof Component;
   util: PlossyUtil;
 
@@ -1139,6 +1155,10 @@ export const register: PlossyApi['register'];
 export const scan: PlossyApi['scan'];
 export const getInstance: PlossyApi['getInstance'];
 export const config: PlossyConfig;
+export const addLocale: PlossyApi['addLocale'];
+export const locales: PlossyApi['locales'];
+export const t: PlossyUtil['t'];
+export const langOf: PlossyUtil['langOf'];
 /** Uruchamia automatyczną inicjalizację (przy imporcie w przeglądarce dzieje się to samo). */
 export function start(): void;
 

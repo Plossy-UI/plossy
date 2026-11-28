@@ -1,4 +1,4 @@
-import { Component, register, $, $$, uid, getInstance, queryTargets } from '../core.js';
+import { Component, register, $, $$, uid, getInstance, queryTargets, t } from '../core.js';
 
 // Opakowania, w których kontrolka „mieszka" razem z ikoną / przyciskami.
 const WRAPPERS = '.pl-form-icon, .pl-form-affix, .pl-input-group, .pl-form-floating, .pl-form-field';
@@ -86,8 +86,8 @@ class PasswordToggle extends Component {
     target: '', // selektor pola; domyślnie pole hasła w tym samym opakowaniu
     iconShow: 'eye',
     iconHide: 'eye-off',
-    labelShow: 'Pokaż hasło',
-    labelHide: 'Ukryj hasło',
+    labelShow: null, // domyślnie z tekstów języka strony
+    labelHide: null,
   };
   static primary = 'target';
 
@@ -127,7 +127,7 @@ class PasswordToggle extends Component {
     const { el, options } = this;
     const visible = this.visible;
     el.setAttribute('aria-pressed', String(visible));
-    el.setAttribute('aria-label', visible ? options.labelHide : options.labelShow);
+    el.setAttribute('aria-label', visible ? options.labelHide ?? t('password.hide', {}, el) : options.labelShow ?? t('password.show', {}, el));
     el.classList.toggle('pl-active', visible);
     const icon = el.matches('[data-pl-icon]') ? el : $('[data-pl-icon]', el);
     if (icon) {
@@ -228,7 +228,7 @@ class FormClear extends Component {
   init() {
     const { el } = this;
     if (el.matches('button') && !el.hasAttribute('type')) el.type = 'button';
-    if (!el.hasAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', 'Wyczyść');
+    if (!el.hasAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', t('clear', {}, el));
     this.on(el, 'click', (event) => {
       event.preventDefault();
       this.clear();
@@ -254,41 +254,32 @@ register('form-clear', FormClear);
 
 // ── Walidacja ─────────────────────────────────────────────────────────────
 
-const plural = (n, one, few, many) => {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (n === 1) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
-};
-
-const chars = (n) => `${n} ${plural(n, 'znak', 'znaki', 'znaków')}`;
-
-/** Polski komunikat dla pierwszego naruszonego ograniczenia pola. */
+/** Komunikat (w języku strony) dla pierwszego naruszonego ograniczenia pola. */
 function messageFor(field) {
   const v = field.validity;
   const custom = (key) => field.getAttribute(`data-pl-message-${key}`);
+  const text = (key, vars) => t(`validation.${key}`, vars, field);
   if (v.valueMissing) {
     if (custom('required')) return custom('required');
-    if (field.type === 'checkbox') return 'Zaznacz to pole, aby kontynuować.';
-    if (field.type === 'radio') return 'Wybierz jedną z opcji.';
-    if (field.type === 'file') return 'Wybierz plik.';
-    if (field.matches('select')) return 'Wybierz pozycję z listy.';
-    return 'To pole jest wymagane.';
+    if (field.type === 'checkbox') return text('checkbox');
+    if (field.type === 'radio') return text('radio');
+    if (field.type === 'file') return text('file');
+    if (field.matches('select')) return text('select');
+    return text('required');
   }
   if (v.typeMismatch) {
     if (custom('type')) return custom('type');
-    if (field.type === 'email') return 'Podaj poprawny adres e-mail, np. jan@example.com.';
-    if (field.type === 'url') return 'Podaj poprawny adres URL, np. https://example.com.';
-    return 'Podaj wartość w poprawnym formacie.';
+    if (field.type === 'email') return text('email');
+    if (field.type === 'url') return text('url');
+    return text('type');
   }
-  if (v.patternMismatch) return custom('pattern') || field.title || 'Podaj wartość w wymaganym formacie.';
-  if (v.tooShort) return custom('minlength') || `Wpisz co najmniej ${chars(field.minLength)} (obecnie ${field.value.length}).`;
-  if (v.tooLong) return custom('maxlength') || `Wpisz najwyżej ${chars(field.maxLength)} (obecnie ${field.value.length}).`;
-  if (v.rangeUnderflow) return custom('min') || `Wartość nie może być mniejsza niż ${field.min}.`;
-  if (v.rangeOverflow) return custom('max') || `Wartość nie może być większa niż ${field.max}.`;
-  if (v.stepMismatch) return custom('step') || 'Podaj wartość zgodną z dozwolonym krokiem.';
-  if (v.badInput) return custom('type') || 'Podaj poprawną wartość.';
+  if (v.patternMismatch) return custom('pattern') || field.title || text('pattern');
+  if (v.tooShort) return custom('minlength') || text('minlength', { n: field.minLength, length: field.value.length });
+  if (v.tooLong) return custom('maxlength') || text('maxlength', { n: field.maxLength, length: field.value.length });
+  if (v.rangeUnderflow) return custom('min') || text('min', { min: field.min });
+  if (v.rangeOverflow) return custom('max') || text('max', { max: field.max });
+  if (v.stepMismatch) return custom('step') || text('step');
+  if (v.badInput) return custom('type') || text('bad');
   if (v.customError) return field.validationMessage;
   return '';
 }

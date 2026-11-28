@@ -207,7 +207,7 @@ Przycisk `.pl-form-clear` z `data-pl-form-clear` czyści pole w tym samym opakow
 | --- | --- | --- | --- |
 | `target` | string | `''` | Selektor pola hasła. Domyślnie pole w tym samym opakowaniu. |
 | `icon-show` / `icon-hide` | string | `eye` / `eye-off` | Nazwy ikon dla obu stanów. |
-| `label-show` / `label-hide` | string | `Pokaż hasło` / `Ukryj hasło` | Etykiety `aria-label`. |
+| `label-show` / `label-hide` | string | wg języka strony: `Pokaż hasło` / `Ukryj hasło` | Etykiety `aria-label`. |
 
 `data-pl-char-count`
 

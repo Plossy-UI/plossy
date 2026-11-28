@@ -52,6 +52,7 @@ export function pick(lang: Lang, prefix: string) {
 export const slugs: Record<string, Partial<Record<Lang, string>>> = {
   'docs/start/wprowadzenie': { en: 'docs/start/introduction' },
   'docs/start/motywy': { en: 'docs/start/theming' },
+  'docs/start/jezyki': { en: 'docs/start/localization' },
   kreator: { en: 'builder' },
   kontakt: { en: 'contact' },
   'examples/sklep': { en: 'examples/shop' },

@@ -350,7 +350,7 @@ Otwarcie modala domyślnie zamyka ten, który jest już widoczny. Z opcją `stac
 
 ## Okna systemowe
 
-Zamienniki `alert()`, `confirm()` i `prompt()` zwracają obietnice (Promise) i mają polskie etykiety przycisków. `Plossy.modal.dialog(html)` tworzy modal z dowolnej treści, pokazuje go i usuwa z dokumentu po zamknięciu.
+Zamienniki `alert()`, `confirm()` i `prompt()` zwracają obietnice (Promise); etykiety przycisków są w języku strony. `Plossy.modal.dialog(html)` tworzy modal z dowolnej treści, pokazuje go i usuwa z dokumentu po zamknięciu.
 
 ```html example center
 <button class="pl-button" id="demo-modal-alert" type="button">Alert</button>

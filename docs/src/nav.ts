@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { useT, pathFor, sourceLang, type Lang } from './i18n';
 
-export const groups = ['start', 'layout', 'elements', 'navigation', 'forms', 'overlays', 'interactive', 'utilities'] as const;
+export const groups = ['start', 'guides', 'layout', 'elements', 'navigation', 'forms', 'overlays', 'interactive', 'utilities'] as const;
 
 /** Strona dokumentacji w danym języku. Bez tłumaczenia: treść polska i `fallback: true`. */
 export interface Page {

@@ -445,8 +445,8 @@ slider.el.addEventListener('pl:itemshow', (event) => {
 
 ## Accessibility
 
-- The container gets `role="region"` and `aria-roledescription="karuzela"` (Polish for "carousel"); give it a name with `aria-label` or `aria-labelledby`.
-- Each item has `aria-roledescription="slajd"` ("slide") and a label like "3 z 8" ("3 of 8").
+- The container gets `role="region"` and `aria-roledescription="carousel"`; give it a name with `aria-label` or `aria-labelledby`.
+- Each item has `aria-roledescription="slide"` and a label like "3 of 8" (texts follow the page language).
 - The list has `aria-live="polite"`, switched to `off` during autoplay so the screen reader doesn't keep interrupting.
 - When focus is inside the slider, <kbd>←</kbd> / <kbd>→</kbd> scroll, and <kbd>Home</kbd> / <kbd>End</kbd> jump to the start and end.
 - Vertical swipes always scroll the page (`touch-action: pan-y`); horizontal swipes move the track. A horizontal trackpad gesture moves the track too.

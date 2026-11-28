@@ -87,6 +87,8 @@ export default Alert;
 - `destroy()` wywołuje się samo, gdy element zniknie z dokumentu, a po jego powrocie ta sama instancja dostaje ponownie `init()`. Dlatego wszystko, co komponent dodaje (nasłuchy na `window` / `document`, obserwatory, liczniki, elementy w `body`), sprzątaj przez `this.on()` / `this.onDestroy()`, a `init()` pisz tak, by mógł się wykonać drugi raz. Kontynuacje asynchroniczne (`await`, `.then`, `setTimeout`) zmieniające stan instancji poprzedź `const { signal } = this;` i po czekaniu sprawdź `if (signal.aborted) return;` — liczniki typu `this.token` zerowane w `init()` nie wystarczą. `this.signal` przekazuj też do `fetch()`.
 - Komentarze i komunikaty po polsku, zwięźle.
 
+- **Teksty interfejsu tylko z plików języków.** Etykiety, komunikaty i opisy dla czytników ekranu bierz z `t('klucz', wartości, element)` (rdzeń), nigdy nie wpisuj ich w komponencie. Każdy nowy klucz dodaj do `src/js/locale/en.js` **i** `pl.js`. Opcje z tekstem mają domyślnie `null` (= tekst języka strony), np. `options.emptyText ??= t('combobox.empty', {}, el)`. Formatowanie liczb i dat przez `Intl` z `langOf(el)`, nie z na sztywno wpisanym `'pl-PL'`.
+
 ## Style (presety)
 
 `data-pl-style` (`flat`, `elegant`, `tender`, `round`, `pop`, `editorial`, `paper`, `glass`, `toy`) przełącza charakter całej biblioteki; presety leżą w `src/scss/styles/`, mixiny do pisania własnych w `styles/_engine.scss`. Żeby nowy komponent poddawał się presetom:

@@ -169,7 +169,7 @@ test('slider: kropki nawigacji mają nazwy i przełączają slajdy', async ({ pa
   await open(page, '/docs/interactive/slider/');
   const slider = page.locator('.docs-preview [data-pl-slider]:has(.pl-dotnav)').first();
   const dots = slider.locator('.pl-dotnav a');
-  await expect(dots.first()).toHaveAttribute('aria-label', /Slajd 1/);
+  await expect(dots.first()).toHaveAttribute('aria-label', /Slide 1/);
   await dots.nth(1).click();
   await expect(slider.locator('.pl-dotnav li').nth(1)).toHaveClass(/pl-active/);
 });
@@ -308,5 +308,71 @@ test.describe('telefon', () => {
         .map((el) => el.className || el.tagName);
     });
     expect(cut, 'elementy wychodzące poza prawą krawędź').toEqual([]);
+  });
+});
+
+test.describe('język tekstów interfejsu', () => {
+  test('domyślnie angielski, polski przy lang="pl", Plossy.config.locale i Plossy.addLocale', async ({ page }) => {
+    await open(page, '/docs/forms/quantity/');
+    const label = (html) =>
+      page.evaluate(async (markup) => {
+        const box = document.createElement('div');
+        box.innerHTML = markup;
+        document.body.append(box);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const text = box.querySelector('.pl-quantity-minus')?.getAttribute('aria-label');
+        box.remove();
+        return text;
+      }, html);
+    const quantity = '<div class="pl-quantity" data-pl-quantity><input type="number" value="1" aria-label="x"></div>';
+
+    expect(await label(quantity), 'strona po angielsku').toBe('Decrease');
+    expect(await label(`<div lang="pl">${quantity}</div>`), 'fragment z lang="pl"').toBe('Mniej');
+    expect(await label(`<div lang="pl-PL">${quantity}</div>`), 'lang z regionem').toBe('Mniej');
+    expect(await label(`<div lang="fr">${quantity}</div>`), 'język bez tłumaczenia → angielski').toBe('Decrease');
+
+    await page.evaluate(() => window.Plossy.addLocale('de', { 'quantity.minus': 'Weniger' }));
+    expect(await label(`<div lang="de">${quantity}</div>`), 'język dodany przez addLocale').toBe('Weniger');
+
+    await page.evaluate(() => (window.Plossy.config.locale = 'pl'));
+    expect(await label(quantity), 'Plossy.config.locale wymusza język').toBe('Mniej');
+    await page.evaluate(() => (window.Plossy.config.locale = null));
+
+    // Odmiana przez liczby (Intl.PluralRules) i wstawianie wartości.
+    const plural = await page.evaluate(() => {
+      const { t } = window.Plossy.util;
+      const pl = document.createElement('div');
+      pl.lang = 'pl';
+      return [1, 3, 5, 22].map((n) => t('upload.count', { n }, pl)).concat(t('upload.count', { n: 1 }), t('upload.count', { n: 2 }));
+    });
+    expect(plural).toEqual([
+      'Można dodać najwyżej 1 plik.',
+      'Można dodać najwyżej 3 pliki.',
+      'Można dodać najwyżej 5 plików.',
+      'Można dodać najwyżej 22 pliki.',
+      'You can add at most 1 file.',
+      'You can add at most 2 files.',
+    ]);
+  });
+
+  test('angielskie strony komponentów: biblioteka nie wstawia polskich tekstów', async ({ page }) => {
+    const POLISH = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(karuzela|slajd|Zamknij|Wyczyść|Opcje|Galeria|Miniatury|Ocena|Ilość|Pozycja|Znak \d)\b/;
+    const generated = () =>
+      page.evaluate(() => {
+        const found = [];
+        // Atrybuty dostępności i teksty, które komponenty dopisują same (autor ich nie pisze w HTML).
+        for (const el of document.querySelectorAll('.docs-content [aria-label], .docs-content [aria-roledescription], .docs-content [aria-valuetext], body > [aria-label]')) {
+          for (const name of ['aria-label', 'aria-roledescription', 'aria-valuetext']) {
+            const value = el.getAttribute(name);
+            if (value) found.push(value);
+          }
+        }
+        return found;
+      });
+    for (const path of ['/docs/interactive/slider/', '/docs/forms/combobox/', '/docs/forms/datepicker/', '/docs/forms/password-strength/', '/docs/forms/otp-input/', '/docs/forms/rating/', '/docs/forms/quantity/', '/docs/forms/upload/', '/docs/overlays/lightbox/', '/docs/interactive/sortable/', '/docs/elements/countdown/']) {
+      await open(page, path);
+      const polish = (await generated()).filter((text) => POLISH.test(text));
+      expect(polish, `polskie teksty na ${path}`).toEqual([]);
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { Component, register, api, $, uid, getInstance, scan, lockScroll, unlockScroll, animateClass } from '../core.js';
+import { Component, register, api, $, uid, getInstance, scan, lockScroll, unlockScroll, animateClass, t } from '../core.js';
 
 /**
  * Modal
@@ -234,7 +234,8 @@ delegateOpen('modal');
 
 // ── Okna programowe ───────────────────────────────────────────────────────
 
-const labels = { ok: 'OK', cancel: 'Anuluj', close: 'Zamknij' };
+// Globalne nadpisania etykiet (Plossy.modal.labels.cancel = 'Wróć'); bez nich — teksty języka strony.
+const labels = {};
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -269,8 +270,8 @@ function ask(kind, message, options = {}, value = '') {
   const {
     title = '',
     html = false,
-    ok = labels.ok,
-    cancel = labels.cancel,
+    ok = labels.ok ?? t('modal.ok'),
+    cancel = labels.cancel ?? t('modal.cancel'),
     tone = 'primary',
     cls = 'pl-modal-small pl-modal-center',
     placeholder = '',

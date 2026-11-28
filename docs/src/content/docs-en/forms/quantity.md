@@ -95,8 +95,8 @@ document.getElementById('demo-quantity').addEventListener('pl:change', (event) =
 | `max` | number | `max` attribute or none | Largest value. |
 | `step` | number | `step` attribute or `1` | Change step. |
 | `repeat` | boolean | `true` | Holding a button repeats the change. |
-| `minus-label` | string | `'Mniej'` | ARIA label of the − button ("Less"). |
-| `plus-label` | string | `'Więcej'` | ARIA label of the + button ("More"). |
+| `minus-label` | string | page language: `'Decrease'` | ARIA label of the − button. |
+| `plus-label` | string | page language: `'Increase'` | ARIA label of the + button. |
 
 ### Methods
 

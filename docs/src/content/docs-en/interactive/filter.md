@@ -197,7 +197,7 @@ The `filter: …; group: …` syntax lets you combine independent criteria: item
 
 ## Sorting
 
-`sort: attribute; order: asc|desc` orders items by an attribute's value (numbers are compared numerically, text using Polish alphabetical order). You can combine sorting and filters, even in a single control.
+`sort: attribute; order: asc|desc` orders items by an attribute's value (numbers are compared numerically, text in the alphabetical order of the page language). You can combine sorting and filters, even in a single control.
 
 ```html example
 <div data-pl-filter="target: .js-filter-sort">

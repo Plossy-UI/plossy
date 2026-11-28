@@ -1,4 +1,4 @@
-import { Component, register, $, clamp } from '../core.js';
+import { Component, register, $, clamp, t } from '../core.js';
 
 /**
  * Quantity — licznik ilości z przyciskami − / +.
@@ -11,8 +11,8 @@ class Quantity extends Component {
     max: null,
     step: null,
     repeat: true, // przytrzymanie przycisku powtarza zmianę
-    minusLabel: 'Mniej',
-    plusLabel: 'Więcej',
+    minusLabel: null, // domyślnie z tekstów języka strony
+    plusLabel: null,
   };
 
   init() {
@@ -28,13 +28,13 @@ class Quantity extends Component {
     }
     this.input.classList.add('pl-quantity-input');
     if (!this.input.hasAttribute('inputmode')) this.input.inputMode = 'numeric';
-    if (!this.input.hasAttribute('aria-label') && !this.input.labels?.length) this.input.setAttribute('aria-label', 'Ilość');
+    if (!this.input.hasAttribute('aria-label') && !this.input.labels?.length) this.input.setAttribute('aria-label', t('quantity.label', {}, el));
 
     const make = (dir) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = `pl-quantity-button ${dir < 0 ? 'pl-quantity-minus' : 'pl-quantity-plus'}`;
-      button.setAttribute('aria-label', dir < 0 ? options.minusLabel : options.plusLabel);
+      button.setAttribute('aria-label', dir < 0 ? options.minusLabel ?? t('quantity.minus', {}, el) : options.plusLabel ?? t('quantity.plus', {}, el));
       button.tabIndex = -1; // pole obsługuje strzałki; przyciski są dla myszy i dotyku
       this.on(button, 'pointerdown', (event) => {
         if (event.button) return;

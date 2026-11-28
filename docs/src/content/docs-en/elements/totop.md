@@ -153,4 +153,4 @@ Options go in the attribute: `data-pl-totop="offset: 600; focus: false"`. A bare
 
 ### Accessibility
 
-An empty button automatically gets `aria-label="Wróć na górę strony"` ("Back to top of page") — your own attribute takes precedence. The hidden sticky variant can't be reached with the keyboard until it appears.
+An empty button automatically gets `aria-label="Back to top"` (in the page language) — your own attribute takes precedence. The hidden sticky variant can't be reached with the keyboard until it appears.

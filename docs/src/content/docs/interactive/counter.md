@@ -1,6 +1,6 @@
 ---
 title: Counter
-description: Animowany licznik, który odlicza do zadanej wartości, gdy pojawi się na ekranie. Formatuje liczby po polsku i nie powoduje drgania układu.
+description: Animowany licznik, który odlicza do zadanej wartości, gdy pojawi się na ekranie. Formatuje liczby w języku strony i nie powoduje drgania układu.
 badge: JS
 ---
 
@@ -49,13 +49,13 @@ Wartość można też wpisać w treści elementu — przydatne, gdy liczba ma by
 
 ## Formatowanie
 
-Domyślnie liczby formatuje `Intl.NumberFormat('pl-PL')`: spacja jako separator tysięcy i przecinek dziesiętny. Opcje `separator` i `decimal` podmieniają znaki, a `locale` zmienia cały format.
+Domyślnie liczby formatuje `Intl.NumberFormat` w języku strony — po polsku spacja jako separator tysięcy i przecinek dziesiętny. Opcje `separator` i `decimal` podmieniają znaki, a `locale` zmienia cały format.
 
 ```html example
 <div class="pl-grid pl-child-width-1-3@s" style="text-align: center">
   <div>
     <div class="demo-counter" data-pl-counter="to: 1000; decimals: 2"></div>
-    <p>domyślnie (pl-PL)</p>
+    <p>domyślnie (język strony)</p>
   </div>
   <div>
     <div class="demo-counter" data-pl-counter="to: 1000; decimals: 2; separator: '.'"></div>
@@ -177,7 +177,7 @@ Sama wartość atrybutu (`data-pl-counter="12500"`) trafia do opcji `to`.
 | `decimal` | string | wg `locale` | Separator dziesiętny. |
 | `prefix` | string | — | Tekst przed liczbą. |
 | `suffix` | string | — | Tekst po liczbie. Spacje wymagają cudzysłowu: `suffix: ' zł'`. |
-| `locale` | string | `pl-PL` | Ustawienia regionalne formatowania. |
+| `locale` | string | język strony | Ustawienia regionalne formatowania. |
 | `easing` | string | `ease-out` | `linear`, `ease-out`, `ease-in-out`. |
 | `once` | boolean | `true` | Animuj tylko przy pierwszym wejściu w widok. |
 | `autostart` | boolean | `true` | Startuj po wejściu w widok. |

@@ -304,9 +304,9 @@ Opcje przekazujesz w atrybucie: `data-pl-combobox="clearable: true; placeholder:
 | `delay` | number | `220` | Opóźnienie zapytań do `source` (ms). |
 | `placement` | string | `'bottom-start'` | Położenie listy; odwraca się, gdy brakuje miejsca. |
 | `offset` | number | `6` | Odstęp listy od pola (px). |
-| `empty-text` | string | `'Brak wyników'` | Tekst pustej listy. |
-| `loading-text` | string | `'Szukam…'` | Tekst podczas ładowania. |
-| `create-text` | string | `'Dodaj'` | Etykieta pozycji tworzenia. |
+| `empty-text` | string | wg języka strony: `'Brak wyników'` | Tekst pustej listy. |
+| `loading-text` | string | wg języka strony: `'Szukam…'` | Tekst podczas ładowania. |
+| `create-text` | string | wg języka strony: `'Dodaj'` | Etykieta pozycji tworzenia. |
 
 ### Metody
 

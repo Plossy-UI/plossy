@@ -5,7 +5,7 @@ description: A segmented password strength meter with a word label and a list of
 
 ## Basic usage
 
-Wrap a password field in an element with `data-pl-strength`. The component adds a four-segment meter and a label under the field: **Słabe** (weak), **Średnie** (fair), **Dobre** (good) or **Silne** (strong). The color goes from red through amber to green.
+Wrap a password field in an element with `data-pl-strength`. The component adds a four-segment meter and a label under the field: **Weak**, **Fair**, **Good** or **Strong** (in the page language). The color goes from red through amber to green.
 
 ```html example narrow
 <div class="pl-form-field">
@@ -143,7 +143,7 @@ Pass options in the attribute: `data-pl-strength="min-length: 10; rules: true"`.
 | `min-length` | number | `8` | Minimum password length. |
 | `rules` | boolean | `false` | Creates a requirements list that ticks off live. |
 | `label` | boolean | `true` | Shows the word label. |
-| `labels` | string / array | `Słabe, Średnie, Dobre, Silne` | Labels for the four levels, comma-separated ("Weak, Fair, Good, Strong"). |
+| `labels` | string / array | page language: `Weak, Fair, Good, Strong` | Labels for the four levels, comma-separated. |
 | `empty-label` | string | `''` | Label for an empty field. |
 | `input` | string | `''` | Selector of the password field, if it lives outside the component. |
 

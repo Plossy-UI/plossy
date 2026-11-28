@@ -1290,3 +1290,8 @@ html {
   font-size: var(--pl-text-sm);
   color: var(--pl-text-subtle);
 }
+
+// Długie adresy URL w treści (np. w przykładowych promptach) łamią się, zamiast wypychać stronę poza ekran.
+.docs-content :is(p, li, td) a {
+  overflow-wrap: anywhere;
+}
