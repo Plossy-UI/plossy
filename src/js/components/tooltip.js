@@ -172,11 +172,12 @@ class Tooltip extends Component {
     const mine = ++token;
     tip.classList.add('pl-leave');
     tip.classList.remove('pl-open');
+    const { signal } = this;
     await animationsDone(tip);
     if (mine !== token) return;
     tip.classList.remove('pl-leave');
     hideLayer(tip);
-    this.emit('hidden');
+    if (!signal.aborted) this.emit('hidden');
   }
 }
 

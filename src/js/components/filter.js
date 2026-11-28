@@ -145,8 +145,9 @@ class Filter extends Component {
     this.finishAnimations();
     const animation = animate && !prefersReducedMotion() && this.options.duration > 0 ? this.options.animation : false;
     const jobs = this.targets.map((target) => this.filterTarget(target, animation));
+    const { signal } = this;
     return Promise.all(jobs).then(() => {
-      if (this.state !== state) return;
+      if (signal.aborted || this.state !== state) return;
       const items = this.visible;
       for (const empty of $$('.pl-filter-empty', this.el)) empty.hidden = items.length > 0;
       this.emit('afterfilter', { state, items });
@@ -279,6 +280,7 @@ class Filter extends Component {
     const half = duration / 2;
     const step = delayed ? Math.min(45, duration / 4) : 0;
     const state = this.state;
+    const { signal } = this;
     const out = children
       .filter((el) => !el.hidden)
       .map((el, i) =>
@@ -291,7 +293,7 @@ class Filter extends Component {
       );
     await this.track(out);
     // Przerwane przez nowe filtrowanie — nowy przebieg sam ustawi widoczność.
-    if (this.state !== state) return;
+    if (signal.aborted || this.state !== state) return;
     mutate();
     const into = [...target.children]
       .filter((el) => !el.hidden)

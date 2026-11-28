@@ -156,7 +156,9 @@ class ScrollspyNav extends Component {
       // Podczas animacji trzymaj podświetlenie na klikniętej pozycji.
       this.locked = true;
       this.setActive(link);
+      const { signal } = this;
       const done = await scrollTo(target, { offset: this.options.offset, duration: this.options.duration });
+      if (signal.aborted) return;
       this.locked = false;
       if (done) {
         if (link.hash !== location.hash) history.replaceState(null, '', link.hash);

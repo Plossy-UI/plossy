@@ -139,15 +139,17 @@ export class Overlay extends Component {
     const el = this.el;
     if (this.state === 'closing') await this.closing;
     if (this.state !== 'closed' || typeof el.showModal !== 'function') return;
+
+    if (!el.isConnected) document.body.append(el);
+    // Instancja zniszczona po odłączeniu okna wraca do życia, zanim ustawimy jej stan.
+    if (!alive(this)) scan(el);
+    if (!alive(this)) return;
     if (!this.emit('beforeshow', {}, true)) return;
 
     if (!this.options.stack) {
       [...opened].filter((other) => other !== this && !other.el.contains(el)).forEach((other) => other.hide());
     }
 
-    if (!el.isConnected) document.body.append(el);
-    // Instancja zniszczona po odłączeniu okna wraca do życia, zanim ustawimy jej stan.
-    if (getInstance(el, this.constructor.componentName) !== this) scan(el);
     this.opener = opener instanceof Element ? opener : document.activeElement;
     el.classList.remove('pl-closing');
     if (el.open) el.close(); // otwarty atrybutem `open` — przełączamy w tryb modalny
@@ -174,6 +176,7 @@ export class Overlay extends Component {
   }
 
   hide() {
+    if (!alive(this)) return Promise.resolve();
     if (this.state === 'closing') return this.closing;
     if (this.state !== 'open') return Promise.resolve();
     if (!this.emit('beforehide', {}, true)) return Promise.resolve();
@@ -204,6 +207,8 @@ export class Overlay extends Component {
     if (!silent) this.emit('hidden');
   }
 }
+
+const alive = (instance) => !instance.signal.aborted && getInstance(instance.el, instance.constructor.componentName) === instance;
 
 /** Delegowane otwieranie: <button data-pl-{name}-open="#cel">. */
 export function delegateOpen(name) {

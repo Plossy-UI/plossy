@@ -29,7 +29,7 @@ class Autosize extends Component {
 
     this.update = this.update.bind(this);
     this.on(el, 'input', this.update);
-    this.on(el.form, 'reset', () => requestAnimationFrame(this.update));
+    this.on(el.form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
     this.on(window, 'resize', this.update, { passive: true });
     // Element mógł być ukryty przy starcie (zakładka, modal) — przelicz, gdy dostanie rozmiar.
     if (typeof ResizeObserver === 'function') {
@@ -193,7 +193,7 @@ class CharCount extends Component {
 
     this.update = this.update.bind(this);
     this.on(el, 'input', this.update);
-    this.on(el.form, 'reset', () => requestAnimationFrame(this.update));
+    this.on(el.form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
     this.update();
   }
 

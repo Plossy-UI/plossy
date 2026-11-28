@@ -28,7 +28,8 @@ class HeightMatch extends Component {
 
     this.on(window, 'resize', this.update, { passive: true });
     this.on(window, 'load', this.update);
-    document.fonts?.ready.then(this.update).catch(() => {});
+    const { signal } = this;
+    document.fonts?.ready.then(() => !signal.aborted && this.update()).catch(() => {});
     this.onDestroy(() => this.targets.forEach((target) => (target.style.minHeight = '')));
 
     this.match();
@@ -111,7 +112,8 @@ class HeightViewport extends Component {
     this.update = rafThrottle(() => this.resize());
     this.on(window, 'resize', this.update, { passive: true });
     this.on(window, 'load', this.update);
-    document.fonts?.ready.then(this.update).catch(() => {});
+    const { signal } = this;
+    document.fonts?.ready.then(() => !signal.aborted && this.update()).catch(() => {});
     if (typeof ResizeObserver === 'function' && this.options.expand) {
       const observer = new ResizeObserver(this.update);
       observer.observe(document.body);

@@ -188,7 +188,12 @@ export class Component {
         forget(this);
         if (state.destroyed) return;
         state.destroyed = true;
-        destroy.call(this);
+        try {
+          destroy.call(this);
+        } finally {
+          // Bazowe sprzątanie zawsze, także gdy klasa potomna rzuci przed super.destroy().
+          Component.prototype.destroy.call(this);
+        }
       },
     });
     mount(this);
@@ -274,7 +279,29 @@ function mount(instance) {
   if (!map) store.set(el, (map = new Map()));
   if (!map.has(C.componentName)) liveCount++;
   map.set(C.componentName, instance);
-  instance.init();
+  const { signal } = instance._life;
+  let result;
+  try {
+    result = instance.init();
+  } catch (error) {
+    rollback(instance);
+    throw error;
+  }
+  if (result && typeof result.then === 'function') {
+    result.then(null, (error) => {
+      console.error(`[Plossy] ${C.componentName}:`, error);
+      if (!signal.aborted) rollback(instance);
+    });
+  }
+}
+
+/** Wycofuje nieudaną inicjalizację. */
+function rollback(instance) {
+  try {
+    instance.destroy();
+  } catch (error) {
+    console.error(`[Plossy] ${instance.constructor.componentName}:`, error);
+  }
 }
 
 // ── Rejestr ───────────────────────────────────────────────────────────────

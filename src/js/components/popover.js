@@ -125,9 +125,10 @@ class Popover extends Component {
   }
 
   onFocusOut() {
+    const { signal } = this;
     setTimeout(() => {
       const active = document.activeElement;
-      if (!this.isOpen || this.el.contains(active) || this.pop?.contains(active)) return;
+      if (signal.aborted || !this.isOpen || this.el.contains(active) || this.pop?.contains(active)) return;
       this.hide();
     });
   }

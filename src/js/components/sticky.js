@@ -68,7 +68,8 @@ class Sticky extends Component {
     this.on(window, 'resize', remeasure, { passive: true });
     this.on(window, 'load', remeasure);
     this.on(this.media, 'change', remeasure);
-    document.fonts?.ready.then(remeasure).catch(() => {});
+    const { signal } = this;
+    document.fonts?.ready.then(() => !signal.aborted && remeasure()).catch(() => {});
 
     if (typeof ResizeObserver === 'function') {
       // Zmiana wysokości treści przyklejonego elementu → dopasuj placeholder.
@@ -266,9 +267,10 @@ class Sticky extends Component {
   /** Odklejenie z animacją wyjścia. */
   async leave() {
     const token = (this.leaving = Math.random() + 1);
+    const { signal } = this;
     this.setState(false);
     await this.animate(true);
-    if (this.leaving !== token) return;
+    if (signal.aborted || this.leaving !== token) return;
     this.leaving = 0;
     this.unfix();
     this.refresh();

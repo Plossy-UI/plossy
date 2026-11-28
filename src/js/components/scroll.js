@@ -138,7 +138,9 @@ class Scroll extends Component {
     if (!el && !top) return false;
     if (!this.emit('beforescroll', { target: el }, true)) return false;
 
+    const { signal } = this;
     const done = await scrollTo(el || 0, { offset: el ? offset : 0, duration, easing });
+    if (signal.aborted) return done;
     if (hash && typeof target === 'string' && target.length > 1 && target !== location.hash) {
       history.pushState(null, '', target);
     }

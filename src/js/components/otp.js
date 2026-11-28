@@ -167,7 +167,7 @@ class Otp extends Component {
       }
     });
 
-    this.on(this.input.form, 'reset', () => setTimeout(() => this.clear()));
+    this.on(this.input.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.clear()));
 
     this.onDestroy(() => {
       this.generated.forEach((node) => node.remove());

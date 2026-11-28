@@ -74,12 +74,14 @@ class Switcher extends Component {
       this.onDestroy(() => observer.disconnect());
     }
     this.on(window, 'resize', this.updateIndicator, { passive: true });
-    document.fonts?.ready.then(() => this.setIndicator()).catch(() => {});
+    const { signal } = this;
+    document.fonts?.ready.then(() => !signal.aborted && this.setIndicator()).catch(() => {});
 
     this.activate(start, false);
     requestAnimationFrame(() => {
+      if (signal.aborted) return;
       this.setIndicator();
-      requestAnimationFrame(() => el.classList.add('pl-switcher-ready'));
+      requestAnimationFrame(() => !signal.aborted && el.classList.add('pl-switcher-ready'));
     });
   }
 

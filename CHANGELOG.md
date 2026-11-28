@@ -3,6 +3,16 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.5.1] — 2026-11-28
+
+### Fixed
+
+- A component whose `init()` throws (or whose async `init()` rejects) is rolled back: its listeners are released and it isn't left in the registry — also when it's restored after being re-inserted.
+- A custom `destroy()` that throws before calling `super.destroy()` no longer leaves listeners, the registry entry or an un-aborted `this.signal` behind.
+- Alert: a close animation interrupted by removing the element no longer hides or removes the alert after it's inserted again.
+- Modal and Offcanvas: `show()` and `hide()` on an explicitly destroyed instance do nothing instead of leaving the dialog open or stuck closing. Instances destroyed automatically still come back on `show()`.
+- Animations, timers and other delayed work (Toggle, Accordion, Nav, Filter, Tooltip, Popover, Drop, Sticky, Height match, Switcher, Scroll, Scrollspy and form resets) no longer act on a component after it's destroyed or restarted.
+
 ## [0.5.0] — 2026-11-28
 
 ### Added
@@ -93,6 +103,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[0.5.1]: https://github.com/plossy-ui/plossy/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/plossy-ui/plossy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/plossy-ui/plossy/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/plossy-ui/plossy/compare/v0.3.0...v0.3.1

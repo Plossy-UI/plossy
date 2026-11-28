@@ -169,6 +169,7 @@ class Toggle extends Component {
 
     const detail = { component: this, toggle: this.el };
     if (!fire(target, show ? 'beforeshow' : 'beforehide', detail, true)) return;
+    const { signal } = this;
 
     const { cls, animation, duration } = this.options;
     if (cls) {
@@ -193,14 +194,14 @@ class Toggle extends Component {
         const names = leave?.length ? leave : [...enter, 'pl-animation-reverse'];
         target.classList.add(...names);
         await animationsDone(target);
-        target.hidden = true;
+        if (!signal.aborted) target.hidden = true;
         target.classList.remove(...names);
       }
     } else {
       target.hidden = !show;
       fire(target, show ? 'show' : 'hide', detail);
     }
-    fire(target, show ? 'shown' : 'hidden', detail);
+    if (!signal.aborted) fire(target, show ? 'shown' : 'hidden', detail);
   }
 
   /** Ustawia ARIA od razu, zanim skończy się animacja. */

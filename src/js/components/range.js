@@ -49,7 +49,7 @@ class Range extends Component {
       });
       this.on(input, 'change', () => this.emit('change', this.detail()));
     });
-    this.on(this.inputs[0].form, 'reset', () => requestAnimationFrame(() => this.update()));
+    this.on(this.inputs[0].form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
 
     if (this.dual) {
       this.constrain(1);

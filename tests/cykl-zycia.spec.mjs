@@ -476,3 +476,184 @@ test.describe('ponowne montowanie na stronach komponentów', () => {
     });
   }
 });
+
+// Regresje z niezależnego code review 0.5.0 — każdy przypadek był odtworzony w Chromium przed poprawką.
+test.describe('cykl życia — regresje po code review', () => {
+  /** Rejestruje komponent `faulty`: nasłuch na window, potem opcjonalny wyjątek w init() / destroy(). */
+  async function faulty(page) {
+    await open(page, '/docs/start/javascript/');
+    await page.evaluate(() => {
+      const state = (window.__faulty = { ping: 0, failInit: false, failAsync: false, failDestroy: false, instance: null });
+      class Faulty extends window.Plossy.Component {
+        init() {
+          state.instance = this;
+          this.on(window, 'faulty-ping', () => state.ping++);
+          if (state.failInit) throw new Error('init failed');
+          if (state.failAsync) return Promise.reject(new Error('async init failed'));
+        }
+        destroy() {
+          if (state.failDestroy) throw new Error('destroy failed'); // przed super.destroy()
+          super.destroy();
+        }
+      }
+      window.Plossy.register('faulty', Faulty);
+      window.fping = () => window.dispatchEvent(new Event('faulty-ping'));
+    });
+  }
+  const pings = (page) => page.evaluate(() => (window.fping(), window.__faulty.ping));
+
+  test('core: wyjątek w init() wycofuje instancję — bez wpisu w rejestrze i bez aktywnych nasłuchów', async ({ page }) => {
+    await faulty(page);
+    const result = await page.evaluate(async () => {
+      window.__faulty.failInit = true;
+      const el = document.createElement('div');
+      el.setAttribute('data-pl-faulty', '');
+      document.body.append(el); // auto-inicjalizacja → wyjątek zgłoszony w konsoli
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      let thrown = false;
+      try {
+        window.Plossy.faulty(document.createElement('div')); // z kodu → wyjątek trafia do wywołującego
+      } catch {
+        thrown = true;
+      }
+      return { registered: window.Plossy.getInstance(el, 'faulty'), aborted: window.__faulty.instance.signal.aborted, thrown };
+    });
+    expect(result).toEqual({ registered: null, aborted: true, thrown: true });
+    expect(await pings(page), 'nasłuchy podpięte przed wyjątkiem są odpięte').toBe(0);
+  });
+
+  test('core: wyjątek w init() podczas ponownego montowania (wake) też jest wycofany', async ({ page }) => {
+    await faulty(page);
+    await page.evaluate(async () => {
+      const el = (window.__el = document.createElement('div'));
+      el.setAttribute('data-pl-faulty', '');
+      document.body.append(el);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      el.remove(); // automatyczne destroy(), instancja czeka na powrót
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      window.__faulty.failInit = true;
+      document.body.append(el); // wake() → init() rzuca
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(await page.evaluate(() => window.Plossy.getInstance(window.__el, 'faulty'))).toBeNull();
+    expect(await pings(page)).toBe(0);
+  });
+
+  test('core: odrzucona obietnica z asynchronicznego init() wycofuje instancję', async ({ page }) => {
+    await faulty(page);
+    await page.evaluate(async () => {
+      window.__faulty.failAsync = true;
+      const el = (window.__el = document.createElement('div'));
+      el.setAttribute('data-pl-faulty', '');
+      document.body.append(el);
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    });
+    expect(await page.evaluate(() => window.Plossy.getInstance(window.__el, 'faulty'))).toBeNull();
+    expect(await pings(page)).toBe(0);
+  });
+
+  test('core: wyjątek w nadpisanym destroy() przed super.destroy() nie blokuje bazowego sprzątania', async ({ page }) => {
+    await faulty(page);
+    const result = await page.evaluate(async () => {
+      const el = document.createElement('div');
+      document.body.append(el);
+      const instance = window.Plossy.faulty(el);
+      window.__faulty.failDestroy = true;
+      let thrown = false;
+      try {
+        instance.destroy();
+      } catch {
+        thrown = true;
+      }
+      return { thrown, registered: window.Plossy.getInstance(el, 'faulty'), aborted: instance.signal.aborted };
+    });
+    expect(result).toEqual({ thrown: true, registered: null, aborted: true });
+    expect(await pings(page), 'nasłuch na window odpięty').toBe(0);
+  });
+
+  test('alert: zamykanie przerwane odłączeniem nie usuwa przywróconego alertu', async ({ page }) => {
+    await open(page, '/docs/elements/alert/');
+    const result = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const box = document.createElement('div');
+      box.innerHTML = '<div class="pl-alert" data-pl-alert="duration: 400"><div class="pl-alert-body">Test</div></div>';
+      document.body.append(box);
+      await wait(50);
+      const el = box.firstElementChild;
+      const instance = window.Plossy.alert(el);
+      instance.close(); // animacja zamykania trwa 400 ms
+      await wait(60);
+      el.remove(); // automatyczne destroy() w trakcie animacji
+      await wait(60);
+      box.append(el); // powrót — ta sama instancja, od czysta
+      await wait(600); // dawna animacja i jej kontynuacja dawno się skończyły
+      return {
+        connected: el.isConnected,
+        hidden: el.hidden,
+        leaving: el.classList.contains('pl-alert-leave'),
+        same: window.Plossy.getInstance(el, 'alert') === instance,
+      };
+    });
+    expect(result).toEqual({ connected: true, hidden: false, leaving: false, same: true });
+  });
+
+  test('modal: show() i hide() na jawnie zniszczonej instancji nic nie robią; uśpiona instancja dalej wraca', async ({ page }) => {
+    await open(page, '/docs/overlays/modal/');
+    const result = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const make = () => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'pl-modal';
+        dialog.innerHTML = '<div class="pl-modal-dialog"><div class="pl-modal-body">Test</div></div>';
+        document.body.append(dialog);
+        return dialog;
+      };
+      // Jawnie zniszczona.
+      const dead = make();
+      const instance = window.Plossy.modal(dead);
+      instance.destroy();
+      await instance.show();
+      await instance.hide();
+      await wait(400);
+      const explicit = { open: dead.open, closing: dead.classList.contains('pl-closing'), state: instance.state };
+      dead.remove();
+      // Uśpiona automatycznie (odłączona) — show() przywraca tę samą instancję.
+      const sleeping = make();
+      const revived = window.Plossy.modal(sleeping);
+      sleeping.remove();
+      await wait(60);
+      await revived.show();
+      const auto = { open: sleeping.open, same: window.Plossy.getInstance(sleeping, 'modal') === revived };
+      await revived.hide();
+      return { explicit, auto, closedAfter: !sleeping.open };
+    });
+    expect(result.explicit).toEqual({ open: false, closing: false, state: 'closed' });
+    expect(result.auto).toEqual({ open: true, same: true });
+    expect(result.closedAfter).toBe(true);
+  });
+
+  test('toggle: ukrywanie przerwane odłączeniem nie chowa celu pokazanego po powrocie', async ({ page }) => {
+    await open(page, '/docs/interactive/toggle/');
+    const result = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const box = document.createElement('div');
+      box.innerHTML =
+        '<button type="button" id="t-btn" data-pl-toggle="target: #t-target; animation: pl-animation-fade">x</button>' +
+        '<div id="t-target" style="animation-duration: 400ms">cel</div>';
+      document.body.append(box);
+      await wait(50);
+      const button = document.getElementById('t-btn');
+      const target = document.getElementById('t-target');
+      button.click(); // start ukrywania (animacja)
+      await wait(60);
+      button.remove(); // destroy() przełącznika w trakcie
+      await wait(60);
+      box.prepend(button); // powrót
+      await wait(30);
+      target.hidden = false; // cel pokazany na nowo
+      await wait(600);
+      return { hidden: target.hidden };
+    });
+    expect(result.hidden).toBe(false);
+  });
+});

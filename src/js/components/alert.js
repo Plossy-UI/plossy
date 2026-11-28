@@ -40,7 +40,14 @@ class Alert extends Component {
       this.on(this.el, 'focusout', () => this.start());
     }
 
-    this.onDestroy(() => this.stop());
+    this.onDestroy(() => {
+      this.stop();
+      // Przerwane zamykanie: element wraca do stanu sprzed animacji.
+      this.animation?.cancel();
+      this.animation = null;
+      this.el.classList.remove('pl-alert-leave');
+      this.el.style.overflow = '';
+    });
   }
 
   start() {
@@ -57,13 +64,13 @@ class Alert extends Component {
 
   /** Zamyka alert: zanik + zwinięcie wysokości, potem usunięcie z DOM. */
   async close() {
-    if (this.closing || this.el.hidden) return;
+    if (this.signal.aborted || this.closing || this.el.hidden) return;
     if (!this.emit('beforehide', {}, true)) return;
     this.closing = true;
     this.stop();
     this.emit('hide');
 
-    const { el } = this;
+    const { el, signal } = this;
     const duration = prefersReducedMotion() ? 0 : this.options.duration;
 
     if (duration && typeof el.animate === 'function') {
@@ -94,11 +101,14 @@ class Alert extends Component {
         opacity: 0,
         transform: 'scale(0.97)',
       };
+      this.animation = el.animate([from, faded, to], { duration, easing: 'cubic-bezier(0.33, 0.5, 0.2, 1)' });
       try {
-        await el.animate([from, faded, to], { duration, easing: 'cubic-bezier(0.33, 0.5, 0.2, 1)' }).finished;
+        await this.animation.finished;
       } catch {
         /* animacja przerwana */
       }
+      if (signal.aborted) return;
+      this.animation = null;
     }
 
     el.hidden = true;

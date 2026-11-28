@@ -168,8 +168,9 @@ class Nav extends Component {
     item.classList.add('pl-open');
     link.setAttribute('aria-expanded', 'true');
     this.emit('show', { item });
+    const { signal } = this;
     await toggleHeight(sub, true, { duration: this.options.duration });
-    this.emit('shown', { item });
+    if (!signal.aborted) this.emit('shown', { item });
   }
 
   async hide(item, force = false) {
@@ -181,8 +182,9 @@ class Nav extends Component {
     item.classList.remove('pl-open');
     link.setAttribute('aria-expanded', 'false');
     this.emit('hide', { item });
+    const { signal } = this;
     await toggleHeight(sub, false, { duration: this.options.duration });
-    this.emit('hidden', { item });
+    if (!signal.aborted) this.emit('hidden', { item });
   }
 }
 

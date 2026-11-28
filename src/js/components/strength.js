@@ -80,7 +80,7 @@ class Strength extends Component {
     }
 
     this.on(this.input, 'input', () => this.update());
-    this.on(this.input?.form, 'reset', () => setTimeout(() => this.update()));
+    this.on(this.input?.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.update()));
     this.onDestroy(() => this.created.forEach((node) => node.remove()));
     this.update(true);
   }

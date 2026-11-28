@@ -129,7 +129,7 @@ class Drop extends Component {
     const onFocusOut = () => {
       setTimeout(() => {
         const active = document.activeElement;
-        if (!this.isOpen || !active || active === document.body) return;
+        if (this.signal.aborted || !this.isOpen || !active || active === document.body) return;
         if (el.contains(active) || this.toggleEl?.contains(active)) return;
         this.hide();
       });

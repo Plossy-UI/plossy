@@ -92,8 +92,9 @@ class Accordion extends Component {
     item.classList.add('pl-open');
     title.setAttribute('aria-expanded', 'true');
     this.emit('show', { item });
+    const { signal } = this;
     await toggleHeight(content, true, { duration: this.options.duration });
-    this.emit('shown', { item });
+    if (!signal.aborted) this.emit('shown', { item });
   }
 
   async hide(item, force = false) {
@@ -106,8 +107,9 @@ class Accordion extends Component {
     item.classList.remove('pl-open');
     title.setAttribute('aria-expanded', 'false');
     this.emit('hide', { item });
+    const { signal } = this;
     await toggleHeight(content, false, { duration: this.options.duration });
-    this.emit('hidden', { item });
+    if (!signal.aborted) this.emit('hidden', { item });
   }
 }
 
