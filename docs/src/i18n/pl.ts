@@ -58,6 +58,7 @@ export default {
   'client.copy': 'Kopiuj',
   'client.copyCode': 'Kopiuj kod',
   'client.copied': 'Skopiowano',
+  'client.codepen': 'Otwórz w CodePen',
   'client.showCode': 'Pokaż cały kod',
   'client.hideCode': 'Zwiń kod',
   'client.scrollCode': 'Kod — przewiń',

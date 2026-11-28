@@ -44,6 +44,8 @@ function init(signal) {
     if (label) label.textContent = L.copy;
   });
 
+  document.querySelectorAll('[data-docs-codepen]').forEach((button) => button.setAttribute('aria-label', L.codepen));
+
   // ── Skrypty przykładów (bloki „js example-js") ──────────────────────────
   // Uruchamiane po zainicjowaniu komponentów; błąd w jednym nie zatrzymuje pozostałych.
   // Podglądy, które się przewijają, muszą być osiągalne z klawiatury.
@@ -170,6 +172,41 @@ function init(signal) {
     }, 1600);
   }
 
+  // CodePen: przykład z Plossy z CDN, w języku, stylu i motywie bieżącej strony.
+  function openPen({ html = '', css = '', js = '' }, cdn) {
+    const absolute = (text) => text.replace(/((?:src|href|poster)="|url\()\/(?!\/)/g, '$1https://plossyui.com/');
+    const attrs = { lang: root.lang, 'data-pl-theme': root.dataset.plTheme, 'data-pl-style': root.dataset.plStyle };
+    const setup = Object.entries(attrs)
+      .filter(([, value]) => value)
+      .map(([name, value]) => `document.documentElement.setAttribute(${JSON.stringify(name)}, ${JSON.stringify(value)});`)
+      .join(' ');
+    const data = {
+      title: document.title,
+      description: location.href,
+      tags: ['plossy'],
+      html: absolute(html),
+      css: `body { padding: 2rem; }\n${absolute(css)}`.trim(),
+      js,
+      head: `<script>${setup}</script>`,
+      css_external: `https://cdn.jsdelivr.net/npm/${cdn}/dist/plossy.min.css`,
+      js_external: `https://cdn.jsdelivr.net/npm/${cdn}/dist/plossy.min.js`,
+      editors: js ? '101' : css ? '110' : '100',
+    };
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'https://codepen.io/pen/define';
+    form.target = '_blank';
+    form.hidden = true;
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'data';
+    input.value = JSON.stringify(data);
+    form.append(input);
+    document.body.append(form);
+    form.submit();
+    form.remove();
+  }
+
   document.querySelectorAll('.docs-code').forEach((code) => {
     const tabs = [...code.querySelectorAll('[data-docs-tab]')];
     const panes = [...code.querySelectorAll('.docs-code-pane')];
@@ -182,6 +219,15 @@ function init(signal) {
     code.querySelector('[data-docs-copy]')?.addEventListener('click', (event) => {
       const pane = code.querySelector('.docs-code-pane.is-active pre');
       if (pane) copy(pane.innerText.replace(/\n$/, ''), event.currentTarget);
+    });
+
+    code.querySelector('[data-docs-codepen]')?.addEventListener('click', (event) => {
+      const source = {};
+      tabs.forEach((tab, index) => {
+        const lang = { HTML: 'html', JavaScript: 'js', CSS: 'css' }[tab.textContent];
+        if (lang) source[lang] = panes[index]?.querySelector('pre')?.textContent.replace(/\n$/, '') ?? '';
+      });
+      openPen(source, event.currentTarget.dataset.docsCodepen);
     });
 
     // Długi kod — zwinięty z przyciskiem „Pokaż cały kod".

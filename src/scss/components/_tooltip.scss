@@ -2,6 +2,11 @@
 // <button data-pl-tooltip="Kopiuj link">…</button>
 @use '../abstracts' as *;
 
+// Przytrzymanie palcem pokazuje podpowiedź zamiast menu systemowego (iOS).
+[data-pl-tooltip] {
+  -webkit-touch-callout: none;
+}
+
 .pl-tooltip {
   --pl-tooltip-bg: var(--pl-ink);
   --pl-tooltip-color: var(--pl-on-ink);

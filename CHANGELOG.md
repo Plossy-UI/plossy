@@ -3,6 +3,12 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.5.3] — 2026-11-28
+
+### Added
+
+- Tooltip works on touch screens: tapping an element without an action (an abbreviation, a help icon) shows it, and holding a finger on a button or link for half a second shows it without running the action. A normal tap on a button or link works as before.
+
 ## [0.5.2] — 2026-11-28
 
 ### Fixed
@@ -113,6 +119,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[0.5.3]: https://github.com/plossy-ui/plossy/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/plossy-ui/plossy/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/plossy-ui/plossy/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/plossy-ui/plossy/compare/v0.4.0...v0.5.0

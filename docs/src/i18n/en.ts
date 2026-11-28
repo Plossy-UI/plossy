@@ -59,6 +59,7 @@ const en: Record<keyof typeof pl, string> = {
   'client.copy': 'Copy',
   'client.copyCode': 'Copy code',
   'client.copied': 'Copied',
+  'client.codepen': 'Open in CodePen',
   'client.showCode': 'Show all code',
   'client.hideCode': 'Collapse code',
   'client.scrollCode': 'Code — scroll',

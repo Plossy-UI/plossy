@@ -11,7 +11,12 @@
  * Dodatkowe słowa po `example` stają się klasami podglądu:
  *   center, column, flush, muted, tall, ink  →  .docs-preview-center itd.
  */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 const LABELS = { html: 'HTML', js: 'JavaScript', css: 'CSS' };
+const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../../../package.json', import.meta.url)), 'utf8'));
+const CDN = `plossy@${pkg.version.split('.').slice(0, 2).join('.')}`;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -54,7 +59,7 @@ function transform(parent) {
 
     out.push({
       type: 'html',
-      value: `<div class="docs-example"><div class="${classes}">\n${preview}\n</div><div class="docs-code"><div class="docs-code-bar"><div class="docs-code-tabs">${tabs}</div><button type="button" class="docs-copy" data-docs-copy aria-label="Kopiuj kod"><span>Kopiuj</span></button></div>`,
+      value: `<div class="docs-example"><div class="${classes}">\n${preview}\n</div><div class="docs-code"><div class="docs-code-bar"><div class="docs-code-tabs">${tabs}</div><div class="docs-code-actions"><button type="button" class="docs-codepen" data-docs-codepen="${CDN}" aria-label="Otwórz w CodePen"><span>CodePen</span></button><button type="button" class="docs-copy" data-docs-copy aria-label="Kopiuj kod"><span>Kopiuj</span></button></div></div>`,
     });
     blocks.forEach((block, index) => {
       block.meta = null;

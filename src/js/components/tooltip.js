@@ -1,7 +1,8 @@
 import { Component, register, animationsDone, showLayer, hideLayer, place } from '../core.js';
 
 /**
- * Tooltip — krótka podpowiedź po najechaniu lub sfokusowaniu.
+ * Tooltip — krótka podpowiedź po najechaniu lub sfokusowaniu; na dotyku po stuknięciu
+ * (element bez akcji) albo przytrzymaniu (przycisk, link).
  * <button data-pl-tooltip="Kopiuj link">…</button>
  * <button data-pl-tooltip="title: Usuń; pos: bottom; delay: 300">…</button>
  * <button title="Tekst z atrybutu title" data-pl-tooltip>…</button>
@@ -10,6 +11,10 @@ import { Component, register, animationsDone, showLayer, hideLayer, place } from
 // Jeden współdzielony dymek dla całej strony.
 const TIP_ID = 'pl-tooltip';
 const GROUP_WINDOW = 400; // ms — w tym czasie kolejny tooltip pojawia się bez opóźnienia
+const PRESS = 500; // ms — przytrzymanie palcem na przycisku lub linku pokazuje podpowiedź
+const LINGER = 1500; // ms — tyle podpowiedź z przytrzymania zostaje po puszczeniu palca
+// Elementy, w których stuknięcie wykonuje akcję — tam podpowiedź pokazuje dopiero przytrzymanie.
+const INTERACTIVE = 'a[href], button, input, select, textarea, summary, label, [role="button"], [role="link"], [contenteditable=""], [contenteditable="true"]';
 let tip = null;
 let current = null;
 let token = 0;
@@ -43,6 +48,13 @@ function bindGlobals() {
     { capture: true, passive: true },
   );
   window.addEventListener('resize', () => current?.hide(), { passive: true });
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (current && !current.el.contains(event.target) && !tip?.contains(event.target)) current.hide();
+    },
+    { capture: true, passive: true },
+  );
 }
 
 class Tooltip extends Component {
@@ -59,7 +71,10 @@ class Tooltip extends Component {
   init() {
     const { el, options } = this;
     this.timer = 0;
+    this.pressTimer = 0;
+    this.lingerTimer = 0;
     this.visible = false;
+    this.pressed = false;
 
     // Natywny title → opcja (inaczej pojawiłyby się dwa dymki).
     const native = el.getAttribute('title');
@@ -92,15 +107,65 @@ class Tooltip extends Component {
       if (event.pointerType === 'touch') return;
       this.schedule();
     });
-    this.on(el, 'pointerleave', () => this.hide());
-    this.on(el, 'pointerdown', () => this.hide());
+    this.on(el, 'pointerleave', (event) => {
+      if (event.pointerType !== 'touch') this.hide();
+    });
+    this.on(el, 'pointerdown', (event) => {
+      if (event.pointerType === 'touch') this.touchStart();
+      else this.hide();
+    });
+    this.on(el, 'pointerup', (event) => {
+      if (event.pointerType === 'touch') this.touchEnd();
+    });
+    this.on(el, 'pointercancel', () => clearTimeout(this.pressTimer));
+    // Przytrzymanie pokazało podpowiedź — puszczenie palca nie wykonuje akcji ani nie otwiera menu.
+    this.on(el, 'contextmenu', (event) => {
+      if (this.pressed) event.preventDefault();
+    });
+    this.on(
+      el,
+      'click',
+      (event) => {
+        if (!this.pressed) return;
+        this.pressed = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true },
+    );
     this.on(el, 'focusin', () => {
       if (el.matches(':focus-visible') || el.querySelector(':focus-visible')) this.show();
     });
     this.on(el, 'focusout', () => this.hide());
 
     bindGlobals();
-    this.onDestroy(() => this.hide(true));
+    this.onDestroy(() => {
+      clearTimeout(this.pressTimer);
+      this.hide(true);
+    });
+  }
+
+  touchStart() {
+    clearTimeout(this.pressTimer);
+    clearTimeout(this.lingerTimer);
+    this.pressed = false;
+    this.wasVisible = this.visible;
+    if (!this.el.closest(INTERACTIVE)) return;
+    this.hide();
+    this.pressTimer = setTimeout(() => {
+      this.pressed = true;
+      this.show();
+    }, PRESS);
+  }
+
+  touchEnd() {
+    clearTimeout(this.pressTimer);
+    if (this.pressed) {
+      this.lingerTimer = setTimeout(() => this.hide(), LINGER);
+    } else if (!this.el.closest(INTERACTIVE)) {
+      if (this.wasVisible) this.hide();
+      else this.show();
+    }
   }
 
   schedule() {
@@ -153,6 +218,8 @@ class Tooltip extends Component {
   /** Ukrywa podpowiedź; `immediate` pomija animację (zamiana na inny tooltip). */
   async hide(immediate = false) {
     clearTimeout(this.timer);
+    clearTimeout(this.lingerTimer);
+    this.pressed = false;
     if (!this.visible) return;
     this.visible = false;
     const { el } = this;

@@ -376,3 +376,45 @@ test.describe('język tekstów interfejsu', () => {
     }
   });
 });
+
+test('tooltip na dotyku: stuknięcie w element bez akcji, przytrzymanie przycisku bez wykonania akcji', async ({ page }) => {
+  await open(page, '/docs/overlays/tooltip/');
+  await mount(
+    page,
+    `<span id="t-hint" tabindex="0" data-pl-tooltip="Wyjaśnienie">MRR</span>
+     <button id="t-btn" type="button" data-pl-tooltip="Usuń">X</button>
+     <p id="t-out">obok</p>`,
+  );
+  await page.evaluate(() => {
+    window.__clicks = 0;
+    document.getElementById('t-btn').addEventListener('click', () => window.__clicks++);
+    const fire = (el, type) => el.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', bubbles: true, isPrimary: true }));
+    window.__tap = (id, hold = 0) =>
+      new Promise((resolve) => {
+        const el = document.getElementById(id);
+        fire(el, 'pointerdown');
+        setTimeout(() => {
+          fire(el, 'pointerup');
+          el.click();
+          resolve();
+        }, hold);
+      });
+  });
+  const tip = page.locator('#pl-tooltip');
+
+  await page.evaluate(() => window.__tap('t-hint'));
+  await expect(tip).toHaveClass(/pl-open/);
+  await expect(tip).toHaveText('Wyjaśnienie');
+  await page.evaluate(() => window.__tap('t-out'));
+  await expect(tip).not.toHaveClass(/pl-open/);
+
+  await page.evaluate(() => window.__tap('t-btn'));
+  expect(await page.evaluate(() => window.__clicks)).toBe(1);
+  await expect(tip).not.toHaveClass(/pl-open/);
+
+  await page.evaluate(() => window.__tap('t-btn', 650));
+  await expect(tip).toHaveClass(/pl-open/);
+  await expect(tip).toHaveText('Usuń');
+  expect(await page.evaluate(() => window.__clicks), 'przytrzymanie nie wykonuje akcji').toBe(1);
+  await expect(tip).not.toHaveClass(/pl-open/, { timeout: 3000 });
+});

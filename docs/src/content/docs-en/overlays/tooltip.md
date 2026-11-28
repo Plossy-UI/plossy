@@ -16,6 +16,15 @@ Add a `data-pl-tooltip` attribute with the hint text. The tooltip appears on mou
 
 Move the pointer across neighboring buttons: once one tooltip is visible, the next ones appear instantly, with no delay.
 
+## On touch screens
+
+Phones and tablets have no hover, so the tooltip shows differently there:
+
+- **Buttons, links, form fields** — after holding a finger on them for half a second. A normal tap runs the action as before, without the tooltip; after a hold the action doesn't run, and the tooltip hides on its own shortly after.
+- **Elements without an action** (an abbreviation in text, a help icon) — on tap. It hides on a second tap, a tap elsewhere or on scroll.
+
+Few people know about long-pressing, so don't make the tooltip the only place for important information — icon-only buttons get its text as their accessible name anyway.
+
 ## The title attribute
 
 An empty `data-pl-tooltip` uses the text of the `title` attribute. The browser's native tooltip is turned off, and elements without their own text (e.g. icon-only buttons) get an `aria-label` from it.

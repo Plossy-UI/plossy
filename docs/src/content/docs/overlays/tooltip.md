@@ -17,6 +17,15 @@ Dodaj atrybut `data-pl-tooltip` z treścią podpowiedzi. Tooltip pokazuje się p
 
 Przesuń kursor po sąsiednich przyciskach: gdy jeden tooltip jest już widoczny, kolejne pojawiają się natychmiast, bez opóźnienia.
 
+## Na ekranach dotykowych
+
+Na telefonie i tablecie nie ma najechania, więc tooltip pokazuje się inaczej:
+
+- **Przycisk, link, pole formularza** — po przytrzymaniu palca przez pół sekundy. Zwykłe stuknięcie wykonuje akcję jak dotąd, bez dymka; po przytrzymaniu akcja się nie wykonuje, a dymek znika sam po chwili.
+- **Element bez akcji** (skrót w tekście, ikona pomocy) — po stuknięciu. Znika po ponownym stuknięciu, stuknięciu obok albo przewinięciu.
+
+Przytrzymanie na dotyku jest mało znane, więc tooltip nie powinien być jedynym miejscem ważnej informacji — przyciski z samą ikoną i tak dostają jego treść jako nazwę dla czytników ekranu.
+
 ## Atrybut title
 
 Pusty `data-pl-tooltip` korzysta z treści atrybutu `title`. Natywny dymek przeglądarki zostaje wyłączony, a elementy bez własnego tekstu (np. przyciski z samą ikoną) dostają z tej treści `aria-label`.

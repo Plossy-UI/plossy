@@ -917,6 +917,7 @@ html {
 
 .docs-code-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -1060,6 +1061,19 @@ html {
   background: transparent !important;
   font-size: 0.8125rem;
   line-height: 1.7;
+}
+
+.docs-code-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.docs-codepen {
+  @extend .docs-copy;
+
+  &::before {
+    content: none;
+  }
 }
 
 .docs-pre {
