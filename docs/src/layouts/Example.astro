@@ -46,7 +46,10 @@ const { title, description = t('example.description') } = Astro.props;
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     {langs.map((code) => <link rel="alternate" hreflang={code} href={new URL(pathFor(code, key), Astro.site)} />)}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <script is:inline>
       (() => {
         const root = document.documentElement;

@@ -72,7 +72,10 @@ const image = new URL('/og.png', Astro.site);
     <meta property="og:image:alt" content={t('site.title')} />
     <meta name="twitter:card" content="summary_large_image" />
     {schema.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(schema.length === 1 ? schema[0] : schema)} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     <script is:inline>
       (() => {
