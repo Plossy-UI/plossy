@@ -28,7 +28,7 @@ test('modal: otwiera się, Escape zamyka, fokus wraca do przycisku', async ({ pa
 });
 
 test('offcanvas: panel wjeżdża zza krawędzi, a nie pojawia się od razu', async ({ page }) => {
-  await open(page, '/examples/sklep/');
+  await open(page, '/examples/shop/');
   const result = await page.evaluate(async () => {
     const dialog = document.getElementById('shop-cart');
     const bar = dialog.querySelector('.pl-offcanvas-bar');

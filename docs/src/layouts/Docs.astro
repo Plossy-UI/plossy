@@ -1,7 +1,8 @@
 ---
 import Base from './Base.astro';
 import { getNav } from '../nav';
-import { useT, langFromPath, sourceLang } from '../i18n';
+import { useT, langFromPath, sourceLang, pathFor } from '../i18n';
+import { markdownPath } from '../i18n/markdown';
 import MobileMenu from '../components/MobileMenu.astro';
 import type { MarkdownHeading } from 'astro';
 
@@ -25,9 +26,35 @@ const current = flat[index];
 const prev = flat[index - 1];
 const next = flat[index + 1];
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+// Dane strukturalne: artykuł techniczny + okruszki (Strona główna → grupa → strona).
+const site = Astro.site!;
+const here = new URL(Astro.url.pathname, site).href;
+const home = new URL(pathFor(lang, ''), site).href;
+const groupStart = flat.find((item) => item.group === current?.group);
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: title,
+    description,
+    inLanguage: fallback ? sourceLang : lang,
+    url: here,
+    isPartOf: { '@type': 'WebSite', name: 'Plossy', url: home },
+    about: { '@type': 'SoftwareSourceCode', name: 'Plossy', codeRepository: 'https://github.com/plossy-ui/plossy' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Plossy', item: home },
+      { '@type': 'ListItem', position: 2, name: current?.group, item: groupStart ? new URL(groupStart.href, site).href : home },
+      { '@type': 'ListItem', position: 3, name: title, item: here },
+    ],
+  },
+];
 ---
 
-<Base title={title} description={description} sidebar translated={!fallback}>
+<Base title={title} description={description} sidebar translated={!fallback} markdown={markdownPath(lang, id)} schema={schema}>
   <div class="docs-shell">
     <aside class="docs-sidebar" data-docs-sidebar transition:name="docs-sidebar" transition:animate="none">
       <MobileMenu />

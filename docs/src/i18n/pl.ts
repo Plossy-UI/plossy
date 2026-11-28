@@ -262,4 +262,20 @@ export default {
   'builderJs.linkCopied': 'Link skopiowany',
   'builderJs.codeCopied': 'Kod skopiowany',
   'builderJs.copyFailed': 'Nie udało się skopiować — zaznacz kod ręcznie.',
+
+  // ── Przykłady (galeria i pasek nad przykładową stroną) ──
+  'examples.title': 'Przykłady',
+  'examples.description': 'Gotowe strony zbudowane z komponentów Plossy.',
+  'examples.heading': 'Całe strony z gotowych klocków.',
+  'examples.lead': 'Sklep, treści, wzorce — każda strona poniżej powstała wyłącznie z komponentów i narzędzi Plossy. Otwórz, podejrzyj źródło i skopiuj to, czego potrzebujesz.',
+  'examples.group.shop': 'Sklep',
+  'examples.group.content': 'Treść',
+  'examples.group.patterns': 'Wzorce',
+  'examples.fictional': 'Treści i marki w przykładach są fikcyjne.',
+  'example.suffix': 'Przykłady Plossy',
+  'example.description': 'Przykładowa strona zbudowana z komponentów Plossy.',
+  'example.bar': 'Ustawienia podglądu',
+  'example.defaultAccent': 'Kolor domyślny stylu',
+  'example.theme': 'Przełącz motyw jasny / ciemny',
+  'example.themeTitle': 'Motyw',
 };

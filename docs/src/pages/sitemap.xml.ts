@@ -1,5 +1,5 @@
 // Mapa strony dla wyszukiwarek: dokumentacja we wszystkich językach (bez stron jeszcze nieprzetłumaczonych),
-// strona główna, kreator, kontakt i strony przykładowe. Każdy adres z odnośnikami do pozostałych wersji językowych.
+// strona główna, kreator, kontakt, galeria i strony przykładowe. Każdy adres z odnośnikami do pozostałych wersji językowych.
 import type { APIRoute } from 'astro';
 import { getPages } from '../nav';
 import { examples } from '../examples';
@@ -20,8 +20,8 @@ export const GET: APIRoute = async ({ site }) => {
     add(`docs/${page.id}`, langs.filter((lang) => !pages.get(lang)!.find((p) => p.id === page.id)!.fallback));
   }
 
-  entries.push(`  <url><loc>${url('/examples/')}</loc></url>`);
-  for (const example of examples) entries.push(`  <url><loc>${url(`/examples/${example.slug}/`)}</loc></url>`);
+  add('examples', langs);
+  for (const example of examples) add(`examples/${example.slug}`, langs);
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`,
     { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },

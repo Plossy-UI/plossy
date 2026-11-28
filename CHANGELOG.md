@@ -1,0 +1,80 @@
+# Changelog
+
+All notable changes to Plossy are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
+
+## [0.4.0] — 2026-11-27
+
+### Added
+
+- **Automatic cleanup of removed components.** When an element leaves the document (AJAX content swap, SPA navigation, `remove()`), Plossy calls `destroy()` for every component instance inside it — including components created from JavaScript. Listeners, observers, timers and floating elements (tooltips, popovers) are released.
+- **Moving is safe.** Elements moved within the page (sorting, filtering, `append`) keep their component instance and state. An element detached for longer and inserted again gets the same instance back.
+- `data-pl-persist` attribute — keeps instances alive while an element or a container's children are detached (e.g. views cached by an SPA).
+- `Plossy.config.autoDestroy` option to turn automatic cleanup off for the whole page.
+- `this.signal` in custom components: an `AbortSignal` that is aborted on `destroy()`, for `fetch()` and checks after `await`.
+- Combobox: the `source` function receives `{ signal }`, so in-flight requests are aborted when they are no longer needed.
+
+### Changed
+
+- Components removed from the DOM are now destroyed automatically. If your code relied on instances surviving removal, use `data-pl-persist` or set `Plossy.config.autoDestroy = false` to keep the previous behavior.
+- Calling `destroy()` more than once is now safe; later calls do nothing.
+
+### Fixed
+
+- Late asynchronous responses (Combobox search, Drop, Popover, Switcher, Modal, Datepicker, Video) no longer affect a component after it was destroyed or restarted.
+- Slider no longer duplicates its navigation dots when it is started again.
+
+## [0.3.1] — 2026-11-26
+
+### Fixed
+
+- Nested styles and themes: a fragment with its own `data-pl-style` or `data-pl-theme` keeps its own look inside a page that uses a different style or theme.
+- Token refinements in the Elegant, Pop and Tender styles.
+
+## [0.3.0] — 2026-11-26
+
+### Changed
+
+- Color contrast reaches WCAG 2.1 AA (at least 4.5:1 for text) in every style and in both light and dark themes.
+
+### Fixed
+
+- Accessibility improvements: Filter controls are buttons with a pressed state, Slider dots have accessible names, and Datepicker, Popover, Switcher, Tooltip and Upload announce their state more clearly to assistive technologies.
+- Visual fixes in Card, Comment, Datepicker and Slider.
+
+## [0.2.2] — 2026-11-26
+
+### Fixed
+
+- Ken Burns animation now stays in its final state instead of jumping back.
+
+## [0.2.1] — 2026-11-26
+
+### Added
+
+- TypeScript declarations (`dist/plossy.d.ts`) with option types for every component.
+
+## 0.2.0 — 2026-11-26
+
+### Added
+
+- Modular CSS builds: `plossy.core.css` (core with the default style), one file per style in `dist/presets/`, and a separate Bootstrap compatibility layer `plossy.bootstrap.css`. The full `plossy.css` still contains everything.
+
+## [0.1.1] — 2026-11-26
+
+### Fixed
+
+- Minor fixes after the first release.
+
+## 0.1.0 — 2026-11-26
+
+### Added
+
+- First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
+
+[0.4.0]: https://github.com/plossy-ui/plossy/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/plossy-ui/plossy/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/plossy-ui/plossy/compare/v0.2.2...v0.3.0
+[0.2.2]: https://github.com/plossy-ui/plossy/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/plossy-ui/plossy/compare/v0.1.1...v0.2.1
+[0.1.1]: https://github.com/plossy-ui/plossy/releases/tag/v0.1.1

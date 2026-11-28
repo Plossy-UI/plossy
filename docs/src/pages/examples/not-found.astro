@@ -1,24 +1,24 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const shortcuts = [
-  { name: 'Oświetlenie', text: 'Lampy stołowe, wiszące, kinkiety', icon: 'lightbulb', img: '/img/photo-2.svg' },
-  { name: 'Ceramika', text: 'Wazony, kubki, misy z kamionki', icon: 'coffee', img: '/img/photo-5.svg' },
-  { name: 'Tekstylia', text: 'Koce, poduszki, pościel lniana', icon: 'layers', img: '/img/photo-7.svg' },
-  { name: 'Meble', text: 'Fotele, stoliki i regały z dębu', icon: 'box', img: '/img/photo-1.svg' },
+  { name: 'Lighting', text: 'Table lamps, pendants, wall lights', icon: 'lightbulb', img: '/img/photo-2.svg' },
+  { name: 'Ceramics', text: 'Stoneware vases, mugs and bowls', icon: 'coffee', img: '/img/photo-5.svg' },
+  { name: 'Textiles', text: 'Throws, pillows, linen bedding', icon: 'layers', img: '/img/photo-7.svg' },
+  { name: 'Furniture', text: 'Oak armchairs, tables and shelves', icon: 'box', img: '/img/photo-1.svg' },
 ];
 ---
 
-<Example title="Lorem — nie znaleziono strony" description="Zaprojektowana strona błędu 404 sklepu: wyszukiwarka, skróty do kategorii i powrót na stronę główną.">
+<Example title="Lorem — page not found" description="A designed 404 error page for the shop: search, category shortcuts and a way back to the home page.">
   <ShopHeader />
 
   <main>
     <section class="pl-section pl-section-large pl-background-aurora pl-background-dots pl-background-fade e404-hero">
       <div class="pl-container pl-container-small pl-text-center">
         <p class="pl-animation-fade">
-          <span class="pl-label pl-label-pill pl-label-dot pl-label-danger">Błąd 404 · strona nie istnieje</span>
+          <span class="pl-label pl-label-pill pl-label-dot pl-label-danger">Error 404 · page not found</span>
         </p>
 
         <p class="e404-code pl-text-display pl-animation-scale-up" aria-hidden="true">
@@ -27,30 +27,30 @@ const shortcuts = [
 
         <div class="pl-animation-slide-up pl-animation-delay-2">
           <h1 class="pl-heading-small pl-margin-remove-top pl-text-balance">
-            Ta półka jest <span class="pl-text-highlight">pusta</span>
+            This shelf is <span class="pl-text-highlight">empty</span>
           </h1>
           <p class="pl-text-lead pl-text-balance e404-lead">
-            Strona, której szukasz, została przeniesiona, wyprzedana albo nigdy nie istniała. Nic straconego — poszukajmy razem.
+            The page you're looking for has moved, sold out or never existed. No harm done — let's find it together.
           </p>
 
           <form class="pl-search pl-search-large pl-search-pill e404-search" role="search" action="/examples/kategoria/" data-real-submit>
             <span class="pl-search-icon" data-pl-icon="search"></span>
-            <input class="pl-search-input" type="search" name="q" placeholder="Czego szukasz? np. lampa stołowa" aria-label="Szukaj w sklepie" />
-            <button class="pl-search-clear" type="reset" aria-label="Wyczyść"></button>
-            <button class="pl-button pl-button-primary pl-button-pill" type="submit">Szukaj</button>
+            <input class="pl-search-input" type="search" name="q" placeholder="What are you looking for? e.g. table lamp" aria-label="Search the shop" />
+            <button class="pl-search-clear" type="reset" aria-label="Clear"></button>
+            <button class="pl-button pl-button-primary pl-button-pill" type="submit">Search</button>
           </form>
 
           <div class="pl-flex pl-flex-center pl-flex-middle pl-flex-wrap pl-gap-xsmall pl-margin-top">
-            <span class="pl-text-meta">Często szukane:</span>
-            <a class="pl-chip" href="/examples/kategoria/">lampa stołowa</a>
-            <a class="pl-chip" href="/examples/kategoria/">wazon</a>
-            <a class="pl-chip" href="/examples/kategoria/">koc wełniany</a>
-            <a class="pl-chip" href="/examples/kategoria/">pościel lniana</a>
+            <span class="pl-text-meta">Popular searches:</span>
+            <a class="pl-chip" href="/examples/kategoria/">table lamp</a>
+            <a class="pl-chip" href="/examples/kategoria/">vase</a>
+            <a class="pl-chip" href="/examples/kategoria/">wool throw</a>
+            <a class="pl-chip" href="/examples/kategoria/">linen bedding</a>
           </div>
 
           <div class="pl-flex pl-flex-center pl-flex-wrap pl-gap-small pl-margin-medium-top">
-            <a class="pl-button pl-button-secondary pl-button-large" href="/examples/sklep/"><span data-pl-icon="arrow-left"></span> Wróć na stronę główną</a>
-            <a class="pl-button pl-button-ghost pl-button-large" href="/examples/kontakt/"><span data-pl-icon="life-buoy"></span> Zgłoś problem</a>
+            <a class="pl-button pl-button-secondary pl-button-large" href="/examples/sklep/"><span data-pl-icon="arrow-left"></span> Back to the home page</a>
+            <a class="pl-button pl-button-ghost pl-button-large" href="/examples/kontakt/"><span data-pl-icon="life-buoy"></span> Report a problem</a>
           </div>
         </div>
       </div>
@@ -60,10 +60,10 @@ const shortcuts = [
       <div class="pl-container">
         <div class="pl-flex pl-flex-between pl-flex-bottom pl-flex-wrap pl-gap-small pl-margin-medium-bottom">
           <div>
-            <p class="pl-heading-eyebrow">Na skróty</p>
-            <h2 class="pl-heading-small pl-margin-remove">Popularne kategorie</h2>
+            <p class="pl-heading-eyebrow">Shortcuts</p>
+            <h2 class="pl-heading-small pl-margin-remove">Popular categories</h2>
           </div>
-          <a class="pl-link-arrow" href="/examples/kategoria/">Cała oferta</a>
+          <a class="pl-link-arrow" href="/examples/kategoria/">Shop all</a>
         </div>
 
         <div class="pl-grid pl-grid-medium pl-grid-match pl-child-width-1-2@s pl-child-width-1-4@m" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 90">
@@ -92,19 +92,19 @@ const shortcuts = [
           <div>
             <a class="pl-tile pl-tile-default pl-tile-small pl-tile-rounded pl-flex pl-flex-middle pl-gap-small pl-link-reset" href="/examples/logowanie/">
               <span class="e404-icon pl-background-primary-soft pl-text-primary"><span data-pl-icon="package"></span></span>
-              <span><strong class="pl-display-block">Status zamówienia</strong><span class="pl-text-small pl-text-muted">Sprawdź, gdzie jest paczka</span></span>
+              <span><strong class="pl-display-block">Order status</strong><span class="pl-text-small pl-text-muted">See where your package is</span></span>
             </a>
           </div>
           <div>
             <a class="pl-tile pl-tile-default pl-tile-small pl-tile-rounded pl-flex pl-flex-middle pl-gap-small pl-link-reset" href="/examples/blog/">
               <span class="e404-icon pl-background-primary-soft pl-text-primary"><span data-pl-icon="book-open"></span></span>
-              <span><strong class="pl-display-block">Dziennik Lorem</strong><span class="pl-text-small pl-text-muted">Poradniki i inspiracje</span></span>
+              <span><strong class="pl-display-block">Lorem Journal</strong><span class="pl-text-small pl-text-muted">Guides and inspiration</span></span>
             </a>
           </div>
           <div>
             <a class="pl-tile pl-tile-default pl-tile-small pl-tile-rounded pl-flex pl-flex-middle pl-gap-small pl-link-reset" href="/examples/kontakt/">
               <span class="e404-icon pl-background-primary-soft pl-text-primary"><span data-pl-icon="message-circle"></span></span>
-              <span><strong class="pl-display-block">Napisz do nas</strong><span class="pl-text-small pl-text-muted">Odpowiadamy w kilka godzin</span></span>
+              <span><strong class="pl-display-block">Write to us</strong><span class="pl-text-small pl-text-muted">We reply within a few hours</span></span>
             </a>
           </div>
         </div>
@@ -116,7 +116,7 @@ const shortcuts = [
 </Example>
 
 <style>
-  /* Wielkie „404" — sama typografia, kolory z narzędzi biblioteki. */
+  /* The big "404" — pure typography, colors from the library's utilities. */
   .e404-code {
     margin: var(--pl-space-4) 0 var(--pl-space-3);
     font-size: clamp(7rem, 4rem + 22vw, 17rem);

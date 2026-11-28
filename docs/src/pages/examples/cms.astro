@@ -1,127 +1,127 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const toc = [
-  { id: 'filozofia', label: 'Filozofia' },
-  { id: 'pracownia', label: 'Pracownia' },
-  { id: 'materialy', label: 'Materiały' },
-  { id: 'historia', label: 'Historia' },
-  { id: 'liczby', label: 'W liczbach' },
-  { id: 'zespol', label: 'Zespół' },
-  { id: 'wartosci', label: 'Wartości' },
-  { id: 'regulamin', label: 'Regulamin' },
+  { id: 'filozofia', label: 'Philosophy' },
+  { id: 'pracownia', label: 'Studio' },
+  { id: 'materialy', label: 'Materials' },
+  { id: 'historia', label: 'History' },
+  { id: 'liczby', label: 'By the numbers' },
+  { id: 'zespol', label: 'Team' },
+  { id: 'wartosci', label: 'Values' },
+  { id: 'regulamin', label: 'Terms' },
 ];
 
 const history = [
-  { year: '2014', title: 'Stół w garażu', text: 'Ida i Mikołaj toczą pierwsze kubki w wynajętym garażu na gdańskiej Oruni. Sprzedają je na targach rzemiosła.' },
-  { year: '2016', title: 'Pierwsza lampa', text: 'Powstaje lampa Fjord z dmuchanego szkła. Trafia do trzech kawiarni w Trójmieście i… na listę oczekujących.' },
-  { year: '2018', title: 'Pracownia w stoczni', text: 'Przeprowadzka do hali po dawnej modelarni. Do zespołu dołączają tkaczka i stolarz.' },
-  { year: '2021', title: 'Sklep internetowy', text: 'Ruszamy z wysyłką do całej Europy. Każda paczka jest pakowana bez plastiku.' },
-  { year: '2024', title: 'Showroom w Warszawie', text: 'Otwieramy drugie miejsce, w którym można dotknąć każdej rzeczy przed zakupem.' },
-  { year: '2026', title: 'Program „Drugie życie"', text: 'Odkupujemy i odnawiamy nasze meble. Naprawy ceramiki i lamp robimy bezpłatnie.' },
+  { year: '2014', title: 'A table in the garage', text: 'Ida and Mike throw their first mugs in a rented garage in southeast Portland and sell them at craft fairs.' },
+  { year: '2016', title: 'The first lamp', text: 'The Fjord lamp in blown glass is born. It lands in three Portland cafés and… on a waiting list.' },
+  { year: '2018', title: 'A studio at the shipyard', text: 'We move into the old pattern shop at the shipyard. A weaver and a woodworker join the team.' },
+  { year: '2021', title: 'The online shop', text: 'We start shipping nationwide. Every parcel is packed without plastic.' },
+  { year: '2024', title: 'Seattle showroom', text: 'We open a second space where you can touch everything before you buy it.' },
+  { year: '2026', title: 'The "Second Life" program', text: 'We buy back and restore our furniture. Ceramic and lamp repairs are free of charge.' },
 ];
 
 const team = [
-  { name: 'Ida Lindqvist', role: 'Założycielka, ceramika', avatar: 1, bio: 'Toczy na kole od dwudziestu lat. Odpowiada za każdy nowy kształt.' },
-  { name: 'Mikołaj Sarna', role: 'Założyciel, szkło i światło', avatar: 2, bio: 'Inżynier z zamiłowania do lamp. Projektuje oprawy i dobiera źródła światła.' },
-  { name: 'Hanna Wrzos', role: 'Tkaniny', avatar: 3, bio: 'Prowadzi krosna i współpracę z przędzalnią lnu na Warmii.' },
-  { name: 'Borys Klon', role: 'Stolarnia', avatar: 4, bio: 'Dąb, jesion i cierpliwość. Nie uznaje wkrętów tam, gdzie wystarczy czop.' },
-  { name: 'Lena Maj', role: 'Obsługa klienta', avatar: 5, bio: 'Odpowiada na każdą wiadomość osobiście — zwykle w ciągu kilku godzin.' },
-  { name: 'Tymon Brzeski', role: 'Logistyka', avatar: 6, bio: 'Pilnuje, żeby paczki docierały całe i bez grama folii.' },
+  { name: 'Ida Lindqvist', role: 'Founder, ceramics', avatar: 1, bio: 'Has been throwing on the wheel for twenty years. Signs off on every new shape.' },
+  { name: 'Nick Sawyer', role: 'Founder, glass and light', avatar: 2, bio: 'An engineer with a soft spot for lamps. Designs fixtures and picks the light sources.' },
+  { name: 'Hannah Heath', role: 'Textiles', avatar: 3, bio: 'Runs the looms and our partnership with a flax mill in the Willamette Valley.' },
+  { name: 'Ben Maple', role: 'Woodshop', avatar: 4, bio: 'Oak, ash and patience. Won\'t use a screw where a tenon will do.' },
+  { name: 'Lena May', role: 'Customer care', avatar: 5, bio: 'Answers every message personally — usually within a few hours.' },
+  { name: 'Tim Brooks', role: 'Logistics', avatar: 6, bio: 'Makes sure parcels arrive in one piece and without a gram of plastic wrap.' },
 ];
 
 const values = [
-  { icon: 'leaf', tone: 'success', title: 'Naturalne surowce', text: 'Glina, len, wełna, szkło i lite drewno z certyfikowanych upraw. Bez oklein i tworzyw udających coś innego.' },
-  { icon: 'pencil', tone: 'primary', title: 'Projekt przed trendem', text: 'Nie robimy kolekcji sezonowych. Rzecz zostaje w ofercie tak długo, jak długo jest potrzebna.' },
-  { icon: 'shield-check', tone: 'info', title: '10 lat gwarancji', text: 'Na meble i oprawy lamp. Jeśli coś się zużyje, naprawiamy — wymiana to ostateczność.' },
-  { icon: 'package', tone: 'warning', title: 'Paczka bez plastiku', text: 'Karton z recyklingu, wypełnienie z wełny drzewnej i papierowa taśma. Wszystko trafia do jednego kosza.' },
-  { icon: 'users', tone: 'danger', title: 'Uczciwa praca', text: 'Wszystko powstaje w Polsce, w naszej pracowni lub u rzemieślników, których znamy po imieniu.' },
-  { icon: 'heart', tone: 'secondary', title: 'Drugie życie', text: 'Odkupujemy używane meble Lorem, odnawiamy je i sprzedajemy ponownie w niższej cenie.' },
+  { icon: 'leaf', tone: 'success', title: 'Natural materials', text: 'Clay, linen, wool, glass and solid wood from certified sources. No veneers, no plastics pretending to be something else.' },
+  { icon: 'pencil', tone: 'primary', title: 'Design over trends', text: 'We don\'t do seasonal collections. A piece stays in the shop for as long as it\'s needed.' },
+  { icon: 'shield-check', tone: 'info', title: '10-year warranty', text: 'On furniture and lamp fixtures. If something wears out, we fix it — replacement is the last resort.' },
+  { icon: 'package', tone: 'warning', title: 'Plastic-free parcels', text: 'Recycled cardboard, wood wool padding and paper tape. It all goes in one bin.' },
+  { icon: 'users', tone: 'danger', title: 'Fair work', text: 'Everything is made in the USA, in our studio or by craftspeople we know by name.' },
+  { icon: 'heart', tone: 'secondary', title: 'Second life', text: 'We buy back used Lorem furniture, restore it and sell it again at a lower price.' },
 ];
 
 const legal = [
   {
     id: 'par-1',
-    title: 'Postanowienia ogólne',
+    title: 'General provisions',
     items: [
-      'Sklep internetowy Lorem, dostępny pod adresem lorem.example, prowadzony jest przez Lorem sp. z o.o. z siedzibą w Gdańsku, ul. Stoczniowa 14, 80-001 Gdańsk.',
-      'Regulamin określa zasady składania zamówień, dostawy, płatności, odstąpienia od umowy oraz postępowania reklamacyjnego.',
-      'Warunkiem złożenia zamówienia jest zapoznanie się z regulaminem i akceptacja jego postanowień.',
+      'The Lorem online shop, available at lorem.example, is operated by Lorem LLC, 14 Shipyard Way, Portland, OR 97201.',
+      'These terms set out the rules for placing orders, delivery, payment, cancellations and complaints.',
+      'Before placing an order, you need to read these terms and accept them.',
     ],
   },
   {
     id: 'par-2',
-    title: 'Zamówienia i płatności',
+    title: 'Orders and payment',
     items: [
-      'Zamówienia można składać całą dobę, przez wszystkie dni w roku. Realizacja odbywa się w dni robocze.',
-      'Ceny podane w sklepie są cenami brutto, wyrażonymi w złotych polskich, i zawierają podatek VAT.',
-      'Kupujący może wybrać płatność kartą, szybkim przelewem, BLIK-iem lub przelewem tradycyjnym. Zamówienie nieopłacone w ciągu 5 dni zostaje anulowane.',
-      'Produkty wykonywane na zamówienie wymagają przedpłaty w wysokości 30% wartości.',
+      'Orders can be placed 24/7, every day of the year. They are processed on business days.',
+      'Prices in the shop are shown in US dollars. Sales tax is calculated at checkout as required by applicable law.',
+      'You can pay by card, instant transfer, PayPal or bank transfer. Orders not paid within 5 days are canceled.',
+      'Made-to-order products require a 30% deposit.',
     ],
   },
   {
     id: 'par-3',
-    title: 'Dostawa',
+    title: 'Delivery',
     items: [
-      'Dostawa jest realizowana na terenie Unii Europejskiej za pośrednictwem firm kurierskich, a w przypadku mebli — przez własny transport z wniesieniem.',
-      'Termin wysyłki produktów dostępnych od ręki wynosi do 2 dni roboczych. Termin dla produktów na zamówienie podany jest na karcie produktu.',
-      'Dostawa zamówień o wartości powyżej 400 zł jest bezpłatna na terenie Polski.',
+      'We deliver within the United States by courier, and furniture by our own white-glove delivery service.',
+      'In-stock products ship within 2 business days. Lead times for made-to-order products are shown on the product page.',
+      'Shipping is free within the contiguous US on orders over $100.',
     ],
   },
   {
     id: 'par-4',
-    title: 'Zwroty i reklamacje',
+    title: 'Returns and complaints',
     items: [
-      'Konsument może odstąpić od umowy w terminie 30 dni od otrzymania przesyłki, bez podawania przyczyny.',
-      'Prawo odstąpienia nie przysługuje w odniesieniu do produktów wykonanych według indywidualnej specyfikacji kupującego.',
-      'Reklamacje rozpatrujemy w ciągu 14 dni od dnia zgłoszenia. O decyzji informujemy drogą elektroniczną.',
-      'Zwrot płatności następuje tą samą metodą, jaką opłacono zamówienie, nie później niż 14 dni od otrzymania zwracanego towaru.',
+      'You can cancel your purchase within 30 days of receiving your parcel, without giving a reason.',
+      'This right does not apply to products made to the buyer\'s individual specifications.',
+      'We review complaints within 14 days of receiving them and let you know our decision by email.',
+      'Refunds are made using the original payment method, no later than 14 days after we receive the returned item.',
     ],
   },
 ];
 ---
 
-<Example title="O nas — Lorem" description="Strona tekstowa CMS: artykuł ze spisem treści, historia marki, liczniki, zespół, wartości i regulamin.">
+<Example title="About us — Lorem" description="A CMS text page: an article with a table of contents, brand history, counters, team, values and terms.">
   <ShopHeader active="cms" />
 
   <main>
     <!-- Hero -->
     <section class="pl-section pl-section-large pl-section-remove-bottom">
       <div class="pl-container">
-        <nav aria-label="Okruszki" class="pl-margin-medium-bottom">
+        <nav aria-label="Breadcrumb" class="pl-margin-medium-bottom">
           <ul class="pl-breadcrumb pl-breadcrumb-small">
             <li><a href="/examples/sklep/">Lorem</a></li>
-            <li><span aria-current="page">O nas</span></li>
+            <li><span aria-current="page">About us</span></li>
           </ul>
         </nav>
         <div class="pl-grid pl-grid-large pl-grid-bottom" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 120">
           <div class="pl-width-1-1 pl-width-2-3@m">
-            <p class="pl-heading-eyebrow">O nas · od 2014 roku</p>
-            <h1 class="pl-heading-medium pl-margin-remove-bottom">Rzeczy, które <span class="pl-heading-mark">zostają</span> w domu na lata</h1>
+            <p class="pl-heading-eyebrow">About us · since 2014</p>
+            <h1 class="pl-heading-medium pl-margin-remove-bottom">Things that <span class="pl-heading-mark">stay</span> in your home for years</h1>
           </div>
           <div class="pl-width-1-1 pl-width-1-3@m">
-            <p class="pl-text-lead pl-margin-remove">Lorem to mała pracownia z Gdańska. Robimy lampy, ceramikę, tkaniny i meble — powoli, z naturalnych materiałów i w krótkich seriach.</p>
+            <p class="pl-text-lead pl-margin-remove">Lorem is a small studio in Portland. We make lamps, ceramics, textiles and furniture — slowly, from natural materials and in short runs.</p>
           </div>
         </div>
         <div class="pl-image pl-image-rounded pl-ratio-4-3 pl-ratio-16-9@s pl-ratio-21-9@m pl-margin-large-top" data-pl-scrollspy="cls: pl-animation-scale-up">
-          <img src="/img/photo-3.svg" alt="Wnętrze pracowni Lorem" width="1200" height="800" data-pl-parallax="y: -24,24; scale: 1.25,1.25">
+          <img src="/img/photo-3.svg" alt="Inside the Lorem studio" width="1200" height="800" data-pl-parallax="y: -24,24; scale: 1.25,1.25">
           <div class="pl-overlay pl-overlay-default pl-overlay-rounded pl-position-bottom-left pl-position-small pl-visible@s">
-            <p class="pl-text-eyebrow pl-margin-remove">Pracownia</p>
-            <p class="pl-margin-remove pl-text-medium">Stocznia Gdańska, hala 14</p>
+            <p class="pl-text-eyebrow pl-margin-remove">Studio</p>
+            <p class="pl-margin-remove pl-text-medium">Portland shipyard, Hall 14</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Spis treści + artykuł -->
+    <!-- Table of contents + article -->
     <section class="pl-section">
       <div class="pl-container">
         <div class="pl-grid pl-grid-large">
           <aside class="pl-width-1-4@m pl-visible@m">
             <div data-pl-sticky="offset: 96; end: parent; media: @m">
-              <p class="pl-text-eyebrow">Na tej stronie</p>
+              <p class="pl-text-eyebrow">On this page</p>
               <ul class="pl-nav pl-nav-default" data-pl-scrollspy-nav="closest: li; scroll: true; offset: 96">
                 {toc.map((item) => (
                   <li><a href={`#${item.id}`}>{item.label}</a></li>
@@ -129,95 +129,95 @@ const legal = [
               </ul>
               <hr class="pl-divider pl-divider-compact">
               <a class="pl-button pl-button-soft pl-button-primary pl-button-small pl-button-block" href="/examples/kontakt/">
-                <span data-pl-icon="mail"></span> Napisz do nas
+                <span data-pl-icon="mail"></span> Get in touch
               </a>
             </div>
           </aside>
 
           <div class="pl-width-1-1 pl-width-3-4@m">
             <article class="pl-article pl-article-wide">
-              <h2 id="filozofia">Mniej rzeczy, lepsze rzeczy</h2>
-              <p class="pl-article-lead">Wierzymy, że dom nie potrzebuje wielu przedmiotów — potrzebuje dobrych. Takich, które starzeją się ładnie, dają się naprawić i nie nudzą się po jednym sezonie.</p>
-              <p class="pl-article-dropcap">Zaczęło się od kubka. Ida przez pół roku szukała takiego, który dobrze leży w dłoni, nie parzy i nie udaje niczego, czym nie jest. Nie znalazła, więc utoczyła go sama. Potem przyszły kolejne: dla sąsiadów, dla znajomych, dla kawiarni za rogiem. Dziś w pracowni pracuje czternaście osób, ale zasada została ta sama — robimy tylko to, czego sami używalibyśmy codziennie.</p>
-              <p>Skandynawskie wzornictwo jest dla nas nie tyle stylem, co sposobem myślenia: funkcja przed ozdobą, światło przed kolorem, materiał przed wykończeniem. Dlatego nasze szkliwa są matowe, drewno olejowane, a len gnieciony — bo tak wygląda naprawdę.</p>
+              <h2 id="filozofia">Fewer things, better things</h2>
+              <p class="pl-article-lead">We believe a home doesn't need lots of things — it needs good ones. Things that age gracefully, can be repaired and don't get boring after a single season.</p>
+              <p class="pl-article-dropcap">It started with a mug. For six months Ida looked for one that sat well in the hand, didn't burn your fingers and didn't pretend to be anything it wasn't. She couldn't find one, so she threw it herself. Then came more: for the neighbors, for friends, for the café around the corner. Today fourteen people work in the studio, but the rule is still the same — we only make things we'd use every day ourselves.</p>
+              <p>To us, Scandinavian design is less a style than a way of thinking: function before decoration, light before color, material before finish. That's why our glazes are matte, our wood is oiled and our linen is crinkled — because that's what it really looks like.</p>
 
               <blockquote class="pl-article-quote">
-                <p>Dobra rzecz to taka, o której po roku już się nie myśli. Po prostu jest i robi swoje.</p>
-                <footer>Ida Lindqvist, założycielka</footer>
+                <p>A good thing is one you stop thinking about after a year. It's just there, doing its job.</p>
+                <footer>Ida Lindqvist, founder</footer>
               </blockquote>
 
-              <h2 id="pracownia">Pracownia</h2>
-              <p>Pracujemy w hali po dawnej modelarni Stoczni Gdańskiej. Pod jednym dachem mieszczą się trzy piece ceramiczne, stolarnia, dwa krosna i mały piec szklarski. Można nas odwiedzić w każdy piątek — oprowadzamy, pokazujemy i częstujemy kawą.</p>
+              <h2 id="pracownia">The studio</h2>
+              <p>We work in the old pattern shop at the Portland shipyard. Under one roof we have three ceramic kilns, a woodshop, two looms and a small glass furnace. You can visit us every Friday — we'll show you around, demo a few things and pour you a coffee.</p>
 
               <figure class="pl-article-figure">
-                <img src="/img/photo-6.svg" alt="Stanowisko toczenia ceramiki" width="1200" height="800" loading="lazy">
-                <figcaption>Stanowisko toczenia — każdy kubek przechodzi przez ręce co najmniej czterech osób.</figcaption>
+                <img src="/img/photo-6.svg" alt="Pottery wheel station" width="1200" height="800" loading="lazy">
+                <figcaption>The wheel station — every mug passes through the hands of at least four people.</figcaption>
               </figure>
 
-              <h3>Jak powstaje nowa rzecz</h3>
+              <h3>How a new piece comes to life</h3>
               <ol class="pl-list pl-list-decimal pl-list-primary">
-                <li><strong>Potrzeba.</strong> Zaczynamy od pytania, czego brakuje nam w domu — nie od rysunku.</li>
-                <li><strong>Prototyp.</strong> Pierwsze sztuki trafiają do naszych mieszkań na co najmniej trzy miesiące.</li>
-                <li><strong>Poprawki.</strong> Zmieniamy uchwyty, proporcje, grubość ścianek — zwykle kilka razy.</li>
-                <li><strong>Krótka seria.</strong> Dopiero wtedy rzecz trafia do sklepu, w liczbie, którą jesteśmy w stanie zrobić dobrze.</li>
+                <li><strong>A need.</strong> We start by asking what's missing in our own homes — not with a sketch.</li>
+                <li><strong>Prototype.</strong> The first pieces go home with us for at least three months.</li>
+                <li><strong>Tweaks.</strong> We change handles, proportions, wall thickness — usually several times.</li>
+                <li><strong>A short run.</strong> Only then does it reach the shop, in numbers we can make well.</li>
               </ol>
 
               <div class="pl-alert pl-alert-primary pl-alert-accent">
                 <span class="pl-alert-icon pl-alert-icon-box"><span data-pl-icon="calendar"></span></span>
                 <div class="pl-alert-body">
-                  <h4 class="pl-alert-title">Otwarte piątki</h4>
-                  <p>W każdy piątek między 14:00 a 18:00 pracownia jest otwarta dla gości. Nie trzeba się zapisywać — wystarczy przyjść.</p>
+                  <h4 class="pl-alert-title">Open Fridays</h4>
+                  <p>Every Friday from 2 to 6 p.m. the studio is open to visitors. No need to sign up — just drop by.</p>
                 </div>
               </div>
 
-              <h2 id="materialy">Materiały</h2>
-              <p>Każdy materiał kupujemy możliwie blisko i możliwie bezpośrednio. Wiemy, z której kopalni pochodzi glina i na którym polu rósł len.</p>
+              <h2 id="materialy">Materials</h2>
+              <p>We buy every material as close to home and as directly as we can. We know which pit our clay comes from and which field our flax grew in.</p>
 
               <div class="pl-overflow-x-auto pl-margin-medium">
                 <table class="pl-table pl-table-divider pl-table-hover">
                   <thead>
-                    <tr><th>Materiał</th><th>Pochodzenie</th><th>Zastosowanie</th><th class="pl-table-numeric">Odległość</th></tr>
+                    <tr><th>Material</th><th>Origin</th><th>Used for</th><th class="pl-table-numeric">Distance</th></tr>
                   </thead>
                   <tbody>
-                    <tr><td><strong>Glina kamionkowa</strong></td><td>Bolesławiec</td><td>Naczynia, klosze</td><td class="pl-table-numeric">520 km</td></tr>
-                    <tr><td><strong>Len</strong></td><td>Warmia</td><td>Obrusy, pościel, zasłony</td><td class="pl-table-numeric">160 km</td></tr>
-                    <tr><td><strong>Wełna</strong></td><td>Podhale</td><td>Pledy, dywany</td><td class="pl-table-numeric">680 km</td></tr>
-                    <tr><td><strong>Dąb i jesion</strong></td><td>Kaszuby</td><td>Meble, podstawy lamp</td><td class="pl-table-numeric">70 km</td></tr>
-                    <tr><td><strong>Szkło sodowe</strong></td><td>Krosno</td><td>Klosze, wazony</td><td class="pl-table-numeric">740 km</td></tr>
+                    <tr><td><strong>Stoneware clay</strong></td><td>Ione, CA</td><td>Tableware, shades</td><td class="pl-table-numeric">590 mi</td></tr>
+                    <tr><td><strong>Linen</strong></td><td>Willamette Valley</td><td>Tablecloths, bedding, curtains</td><td class="pl-table-numeric">60 mi</td></tr>
+                    <tr><td><strong>Wool</strong></td><td>Eastern Oregon</td><td>Throws, rugs</td><td class="pl-table-numeric">280 mi</td></tr>
+                    <tr><td><strong>Oak and ash</strong></td><td>Coast Range</td><td>Furniture, lamp bases</td><td class="pl-table-numeric">45 mi</td></tr>
+                    <tr><td><strong>Soda-lime glass</strong></td><td>Tacoma, WA</td><td>Shades, vases</td><td class="pl-table-numeric">140 mi</td></tr>
                   </tbody>
                 </table>
               </div>
 
-              <!-- wrapper: .pl-article > ul > li nadpisuje wcięcie .pl-list-check -->
+              <!-- wrapper: .pl-article > ul > li overrides the .pl-list-check indent -->
               <div class="pl-margin-medium">
               <ul class="pl-list pl-list-check pl-list-primary">
-                <li>Szkliwa bez ołowiu i kadmu, bezpieczne w kontakcie z żywnością.</li>
-                <li>Drewno z lasów z certyfikatem FSC, olejowane woskiem twardym.</li>
-                <li>Tkaniny z certyfikatem OEKO-TEX Standard 100.</li>
+                <li>Lead- and cadmium-free glazes, safe for food contact.</li>
+                <li>FSC-certified wood, finished with hard wax oil.</li>
+                <li>Textiles certified to OEKO-TEX Standard 100.</li>
               </ul>
               </div>
 
               <div class="pl-article-note">
-                <strong>Warto wiedzieć</strong>
-                Naturalne materiały różnią się między sobą. Odcień szkliwa, rysunek słojów i splot lnu mogą odbiegać od zdjęć — to cecha, nie wada.
+                <strong>Good to know</strong>
+                Natural materials vary. The shade of a glaze, the wood grain and the linen weave may differ from the photos — that's a feature, not a flaw.
               </div>
 
-              <h3>Lorem w skrócie</h3>
+              <h3>Lorem at a glance</h3>
               <dl class="pl-description-list pl-description-list-horizontal pl-description-list-divider">
-                <dt>Rok założenia</dt>
+                <dt>Founded</dt>
                 <dd>2014</dd>
-                <dt>Siedziba</dt>
-                <dd>ul. Stoczniowa 14, 80-001 Gdańsk</dd>
-                <dt>Showroomy</dt>
-                <dd>Gdańsk, Warszawa</dd>
-                <dt>Zespół</dt>
-                <dd>14 osób, w tym 9 rzemieślników</dd>
-                <dt>Wysyłka</dt>
-                <dd>Cała Unia Europejska, neutralna klimatycznie</dd>
+                <dt>Headquarters</dt>
+                <dd>14 Shipyard Way, Portland, OR 97201</dd>
+                <dt>Showrooms</dt>
+                <dd>Portland, Seattle</dd>
+                <dt>Team</dt>
+                <dd>14 people, including 9 craftspeople</dd>
+                <dt>Shipping</dt>
+                <dd>Nationwide, carbon neutral</dd>
               </dl>
 
-              <h2 id="historia">Historia</h2>
-              <p>Dwanaście lat w sześciu punktach — od garażu na Oruni do dwóch showroomów.</p>
+              <h2 id="historia">History</h2>
+              <p>Twelve years in six steps — from a garage in southeast Portland to two showrooms.</p>
               <ol class="pl-stepper pl-stepper-vertical pl-stepper-ink cms-history" data-pl-scrollspy="cls: pl-animation-slide-left-small; target: > li; delay: 100">
                 {history.map((step, index) => (
                   <li class={index === history.length - 1 ? 'pl-active' : 'pl-complete'}>
@@ -236,37 +236,37 @@ const legal = [
       </div>
     </section>
 
-    <!-- Liczniki -->
+    <!-- Counters -->
     <section class="pl-section pl-section-secondary" id="liczby">
       <div class="pl-container">
         <div class="pl-grid pl-grid-large pl-grid-divider pl-child-width-1-2 pl-child-width-1-4@m pl-text-center" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 100">
           <div>
-            <div class="pl-heading-medium pl-text-tabular" data-pl-counter="to: 12; suffix: ' lat'"></div>
-            <p class="pl-text-muted pl-margin-small-top">pracy przy jednym stole</p>
+            <div class="pl-heading-medium pl-text-tabular" data-pl-counter="to: 12; suffix: ' years'"></div>
+            <p class="pl-text-muted pl-margin-small-top">at the same workbench</p>
           </div>
           <div>
             <div class="pl-heading-medium pl-text-tabular" data-pl-counter="48200"></div>
-            <p class="pl-text-muted pl-margin-small-top">wysłanych paczek</p>
+            <p class="pl-text-muted pl-margin-small-top">parcels shipped</p>
           </div>
           <div>
             <div class="pl-heading-medium pl-text-tabular" data-pl-counter="to: 98.4; decimals: 1; suffix: %"></div>
-            <p class="pl-text-muted pl-margin-small-top">zadowolonych klientów</p>
+            <p class="pl-text-muted pl-margin-small-top">happy customers</p>
           </div>
           <div>
             <div class="pl-heading-medium pl-text-tabular" data-pl-counter="to: 0; from: 100; suffix: ' g'"></div>
-            <p class="pl-text-muted pl-margin-small-top">plastiku w paczce</p>
+            <p class="pl-text-muted pl-margin-small-top">of plastic per parcel</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Zespół -->
+    <!-- Team -->
     <section class="pl-section pl-section-large" id="zespol">
       <div class="pl-container">
         <div class="pl-width-2xlarge">
-          <p class="pl-heading-eyebrow">Zespół</p>
-          <h2 class="pl-heading-small">Ludzie, którzy stoją za każdą rzeczą</h2>
-          <p class="pl-text-lead">Jest nas czternaścioro. Poznaj sześć osób, z którymi najpewniej będziesz mieć kontakt.</p>
+          <p class="pl-heading-eyebrow">Team</p>
+          <h2 class="pl-heading-small">The people behind every piece</h2>
+          <p class="pl-text-lead">There are fourteen of us. Meet the six you're most likely to hear from.</p>
         </div>
         <div class="pl-grid pl-grid-match pl-child-width-1-1 pl-child-width-1-2@s pl-child-width-1-3@m pl-margin-large-top" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 80">
           {team.map((person) => (
@@ -289,12 +289,12 @@ const legal = [
       </div>
     </section>
 
-    <!-- Wartości -->
+    <!-- Values -->
     <section class="pl-section pl-section-large pl-section-muted" id="wartosci">
       <div class="pl-container">
         <div class="pl-text-center pl-width-2xlarge pl-margin-auto">
-          <p class="pl-heading-eyebrow pl-heading-eyebrow-center">Wartości</p>
-          <h2 class="pl-heading-small">Sześć zasad, których się trzymamy</h2>
+          <p class="pl-heading-eyebrow pl-heading-eyebrow-center">Values</p>
+          <h2 class="pl-heading-small">Six principles we stick to</h2>
         </div>
         <div class="pl-grid pl-grid-large pl-child-width-1-1 pl-child-width-1-2@s pl-child-width-1-3@m pl-margin-large-top" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 80">
           {values.map((value) => (
@@ -308,14 +308,14 @@ const legal = [
       </div>
     </section>
 
-    <!-- Regulamin: zwykła typografia CMS -->
+    <!-- Terms: plain CMS typography -->
     <section class="pl-section pl-section-large" id="regulamin">
       <div class="pl-container pl-container-small">
-        <p class="pl-heading-eyebrow pl-heading-eyebrow-line">Dokumenty</p>
-        <h2 class="pl-heading-small">Regulamin sklepu</h2>
-        <p class="pl-text-meta">Wersja 4.2 · obowiązuje od 1 września 2026 r.</p>
+        <p class="pl-heading-eyebrow pl-heading-eyebrow-line">Documents</p>
+        <h2 class="pl-heading-small">Terms of sale</h2>
+        <p class="pl-text-meta">Version 4.2 · effective Sep 1, 2026</p>
 
-        <ul class="pl-subnav pl-subnav-divider pl-margin-medium-top pl-visible@s" aria-label="Paragrafy">
+        <ul class="pl-subnav pl-subnav-divider pl-margin-medium-top pl-visible@s" aria-label="Sections">
           {legal.map((part, index) => (
             <li><a href={`#${part.id}`}>§ {index + 1}. {part.title}</a></li>
           ))}
@@ -336,7 +336,7 @@ const legal = [
         <div class="pl-alert pl-alert-info pl-margin-large-top">
           <span class="pl-alert-icon"><span data-pl-icon="info"></span></span>
           <div class="pl-alert-body">
-            <p>Szukasz <a href="#">polityki prywatności</a> lub <a href="#">formularza zwrotu</a>? Oba dokumenty możesz pobrać w formacie PDF.</p>
+            <p>Looking for our <a href="#">privacy policy</a> or <a href="#">return form</a>? Both are available to download as PDFs.</p>
           </div>
         </div>
       </div>
@@ -346,11 +346,11 @@ const legal = [
     <section class="pl-section pl-section-remove-top">
       <div class="pl-container">
         <div class="pl-tile pl-tile-primary pl-tile-large pl-tile-rounded pl-background-aurora pl-text-center" data-pl-scrollspy="cls: pl-animation-scale-up">
-          <h2 class="pl-heading-small pl-text-balance">Zobacz, co robimy — z bliska</h2>
-          <p class="pl-text-lead pl-width-xlarge pl-margin-auto">Wpadnij do showroomu albo zacznij od sklepu. Na pierwsze zamówienie dajemy darmową dostawę.</p>
+          <h2 class="pl-heading-small pl-text-balance">See what we make — up close</h2>
+          <p class="pl-text-lead pl-width-xlarge pl-margin-auto">Drop by a showroom or start with the shop. Your first order ships free.</p>
           <div class="pl-flex pl-flex-center pl-flex-wrap pl-gap-small pl-margin-medium-top">
-            <a class="pl-button pl-button-secondary pl-button-large" href="/examples/kategoria/">Przejdź do sklepu <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
-            <a class="pl-button pl-button-ghost pl-button-large" href="/examples/kontakt/">Odwiedź showroom</a>
+            <a class="pl-button pl-button-secondary pl-button-large" href="/examples/kategoria/">Go to the shop <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
+            <a class="pl-button pl-button-ghost pl-button-large" href="/examples/kontakt/">Visit a showroom</a>
           </div>
         </div>
       </div>
@@ -362,7 +362,7 @@ const legal = [
 </Example>
 
 <style>
-  /* Kotwice nie chowają się pod przyklejonym nagłówkiem. */
+  /* Anchors don't hide under the sticky header. */
   .pl-article :is(h2, h3)[id],
   #liczby,
   .cms-legal section {

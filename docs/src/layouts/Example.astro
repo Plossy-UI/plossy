@@ -16,6 +16,7 @@ import '@fontsource/dm-serif-display/400.css';
 import '@fontsource/dm-serif-display/400-italic.css';
 import '@plossy/scss/plossy.scss';
 import { styles } from '../styles';
+import { useT, languages, langs, langFromPath, toKey, pathFor } from '../i18n';
 
 interface Props {
   title: string;
@@ -29,17 +30,21 @@ const accents = [
   ['plum', 'Plum'],
   ['ink', 'Ink'],
 ];
-const { title, description = 'Przykładowa strona zbudowana z komponentów Plossy.' } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+const key = toKey(Astro.url.pathname);
+const { title, description = t('example.description') } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="pl" data-pl-theme="light">
+<html lang={lang} data-pl-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · Przykłady Plossy</title>
+    <title>{title} · {t('example.suffix')}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {langs.map((code) => <link rel="alternate" hreflang={code} href={new URL(pathFor(code, key), Astro.site)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline>
       (() => {
@@ -58,24 +63,35 @@ const { title, description = 'Przykładowa strona zbudowana z komponentów Ploss
     </script>
   </head>
   <body>
-    <div class="example-bar" role="region" aria-label="Ustawienia podglądu">
-      <a class="example-bar-back" href="/examples/"><span data-pl-icon="arrow-left"></span><span>Przykłady</span></a>
+    <div class="example-bar" role="region" aria-label={t('example.bar')}>
+      <a class="example-bar-back" href={pathFor(lang, 'examples')}><span data-pl-icon="arrow-left"></span><span>{t('examples.title')}</span></a>
       <span class="example-bar-title">{title}</span>
       <label class="example-bar-field">
-        <span>Styl</span>
-        <select data-example-style aria-label="Styl">
+        <span>{t('style.label')}</span>
+        <select data-example-style aria-label={t('style.label')}>
           {styles.map((style) => <option value={style.id}>{style.label}</option>)}
         </select>
       </label>
-      <div class="example-bar-accents" role="group" aria-label="Kolor akcentu">
-        <button type="button" class="example-accent" data-example-accent="" title="Kolor domyślny stylu" aria-label="Kolor domyślny stylu"></button>
+      <div class="example-bar-accents" role="group" aria-label={t('accent.group')}>
+        <button type="button" class="example-accent" data-example-accent="" title={t('example.defaultAccent')} aria-label={t('example.defaultAccent')}></button>
         {accents.map(([id, label]) => (
-          <button type="button" class="example-accent" data-example-accent={id} data-pl-accent={id} title={label} aria-label={`Akcent ${label}`} />
+          <button type="button" class="example-accent" data-example-accent={id} data-pl-accent={id} title={label} aria-label={t('accent.item', { name: label })} />
         ))}
       </div>
-      <button type="button" class="example-bar-theme" data-example-theme aria-label="Przełącz motyw jasny / ciemny" title="Motyw">
+      <button type="button" class="example-bar-theme" data-example-theme aria-label={t('example.theme')} title={t('example.themeTitle')}>
         <span data-pl-icon="sun"></span>
       </button>
+      {
+        langs
+          .filter((code) => code !== lang)
+          .map((code) => (
+            <a class="example-bar-lang" href={pathFor(code, key)} hreflang={code} lang={code} title={languages[code].switchTo}>
+              <span data-pl-icon="globe" aria-hidden="true" />
+              <span class="pl-visually-hidden">{languages[code].label}</span>
+              <span aria-hidden="true">{code.toUpperCase()}</span>
+            </a>
+          ))
+      }
     </div>
 
     <slot />
@@ -154,7 +170,8 @@ const { title, description = 'Przykładowa strona zbudowana z komponentów Ploss
         line-height: 1.2;
       }
       .example-bar-back,
-      .example-bar-theme {
+      .example-bar-theme,
+      .example-bar-lang {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
@@ -171,11 +188,18 @@ const { title, description = 'Przykładowa strona zbudowana z komponentów Ploss
         transition: background-color var(--pl-dur-2) var(--pl-ease), color var(--pl-dur-2) var(--pl-ease);
       }
       .example-bar-back:hover,
-      .example-bar-theme:hover {
+      .example-bar-theme:hover,
+      .example-bar-lang:hover {
         background: var(--pl-muted);
         color: var(--pl-text);
         text-decoration: none;
       }
+      .example-bar-lang {
+        font-family: var(--pl-font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+      }
+
       .example-bar-back {
         margin-left: -0.6rem;
       }

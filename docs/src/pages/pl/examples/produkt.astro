@@ -1,7 +1,7 @@
 ---
-import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import Example from '../../../layouts/Example.astro';
+import ShopHeader from '../../../components/examples/pl/ShopHeader.astro';
+import ShopFooter from '../../../components/examples/pl/ShopFooter.astro';
 
 const gallery = [
   { img: 1, alt: 'Lampa Fjord nad stołem jadalnianym' },
@@ -581,7 +581,7 @@ const faq = [
             message: `${n} × Lampa wisząca Fjord, ${form.elements.variant.value.toLowerCase()}, ${form.elements.size.selectedOptions[0].dataset.label}`,
             status: 'success',
             icon: 'shopping-bag',
-            action: { label: 'Przejdź do koszyka', onClick: () => (location.href = '/examples/koszyk/') },
+            action: { label: 'Przejdź do koszyka', onClick: () => (location.href = '/pl/examples/koszyk/') },
           });
         }
         const wish = event.target.closest('[data-wish]');

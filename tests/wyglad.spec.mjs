@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import { STYLES, THEMES, open, slug } from './helpers.mjs';
 
 // Strony bez elementów zmieniających się w czasie (autoodtwarzanie, liczniki, daty).
-const PAGES = ['/docs/elements/button/', '/docs/elements/card/', '/docs/forms/form/', '/docs/forms/checkbox-radio/', '/docs/elements/alert/', '/examples/koszyk/'];
+const PAGES = ['/docs/elements/button/', '/docs/elements/card/', '/docs/forms/form/', '/docs/forms/checkbox-radio/', '/docs/elements/alert/', '/examples/cart/'];
 
 test.use({ viewport: { width: 1280, height: 1600 } });
 

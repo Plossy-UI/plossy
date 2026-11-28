@@ -1,122 +1,122 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const categories = [
-  { id: 'wnetrza', label: 'Wnętrza', tone: 'primary' },
-  { id: 'swiatlo', label: 'Światło', tone: 'warning' },
-  { id: 'rzemioslo', label: 'Rzemiosło', tone: 'success' },
-  { id: 'pielegnacja', label: 'Pielęgnacja', tone: 'info' },
+  { id: 'wnetrza', label: 'Interiors', tone: 'primary' },
+  { id: 'swiatlo', label: 'Light', tone: 'warning' },
+  { id: 'rzemioslo', label: 'Craft', tone: 'success' },
+  { id: 'pielegnacja', label: 'Care', tone: 'info' },
 ];
 
 const authors = {
   ida: { name: 'Ida Lindqvist', avatar: 1 },
-  mikolaj: { name: 'Mikołaj Sarna', avatar: 2 },
-  hanna: { name: 'Hanna Wrzos', avatar: 3 },
-  borys: { name: 'Borys Klon', avatar: 4 },
+  mikolaj: { name: 'Nick Sawyer', avatar: 2 },
+  hanna: { name: 'Hannah Heath', avatar: 3 },
+  borys: { name: 'Ben Maple', avatar: 4 },
 };
 
 const posts = [
-  { cat: 'swiatlo', photo: 2, title: 'Trzy warstwy światła, czyli jak oświetlić salon', excerpt: 'Jedna lampa pod sufitem to za mało. Pokazujemy, jak łączyć światło ogólne, zadaniowe i nastrojowe.', author: 'mikolaj', date: '18 listopada 2026', iso: '2026-11-18', time: 7 },
-  { cat: 'pielegnacja', photo: 4, title: 'Len po pięciu latach prania. Co się z nim dzieje?', excerpt: 'Mięknie, jaśnieje i wygląda coraz lepiej. Sprawdziliśmy pościel, która służy nam od 2021 roku.', author: 'hanna', date: '12 listopada 2026', iso: '2026-11-12', time: 5 },
-  { cat: 'rzemioslo', photo: 6, title: 'Od bryły gliny do kubka w 21 dni', excerpt: 'Toczenie trwa kwadrans. Reszta to czekanie: suszenie, biskwit, szkliwo i drugi wypał w 1240°C.', author: 'ida', date: '5 listopada 2026', iso: '2026-11-05', time: 9 },
-  { cat: 'wnetrza', photo: 1, title: 'Małe mieszkanie po skandynawsku', excerpt: '38 metrów, dwoje ludzi i pies. Sześć zasad, dzięki którym nikt nikomu nie wchodzi w drogę.', author: 'ida', date: '29 października 2026', iso: '2026-10-29', time: 6 },
-  { cat: 'swiatlo', photo: 8, title: 'Barwa światła: 2700 czy 3000 kelwinów?', excerpt: 'Różnica wydaje się mała, a zmienia cały pokój. Krótki przewodnik po żarówkach bez żargonu.', author: 'mikolaj', date: '21 października 2026', iso: '2026-10-21', time: 4 },
-  { cat: 'pielegnacja', photo: 5, title: 'Olejowany dąb: jak dbać o blat stołu', excerpt: 'Plamy z wina, ślady po kubkach i rysy. Wszystko da się naprawić w jedno popołudnie.', author: 'borys', date: '14 października 2026', iso: '2026-10-14', time: 8 },
-  { cat: 'rzemioslo', photo: 7, title: 'Dlaczego nie używamy wkrętów', excerpt: 'Czop, wpust i klin trzymają mocniej niż stal — i pozwalają rozebrać mebel po trzydziestu latach.', author: 'borys', date: '6 października 2026', iso: '2026-10-06', time: 6 },
-  { cat: 'wnetrza', photo: 3, title: 'Sypialnia bez niebieskiego światła', excerpt: 'Zasłony, kolor ścian i jedna lampka przy łóżku. Urządzamy pokój, w którym naprawdę się śpi.', author: 'hanna', date: '28 września 2026', iso: '2026-09-28', time: 5 },
-  { cat: 'rzemioslo', photo: 4, title: 'Szkło dmuchane ustami: jeden klosz, trzy osoby', excerpt: 'Byliśmy w hucie w Krośnie, gdzie powstają klosze lampy Fjord. Żaden nie jest identyczny — i dobrze.', author: 'mikolaj', date: '24 września 2026', iso: '2026-09-24', time: 10 },
-  { cat: 'wnetrza', photo: 2, title: 'Stół, przy którym mieści się życie', excerpt: 'Jak dobrać wymiary stołu do pokoju i do rodziny. Z tabelą, którą warto wydrukować.', author: 'borys', date: '19 września 2026', iso: '2026-09-19', time: 7 },
+  { cat: 'swiatlo', photo: 2, title: 'Three layers of light: how to light a living room', excerpt: 'One ceiling lamp isn\'t enough. Here\'s how to combine ambient, task and accent lighting.', author: 'mikolaj', date: 'Nov 18, 2026', iso: '2026-11-18', time: 7 },
+  { cat: 'pielegnacja', photo: 4, title: 'Linen after five years of washing. What happens?', excerpt: 'It gets softer, lighter and keeps looking better. We checked the bedding we\'ve used since 2021.', author: 'hanna', date: 'Nov 12, 2026', iso: '2026-11-12', time: 5 },
+  { cat: 'rzemioslo', photo: 6, title: 'From a lump of clay to a mug in 21 days', excerpt: 'Throwing takes fifteen minutes. The rest is waiting: drying, bisque, glaze and a second firing at 2,264°F.', author: 'ida', date: 'Nov 5, 2026', iso: '2026-11-05', time: 9 },
+  { cat: 'wnetrza', photo: 1, title: 'A small apartment, Scandinavian style', excerpt: '400 square feet, two people and a dog. Six rules that keep everyone out of each other\'s way.', author: 'ida', date: 'Oct 29, 2026', iso: '2026-10-29', time: 6 },
+  { cat: 'swiatlo', photo: 8, title: 'Color temperature: 2700 or 3000 kelvin?', excerpt: 'The difference seems small, but it changes the whole room. A jargon-free guide to light bulbs.', author: 'mikolaj', date: 'Oct 21, 2026', iso: '2026-10-21', time: 4 },
+  { cat: 'pielegnacja', photo: 5, title: 'Oiled oak: how to care for a tabletop', excerpt: 'Wine stains, mug rings and scratches. You can fix all of it in one afternoon.', author: 'borys', date: 'Oct 14, 2026', iso: '2026-10-14', time: 8 },
+  { cat: 'rzemioslo', photo: 7, title: 'Why we don\'t use screws', excerpt: 'Tenon, groove and wedge hold stronger than steel — and let you take a piece apart thirty years later.', author: 'borys', date: 'Oct 6, 2026', iso: '2026-10-06', time: 6 },
+  { cat: 'wnetrza', photo: 3, title: 'A bedroom without blue light', excerpt: 'Curtains, wall color and one bedside lamp. We set up a room where you actually sleep.', author: 'hanna', date: 'Sep 28, 2026', iso: '2026-09-28', time: 5 },
+  { cat: 'rzemioslo', photo: 4, title: 'Mouth-blown glass: one shade, three people', excerpt: 'We visited the glassworks in Tacoma where the Fjord lamp shades are made. No two are alike — and that\'s good.', author: 'mikolaj', date: 'Sep 24, 2026', iso: '2026-09-24', time: 10 },
+  { cat: 'wnetrza', photo: 2, title: 'A table big enough for life', excerpt: 'How to size a table to your room and your family. With a chart worth printing out.', author: 'borys', date: 'Sep 19, 2026', iso: '2026-09-19', time: 7 },
 ];
 
 const catOf = (id: string) => categories.find((c) => c.id === id)!;
 const count = (id: string) => posts.filter((p) => p.cat === id).length;
 
 const popular = [
-  { title: 'Jak wybrać lampę nad stół', views: '12,4 tys.', photo: 8 },
-  { title: 'Ceramika w zmywarce — tak czy nie?', views: '9,8 tys.', photo: 6 },
-  { title: 'Wełniany pled: pranie bez filcowania', views: '7,1 tys.', photo: 4 },
-  { title: 'Pięć roślin do ciemnego przedpokoju', views: '6,6 tys.', photo: 1 },
+  { title: 'How to choose a lamp for over the table', views: '12.4K', photo: 8 },
+  { title: 'Ceramics in the dishwasher — yes or no?', views: '9.8K', photo: 6 },
+  { title: 'Wool throws: washing without felting', views: '7.1K', photo: 4 },
+  { title: 'Five plants for a dark hallway', views: '6.6K', photo: 1 },
 ];
 
-const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchnia', 'naprawy', 'żarówki', 'wełna', 'hygge', 'DIY', 'prezenty'];
+const tags = ['linen', 'oak', 'stoneware', 'small spaces', 'bedroom', 'kitchen', 'repairs', 'light bulbs', 'wool', 'hygge', 'DIY', 'gifts'];
 ---
 
-<Example title="Dziennik — Lorem" description="Lista wpisów bloga: wyróżniony artykuł, filtr kategorii, siatka kart, panel boczny i paginacja.">
+<Example title="Journal — Lorem" description="A blog post list: a featured article, category filter, card grid, sidebar and pagination.">
   <ShopHeader active="blog" />
 
   <main>
-    <!-- Nagłówek -->
+    <!-- Header -->
     <section class="pl-section pl-section-remove-bottom">
       <div class="pl-container">
         <div class="pl-grid pl-grid-bottom">
           <div class="pl-width-1-1 pl-width-expand@m">
-            <p class="pl-heading-eyebrow">Dziennik pracowni</p>
-            <h1 class="pl-heading-medium pl-margin-remove-bottom">O domu, świetle i <span class="pl-heading-mark">rzeczach</span> robionych powoli</h1>
+            <p class="pl-heading-eyebrow">Studio journal</p>
+            <h1 class="pl-heading-medium pl-margin-remove-bottom">On home, light and <span class="pl-heading-mark">things</span> made slowly</h1>
           </div>
           <div class="pl-width-1-1 pl-width-1-3@m">
             <form class="pl-form-icon pl-width-1-1" role="search" id="blog-search">
               <span data-pl-icon="search"></span>
-              <input class="pl-input pl-form-large" type="search" placeholder="Szukaj w dzienniku…" aria-label="Szukaj w dzienniku">
+              <input class="pl-input pl-form-large" type="search" placeholder="Search the journal…" aria-label="Search the journal">
             </form>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Wyróżniony wpis -->
+    <!-- Featured post -->
     <section class="pl-section pl-section-small">
       <div class="pl-container">
         <article class="pl-card pl-card-hover pl-card-horizontal blog-featured" data-pl-scrollspy="cls: pl-animation-slide-up">
           <figure class="pl-card-media">
-            <img src="/img/photo-5.svg" alt="Stół w jadalni oświetlony nisko zawieszoną lampą" width="1200" height="800">
+            <img src="/img/photo-5.svg" alt="Dining table lit by a low-hanging lamp" width="1200" height="800">
             <div class="pl-position-top-left pl-position-small">
-              <span class="pl-label pl-label-spark pl-label-solid">Polecamy</span>
+              <span class="pl-label pl-label-spark pl-label-solid">Editor's pick</span>
             </div>
           </figure>
           <div class="pl-card-body">
-            <p class="pl-card-meta"><span class="pl-label pl-label-warning">Światło</span> &nbsp; 24 listopada 2026 · 11 min czytania</p>
+            <p class="pl-card-meta"><span class="pl-label pl-label-warning">Light</span> &nbsp; Nov 24, 2026 · 11 min read</p>
             <h2 class="pl-heading-small pl-margin-small-top">
-              <a class="pl-link-heading pl-card-stretch" href="/examples/wpis/">Zimowe światło. Jak urządzić dom na najciemniejsze miesiące</a>
+              <a class="pl-link-heading pl-card-stretch" href="/examples/wpis/">Winter light. How to set up your home for the darkest months</a>
             </h2>
-            <p class="pl-text-lead">Od listopada do lutego słońce zachodzi przed szesnastą. Skandynawowie mają na to sposób od stuleci — i nie chodzi o mocniejsze żarówki.</p>
+            <p class="pl-text-lead">From November to February the sun sets before 5 p.m. Scandinavians have had a way of dealing with it for centuries — and it isn't brighter bulbs.</p>
             <div class="pl-flex pl-flex-between pl-flex-middle pl-margin-top">
               <div class="pl-avatar-item">
                 <span class="pl-avatar"><img src="/img/avatar-2.svg" alt=""></span>
                 <span class="pl-avatar-text">
-                  <span class="pl-avatar-name">Mikołaj Sarna</span>
-                  <span class="pl-avatar-meta">Szkło i światło</span>
+                  <span class="pl-avatar-name">Nick Sawyer</span>
+                  <span class="pl-avatar-meta">Glass and light</span>
                 </span>
               </div>
-              <span class="pl-button pl-button-text">Czytaj <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></span>
+              <span class="pl-button pl-button-text">Read <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></span>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Lista + panel boczny -->
+    <!-- List + sidebar -->
     <section class="pl-section pl-section-small">
       <div class="pl-container">
         <div class="pl-grid pl-grid-large">
           <div class="pl-width-1-1 pl-width-2-3@m" data-pl-filter="target: .js-blog-grid; animation: delayed-fade">
             <div class="pl-flex pl-flex-between pl-flex-middle pl-flex-wrap pl-gap-small pl-margin-medium-bottom">
               <div class="pl-overflow-x-auto blog-cats">
-              <ul class="pl-subnav pl-subnav-pill" aria-label="Kategorie">
-                <li class="pl-active" data-pl-filter-control><a href="#">Wszystko <span class="pl-filter-count">{posts.length}</span></a></li>
+              <ul class="pl-subnav pl-subnav-pill" aria-label="Categories">
+                <li class="pl-active" data-pl-filter-control><a href="#">All <span class="pl-filter-count">{posts.length}</span></a></li>
                 {categories.map((cat) => (
                   <li data-pl-filter-control={`[data-cat='${cat.id}']`}><a href="#">{cat.label} <span class="pl-filter-count">{count(cat.id)}</span></a></li>
                 ))}
               </ul>
               </div>
               <div>
-                <button class="pl-button pl-button-ghost pl-button-small" type="button"><span data-pl-icon="sliders-horizontal"></span> Sortuj</button>
+                <button class="pl-button pl-button-ghost pl-button-small" type="button"><span data-pl-icon="sliders-horizontal"></span> Sort</button>
                 <div class="pl-drop pl-dropdown" data-pl-drop="mode: click; pos: bottom-end">
                   <ul class="pl-dropdown-nav">
-                    <li class="pl-active" data-pl-filter-control="sort: data-date; order: desc"><a href="#">Najnowsze</a></li>
-                    <li data-pl-filter-control="sort: data-date"><a href="#">Najstarsze</a></li>
-                    <li data-pl-filter-control="sort: data-time"><a href="#">Najkrótsze</a></li>
+                    <li class="pl-active" data-pl-filter-control="sort: data-date; order: desc"><a href="#">Newest</a></li>
+                    <li data-pl-filter-control="sort: data-date"><a href="#">Oldest</a></li>
+                    <li data-pl-filter-control="sort: data-time"><a href="#">Shortest</a></li>
                   </ul>
                 </div>
               </div>
@@ -154,27 +154,27 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
                 );
               })}
             </div>
-            <p class="pl-filter-empty" hidden>Brak wpisów w tej kategorii.</p>
+            <p class="pl-filter-empty" hidden>No posts in this category.</p>
 
-            <nav class="pl-margin-large-top" aria-label="Strony dziennika">
+            <nav class="pl-margin-large-top" aria-label="Journal pages">
               <ul class="pl-pagination pl-pagination-center">
-                <li class="pl-disabled"><a href="#" aria-label="Poprzednia strona"><span class="pl-pagination-previous"></span></a></li>
+                <li class="pl-disabled"><a href="#" aria-label="Previous page"><span class="pl-pagination-previous"></span></a></li>
                 <li class="pl-active"><a href="#" aria-current="page">1</a></li>
                 <li><a href="#">2</a></li>
                 <li><a href="#">3</a></li>
                 <li><span>…</span></li>
                 <li><a href="#">8</a></li>
-                <li><a href="#" aria-label="Następna strona"><span class="pl-pagination-next"></span></a></li>
+                <li><a href="#" aria-label="Next page"><span class="pl-pagination-next"></span></a></li>
               </ul>
             </nav>
           </div>
 
-          <!-- Panel boczny -->
+          <!-- Sidebar -->
           <aside class="pl-width-1-1 pl-width-1-3@m">
             <div data-pl-sticky="offset: 96; end: parent; media: @m">
               <div class="pl-card">
                 <div class="pl-card-header">
-                  <h2 class="pl-card-title pl-text-lg pl-margin-remove">Najczęściej czytane</h2>
+                  <h2 class="pl-card-title pl-text-lg pl-margin-remove">Most read</h2>
                 </div>
                 <div class="pl-list-group pl-list-group-flush">
                   {popular.map((item, index) => (
@@ -182,7 +182,7 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
                       <span class="pl-text-display pl-text-xl pl-text-subtle pl-text-tabular">{String(index + 1).padStart(2, '0')}</span>
                       <span class="pl-list-group-content">
                         <span class="pl-list-group-title">{item.title}</span>
-                        <span class="pl-list-group-text">{item.views} odsłon</span>
+                        <span class="pl-list-group-text">{item.views} views</span>
                       </span>
                       <img class="pl-image-rounded-small pl-object-cover blog-thumb" src={`/img/photo-${item.photo}.svg`} alt="" width="56" height="56" loading="lazy">
                     </a>
@@ -191,7 +191,7 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
               </div>
 
               <div class="pl-margin-medium-top">
-                <p class="pl-text-eyebrow">Tematy</p>
+                <p class="pl-text-eyebrow">Topics</p>
                 <div class="pl-chip-group">
                   {tags.map((tag) => <a class="pl-chip pl-chip-small" href="#">#{tag}</a>)}
                 </div>
@@ -199,15 +199,15 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
 
               <div class="pl-tile pl-tile-primary pl-tile-rounded pl-background-aurora pl-margin-medium-top">
                 <span class="pl-icon-box pl-icon-solid pl-icon-secondary" data-pl-icon="mail"></span>
-                <h2 class="pl-text-xl pl-margin-top pl-margin-small-bottom">List z pracowni</h2>
-                <p class="pl-margin-remove-top">Raz w miesiącu: nowy wpis, kulisy pracy i pierwszeństwo przy krótkich seriach.</p>
+                <h2 class="pl-text-xl pl-margin-top pl-margin-small-bottom">Letters from the studio</h2>
+                <p class="pl-margin-remove-top">Once a month: a new post, behind-the-scenes stories and first dibs on short runs.</p>
                 <form class="pl-margin-top" id="blog-newsletter" data-pl-form-validate novalidate>
                   <div class="pl-form-field">
-                    <input class="pl-input" type="email" required placeholder="Twój e-mail" aria-label="Adres e-mail" autocomplete="email">
+                    <input class="pl-input" type="email" required placeholder="Your email" aria-label="Email address" autocomplete="email">
                   </div>
-                  <button class="pl-button pl-button-secondary pl-button-block pl-margin-small-top" type="submit">Zapisz się</button>
+                  <button class="pl-button pl-button-secondary pl-button-block pl-margin-small-top" type="submit">Subscribe</button>
                 </form>
-                <p class="pl-text-small pl-margin-small-top pl-margin-remove-bottom">4 200 osób już czyta. Wypisujesz się jednym kliknięciem.</p>
+                <p class="pl-text-small pl-margin-small-top pl-margin-remove-bottom">4,200 people already read it. Unsubscribe with one click.</p>
               </div>
             </div>
           </aside>
@@ -221,11 +221,11 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
         <div class="pl-tile pl-tile-muted pl-tile-large pl-tile-rounded pl-background-dots pl-background-fade">
           <div class="pl-grid pl-grid-middle">
             <div class="pl-width-1-1 pl-width-expand@m">
-              <p class="pl-heading-eyebrow">Ze sklepu</p>
-              <h2 class="pl-heading-small pl-margin-remove">Rzeczy, o których piszemy, robimy sami</h2>
+              <p class="pl-heading-eyebrow">From the shop</p>
+              <h2 class="pl-heading-small pl-margin-remove">We make the things we write about</h2>
             </div>
             <div class="pl-width-1-1 pl-width-auto@m">
-              <a class="pl-button pl-button-primary pl-button-large" href="/examples/kategoria/">Zobacz kolekcję <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
+              <a class="pl-button pl-button-primary pl-button-large" href="/examples/kategoria/">See the collection <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
             </div>
           </div>
         </div>
@@ -243,13 +243,13 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
   const newsletter = document.querySelector<HTMLFormElement>('#blog-newsletter');
   newsletter?.addEventListener('pl:valid', (event) => {
     (event as CustomEvent).detail.originalEvent?.preventDefault();
-    api().notification({ title: 'Zapisano', message: 'Pierwszy list z pracowni wyślemy 1 grudnia.', status: 'success' });
+    api().notification({ title: 'You\'re subscribed', message: 'We\'ll send the first studio letter on Dec 1.', status: 'success' });
     newsletter.reset();
   });
 
   document.querySelector('#blog-search')?.addEventListener('submit', (event) => {
     const query = (event.target as HTMLFormElement).querySelector('input')!.value.trim();
-    if (query) api().notification({ message: `Szukam wpisów: „${query}"…`, icon: 'search', timeout: 2500 });
+    if (query) api().notification({ message: `Searching posts: "${query}"…`, icon: 'search', timeout: 2500 });
   });
 </script>
 
@@ -260,7 +260,7 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
     flex: none;
   }
 
-  /* Pigułki kategorii na telefonie przewijają się w poziomie zamiast łamać. */
+  /* On phones, category pills scroll horizontally instead of wrapping. */
   .blog-cats {
     max-width: 100%;
     border-radius: var(--pl-radius-pill);
@@ -273,7 +273,7 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
     white-space: nowrap;
   }
 
-  /* .pl-card-horizontal nie układa się w pionie na wąskich ekranach. */
+  /* .pl-card-horizontal doesn't stack vertically on narrow screens. */
   @media (max-width: 959.98px) {
     .blog-featured {
       flex-direction: column;
@@ -286,7 +286,7 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
     }
   }
 
-  /* Wyróżniony wpis: zdjęcie zajmuje nieco ponad połowę karty. */
+  /* Featured post: the photo takes up a bit more than half the card. */
   @media (min-width: 960px) {
     .blog-featured > .pl-card-media {
       flex: 0 0 55%;

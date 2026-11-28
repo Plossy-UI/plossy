@@ -1,0 +1,828 @@
+---
+import Example from '../../layouts/Example.astro';
+
+const sections = [
+  ['produkty', 'Products'],
+  ['artykuly', 'Articles'],
+  ['cennik', 'Pricing'],
+  ['zespol', 'Team'],
+  ['statystyki', 'Stats'],
+  ['opinie', 'Reviews'],
+  ['funkcje', 'Features'],
+  ['obrazy', 'Images'],
+  ['aktywnosc', 'Activity'],
+  ['bento', 'Bento'],
+  ['szklo', 'Glass'],
+  ['szkielety', 'Skeletons'],
+];
+
+const products = [
+  { img: 1, name: 'Arko Table Lamp', meta: 'Brass · brushed', price: '$109.00', old: '', label: 'New', tone: 'spark' },
+  { img: 2, name: 'Fjell Vase', meta: 'Ceramic · glazed', price: '$49.00', old: '$59.00', label: '−20%', tone: 'danger' },
+  { img: 3, name: 'Skog Throw', meta: 'Merino wool · 51 × 71 in', price: '$89.00', old: '', label: '', tone: '' },
+  { img: 4, name: 'Nord Chair', meta: 'Oiled oak', price: '$139.00', old: '', label: 'Bestseller', tone: 'primary' },
+];
+
+const posts = [
+  { img: 5, cat: 'Guide', time: '6 min', title: 'How to light a small living room', text: 'Three layers of lighting that make a room feel bigger and warmer.', author: 'Martha Wells', av: 2, date: 'Nov 18, 2026' },
+  { img: 6, cat: 'Inspiration', time: '4 min', title: 'Ceramics that age beautifully', text: 'On reactive glazes, small imperfections and dishes that last for years.', author: 'Peter Fox', av: 3, date: 'Nov 12, 2026' },
+  { img: 7, cat: 'Behind the scenes', time: '8 min', title: 'A visit to the weaving mill near Bergen', text: 'How the Skog throw is made — from the fleece to the last stitch on the edge.', author: 'Eva May', av: 4, date: 'Nov 3, 2026' },
+];
+
+const plans = [
+  { name: 'Starter', desc: 'For freelancers and small projects.', m: 0, y: 0, cta: 'Start for free', features: ['3 projects', '2 team members', 'Boards and task lists', 'Email support'], hot: false },
+  { name: 'Team', desc: 'For growing product teams.', m: 15, y: 12, cta: 'Try it for 14 days', features: ['Unlimited projects', 'Up to 25 people', 'Timeline and workload', 'Automations', 'Priority support'], hot: true },
+  { name: 'Business', desc: 'For organizations with many departments.', m: 30, y: 24, cta: "Let's talk", features: ['Everything in Team', 'SSO and custom roles', 'Audit log', 'Onboarding manager'], hot: false },
+];
+
+const team = [
+  { av: 1, name: 'Anna Smith', role: 'Product Designer', status: 'online', tags: ['Figma', 'Research'] },
+  { av: 2, name: 'Mark Newman', role: 'Engineering Lead', status: 'busy', tags: ['TypeScript', 'API'] },
+  { av: 3, name: 'Eva May', role: 'Product Manager', status: 'away', tags: ['Strategy', 'Data'] },
+  { av: 5, name: 'Tom Green', role: 'Frontend Engineer', status: 'online', tags: ['CSS', 'A11y'] },
+];
+
+const stats = [
+  { label: 'Revenue', icon: 'wallet', tone: 'primary', to: 32100, opts: "prefix: '$'; locale: en-US", trend: '+12.4%', up: true, goal: 78, pts: '0,22 12,18 24,20 36,12 48,14 60,6 72,9 84,2' },
+  { label: 'Orders', icon: 'shopping-bag', tone: 'success', to: 1842, opts: 'locale: en-US', trend: '+8.1%', up: true, goal: 64, pts: '0,20 12,16 24,18 36,14 48,9 60,11 72,5 84,4' },
+  { label: 'Conversion', icon: 'target', tone: 'info', to: 4.8, opts: "decimals: 1; suffix: '%'; locale: en-US", trend: '+0.6 pts', up: true, goal: 48, pts: '0,14 12,16 24,10 36,12 48,8 60,10 72,6 84,7' },
+  { label: 'Returns', icon: 'rotate-ccw', tone: 'warning', to: 37, opts: 'locale: en-US', trend: '−3.2%', up: false, goal: 22, pts: '0,6 12,9 24,7 36,12 48,11 60,15 72,14 84,19' },
+];
+
+const quotes = [
+  { av: 4, name: 'Caroline Baker', role: 'Interior architect, Portland', text: 'The Arko lamp arrived in two days, wrapped like a gift. The light is warm and soft — exactly like in the photos.', stars: 5 },
+  { av: 5, name: 'Jacob Owens', role: 'Owner of Grounds Café', text: 'We ordered forty mugs from the Fjell series. After a year of daily dishwashing they still look brand new. Guests ask where they’re from.', stars: 5 },
+  { av: 6, name: 'Sophie Crane', role: 'Loyal customer', text: 'Swapping my throw for a different color took one message. You rarely get such human service from an online store.', stars: 4 },
+];
+
+const features = [
+  { icon: 'zap', tone: 'primary', title: 'Instant start', text: 'One CSS file and one script. Components initialize themselves from attributes.' },
+  { icon: 'palette', tone: 'success', title: 'Themes and accents', text: 'Light and dark themes plus token-based color accents.' },
+  { icon: 'shield-check', tone: 'info', title: 'Accessibility', text: 'ARIA roles, keyboard support and a visible focus ring in every component.' },
+  { icon: 'layers', tone: 'warning', title: 'Painless layers', text: 'Modals, drops and tooltips use the top layer — no more z-index wars.' },
+  { icon: 'move', tone: 'danger', title: 'Physical gestures', text: 'Sliders with inertia and springy snapping that follow your finger.' },
+  { icon: 'puzzle', tone: 'primary', title: 'Zero dependencies', text: 'Plain JavaScript in ES modules. Take only what you need.' },
+];
+
+const gallery = [
+  { img: 8, eyebrow: 'Collection', title: 'Autumn light', text: '12 products' },
+  { img: 2, eyebrow: 'Ceramics', title: 'Fjell series', text: '24 products' },
+  { img: 6, eyebrow: 'Textiles', title: 'Wool and linen', text: '18 products' },
+];
+
+const activity = [
+  { icon: 'shopping-bag', tone: 'primary', title: 'New order #10482', text: 'Arko Lamp × 1, Fjell Vase × 2', time: '2 min' },
+  { icon: 'message-circle', tone: 'info', title: 'Caroline left a review', text: '"The light is warm and soft…"', time: '14 min' },
+  { icon: 'truck', tone: 'success', title: 'Package #10471 delivered', text: 'Picked up at a Portland pickup point', time: '1 hr' },
+  { icon: 'triangle-alert', tone: 'warning', title: 'Low stock', text: 'Skog Throw, moss — only 3 left', time: '3 hr' },
+];
+
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
+---
+
+<Example title="Cards" description="A gallery of card patterns built from Plossy components: products, articles, pricing, stats, bento and more.">
+  <header class="pl-navbar-container pl-navbar-glass pl-navbar-sticky" data-pl-navbar>
+    <nav class="pl-navbar" aria-label="Patterns">
+      <div class="pl-navbar-left">
+        <a class="pl-navbar-logo" href="/examples/"><span class="pl-navbar-logo-mark"></span> Patterns</a>
+        <ul class="pl-navbar-nav pl-visible@s">
+          <li class="pl-active"><a href="/examples/karty/">Cards</a></li>
+          <li><a href="/examples/slidery/">Sliders</a></li>
+          <li><a href="/examples/landing/">Landing</a></li>
+          <li><a href="/examples/panel/">Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="pl-navbar-right">
+        <span class="pl-navbar-item pl-text-meta pl-visible@m">12 groups · 40+ cards</span>
+        <button class="pl-button pl-button-small" type="button">Contents <span data-pl-icon="chevron-down"></span></button>
+        <div class="pl-drop pl-dropdown" data-pl-drop="mode: click; pos: bottom-end">
+          <ul class="pl-dropdown-nav">
+            {sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Page header -->
+    <section class="pl-section pl-background-dots pl-background-fade">
+      <div class="pl-container pl-container-small pl-text-center" data-pl-scrollspy="cls: pl-animation-slide-up-small; target: > *; delay: 80">
+        <p class="pl-heading-eyebrow pl-heading-eyebrow-center">UI patterns</p>
+        <h1 class="pl-heading-medium pl-text-balance">Cards for <span class="pl-heading-mark">every occasion</span></h1>
+        <p class="pl-text-lead pl-text-muted pl-text-balance">Twelve groups of ready-made patterns — from product cards to an interactive bento. All built from Plossy classes, no extra CSS.</p>
+        <div class="pl-chip-group pl-flex-center pl-margin-medium-top">
+          {sections.map(([id, label]) => <a class="pl-chip" href={`#${id}`}>{label}</a>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Products -->
+    <section class="pl-section pl-section-small" id="produkty">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">01 · Shop</p>
+        <h2>Product cards</h2>
+        <p class="pl-text-muted">Four styles: classic, overlay, horizontal and compact.</p>
+
+        <h3 class="pl-text-eyebrow pl-margin-medium-top">Classic</h3>
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-2@s pl-child-width-1-4@l pl-margin-small-top" data-pl-scrollspy="cls: pl-animation-slide-up-small; target: > *; delay: 70">
+          {products.map((p) => (
+            <div>
+              <article class="pl-card pl-card-hover pl-visible-toggle">
+                {p.label && <span class={`pl-card-badge pl-label pl-label-${p.tone}`}>{p.label}</span>}
+                <figure class="pl-card-media pl-image pl-ratio-4-3"><img src={`/img/photo-${p.img}.svg`} alt="" loading="lazy" /></figure>
+                <div class="pl-card-body">
+                  <p class="pl-card-meta">{p.meta}</p>
+                  <h4 class="pl-card-title"><a class="pl-link-heading pl-card-stretch" href="/examples/produkt/">{p.name}</a></h4>
+                  <div class="pl-flex pl-flex-middle pl-flex-between pl-margin-small-top">
+                    <p class="pl-margin-remove">
+                      <strong class="pl-text-lg pl-text-display">{p.price}</strong>
+                      {p.old && <s class="pl-text-meta pl-margin-small-left">{p.old}</s>}
+                    </p>
+                    <button class="pl-button pl-button-primary pl-button-soft pl-button-icon pl-button-small pl-position-relative pl-position-z-index" type="button" aria-label={`Add to cart: ${p.name}`} data-add={p.name} data-pl-tooltip="Add to cart"><span data-pl-icon="shopping-bag"></span></button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+
+        <div class="pl-grid pl-margin-medium-top">
+          <div class="pl-width-1-1 pl-width-1-2@m">
+            <h3 class="pl-text-eyebrow">Overlay</h3>
+            <div class="pl-grid pl-grid-small pl-child-width-1-2 pl-margin-small-top">
+              {products.slice(0, 2).map((p) => (
+                <div>
+                  <a class="pl-image pl-image-rounded pl-image-zoom pl-ratio-3-4 pl-transition-toggle" href="/examples/produkt/">
+                    <img src={`/img/photo-${p.img + 4}.svg`} alt="" loading="lazy" />
+                    <span class="pl-position-top-left pl-position-small pl-label pl-label-solid pl-label-secondary">{p.meta.split(' ')[0]}</span>
+                    <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
+                      <h4 class="pl-margin-remove">{p.name}</h4>
+                      <p class="pl-margin-remove">{p.price}</p>
+                      <p class="pl-margin-small-top pl-margin-remove-bottom pl-transition-slide-bottom-small"><span class="pl-button pl-button-small pl-button-pill">View product <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></span></p>
+                    </div>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="pl-width-1-1 pl-width-1-2@m">
+            <h3 class="pl-text-eyebrow">Horizontal</h3>
+            <article class="pl-card pl-card-horizontal pl-card-hover pl-margin-small-top">
+              <figure class="pl-card-media"><img src="/img/photo-3.svg" alt="" loading="lazy" /></figure>
+              <div class="pl-card-body">
+                <p class="pl-card-meta">Textiles · ready to ship</p>
+                <h4 class="pl-card-title">Skog Throw, moss</h4>
+                <p class="pl-card-text pl-text-clamp-2">Densely woven merino wool with a hand-finished edge. Warm, but never itchy.</p>
+                <div class="pl-flex pl-flex-middle pl-gap-small pl-margin-small-top">
+                  <strong class="pl-text-lg pl-text-display">$89.00</strong>
+                  <span class="pl-label pl-label-success pl-label-dot">In stock</span>
+                </div>
+              </div>
+            </article>
+
+            <h3 class="pl-text-eyebrow pl-margin-medium-top">Compact</h3>
+            <div class="pl-grid pl-child-width-1-1 pl-grid-small pl-child-width-1-2@s pl-margin-small-top">
+              {products.slice(0, 4).map((p) => (
+                <div>
+                  <div class="pl-card pl-card-small pl-card-outline pl-hover-lift">
+                    <div class="pl-card-body pl-flex pl-flex-middle pl-gap-small">
+                      <img class="pl-image-rounded-small pl-object-cover pl-flex-none" src={`/img/photo-${p.img}.svg`} alt="" width="52" height="52" style="width: 3.25rem; height: 3.25rem" />
+                      <div class="pl-flex-1 pl-text-truncate">
+                        <div class="pl-text-medium pl-text-truncate">{p.name}</div>
+                        <div class="pl-text-meta">{p.price}</div>
+                      </div>
+                      <button class="pl-icon-button" type="button" aria-label={`Add: ${p.name}`} data-add={p.name}><span data-pl-icon="plus"></span></button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Articles -->
+    <section class="pl-section pl-section-small pl-section-muted" id="artykuly">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">02 · Content</p>
+        <h2>Article cards</h2>
+        <p class="pl-text-muted">A featured post next to a row of regular cards — with author, category and reading time.</p>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-3@m pl-margin-medium-top" data-pl-scrollspy="cls: pl-animation-slide-up-small; target: > *; delay: 80">
+          {posts.map((p) => (
+            <div>
+              <article class="pl-card pl-card-hover">
+                <figure class="pl-card-media pl-image pl-ratio-16-9"><img src={`/img/photo-${p.img}.svg`} alt="" loading="lazy" /></figure>
+                <div class="pl-card-body">
+                  <p class="pl-flex pl-flex-middle pl-gap-small pl-margin-remove">
+                    <span class="pl-label pl-label-primary">{p.cat}</span>
+                    <span class="pl-text-meta"><span data-pl-icon="clock" class="pl-icon-small"></span> {p.time} read</span>
+                  </p>
+                  <h3 class="pl-card-title pl-margin-small-top"><a class="pl-link-heading pl-card-stretch" href="/examples/wpis/">{p.title}</a></h3>
+                  <p class="pl-card-text pl-text-clamp-2">{p.text}</p>
+                </div>
+                <div class="pl-card-footer">
+                  <div class="pl-avatar-item">
+                    <span class="pl-avatar pl-avatar-small"><img src={`/img/avatar-${p.av}.svg`} alt="" /></span>
+                    <span class="pl-avatar-text">
+                      <span class="pl-avatar-name">{p.author}</span>
+                      <span class="pl-avatar-meta">{p.date}</span>
+                    </span>
+                  </div>
+                  <span class="pl-margin-auto-left pl-text-muted" data-pl-icon="arrow-up-right"></span>
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+
+        <article class="pl-card pl-card-horizontal pl-card-secondary pl-margin-medium-top kx-wide">
+          <div class="pl-card-body pl-card-large">
+            <p class="pl-text-eyebrow">Topic of the month</p>
+            <h3 class="pl-card-title pl-text-2xl">A home that breathes: a guide to natural materials</h3>
+            <p class="pl-card-text">Linen, wool, oak and stoneware — how to combine them, care for them, and why they only get better with age.</p>
+            <p class="pl-margin-remove-bottom"><a class="pl-button pl-button-primary pl-button-pill" href="/examples/wpis/">Read the guide <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a></p>
+          </div>
+          <figure class="pl-card-media pl-visible@s"><img src="/img/photo-8.svg" alt="" loading="lazy" /></figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Pricing -->
+    <section class="pl-section pl-section-small" id="cennik">
+      <div class="pl-container">
+        <div class="pl-text-center">
+          <p class="pl-heading-eyebrow pl-heading-eyebrow-center">03 · Sales</p>
+          <h2>Pricing cards</h2>
+          <p class="pl-text-muted">Three plans, a highlighted middle one and a billing period toggle.</p>
+          <label class="pl-form-check pl-margin-small-top">
+            <span class="pl-text-medium">Monthly</span>
+            <input class="pl-switch" type="checkbox" role="switch" data-billing aria-label="Annual billing" />
+            <span class="pl-text-medium">Yearly</span>
+            <span class="pl-label pl-label-spark pl-label-pill">−20%</span>
+          </label>
+        </div>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-grid-middle pl-child-width-1-3@m pl-margin-medium-top" data-pl-scrollspy="cls: pl-animation-slide-up-small; target: > *; delay: 90">
+          {plans.map((p) => (
+            <div>
+              <div class={`pl-card ${p.hot ? 'pl-card-accent pl-box-shadow-large kx-hot' : ''}`} data-pl-spotlight={p.hot ? '' : undefined}>
+                {p.hot && <span class="pl-card-badge pl-label pl-label-solid pl-label-primary pl-label-pill">Most popular</span>}
+                <div class={`pl-card-body ${p.hot ? 'pl-card-large' : ''}`}>
+                  <h3 class="pl-card-title">{p.name}</h3>
+                  <p class="pl-card-meta">{p.desc}</p>
+                  <p class="pl-margin-small-top pl-margin-remove-bottom">
+                    <span class="pl-text-4xl pl-text-display pl-text-semibold pl-text-tabular" data-pl-counter={`to: ${p.m}; duration: 500; prefix: '$'; locale: en-US`} data-m={p.m} data-y={p.y}>${p.m}</span>
+                    <span class="pl-text-muted"> / user / mo.</span>
+                  </p>
+                  <p class="pl-text-meta" data-billing-note>billed monthly</p>
+                  <a class={`pl-button pl-button-block ${p.hot ? 'pl-button-primary' : ''}`} href="#">{p.cta}</a>
+                  <ul class="pl-list pl-list-check pl-margin-top pl-margin-remove-bottom">
+                    {p.features.map((f) => <li>{f}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Team -->
+    <section class="pl-section pl-section-small pl-section-muted" id="zespol">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">04 · People</p>
+        <h2>Profile and team cards</h2>
+        <p class="pl-text-muted">Avatar with status, role, skills and quick actions.</p>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-2@s pl-child-width-1-4@l pl-margin-medium-top" data-pl-scrollspy="cls: pl-animation-scale-up; target: > *; delay: 70">
+          {team.map((t) => (
+            <div>
+              <div class="pl-card pl-card-hover pl-text-center">
+                <div class="pl-card-body">
+                  <span class="pl-avatar pl-avatar-xlarge pl-avatar-ring">
+                    <img src={`/img/avatar-${t.av}.svg`} alt="" />
+                    <span class={`pl-avatar-status pl-avatar-status-${t.status}`}></span>
+                  </span>
+                  <h3 class="pl-card-title pl-margin-small-top">{t.name}</h3>
+                  <p class="pl-card-meta">{t.role}</p>
+                  <div class="pl-chip-group pl-flex-center pl-margin-small-top">
+                    {t.tags.map((tag) => <span class="pl-chip pl-chip-small">{tag}</span>)}
+                  </div>
+                </div>
+                <div class="pl-card-footer pl-flex-center">
+                  <ul class="pl-iconnav">
+                    <li><a href="#" aria-label="Send an email" data-pl-tooltip="Email"><span data-pl-icon="mail"></span></a></li>
+                    <li><a href="#" aria-label="Message" data-pl-tooltip="Message"><span data-pl-icon="message-circle"></span></a></li>
+                    <li><a href="#" aria-label="Call" data-pl-tooltip="Phone"><span data-pl-icon="phone"></span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="pl-card pl-margin-medium-top">
+          <div class="pl-card-body pl-flex pl-flex-middle pl-flex-wrap pl-gap-medium">
+            <div class="pl-avatar-group pl-avatar-group-expand">
+              {[1, 2, 3, 4, 5].map((n) => <span class="pl-avatar pl-avatar-large"><img src={`/img/avatar-${n}.svg`} alt="" /></span>)}
+              <span class="pl-avatar pl-avatar-large pl-avatar-more">+12</span>
+            </div>
+            <div class="pl-flex-1" style="min-width: 14rem">
+              <h3 class="pl-card-title">Product team</h3>
+              <p class="pl-card-meta pl-margin-remove">17 people · 4 time zones · 6 open roles</p>
+            </div>
+            <a class="pl-button pl-button-primary" href="#"><span data-pl-icon="user-plus"></span> Invite someone</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Stats -->
+    <section class="pl-section pl-section-small" id="statystyki">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">05 · Data</p>
+        <h2>Stat and KPI cards</h2>
+        <p class="pl-text-muted">Counters start when scrolled into view; below them a trend, a sparkline and goal progress.</p>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-2@s pl-child-width-1-4@l pl-margin-medium-top">
+          {stats.map((s) => (
+            <div>
+              <div class="pl-card">
+                <div class="pl-card-body">
+                  <div class="pl-flex pl-flex-middle pl-flex-between">
+                    <span class={`pl-icon-box pl-icon-${s.tone}`} data-pl-icon={s.icon}></span>
+                    <span class={`pl-label pl-label-pill pl-label-${s.up ? 'success' : 'danger'}`}><span class="pl-icon-small" data-pl-icon={s.up ? 'trending-up' : 'trending-down'}></span> {s.trend}</span>
+                  </div>
+                  <p class="pl-card-meta pl-margin-small-top">{s.label}</p>
+                  <div class="pl-flex pl-flex-bottom pl-flex-between pl-gap-small">
+                    <span class="pl-text-3xl pl-text-display pl-text-semibold" data-pl-counter={`to: ${s.to}; ${s.opts}`}></span>
+                    <svg class={`pl-text-${s.tone} pl-flex-none`} viewBox="0 0 84 24" width="84" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points={s.pts}></polyline></svg>
+                  </div>
+                  <div class="pl-progress-label pl-margin-small-top"><span>Monthly goal</span><span>{s.goal}%</span></div>
+                  <div class={`pl-progress-bar pl-progress-small pl-progress-${s.tone}`} role="progressbar" aria-label={`Goal: ${s.label}`} aria-valuenow={s.goal} aria-valuemin="0" aria-valuemax="100" style={`--pl-progress: ${s.goal}`}>
+                    <div class="pl-progress-fill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-3@m pl-margin-top">
+          <div>
+            <div class="pl-tile pl-tile-primary pl-tile-rounded">
+              <p class="pl-text-eyebrow">Active customers</p>
+              <p class="pl-text-5xl pl-text-display pl-text-semibold pl-margin-remove" data-pl-counter="to: 24800; duration: 2000; locale: en-US"></p>
+              <p class="pl-margin-small-top pl-margin-remove-bottom">3,120 more than last quarter</p>
+            </div>
+          </div>
+          <div>
+            <div class="pl-card">
+              <div class="pl-card-body pl-flex pl-flex-middle pl-gap-medium">
+                <div class="pl-progress-ring pl-progress-large pl-progress-success" role="progressbar" aria-label="Customer satisfaction" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" style="--pl-progress: 92">92%</div>
+                <div>
+                  <h3 class="pl-card-title">Satisfaction</h3>
+                  <p class="pl-card-meta pl-margin-remove">Average of 1,284 post-purchase surveys</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="pl-card pl-card-muted">
+              <div class="pl-card-body">
+                <p class="pl-card-meta">Traffic sources</p>
+                <div class="pl-progress-bar pl-progress-large pl-margin-small-top" role="img" aria-label="Search 46%, direct 28%, newsletter 16%, other 10%">
+                  <div class="pl-progress-fill" style="--pl-progress: 46"></div>
+                  <div class="pl-progress-fill pl-progress-success" style="--pl-progress: 28"></div>
+                  <div class="pl-progress-fill pl-progress-warning" style="--pl-progress: 16"></div>
+                </div>
+                <ul class="pl-list pl-list-collapse pl-text-small pl-margin-small-top pl-margin-remove-bottom">
+                  <li class="pl-flex pl-flex-between"><span><span class="pl-badge pl-badge-dot pl-badge-primary"></span> Search</span><span class="pl-text-tabular">46%</span></li>
+                  <li class="pl-flex pl-flex-between"><span><span class="pl-badge pl-badge-dot pl-badge-success"></span> Direct visits</span><span class="pl-text-tabular">28%</span></li>
+                  <li class="pl-flex pl-flex-between"><span><span class="pl-badge pl-badge-dot pl-badge-warning"></span> Newsletter</span><span class="pl-text-tabular">16%</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Reviews -->
+    <section class="pl-section pl-section-small pl-section-muted" id="opinie">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">06 · Trust</p>
+        <h2>Review cards</h2>
+        <p class="pl-text-muted">A quote, a star rating and the author's signature.</p>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-3@m pl-margin-medium-top" data-pl-scrollspy="cls: pl-animation-slide-up-small; target: > *; delay: 80">
+          {quotes.map((q, i) => (
+            <div>
+              <figure class={`pl-card ${i === 1 ? 'pl-card-primary' : ''}`}>
+                <div class="pl-card-body">
+                  <div class="pl-flex pl-flex-middle pl-flex-between">
+                    <span class="pl-flex" role="img" aria-label={`Rated ${q.stars} out of 5`}>
+                      {stars(q.stars).map((on) => <span class={on ? (i === 1 ? '' : 'pl-text-warning') : 'pl-text-subtle'} data-pl-icon="name: star; stroke: 2"></span>)}
+                    </span>
+                    <span class="pl-icon-large" data-pl-icon="quote" style="opacity: 0.25"></span>
+                  </div>
+                  <p class="pl-text-lg pl-margin-small-top pl-margin-remove-bottom">{q.text}</p>
+                </div>
+                <figcaption class="pl-card-footer">
+                  <div class="pl-avatar-item">
+                    <span class="pl-avatar"><img src={`/img/avatar-${q.av}.svg`} alt="" /></span>
+                    <span class="pl-avatar-text">
+                      <span class="pl-avatar-name">{q.name}</span>
+                      <span class="pl-avatar-meta">{q.role}</span>
+                    </span>
+                  </div>
+                </figcaption>
+              </figure>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Features -->
+    <section class="pl-section pl-section-small" id="funkcje">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">07 · Marketing</p>
+        <h2>Feature cards with spotlight</h2>
+        <p class="pl-text-muted">Hover over them — the glow follows the pointer, and in the bottom row it lights up just the border.</p>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-2@s pl-child-width-1-3@m pl-margin-medium-top" data-pl-spotlight="target: > div > .pl-card">
+          {features.map((f, i) => (
+            <div>
+              <div class={`pl-card ${i > 2 ? 'pl-spotlight-border pl-card-outline' : ''}`}>
+                <div class="pl-card-body">
+                  <span class={`pl-icon-box pl-icon-${f.tone}`} data-pl-icon={f.icon}></span>
+                  <h3 class="pl-card-title pl-margin-top">{f.title}</h3>
+                  <p class="pl-card-text">{f.text}</p>
+                  <a class="pl-link-arrow pl-text-small" href="#">Learn more</a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Images -->
+    <section class="pl-section pl-section-small pl-section-muted" id="obrazy">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">08 · Media</p>
+        <h2>Image cards with overlays</h2>
+        <p class="pl-text-muted">A gradient, a panel sliding in from the bottom, a glass badge and a zoom icon — all on hover / focus transitions.</p>
+
+        <div class="pl-grid pl-child-width-1-1 pl-child-width-1-3@m pl-margin-medium-top">
+          {gallery.map((g, i) => (
+            <div>
+              <a class="pl-image pl-image-rounded pl-image-zoom pl-ratio-4-3 pl-ratio-3-4@m pl-transition-toggle pl-box-shadow-hover-large" href="/examples/kategoria/">
+                <img src={`/img/photo-${g.img}.svg`} alt="" loading="lazy" />
+                {i === 0 && (
+                  <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
+                    <p class="pl-text-eyebrow pl-margin-remove">{g.eyebrow}</p>
+                    <h3 class="pl-margin-remove">{g.title}</h3>
+                    <p class="pl-margin-remove pl-transition-slide-bottom-small">{g.text} <span data-pl-icon="arrow-right"></span></p>
+                  </div>
+                )}
+                {i === 1 && (
+                  <Fragment>
+                    <span class="pl-overlay-icon pl-position-center pl-transition-scale-up"></span>
+                    <div class="pl-overlay pl-overlay-default pl-position-bottom pl-transition-slide-bottom">
+                      <p class="pl-text-eyebrow pl-margin-remove">{g.eyebrow}</p>
+                      <h3 class="pl-margin-remove">{g.title}</h3>
+                    </div>
+                  </Fragment>
+                )}
+                {i === 2 && (
+                  <Fragment>
+                    <div class="pl-overlay pl-overlay-primary pl-position-cover pl-transition-fade pl-flex pl-flex-center pl-flex-middle pl-text-center">
+                      <div>
+                        <h3 class="pl-margin-remove pl-transition-slide-top-small">{g.title}</h3>
+                        <p class="pl-margin-remove pl-transition-slide-bottom-small">{g.text}</p>
+                      </div>
+                    </div>
+                    <div class="pl-overlay pl-overlay-default pl-overlay-small pl-overlay-rounded pl-position-bottom-left pl-position-small">
+                      <strong>{g.eyebrow}</strong>
+                    </div>
+                  </Fragment>
+                )}
+              </a>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Activity -->
+    <section class="pl-section pl-section-small" id="aktywnosc">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">09 · App</p>
+        <h2>Notification and activity cards</h2>
+        <p class="pl-text-muted">An event feed, a notification with actions and an invitation card.</p>
+
+        <div class="pl-grid pl-margin-medium-top">
+          <div class="pl-width-1-1 pl-width-3-5@m">
+            <div class="pl-card">
+              <div class="pl-card-header">
+                <h3 class="pl-card-title">Recent activity</h3>
+                <span class="pl-label pl-label-dot pl-label-pulse pl-label-success pl-margin-auto-left">Live</span>
+              </div>
+              <ul class="pl-list-group pl-list-group-flush">
+                {activity.map((a) => (
+                  <li class="pl-list-group-item">
+                    <span class={`pl-icon-box pl-icon-circle pl-icon-${a.tone}`} data-pl-icon={a.icon}></span>
+                    <span class="pl-list-group-content">
+                      <span class="pl-list-group-title">{a.title}</span>
+                      <span class="pl-list-group-text">{a.text}</span>
+                    </span>
+                    <span class="pl-list-group-meta">{a.time}</span>
+                  </li>
+                ))}
+              </ul>
+              <div class="pl-card-footer">
+                <a class="pl-link-arrow pl-text-small" href="#">Full history</a>
+              </div>
+            </div>
+          </div>
+          <div class="pl-width-1-1 pl-width-2-5@m">
+            <div class="pl-alert pl-alert-accent pl-alert-primary pl-alert-spark" data-pl-alert>
+              <span class="pl-alert-icon pl-alert-icon-box" data-pl-icon="sparkles"></span>
+              <div class="pl-alert-body">
+                <h3 class="pl-alert-title">New dashboard version</h3>
+                <p>Sales reports now load three times faster.</p>
+                <div class="pl-alert-actions">
+                  <button class="pl-button pl-button-small pl-button-primary" type="button">See what's new</button>
+                  <button class="pl-button pl-button-small pl-button-ghost pl-alert-close" type="button">Later</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pl-card pl-margin-top">
+              <div class="pl-card-body">
+                <div class="pl-avatar-item">
+                  <span class="pl-badge-anchor pl-badge-anchor-circle">
+                    <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-6.svg" alt="" /></span>
+                    <span class="pl-badge pl-badge-primary"><span class="pl-icon-small" data-pl-icon="user-plus"></span></span>
+                  </span>
+                  <span class="pl-avatar-text">
+                    <span class="pl-avatar-name">Sophie Crane invited you to a project</span>
+                    <span class="pl-avatar-meta">"Spring 2027 Catalog" · 8 people</span>
+                  </span>
+                </div>
+                <div class="pl-flex pl-gap-small pl-margin-top">
+                  <button class="pl-button pl-button-primary pl-flex-1" type="button" data-toast='You joined the "Spring 2027 Catalog" project'>Join</button>
+                  <button class="pl-button pl-flex-1" type="button">Decline</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Bento -->
+    <section class="pl-section pl-section-small pl-section-muted" id="bento">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">10 · Layout</p>
+        <h2>Interactive bento</h2>
+        <p class="pl-text-muted">A CSS Grid mosaic of tiles with different spans. Every tile responds: spotlight, counter, toggle, sparkline.</p>
+
+        <div class="pl-bento pl-grid-small pl-margin-medium-top" data-pl-spotlight="target: > .pl-card" data-pl-scrollspy="cls: pl-animation-scale-up; target: > *; delay: 60">
+          <div class="pl-card pl-span-2 pl-row-span-2 pl-background-aurora">
+            <div class="pl-card-body pl-flex pl-flex-column pl-flex-between">
+              <span class="pl-label pl-label-spark pl-label-pill pl-width-max-content">Week 47</span>
+              <div>
+                <p class="pl-text-5xl pl-text-display pl-text-semibold pl-margin-remove" data-pl-counter="to: 21600; prefix: '$'; locale: en-US"></p>
+                <p class="pl-text-muted pl-margin-remove">in sales this week — the best result since the start of the year</p>
+                <div class="kx-bars pl-margin-top" role="img" aria-label="Daily sales: Monday 42%, Tuesday 58%, Wednesday 51%, Thursday 73%, Friday 88%, Saturday 100%, Sunday 64%">
+                  {[42, 58, 51, 73, 88, 100, 64].map((h, i) => <span style={`--h: ${h}`} data-pl-tooltip={`${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]}: $${(h * 45).toLocaleString('en-US')}`}></span>)}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pl-card">
+            <div class="pl-card-body">
+              <span class="pl-icon-box pl-icon-success" data-pl-icon="leaf"></span>
+              <p class="pl-card-meta pl-margin-small-top">Plastic-free packages</p>
+              <p class="pl-text-3xl pl-text-display pl-text-semibold pl-margin-remove" data-pl-counter="to: 98; suffix: '%'"></p>
+            </div>
+          </div>
+          <div class="pl-card pl-card-secondary">
+            <div class="pl-card-body pl-flex pl-flex-column pl-flex-between">
+              <label class="pl-form-check pl-form-check-reverse">
+                <input class="pl-switch pl-form-success" type="checkbox" role="switch" checked data-shop-switch />
+                <span class="pl-text-medium">Store open</span>
+              </label>
+              <p class="pl-margin-remove pl-text-small" data-shop-state>Taking orders. Ships within 24 hours.</p>
+            </div>
+          </div>
+          <div class="pl-card pl-span-2">
+            <div class="pl-card-body pl-flex pl-flex-middle pl-gap-medium">
+              <div class="pl-progress-ring pl-progress-large" role="progressbar" aria-label="Quarterly goal progress" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" style="--pl-progress: 72">72%</div>
+              <div class="pl-flex-1">
+                <h3 class="pl-card-title">Quarterly goal</h3>
+                <p class="pl-card-meta pl-margin-remove">$108k of $150k · 38 days left</p>
+                <div class="pl-avatar-group pl-margin-small-top">
+                  {[1, 3, 5].map((n) => <span class="pl-avatar pl-avatar-small"><img src={`/img/avatar-${n}.svg`} alt="" /></span>)}
+                  <span class="pl-avatar pl-avatar-small pl-avatar-more">+4</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a class="pl-image pl-image-zoom pl-transition-toggle pl-radius-lg pl-span-2" href="/examples/kategoria/">
+            <img class="pl-position-cover pl-width-1-1 pl-height-1-1 pl-object-cover" src="/img/photo-7.svg" alt="" loading="lazy" />
+            <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
+              <p class="pl-text-eyebrow pl-margin-remove">New collection</p>
+              <h3 class="pl-margin-remove">Winter textiles <span class="pl-transition-slide-left-small" data-pl-icon="arrow-right"></span></h3>
+            </div>
+          </a>
+          <div class="pl-card">
+            <div class="pl-card-body">
+              <p class="pl-card-meta">Store rating</p>
+              <p class="pl-text-3xl pl-text-display pl-text-semibold pl-margin-remove"><span data-pl-counter="to: 4.9; decimals: 1; locale: en-US"></span><span class="pl-text-muted pl-text-lg"> / 5</span></p>
+              <span class="pl-flex pl-text-warning" aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <span data-pl-icon="name: star; stroke: 2"></span>)}</span>
+            </div>
+          </div>
+          <a class="pl-tile pl-tile-primary pl-tile-rounded pl-flex pl-flex-column pl-flex-between" href="/examples/sklep/">
+            <span class="pl-icon-large" data-pl-icon="arrow-up-right"></span>
+            <strong class="pl-text-lg">Go to the store</strong>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Glass -->
+    <section class="pl-section pl-section-small" id="szklo">
+      <div class="pl-container">
+        <p class="pl-heading-eyebrow">11 · Effects</p>
+        <h2>Glass card on an aurora</h2>
+        <p class="pl-text-muted">An animated <code>.pl-background-aurora</code> backdrop and a <code>.pl-glass</code> surface that blurs whatever is underneath.</p>
+
+        <div class="pl-background-aurora pl-background-aurora-strong pl-background-surface pl-border pl-radius-xl pl-padding-large pl-overflow-hidden pl-margin-medium-top">
+          <div class="pl-grid pl-child-width-1-1 pl-grid-middle pl-child-width-1-2@m">
+            <div>
+              <div class="pl-glass pl-radius-lg pl-padding pl-box-shadow-large" data-pl-scrollspy="cls: pl-animation-blur">
+                <div class="pl-flex pl-flex-middle pl-flex-between">
+                  <span class="pl-logo"><span class="pl-logo-mark"></span>Lorem</span>
+                  <span class="pl-label pl-label-pill pl-label-spark">Club</span>
+                </div>
+                <p class="pl-text-eyebrow pl-margin-medium-top pl-margin-remove-bottom">Points balance</p>
+                <p class="pl-text-4xl pl-text-display pl-text-semibold pl-margin-remove" data-pl-counter="to: 2480; locale: en-US"></p>
+                <div class="pl-progress-label pl-margin-top"><span>To Gold tier</span><span>520 pts</span></div>
+                <div class="pl-progress-bar pl-progress-spark" role="progressbar" aria-label="Progress to Gold tier" aria-valuenow="83" aria-valuemin="0" aria-valuemax="100" style="--pl-progress: 83">
+                  <div class="pl-progress-fill"></div>
+                </div>
+                <div class="pl-flex pl-flex-middle pl-flex-between pl-margin-top">
+                  <div class="pl-avatar-item">
+                    <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-4.svg" alt="" /></span>
+                    <span class="pl-avatar-text"><span class="pl-avatar-name">Caroline Baker</span><span class="pl-avatar-meta">member since 2023</span></span>
+                  </div>
+                  <span class="pl-text-mono pl-text-small pl-text-muted">•••• 4821</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="pl-glass pl-glass-subtle pl-radius-lg pl-padding">
+                <h3>Redeem points for rewards</h3>
+                <ul class="pl-list pl-list-check pl-list-primary">
+                  <li>Free shipping — 400 pts</li>
+                  <li>$15 off — 1,000 pts</li>
+                  <li>A free Skog candle — 1,800 pts</li>
+                </ul>
+                <a class="pl-button pl-button-secondary pl-button-pill" href="#">Browse the rewards catalog <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Skeletons -->
+    <section class="pl-section pl-section-small pl-section-muted" id="szkielety">
+      <div class="pl-container">
+        <div class="pl-flex pl-flex-bottom pl-flex-between pl-flex-wrap pl-gap-small">
+          <div>
+            <p class="pl-heading-eyebrow">12 · States</p>
+            <h2>Skeleton cards</h2>
+            <p class="pl-text-muted pl-margin-remove">A content outline while loading. The button swaps the skeletons for finished cards.</p>
+          </div>
+          <button class="pl-button" type="button" data-pl-toggle="target: .kx-swap"><span data-pl-icon="refresh-cw"></span> Toggle loading</button>
+        </div>
+
+        <div class="pl-grid pl-child-width-1-1 pl-grid-match pl-child-width-1-3@m pl-margin-medium-top">
+          {posts.map((p, i) => (
+            <div>
+              <div class="pl-card kx-swap" aria-hidden="true">
+                <div class={`pl-skeleton pl-skeleton-rect ${i === 1 ? 'pl-skeleton-pulse' : ''}`} style="border-radius: 0"></div>
+                <div class="pl-card-body">
+                  <div class="pl-skeleton pl-skeleton-title"></div>
+                  <div class="pl-skeleton-group">
+                    <div class="pl-skeleton pl-skeleton-text"></div>
+                    <div class="pl-skeleton pl-skeleton-text"></div>
+                    <div class="pl-skeleton pl-skeleton-text"></div>
+                  </div>
+                </div>
+                <div class="pl-card-footer pl-flex-middle pl-gap-small">
+                  <div class="pl-skeleton pl-skeleton-circle" style="--pl-skeleton-size: 2rem"></div>
+                  <div class="pl-skeleton pl-skeleton-text pl-width-small pl-margin-remove"></div>
+                  <div class="pl-skeleton pl-skeleton-button pl-margin-auto-left"></div>
+                </div>
+              </div>
+              <article class="pl-card kx-swap pl-animation-fade" hidden>
+                <figure class="pl-card-media pl-image pl-ratio-16-9"><img src={`/img/photo-${p.img}.svg`} alt="" loading="lazy" /></figure>
+                <div class="pl-card-body">
+                  <h3 class="pl-card-title">{p.title}</h3>
+                  <p class="pl-card-text pl-text-clamp-3">{p.text}</p>
+                </div>
+                <div class="pl-card-footer pl-flex-middle pl-gap-small">
+                  <span class="pl-avatar pl-avatar-small"><img src={`/img/avatar-${p.av}.svg`} alt="" /></span>
+                  <span class="pl-text-small">{p.author}</span>
+                  <a class="pl-button pl-button-small pl-margin-auto-left" href="/examples/wpis/">Read</a>
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pl-section pl-section-xsmall pl-border-top">
+    <div class="pl-container pl-flex pl-flex-between pl-flex-wrap pl-gap-small pl-text-meta">
+      <span>Card patterns · built with Plossy</span>
+      <span><a class="pl-link-muted" href="/examples/slidery/">Sliders</a> · <a class="pl-link-muted" href="/examples/landing/">Landing</a> · <a class="pl-link-muted" href="/examples/panel/">Dashboard</a></span>
+    </div>
+  </footer>
+
+  <style is:global>
+    section[id] {
+      scroll-margin-top: 4.5rem;
+    }
+    /* Mini bar chart in the bento tile. */
+    .kx-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.4rem;
+      height: 4.5rem;
+    }
+    .kx-bars > span {
+      flex: 1;
+      height: calc(var(--h) * 1%);
+      border-radius: var(--pl-radius-xs) var(--pl-radius-xs) 2px 2px;
+      background: color-mix(in oklab, var(--pl-primary) 35%, transparent);
+      transition: background-color var(--pl-dur-2) var(--pl-ease), transform var(--pl-dur-3) var(--pl-ease-spring);
+      transform-origin: bottom;
+    }
+    .kx-bars > span:hover {
+      background: var(--pl-primary);
+      transform: scaleY(1.06);
+    }
+    /* The featured plan sticks out slightly above its neighbors. */
+    @media (min-width: 960px) {
+      .kx-hot {
+        margin-block: -0.75rem;
+      }
+    }
+    @media (max-width: 639px) {
+      .kx-wide {
+        flex-direction: column;
+      }
+    }
+  </style>
+
+  <script is:inline>
+    document.addEventListener('click', (event) => {
+      const add = event.target.closest('[data-add]');
+      if (add) {
+        window.Plossy.notification({ title: 'Added to cart', message: add.dataset.add, status: 'success', timeout: 2600 });
+      }
+      const toast = event.target.closest('[data-toast]');
+      if (toast) window.Plossy.notification({ message: toast.dataset.toast, status: 'primary' });
+    });
+
+    document.addEventListener('change', (event) => {
+      const billing = event.target.closest('[data-billing]');
+      if (billing) {
+        const yearly = billing.checked;
+        document.querySelectorAll('[data-m][data-y]').forEach((el) => {
+          window.Plossy.counter(el).start(Number(yearly ? el.dataset.y : el.dataset.m));
+        });
+        document.querySelectorAll('[data-billing-note]').forEach((el) => {
+          el.textContent = yearly ? 'billed yearly — two months free' : 'billed monthly';
+        });
+      }
+      const shop = event.target.closest('[data-shop-switch]');
+      if (shop) {
+        document.querySelector('[data-shop-state]').textContent = shop.checked
+          ? 'Taking orders. Ships within 24 hours.'
+          : 'On vacation — orders are paused.';
+      }
+    });
+  </script>
+</Example>

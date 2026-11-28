@@ -20,6 +20,7 @@ src/js/index.js                  indeks importów — nie zmieniaj
 docs/src/content/docs/{grupa}/{nazwa}.md      strony dokumentacji (polski — oryginał)
 docs/src/content/docs-en/{grupa}/{nazwa}.md   tłumaczenia stron (angielski)
 docs/src/i18n/                   języki, adresy i słowniki interfejsu dokumentacji (pl.ts, en.ts)
+docs/src/pages/examples/         przykładowe strony po angielsku (polskie: docs/src/pages/pl/examples/)
 docs/public/img/                 photo-1…8.svg (1200×800), avatar-1…6.svg
 ```
 
@@ -149,6 +150,7 @@ Dokumentacja jest dwujęzyczna: **angielski** pod głównym adresem (`/docs/…`
 - Oryginał piszemy po polsku w `content/docs/`. Tłumaczenie to plik o **tej samej ścieżce** w `content/docs-en/` — we frontmatterze tylko `title` i `description` (kolejność i znaczek są brane z oryginału). Strona bez tłumaczenia pokazuje pod angielskim adresem tekst polski z informacją.
 - Krótkie napisy interfejsu (menu, przyciski, strona główna, kreator, kontakt, napisy skryptów) są w słownikach `i18n/pl.ts` i `i18n/en.ts` — nie wpisuj ich na sztywno w komponentach. W `.astro`: `const t = useT(lang)`, potem `t('klucz')`.
 - Odnośniki w treści pisz zwykłymi adresami, np. `[Select](/docs/forms/select/)` — przy budowaniu trafiają do języka strony (`middleware.ts`). Strony o różnych adresach w różnych językach (np. `motywy` ↔ `theming`) są w `slugs` w `i18n/index.ts`.
+- Przykładowe strony (`/examples/…`) to osobny plik na język: polski w `pages/pl/examples/{nazwa}.astro`, angielski w `pages/examples/{name}.astro` (wspólny nagłówek i stopka sklepu: `components/examples/pl/` i `en/`). Zmiana wyglądu przykładu = zmiana w obu plikach. Lista do galerii z tytułami w obu językach: `examples.ts`; angielskie adresy: `slugs` w `i18n/index.ts`.
 - Nowy język: patrz komentarz na początku `i18n/index.ts`.
 
 ## Sprawdzanie

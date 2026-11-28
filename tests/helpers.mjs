@@ -13,7 +13,7 @@ export const TABLET = { width: 1024, height: 768 };
 
 /** Wszystkie strony zbudowanej dokumentacji (ścieżki zakończone „/").
  *  Polskie wersje stron komponentów (/pl/docs/…) pomijamy: mają ten sam kod przykładów co angielskie
- *  (te same podglądy), a podwoiłyby czas testów. Zostają polska strona główna, kreator, kontakt i strony „Start". */
+ *  (te same podglądy), a podwoiłyby czas testów. Zostają polska strona główna, kreator, kontakt i strony „Start". Tak samo z przykładami (/pl/examples/…) — zostaje polska galeria. */
 export function allPages() {
   if (!existsSync(dist)) throw new Error('Brak docs/dist — najpierw `npm run docs` (robi to `npm test`).');
   const pages = [];
@@ -25,7 +25,10 @@ export function allPages() {
     }
   };
   walk(dist);
-  return pages.filter((path) => !path.startsWith('/pl/docs/') || path.startsWith('/pl/docs/start/')).sort();
+  return pages
+    .filter((path) => !path.startsWith('/pl/docs/') || path.startsWith('/pl/docs/start/'))
+    .filter((path) => !path.startsWith('/pl/examples/') || path === '/pl/examples/')
+    .sort();
 }
 
 /** Strony-reprezentanci: sprawdzane we wszystkich stylach i motywach. */
@@ -37,8 +40,8 @@ export const KEY_PAGES = [
   '/docs/forms/checkbox-radio/',
   '/docs/navigation/navbar/',
   '/docs/overlays/modal/',
-  '/examples/sklep/',
-  '/examples/koszyk/',
+  '/examples/shop/',
+  '/examples/cart/',
   '/examples/panel/',
 ];
 

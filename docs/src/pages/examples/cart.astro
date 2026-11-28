@@ -1,52 +1,52 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const items = [
-  { name: 'Lampa stołowa Moln', variant: 'Szkło mleczne · 28 cm', price: 319, old: 399, qty: 1, img: 2 },
-  { name: 'Świecznik Sten', variant: 'Ceramika · grafit', price: 89, old: 0, qty: 2, img: 4 },
-  { name: 'Poduszka lniana Lin', variant: 'Len prany · 50 × 50 cm · piasek', price: 119, old: 0, qty: 1, img: 8 },
-  { name: 'Wazon Dyn', variant: 'Kamionka · wys. 24 cm', price: 149, old: 0, qty: 1, img: 6 },
+  { name: 'Moln table lamp', variant: 'Milk glass · 28 cm', price: 79, old: 99, qty: 1, img: 2 },
+  { name: 'Sten candle holder', variant: 'Ceramic · graphite', price: 29, old: 0, qty: 2, img: 4 },
+  { name: 'Lin linen pillow', variant: 'Washed linen · 50 × 50 cm · sand', price: 29, old: 0, qty: 1, img: 8 },
+  { name: 'Dyn vase', variant: 'Stoneware · 24 cm tall', price: 39, old: 0, qty: 1, img: 6 },
 ];
 
-const steps = ['Koszyk', 'Dostawa', 'Płatność', 'Podsumowanie'];
+const steps = ['Cart', 'Shipping', 'Payment', 'Summary'];
 
 const delivery = [
-  { id: 'kurier', title: 'Kurier DPD', text: 'Jutro, 8:00–16:00. SMS z godziną doręczenia.', price: 14.99, icon: 'truck' },
-  { id: 'automat', title: 'Automat paczkowy', text: 'Jutro do 12:00. Odbiór całą dobę.', price: 11.99, icon: 'package' },
-  { id: 'showroom', title: 'Odbiór w showroomie', text: 'Gdynia, ul. Morska 14 — od jutra, 10:00–18:00.', price: 0, icon: 'store' },
+  { id: 'kurier', title: 'UPS courier', text: 'Tomorrow, 8 AM–4 PM. We text you the delivery time.', price: 4, icon: 'truck' },
+  { id: 'automat', title: 'Parcel locker', text: 'Tomorrow by noon. Pick up 24/7.', price: 3, icon: 'package' },
+  { id: 'showroom', title: 'Showroom pickup', text: 'Portland, 214 NW 13th Ave — from tomorrow, 10 AM–6 PM.', price: 0, icon: 'store' },
 ];
 
 const payments = [
-  { id: 'blik', title: 'BLIK', text: 'Kod z aplikacji banku, potwierdzenie w kilka sekund.', icon: 'smartphone' },
-  { id: 'karta', title: 'Karta płatnicza', text: 'Visa, Mastercard. Możesz zapisać kartę na później.', icon: 'credit-card' },
-  { id: 'przelew', title: 'Szybki przelew', text: 'Przekierujemy Cię na stronę Twojego banku.', icon: 'wallet' },
-  { id: 'raty', title: 'Zapłać za 30 dni', text: 'Bez odsetek i opłat — najpierw sprawdź, potem płać.', icon: 'calendar' },
+  { id: 'blik', title: 'PayPal', text: 'Log in to PayPal and confirm in a few seconds.', icon: 'smartphone' },
+  { id: 'karta', title: 'Credit card', text: 'Visa, Mastercard. You can save your card for later.', icon: 'credit-card' },
+  { id: 'przelew', title: 'Bank transfer', text: "We'll send you to your bank's website.", icon: 'wallet' },
+  { id: 'raty', title: 'Pay in 30 days', text: 'No interest or fees — check it out first, pay later.', icon: 'calendar' },
 ];
 
-const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).replace(/ /g, ' ') + ' zł';
+const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
 
-<Example title="Koszyk i zamówienie — Lorem" description="Koszyk i proces zamówienia w krokach: produkty, dostawa, płatność i potwierdzenie — z komponentów Plossy.">
+<Example title="Cart and Checkout — Lorem" description="A cart and step-by-step checkout: products, shipping, payment and confirmation — built from Plossy components.">
   <ShopHeader />
 
   <main>
     <section class="pl-section pl-section-small">
       <div class="pl-container">
-        <nav aria-label="Okruszki">
+        <nav aria-label="Breadcrumb">
           <ul class="pl-breadcrumb pl-breadcrumb-chevron pl-breadcrumb-small">
             <li><a href="/examples/sklep/">Lorem</a></li>
-            <li><span aria-current="page">Koszyk</span></li>
+            <li><span aria-current="page">Cart</span></li>
           </ul>
         </nav>
 
         <div class="pl-grid pl-flex-middle pl-margin-top pl-margin-medium-bottom">
           <div class="pl-width-1-3@m">
-            <h1 class="pl-heading-small pl-margin-remove" id="step-heading">Twój koszyk</h1>
+            <h1 class="pl-heading-small pl-margin-remove" id="step-heading">Your cart</h1>
           </div>
           <div class="pl-width-2-3@m">
-            <ol class="pl-stepper pl-stepper-small" id="steps" aria-label="Etapy zamówienia">
+            <ol class="pl-stepper pl-stepper-small" id="steps" aria-label="Checkout steps">
               {steps.map((title, i) => (
                 <li class={i === 0 ? 'pl-active' : ''} aria-current={i === 0 ? 'step' : undefined}>
                   <span class="pl-stepper-marker"></span>
@@ -61,7 +61,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
 
         <div class="pl-grid pl-grid-large" id="checkout">
           <div class="pl-width-2-3@m">
-            <!-- KROK 1: koszyk -->
+            <!-- STEP 1: cart -->
             <div data-panel="0">
               <div id="cart-full">
                 <div class="pl-card">
@@ -78,20 +78,20 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
                                 <h3 class="pl-text-md pl-margin-remove"><a class="pl-link-reset" href="/examples/produkt/">{item.name}</a></h3>
                                 <p class="pl-text-sm pl-text-muted pl-margin-remove">{item.variant}</p>
                               </div>
-                              <button class="pl-button pl-button-ghost pl-button-icon pl-button-small pl-flex-none" type="button" aria-label={`Usuń z koszyka: ${item.name}`} data-remove data-pl-tooltip="Usuń">
+                              <button class="pl-button pl-button-ghost pl-button-icon pl-button-small pl-flex-none" type="button" aria-label={`Remove from cart: ${item.name}`} data-remove data-pl-tooltip="Remove">
                                 <span data-pl-icon="trash-2"></span>
                               </button>
                             </div>
                             <div class="pl-flex pl-flex-between pl-flex-bottom pl-gap-small pl-margin-small-top">
                               <div class="pl-input-group shop-qty">
-                                <button class="pl-button pl-button-icon pl-button-small" type="button" aria-label="Mniej" data-qty-step="-1"><span data-pl-icon="minus"></span></button>
-                                <input class="pl-input pl-form-small pl-text-center pl-text-tabular" type="text" inputmode="numeric" value={item.qty} aria-label={`Liczba sztuk: ${item.name}`} data-qty />
-                                <button class="pl-button pl-button-icon pl-button-small" type="button" aria-label="Więcej" data-qty-step="1"><span data-pl-icon="plus"></span></button>
+                                <button class="pl-button pl-button-icon pl-button-small" type="button" aria-label="Decrease" data-qty-step="-1"><span data-pl-icon="minus"></span></button>
+                                <input class="pl-input pl-form-small pl-text-center pl-text-tabular" type="text" inputmode="numeric" value={item.qty} aria-label={`Quantity: ${item.name}`} data-qty />
+                                <button class="pl-button pl-button-icon pl-button-small" type="button" aria-label="Increase" data-qty-step="1"><span data-pl-icon="plus"></span></button>
                               </div>
                               <div class="pl-text-right pl-text-tabular">
-                                {item.old > 0 && <s class="pl-text-subtle pl-text-sm pl-margin-xsmall-right">{zl(item.old)}</s>}
-                                <strong class="pl-text-lg" data-line>{zl(item.price * item.qty)}</strong>
-                                <div class="pl-text-sm pl-text-subtle" data-unit hidden={item.qty < 2}>{zl(item.price)} / szt.</div>
+                                {item.old > 0 && <s class="pl-text-subtle pl-text-sm pl-margin-xsmall-right">{usd(item.old)}</s>}
+                                <strong class="pl-text-lg" data-line>{usd(item.price * item.qty)}</strong>
+                                <div class="pl-text-sm pl-text-subtle" data-unit hidden={item.qty < 2}>{usd(item.price)} each</div>
                               </div>
                             </div>
                           </div>
@@ -104,38 +104,38 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
                 <div class="pl-grid pl-grid-small pl-flex-middle pl-margin-top">
                   <div class="pl-width-1-2@s">
                     <form id="promo-form" class="pl-form-field">
-                      <label class="pl-form-label" for="promo">Kod rabatowy</label>
+                      <label class="pl-form-label" for="promo">Promo code</label>
                       <div class="pl-input-group">
                         <span class="pl-input-group-text"><span data-pl-icon="tag"></span></span>
-                        <input class="pl-input pl-text-uppercase" id="promo" type="text" placeholder="np. LOREM10" autocomplete="off" />
-                        <button class="pl-button" type="submit">Zastosuj</button>
+                        <input class="pl-input pl-text-uppercase" id="promo" type="text" placeholder="e.g. LOREM10" autocomplete="off" />
+                        <button class="pl-button" type="submit">Apply</button>
                       </div>
-                      <p class="pl-form-help" id="promo-help">Wpisz <strong>LOREM10</strong>, żeby dostać 10% zniżki na start.</p>
+                      <p class="pl-form-help" id="promo-help">Enter <strong>LOREM10</strong> to get 10% off your first order.</p>
                     </form>
                   </div>
                   <div class="pl-width-1-2@s pl-text-right@s">
-                    <a class="pl-link-arrow-left pl-link-muted" href="/examples/kategoria/">Wróć do zakupów</a>
+                    <a class="pl-link-arrow-left pl-link-muted" href="/examples/kategoria/">Continue shopping</a>
                   </div>
                 </div>
               </div>
 
               <div class="pl-placeholder pl-placeholder-large" id="cart-empty" hidden>
                 <span class="pl-placeholder-icon" data-pl-icon="shopping-bag"></span>
-                <h2 class="pl-placeholder-title">Twój koszyk jest pusty</h2>
-                <p class="pl-placeholder-text">Nic straconego — nowa kolekcja lamp i ceramiki czeka. Darmowa dostawa już od 299 zł.</p>
+                <h2 class="pl-placeholder-title">Your cart is empty</h2>
+                <p class="pl-placeholder-text">No worries — our new lamps and ceramics are waiting. Free shipping over $75.</p>
                 <div class="pl-placeholder-actions">
-                  <a class="pl-button pl-button-primary" href="/examples/kategoria/">Przeglądaj oświetlenie</a>
-                  <button class="pl-button pl-button-ghost" type="button" data-restore><span data-pl-icon="rotate-ccw"></span> Przywróć produkty</button>
+                  <a class="pl-button pl-button-primary" href="/examples/kategoria/">Browse lighting</a>
+                  <button class="pl-button pl-button-ghost" type="button" data-restore><span data-pl-icon="rotate-ccw"></span> Restore items</button>
                 </div>
               </div>
             </div>
 
-            <!-- KROK 2: dostawa -->
+            <!-- STEP 2: shipping -->
             <div data-panel="1" hidden>
               <form id="address-form" class="pl-form-stacked" data-pl-form-validate="success: true">
                 <fieldset class="pl-fieldset">
-                  <legend class="pl-legend">Sposób dostawy</legend>
-                  <div class="pl-grid pl-grid-small pl-child-width-1-1" role="radiogroup" aria-label="Sposób dostawy">
+                  <legend class="pl-legend">Shipping method</legend>
+                  <div class="pl-grid pl-grid-small pl-child-width-1-1" role="radiogroup" aria-label="Shipping method">
                     {delivery.map((d, i) => (
                       <div>
                         <label class="pl-form-card">
@@ -145,7 +145,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
                             <span class="pl-form-card-title">{d.title}</span>
                             <span class="pl-form-card-text">{d.text}</span>
                           </span>
-                          <span class="pl-form-card-meta" data-delivery-price={d.price}>{d.price ? zl(d.price) : '0 zł'}</span>
+                          <span class="pl-form-card-meta" data-delivery-price={d.price}>{d.price ? usd(d.price) : 'Free'}</span>
                         </label>
                       </div>
                     ))}
@@ -153,77 +153,77 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
                 </fieldset>
 
                 <fieldset class="pl-fieldset pl-margin-medium-top">
-                  <legend class="pl-legend">Dane odbiorcy</legend>
+                  <legend class="pl-legend">Recipient details</legend>
                   <div class="pl-form-grid pl-form-grid-6">
                     <div class="pl-form-field pl-form-span-3">
-                      <label class="pl-form-label pl-form-required" for="a-first">Imię</label>
+                      <label class="pl-form-label pl-form-required" for="a-first">First name</label>
                       <input class="pl-input" id="a-first" name="first" type="text" required minlength="2" autocomplete="given-name" />
                     </div>
                     <div class="pl-form-field pl-form-span-3">
-                      <label class="pl-form-label pl-form-required" for="a-last">Nazwisko</label>
+                      <label class="pl-form-label pl-form-required" for="a-last">Last name</label>
                       <input class="pl-input" id="a-last" name="last" type="text" required minlength="2" autocomplete="family-name" />
                     </div>
                     <div class="pl-form-field pl-form-span-3">
-                      <label class="pl-form-label pl-form-required" for="a-email">E-mail</label>
+                      <label class="pl-form-label pl-form-required" for="a-email">Email</label>
                       <div class="pl-form-icon">
                         <span data-pl-icon="mail"></span>
                         <input class="pl-input" id="a-email" name="email" type="email" required autocomplete="email" />
                       </div>
                     </div>
                     <div class="pl-form-field pl-form-span-3">
-                      <label class="pl-form-label pl-form-required" for="a-phone">Telefon</label>
+                      <label class="pl-form-label pl-form-required" for="a-phone">Phone</label>
                       <div class="pl-input-group">
-                        <span class="pl-input-group-text">+48</span>
-                        <input class="pl-input" id="a-phone" name="phone" type="tel" required pattern="[0-9 ]{9,11}" placeholder="600 100 200" autocomplete="tel-national" data-pl-message-pattern="Podaj 9 cyfr numeru telefonu." />
+                        <span class="pl-input-group-text">+1</span>
+                        <input class="pl-input" id="a-phone" name="phone" type="tel" required pattern="[0-9 ]{10,12}" placeholder="555 010 2030" autocomplete="tel-national" data-pl-message-pattern="Enter a 10-digit phone number." />
                       </div>
                     </div>
                     <div class="pl-form-field pl-form-span-full">
-                      <label class="pl-form-label pl-form-required" for="a-street">Ulica i numer</label>
+                      <label class="pl-form-label pl-form-required" for="a-street">Street address</label>
                       <input class="pl-input" id="a-street" name="street" type="text" required autocomplete="street-address" />
                     </div>
                     <div class="pl-form-field pl-form-span-2">
-                      <label class="pl-form-label pl-form-required" for="a-zip">Kod pocztowy</label>
-                      <input class="pl-input" id="a-zip" name="zip" type="text" required pattern="[0-9]{2}-[0-9]{3}" placeholder="00-000" autocomplete="postal-code" data-pl-message-pattern="Wpisz kod w formacie 00-000." />
+                      <label class="pl-form-label pl-form-required" for="a-zip">ZIP code</label>
+                      <input class="pl-input" id="a-zip" name="zip" type="text" required pattern="[0-9]{5}" placeholder="97201" autocomplete="postal-code" data-pl-message-pattern="Enter a 5-digit ZIP code." />
                     </div>
                     <div class="pl-form-field pl-form-span-2">
-                      <label class="pl-form-label pl-form-required" for="a-city">Miasto</label>
+                      <label class="pl-form-label pl-form-required" for="a-city">City</label>
                       <input class="pl-input" id="a-city" name="city" type="text" required autocomplete="address-level2" />
                     </div>
                     <div class="pl-form-field pl-form-span-2">
-                      <label class="pl-form-label" for="a-country">Kraj</label>
+                      <label class="pl-form-label" for="a-country">Country</label>
                       <select class="pl-select" id="a-country" name="country" autocomplete="country-name">
-                        <option>Polska</option>
-                        <option>Czechy</option>
-                        <option>Niemcy</option>
-                        <option>Szwecja</option>
+                        <option>United States</option>
+                        <option>Canada</option>
+                        <option>Mexico</option>
+                        <option>United Kingdom</option>
                       </select>
                     </div>
                     <div class="pl-form-field pl-form-span-full">
-                      <label class="pl-form-label" for="a-note">Uwagi dla kuriera <span class="pl-form-optional">opcjonalnie</span></label>
-                      <textarea class="pl-textarea" id="a-note" name="note" rows="2" maxlength="200" placeholder="Np. kod do domofonu, piętro" data-pl-autosize></textarea>
+                      <label class="pl-form-label" for="a-note">Notes for the courier <span class="pl-form-optional">optional</span></label>
+                      <textarea class="pl-textarea" id="a-note" name="note" rows="2" maxlength="200" placeholder="E.g. gate code, floor" data-pl-autosize></textarea>
                     </div>
                     <div class="pl-form-span-full">
                       <label class="pl-form-check">
                         <input class="pl-switch" type="checkbox" role="switch" name="invoice" />
-                        Chcę otrzymać fakturę na firmę
+                        I need a business invoice
                       </label>
                     </div>
                   </div>
                 </fieldset>
 
                 <div class="pl-form-actions pl-flex pl-flex-between pl-margin-medium-top">
-                  <button class="pl-button pl-button-ghost" type="button" data-go="0"><span data-pl-icon="arrow-left"></span> Koszyk</button>
-                  <button class="pl-button pl-button-primary" type="submit">Dalej: płatność <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></button>
+                  <button class="pl-button pl-button-ghost" type="button" data-go="0"><span data-pl-icon="arrow-left"></span> Cart</button>
+                  <button class="pl-button pl-button-primary" type="submit">Next: payment <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></button>
                 </div>
               </form>
             </div>
 
-            <!-- KROK 3: płatność -->
+            <!-- STEP 3: payment -->
             <div data-panel="2" hidden>
               <form id="payment-form" data-pl-form-validate>
                 <fieldset class="pl-fieldset">
-                  <legend class="pl-legend">Metoda płatności</legend>
-                  <div class="pl-grid pl-grid-small pl-child-width-1-2@s" role="radiogroup" aria-label="Metoda płatności">
+                  <legend class="pl-legend">Payment method</legend>
+                  <div class="pl-grid pl-grid-small pl-child-width-1-2@s" role="radiogroup" aria-label="Payment method">
                     {payments.map((p, i) => (
                       <div>
                         <label class="pl-form-card pl-form-card-flip">
@@ -242,100 +242,100 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
                 <div class="pl-card pl-card-muted pl-margin-top" id="blik-box">
                   <div class="pl-card-body">
                     <div class="pl-form-field">
-                      <label class="pl-form-label" for="blik">Kod BLIK</label>
-                      <input class="pl-input pl-form-large pl-form-width-small pl-text-mono pl-text-center" id="blik" name="blik" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000 000" autocomplete="one-time-code" data-pl-message-pattern="Kod BLIK ma 6 cyfr." />
-                      <p class="pl-form-help">Kod znajdziesz w aplikacji swojego banku. Możesz też zostawić puste — poprosimy o niego w następnym kroku.</p>
+                      <label class="pl-form-label" for="blik">PayPal security code</label>
+                      <input class="pl-input pl-form-large pl-form-width-small pl-text-mono pl-text-center" id="blik" name="blik" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000 000" autocomplete="one-time-code" data-pl-message-pattern="The code has 6 digits." />
+                      <p class="pl-form-help">PayPal texts the code to your phone. You can also leave it empty — we'll ask for it in the next step.</p>
                     </div>
                   </div>
                 </div>
 
                 <div class="pl-margin-medium-top">
                   <label class="pl-form-check">
-                    <input class="pl-checkbox" type="checkbox" name="terms" required data-pl-message-required="Zaakceptuj regulamin, żeby złożyć zamówienie." />
-                    <span>Akceptuję <a href="/examples/cms/">regulamin sklepu</a> i <a href="/examples/cms/">politykę prywatności</a>.</span>
+                    <input class="pl-checkbox" type="checkbox" name="terms" required data-pl-message-required="Please accept the terms to place your order." />
+                    <span>I accept the <a href="/examples/cms/">store terms</a> and <a href="/examples/cms/">privacy policy</a>.</span>
                   </label>
                   <label class="pl-form-check pl-margin-small-top">
                     <input class="pl-checkbox" type="checkbox" name="news" />
-                    <span>Chcę dostawać newsletter (raz w miesiącu, −10% na kolejne zakupy).</span>
+                    <span>Send me the newsletter (once a month, 10% off my next order).</span>
                   </label>
                 </div>
 
                 <div class="pl-form-actions pl-flex pl-flex-between pl-margin-medium-top">
-                  <button class="pl-button pl-button-ghost" type="button" data-go="1"><span data-pl-icon="arrow-left"></span> Dostawa</button>
-                  <button class="pl-button pl-button-primary" type="submit" id="pay-button"><span data-pl-icon="lock"></span> Zamawiam i płacę</button>
+                  <button class="pl-button pl-button-ghost" type="button" data-go="1"><span data-pl-icon="arrow-left"></span> Shipping</button>
+                  <button class="pl-button pl-button-primary" type="submit" id="pay-button"><span data-pl-icon="lock"></span> Place order &amp; pay</button>
                 </div>
               </form>
             </div>
 
-            <!-- KROK 4: podsumowanie -->
+            <!-- STEP 4: summary -->
             <div data-panel="3" hidden>
               <div class="pl-card pl-card-accent">
                 <div class="pl-card-body pl-text-center">
                   <span class="pl-avatar pl-avatar-xlarge pl-avatar-success pl-animation-spring"><span data-pl-icon="check"></span></span>
-                  <p class="pl-heading-eyebrow pl-heading-eyebrow-center pl-margin-top">Zamówienie nr AN-2026-11-0482</p>
-                  <h2 class="pl-margin-remove-top">Dziękujemy, <span data-out="first">zamówienie przyjęte</span>!</h2>
+                  <p class="pl-heading-eyebrow pl-heading-eyebrow-center pl-margin-top">Order no. AN-2026-11-0482</p>
+                  <h2 class="pl-margin-remove-top">Thank you, <span data-out="first">your order is in</span>!</h2>
                   <p class="pl-text-muted pl-width-xlarge pl-margin-auto">
-                    Potwierdzenie wysłaliśmy na adres <strong data-out="email">Twój e-mail</strong>. Paczkę nadamy jeszcze dziś —
-                    numer do śledzenia dostaniesz SMS-em.
+                    We've sent a confirmation to <strong data-out="email">your email</strong>. Your package ships today —
+                    we'll text you the tracking number.
                   </p>
                 </div>
                 <div class="pl-card-footer">
                   <dl class="pl-description-list pl-description-list-horizontal pl-description-list-plain pl-margin-remove">
-                    <dt>Dostawa</dt>
-                    <dd><span data-out="delivery">Kurier DPD</span> · <span data-out="address">—</span></dd>
-                    <dt>Płatność</dt>
-                    <dd><span data-out="payment">BLIK</span> · <span class="pl-label pl-label-success pl-label-dot">Opłacone</span></dd>
-                    <dt>Kwota</dt>
-                    <dd><strong class="pl-text-tabular" data-total>0 zł</strong></dd>
+                    <dt>Shipping</dt>
+                    <dd><span data-out="delivery">UPS courier</span> · <span data-out="address">—</span></dd>
+                    <dt>Payment</dt>
+                    <dd><span data-out="payment">PayPal</span> · <span class="pl-label pl-label-success pl-label-dot">Paid</span></dd>
+                    <dt>Amount</dt>
+                    <dd><strong class="pl-text-tabular" data-total>$0.00</strong></dd>
                   </dl>
                 </div>
               </div>
               <div class="pl-flex pl-flex-center pl-flex-wrap pl-gap-small pl-margin-medium-top">
-                <a class="pl-button pl-button-primary" href="/examples/sklep/">Wróć do sklepu</a>
-                <a class="pl-button" href="/examples/panel/"><span data-pl-icon="package"></span> Śledź zamówienie</a>
+                <a class="pl-button pl-button-primary" href="/examples/sklep/">Back to the store</a>
+                <a class="pl-button" href="/examples/panel/"><span data-pl-icon="package"></span> Track order</a>
               </div>
             </div>
           </div>
 
-          <!-- Podsumowanie zamówienia -->
+          <!-- Order summary -->
           <div class="pl-width-1-3@m">
-            <aside class="pl-card" id="summary" aria-label="Podsumowanie zamówienia" data-pl-sticky="offset: 88; end: parent; media: @m">
+            <aside class="pl-card" id="summary" aria-label="Order summary" data-pl-sticky="offset: 88; end: parent; media: @m">
               <div class="pl-card-body">
-                <h2 class="pl-card-title">Podsumowanie</h2>
+                <h2 class="pl-card-title">Summary</h2>
 
-                <div class="pl-progress-label pl-text-sm"><span id="ship-text">Do darmowej dostawy</span><span class="pl-text-tabular" id="ship-left"></span></div>
-                <div class="pl-progress-bar pl-progress-small pl-progress-success" id="ship-bar" role="progressbar" aria-label="Postęp do darmowej dostawy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--pl-progress: 0">
+                <div class="pl-progress-label pl-text-sm"><span id="ship-text">Until free shipping</span><span class="pl-text-tabular" id="ship-left"></span></div>
+                <div class="pl-progress-bar pl-progress-small pl-progress-success" id="ship-bar" role="progressbar" aria-label="Progress toward free shipping" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--pl-progress: 0">
                   <div class="pl-progress-fill"></div>
                 </div>
 
                 <dl class="shop-totals pl-margin-top pl-margin-remove-bottom">
-                  <div><dt>Produkty (<span id="sum-count">0</span>)</dt><dd id="sum-items">0 zł</dd></div>
-                  <div id="sum-discount-row" hidden><dt>Rabat <span class="pl-label pl-label-success pl-label-small">LOREM10</span></dt><dd class="pl-text-success" id="sum-discount">0 zł</dd></div>
-                  <div><dt>Dostawa <span class="pl-text-subtle" id="sum-delivery-name"></span></dt><dd id="sum-delivery">0 zł</dd></div>
+                  <div><dt>Items (<span id="sum-count">0</span>)</dt><dd id="sum-items">$0.00</dd></div>
+                  <div id="sum-discount-row" hidden><dt>Discount <span class="pl-label pl-label-success pl-label-small">LOREM10</span></dt><dd class="pl-text-success" id="sum-discount">$0.00</dd></div>
+                  <div><dt>Shipping <span class="pl-text-subtle" id="sum-delivery-name"></span></dt><dd id="sum-delivery">$0.00</dd></div>
                 </dl>
                 <hr class="pl-divider pl-divider-compact" />
                 <div class="pl-flex pl-flex-between pl-flex-baseline">
-                  <span class="pl-text-semibold">Do zapłaty</span>
-                  <strong class="pl-text-2xl pl-text-display pl-text-tabular" data-total>0 zł</strong>
+                  <span class="pl-text-semibold">Total</span>
+                  <strong class="pl-text-2xl pl-text-display pl-text-tabular" data-total>$0.00</strong>
                 </div>
-                <p class="pl-text-sm pl-text-subtle pl-margin-remove-top">w tym VAT 23%</p>
+                <p class="pl-text-sm pl-text-subtle pl-margin-remove-top">taxes included</p>
 
                 <button class="pl-button pl-button-primary pl-button-large pl-button-block pl-margin-small-top" type="button" id="summary-next">
-                  <span id="summary-next-label">Przejdź do dostawy</span> <span class="pl-button-arrow" data-pl-icon="arrow-right"></span>
+                  <span id="summary-next-label">Continue to shipping</span> <span class="pl-button-arrow" data-pl-icon="arrow-right"></span>
                 </button>
               </div>
               <div class="pl-card-footer pl-display-block">
                 <ul class="pl-list pl-text-sm pl-text-muted pl-margin-remove">
-                  <li class="pl-flex pl-flex-middle pl-gap-small"><span class="pl-text-success" data-pl-icon="shield-check"></span> Szyfrowane płatności (SSL)</li>
-                  <li class="pl-flex pl-flex-middle pl-gap-small"><span class="pl-text-success" data-pl-icon="rotate-ccw"></span> 30 dni na darmowy zwrot</li>
-                  <li class="pl-flex pl-flex-middle pl-gap-small"><span class="pl-text-success" data-pl-icon="award"></span> 4,9 / 5 z 2 318 opinii</li>
+                  <li class="pl-flex pl-flex-middle pl-gap-small"><span class="pl-text-success" data-pl-icon="shield-check"></span> Encrypted payments (SSL)</li>
+                  <li class="pl-flex pl-flex-middle pl-gap-small"><span class="pl-text-success" data-pl-icon="rotate-ccw"></span> Free returns within 30 days</li>
+                  <li class="pl-flex pl-flex-middle pl-gap-small"><span class="pl-text-success" data-pl-icon="award"></span> 4.9 / 5 from 2,318 reviews</li>
                 </ul>
                 <div class="pl-flex pl-flex-wrap pl-gap-xsmall pl-margin-small-top">
-                  <span class="pl-label pl-label-outline pl-label-small">BLIK</span>
+                  <span class="pl-label pl-label-outline pl-label-small">PayPal</span>
                   <span class="pl-label pl-label-outline pl-label-small">Visa</span>
                   <span class="pl-label pl-label-outline pl-label-small">Mastercard</span>
-                  <span class="pl-label pl-label-outline pl-label-small">Przelewy24</span>
-                  <span class="pl-label pl-label-outline pl-label-small">PayPo</span>
+                  <span class="pl-label pl-label-outline pl-label-small">Bank transfer</span>
+                  <span class="pl-label pl-label-outline pl-label-small">Pay later</span>
                 </div>
               </div>
             </aside>
@@ -366,7 +366,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
       color: inherit;
       cursor: pointer;
     }
-    /* Na telefonie tytuł pokazuje tylko bieżący krok. */
+    /* On phones the title shows only the current step. */
     @media (max-width: 639px) {
       #steps > li:not(.pl-active) .pl-stepper-content {
         display: none;
@@ -390,7 +390,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
       color: var(--pl-text);
       font-variant-numeric: tabular-nums;
     }
-    /* Usuwanie pozycji: zwinięcie wiersza po animacji wyjścia. */
+    /* Removing an item: collapse the row after the exit animation. */
     .shop-item {
       overflow: hidden;
       transition: height var(--pl-dur-3) var(--pl-ease), opacity var(--pl-dur-2) var(--pl-ease);
@@ -403,17 +403,17 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
   <script is:inline>
     window.addEventListener('load', () => {
       const Plossy = window.Plossy;
-      const FREE_FROM = 299;
+      const FREE_FROM = 75;
       const $ = (selector) => document.querySelector(selector);
       const list = $('#cart-items');
       const snapshot = list.innerHTML;
-      const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).replace(/ /g, ' ') + ' zł';
+      const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const qtyOf = (item) => Math.max(1, Math.min(20, parseInt(item.querySelector('[data-qty]').value, 10) || 1));
       let discount = 0;
       let step = 0;
       let reached = 0;
 
-      /* ---------- Sumy ---------- */
+      /* ---------- Totals ---------- */
       const totals = () => {
         const rows = [...list.children].filter((item) => !item.classList.contains('shop-leave'));
         let sum = 0;
@@ -422,7 +422,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
           const qty = qtyOf(item);
           const price = Number(item.dataset.price);
           item.querySelector('[data-qty]').value = qty;
-          item.querySelector('[data-line]').textContent = zl(price * qty);
+          item.querySelector('[data-line]').textContent = usd(price * qty);
           item.querySelector('[data-unit]').hidden = qty < 2;
           sum += price * qty;
           count += qty;
@@ -435,22 +435,22 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
         const total = goods + shipping;
 
         $('#sum-count').textContent = count;
-        $('#sum-items').textContent = zl(sum);
+        $('#sum-items').textContent = usd(sum);
         $('#sum-discount-row').hidden = !off;
-        $('#sum-discount').textContent = '−' + zl(off);
-        $('#sum-delivery').textContent = shipping ? zl(shipping) : 'gratis';
+        $('#sum-discount').textContent = '−' + usd(off);
+        $('#sum-delivery').textContent = shipping ? usd(shipping) : 'Free';
         $('#sum-delivery-name').textContent = step > 0 ? `· ${method.dataset.title}` : '';
-        document.querySelectorAll('[data-total]').forEach((el) => (el.textContent = zl(total)));
+        document.querySelectorAll('[data-total]').forEach((el) => (el.textContent = usd(total)));
         document.querySelectorAll('[data-delivery-price]').forEach((el) => {
           const price = Number(el.dataset.deliveryPrice);
-          el.textContent = free || !price ? 'gratis' : zl(price);
+          el.textContent = free || !price ? 'Free' : usd(price);
         });
 
         const percent = Math.min(100, Math.round((goods / FREE_FROM) * 100));
         $('#ship-bar').style.setProperty('--pl-progress', percent);
         $('#ship-bar').setAttribute('aria-valuenow', percent);
-        $('#ship-text').textContent = free ? 'Masz darmową dostawę' : 'Do darmowej dostawy';
-        $('#ship-left').textContent = free ? '✓' : `brakuje ${zl(Math.round((FREE_FROM - goods) * 100) / 100)}`;
+        $('#ship-text').textContent = free ? 'You get free shipping' : 'Until free shipping';
+        $('#ship-left').textContent = free ? '✓' : `${usd(Math.round((FREE_FROM - goods) * 100) / 100)} to go`;
 
         const empty = count === 0;
         $('#cart-full').hidden = empty;
@@ -460,7 +460,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
         if (badge) badge.textContent = count;
       };
 
-      /* ---------- Pozycje koszyka ---------- */
+      /* ---------- Cart items ---------- */
       list.addEventListener('click', (event) => {
         const item = event.target.closest('.shop-item');
         if (!item) return;
@@ -481,7 +481,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
           item.addEventListener('transitionend', (e) => e.propertyName === 'height' && done());
           setTimeout(done, 600);
           totals();
-          Plossy.notification({ message: `Usunięto: ${item.dataset.name}`, icon: 'trash-2', timeout: 2500 });
+          Plossy.notification({ message: `Removed: ${item.dataset.name}`, icon: 'trash-2', timeout: 2500 });
         }
       });
       list.addEventListener('change', totals);
@@ -490,7 +490,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
         totals();
       });
 
-      /* ---------- Kod rabatowy ---------- */
+      /* ---------- Promo code ---------- */
       $('#promo-form').addEventListener('submit', (event) => {
         event.preventDefault();
         const input = $('#promo');
@@ -500,7 +500,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
         input.classList.toggle('pl-form-success', ok);
         input.classList.toggle('pl-form-danger', !ok);
         help.className = `pl-form-help ${ok ? 'pl-form-help-success' : 'pl-form-help-danger'}`;
-        help.textContent = ok ? 'Kod LOREM10 aktywny — 10% taniej.' : 'Nie znamy takiego kodu. Spróbuj LOREM10.';
+        help.textContent = ok ? 'Code LOREM10 applied — 10% off.' : "We don't recognize that code. Try LOREM10.";
         if (!ok) {
           input.classList.remove('pl-animation-shake');
           void input.offsetWidth;
@@ -509,9 +509,9 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
         totals();
       });
 
-      /* ---------- Kroki ---------- */
-      const headings = ['Twój koszyk', 'Dostawa', 'Płatność', 'Zamówienie złożone'];
-      const nextLabels = ['Przejdź do dostawy', 'Dalej: płatność', 'Zamawiam i płacę'];
+      /* ---------- Steps ---------- */
+      const headings = ['Your cart', 'Shipping', 'Payment', 'Order placed'];
+      const nextLabels = ['Continue to shipping', 'Next: payment', 'Place order & pay'];
       const stepItems = [...document.querySelectorAll('#steps > li')];
       const panels = [...document.querySelectorAll('[data-panel]')];
       const go = (index) => {
@@ -558,10 +558,10 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
           out('first', data.get('first'));
           out('email', data.get('email'));
           out('delivery', document.querySelector('[name="delivery"]:checked').dataset.title);
-          out('address', `${data.get('street')}, ${data.get('zip')} ${data.get('city')}`);
+          out('address', `${data.get('street')}, ${data.get('city')} ${data.get('zip')}`);
           out('payment', new FormData(payment).get('payment'));
           go(3);
-          Plossy.notification({ title: 'Płatność przyjęta', message: 'Zamówienie AN-2026-11-0482 jest już w realizacji.', status: 'success' });
+          Plossy.notification({ title: 'Payment received', message: 'Order AN-2026-11-0482 is already being processed.', status: 'success' });
         }, 1200);
       };
 
@@ -569,7 +569,7 @@ const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: Number.isIn
       payment.addEventListener('submit', (event) => { event.preventDefault(); submitPayment(); });
       address.addEventListener('change', totals);
       payment.addEventListener('change', () => {
-        $('#blik-box').hidden = new FormData(payment).get('payment') !== 'BLIK';
+        $('#blik-box').hidden = new FormData(payment).get('payment') !== 'PayPal';
       });
       $('#summary-next').addEventListener('click', () => {
         if (step === 0) go(1);

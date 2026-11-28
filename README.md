@@ -1,37 +1,151 @@
-
 # Plossy
 
-A modern CSS and Vanilla JavaScript UI framework.
+**One framework. Many personalities.**
 
-Documentation, examples and theme builder: https://plossyui.com
+Plossy is a UI component library made of clean, token-based CSS and small vanilla JavaScript modules — with ten switchable styles, light and dark themes, and custom accent colors. No dependencies, no build step required.
+
+[![npm](https://img.shields.io/npm/v/plossy?color=5b4fd9)](https://www.npmjs.com/package/plossy)
+[![license: MIT](https://img.shields.io/badge/license-MIT-5b4fd9)](./LICENSE)
+![dependencies: 0](https://img.shields.io/badge/dependencies-0-5b4fd9)
+
+**[Documentation](https://plossyui.com/docs/start/introduction/)** · **[Components](https://plossyui.com/docs/elements/button/)** · **[Examples](https://plossyui.com/examples/)** · **[Theme builder](https://plossyui.com/builder/)** · [Dokumentacja po polsku](https://plossyui.com/pl/)
+
+![Plossy — One framework. Many personalities.](https://plossyui.com/og.png)
+
+## Why Plossy
+
+- **Zero dependencies.** One CSS file and one JS file. Works with plain HTML, server-rendered pages, CMS themes and SPAs alike.
+- **One attribute, one behavior.** Add `data-pl-modal`, `data-pl-slider` or `data-pl-combobox` and the component starts on its own — also for elements inserted later with AJAX.
+- **Ten styles, one markup.** `data-pl-style="flat"` (or `elegant`, `tender`, `pop`, `glass`, `paper`…) changes the whole character of the UI without touching your HTML.
+- **Design tokens.** Colors, radii, shadows and motion are CSS variables. Dark mode is one attribute; your own accent is three numbers.
+- **Accessible by default.** Keyboard support, focus management, ARIA roles and `prefers-reduced-motion`, checked with automated axe-core audits.
+- **Lifecycle-safe.** Components removed from the DOM are cleaned up automatically, moved ones keep their state — ready for dynamic e-commerce and SPA navigation.
+- **Bootstrap-friendly.** Bootstrap utility classes and grid (`d-flex`, `my-2`, `col-md-6`…) work out of the box.
+- **TypeScript types included.**
 
 ## Installation
+
+### npm
 
 ```bash
 npm install plossy
 ```
 
-## Features
+```js
+import 'plossy/dist/plossy.min.css';
+import Plossy from 'plossy';
+```
 
-- Modular UI components
-- CSS utilities with `pl-` prefix
-- Responsive layouts
-- Vanilla JavaScript
-- Bootstrap compatibility
-- Custom themes
+### CDN
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+```
+
+## Quick start
+
+```html
+<html data-pl-style="soft" data-pl-theme="light">
+  …
+  <button class="pl-button pl-button-primary" type="button" data-pl-modal-open="#hello">Say hello</button>
+
+  <dialog class="pl-modal" id="hello" data-pl-modal>
+    <div class="pl-modal-dialog">
+      <div class="pl-modal-body">Hello from Plossy 👋</div>
+      <div class="pl-modal-footer">
+        <button class="pl-button" type="button" data-pl-modal-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+</html>
+```
+
+```js
+// Everything is also available from JavaScript
+Plossy.modal('#hello').show();
+
+document.addEventListener('pl:shown', (event) => console.log('Shown:', event.target));
+```
+
+Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-`, CSS variables with `--pl-`, and events with `pl:`.
+
+## What's inside
+
+**96 documented components and utilities** in seven groups: layout, elements, navigation, forms, overlays, interactive and utilities — from buttons, cards and tables to combobox, datepicker, modal, offcanvas, slider, sortable and validation. Browse them all at [plossyui.com](https://plossyui.com/).
+
+**Ten styles (presets):** soft (default), flat, elegant, tender, round, pop, editorial, paper, glass and toy — each available as a separate small file, too.
+
+### Files and sizes
+
+| File | What it is | Minified | Gzipped |
+| --- | --- | --- | --- |
+| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 773 kB | 87 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 498 kB | 66 kB |
+| `presets/{style}.min.css` | One extra style | ~20 kB | ~2 kB |
+| `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 189 kB | 25 kB |
+| `plossy.min.js` | All components, icons included | 254 kB | 76 kB |
+| `plossy.esm.js` / `plossy.d.ts` | ES module build and TypeScript types | | |
+
+Need less? Load the core, add only the style you use, and skip the Bootstrap layer.
+
+## Browser support
+
+Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>`), so it targets current versions of **Chrome, Edge, Firefox and Safari**.
+
+## Quality
+
+The documentation site doubles as the test bed: **417 automated Playwright tests** run against every page of the built docs.
+
+| Suite | What it checks |
+| --- | --- |
+| Pages | Every page loads without JavaScript errors and fits phone, tablet and desktop screens. |
+| Accessibility | axe-core audit (WCAG 2.1 AA) of every page, plus key pages in every style and theme. |
+| Contrast | Text and UI color pairs reach at least 4.5:1 in every style and theme. |
+| Styles | Key pages load without errors and fit the screen in all 10 styles × 2 themes. |
+| Behavior | Keyboard, focus, events and animations of interactive components. |
+| Lifecycle | Automatic cleanup on removal, moving, re-mounting and freeing resources (listeners, timers, requests). |
+| Languages | English/Polish docs: switcher, localized links, alternate-language metadata. |
+| Visual | Screenshot comparison against local reference images. |
+
+Run them with `npm test` (requires Google Chrome).
+
+## Versioning and compatibility
+
+Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
+
+- **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
+- **patch** releases (`0.4.0 → 0.4.1`) contain only fixes.
+
+The CDN links above use `plossy@0.4`, so you get fixes automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+
+The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events and the `Plossy` JavaScript API.
+
+## Language note
+
+The documentation is available in English and Polish. Built-in UI texts generated by the library itself (such as "Brak wyników" — "No results" — in the combobox, or validation messages) are currently in Polish; every one of them can be overridden with component options or `data-pl-message-*` attributes.
+
+## For AI assistants
+
+The docs are agent-friendly: [`llms.txt`](https://plossyui.com/llms.txt), the full documentation in one file at [`llms-full.txt`](https://plossyui.com/llms-full.txt), and a Markdown version of every page (replace the trailing `/` of a docs URL with `.md`).
+
+## Development
+
+```bash
+npm install
+npm run dev     # documentation with live reload
+npm run build   # dist/ bundles + static documentation
+npm test        # build the docs and run all tests
+```
+
+Requires Node.js 22.12 or newer. Coding conventions are described in [CONVENTIONS.md](./CONVENTIONS.md).
 
 ## Author
 
-Katarzyna Płoska
+Created by **Katarzyna Płoska**. Questions, bugs and ideas: [plossyui.com/contact](https://plossyui.com/contact/) or [GitHub issues](https://github.com/plossy-ui/plossy/issues).
 
 ## License
 
-MIT © 2026 Katarzyna Płoska
+[MIT](./LICENSE) © 2026 Katarzyna Płoska
 
-## Third-party licenses
-
-Plossy includes icons from Lucide (ISC License)
-and Feather (MIT License).
-
-See [LICENSE-LUCIDE](./dist/LICENSE-LUCIDE)
-for full license information.
+Icons from [Lucide](https://lucide.dev) (ISC License); the license text ships with the package in `dist/LICENSE-LUCIDE`.

@@ -1,64 +1,64 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const colors = {
-  grafit: { label: 'Grafit', dot: 'var(--pl-ink)' },
-  piasek: { label: 'Piasek', dot: 'color-mix(in oklab, var(--pl-warning) 45%, var(--pl-surface))' },
-  szalwia: { label: 'Szałwia', dot: 'color-mix(in oklab, var(--pl-success) 55%, var(--pl-muted-strong))' },
-  terakota: { label: 'Terakota', dot: 'color-mix(in oklab, var(--pl-danger) 60%, var(--pl-warning))' },
-  mleczny: { label: 'Mleczny', dot: 'var(--pl-surface)' },
+  grafit: { label: 'Graphite', dot: 'var(--pl-ink)' },
+  piasek: { label: 'Sand', dot: 'color-mix(in oklab, var(--pl-warning) 45%, var(--pl-surface))' },
+  szalwia: { label: 'Sage', dot: 'color-mix(in oklab, var(--pl-success) 55%, var(--pl-muted-strong))' },
+  terakota: { label: 'Terracotta', dot: 'color-mix(in oklab, var(--pl-danger) 60%, var(--pl-warning))' },
+  mleczny: { label: 'Milk white', dot: 'var(--pl-surface)' },
 };
-const materials = { metal: 'Metal', szklo: 'Szkło', ceramika: 'Ceramika', drewno: 'Drewno', len: 'Len' };
-const subs = { wiszace: 'Wiszące', stolowe: 'Stołowe', podlogowe: 'Podłogowe', kinkiety: 'Kinkiety' };
+const materials = { metal: 'Metal', szklo: 'Glass', ceramika: 'Ceramic', drewno: 'Wood', len: 'Linen' };
+const subs = { wiszace: 'Pendant', stolowe: 'Table', podlogowe: 'Floor', kinkiety: 'Wall lights' };
 
 const products = [
-  { name: 'Lampa wisząca Fjord', sub: 'wiszace', color: 'grafit', material: 'metal', price: 549, old: 0, rating: 4.8, reviews: 124, stock: 1, isNew: true, img: 1 },
-  { name: 'Lampa stołowa Moln', sub: 'stolowe', color: 'mleczny', material: 'szklo', price: 319, old: 399, rating: 4.6, reviews: 87, stock: 1, isNew: false, img: 2 },
-  { name: 'Kinkiet Birk', sub: 'kinkiety', color: 'piasek', material: 'drewno', price: 229, old: 0, rating: 4.4, reviews: 41, stock: 1, isNew: false, img: 3 },
-  { name: 'Lampa podłogowa Stilla', sub: 'podlogowe', color: 'grafit', material: 'metal', price: 899, old: 0, rating: 4.9, reviews: 203, stock: 1, isNew: false, img: 4 },
-  { name: 'Lampa wisząca Dimma', sub: 'wiszace', color: 'mleczny', material: 'szklo', price: 679, old: 849, rating: 4.7, reviews: 66, stock: 1, isNew: false, img: 5 },
-  { name: 'Lampa stołowa Lera', sub: 'stolowe', color: 'terakota', material: 'ceramika', price: 389, old: 0, rating: 4.5, reviews: 58, stock: 0, isNew: true, img: 6 },
-  { name: 'Kinkiet Skymning', sub: 'kinkiety', color: 'szalwia', material: 'metal', price: 259, old: 0, rating: 3.9, reviews: 19, stock: 1, isNew: false, img: 7 },
-  { name: 'Lampa podłogowa Lin', sub: 'podlogowe', color: 'piasek', material: 'len', price: 749, old: 0, rating: 4.3, reviews: 35, stock: 1, isNew: false, img: 8 },
-  { name: 'Lampa wisząca Kupa', sub: 'wiszace', color: 'terakota', material: 'ceramika', price: 459, old: 0, rating: 4.6, reviews: 92, stock: 1, isNew: false, img: 3 },
-  { name: 'Lampa stołowa Sval', sub: 'stolowe', color: 'szalwia', material: 'metal', price: 279, old: 349, rating: 4.2, reviews: 27, stock: 1, isNew: false, img: 1 },
-  { name: 'Lampa wisząca Väv', sub: 'wiszace', color: 'piasek', material: 'len', price: 419, old: 0, rating: 4.8, reviews: 110, stock: 0, isNew: false, img: 6 },
-  { name: 'Lampa podłogowa Tall', sub: 'podlogowe', color: 'mleczny', material: 'drewno', price: 1190, old: 0, rating: 5, reviews: 48, stock: 1, isNew: true, img: 2 },
+  { name: 'Fjord pendant lamp', sub: 'wiszace', color: 'grafit', material: 'metal', price: 139, old: 0, rating: 4.8, reviews: 124, stock: 1, isNew: true, img: 1 },
+  { name: 'Moln table lamp', sub: 'stolowe', color: 'mleczny', material: 'szklo', price: 79, old: 99, rating: 4.6, reviews: 87, stock: 1, isNew: false, img: 2 },
+  { name: 'Birk wall light', sub: 'kinkiety', color: 'piasek', material: 'drewno', price: 59, old: 0, rating: 4.4, reviews: 41, stock: 1, isNew: false, img: 3 },
+  { name: 'Stilla floor lamp', sub: 'podlogowe', color: 'grafit', material: 'metal', price: 229, old: 0, rating: 4.9, reviews: 203, stock: 1, isNew: false, img: 4 },
+  { name: 'Dimma pendant lamp', sub: 'wiszace', color: 'mleczny', material: 'szklo', price: 169, old: 219, rating: 4.7, reviews: 66, stock: 1, isNew: false, img: 5 },
+  { name: 'Lera table lamp', sub: 'stolowe', color: 'terakota', material: 'ceramika', price: 99, old: 0, rating: 4.5, reviews: 58, stock: 0, isNew: true, img: 6 },
+  { name: 'Skymning wall light', sub: 'kinkiety', color: 'szalwia', material: 'metal', price: 69, old: 0, rating: 3.9, reviews: 19, stock: 1, isNew: false, img: 7 },
+  { name: 'Lin floor lamp', sub: 'podlogowe', color: 'piasek', material: 'len', price: 189, old: 0, rating: 4.3, reviews: 35, stock: 1, isNew: false, img: 8 },
+  { name: 'Kupa pendant lamp', sub: 'wiszace', color: 'terakota', material: 'ceramika', price: 119, old: 0, rating: 4.6, reviews: 92, stock: 1, isNew: false, img: 3 },
+  { name: 'Sval table lamp', sub: 'stolowe', color: 'szalwia', material: 'metal', price: 69, old: 89, rating: 4.2, reviews: 27, stock: 1, isNew: false, img: 1 },
+  { name: 'Väv pendant lamp', sub: 'wiszace', color: 'piasek', material: 'len', price: 109, old: 0, rating: 4.8, reviews: 110, stock: 0, isNew: false, img: 6 },
+  { name: 'Tall floor lamp', sub: 'podlogowe', color: 'mleczny', material: 'drewno', price: 299, old: 0, rating: 5, reviews: 48, stock: 1, isNew: true, img: 2 },
 ].map((p, i) => ({ ...p, pos: i + 1, off: p.old ? Math.round((1 - p.price / p.old) * 100) : 0 }));
 
-const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
+const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
 
-<Example title="Oświetlenie — Lorem" description="Strona kategorii sklepu: filtry, sortowanie i siatka produktów zbudowane z komponentów Plossy.">
+<Example title="Lighting — Lorem" description="A shop category page: filters, sorting and a product grid built from Plossy components.">
   <ShopHeader active="kategoria" />
 
   <main>
-    <!-- Nagłówek kategorii -->
+    <!-- Category header -->
     <section class="pl-section pl-section-small pl-section-muted">
       <div class="pl-container" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 70">
-        <nav aria-label="Okruszki">
+        <nav aria-label="Breadcrumb">
           <ul class="pl-breadcrumb pl-breadcrumb-chevron pl-breadcrumb-small">
             <li><a href="/examples/sklep/">Lorem</a></li>
-            <li><a href="/examples/sklep/">Sklep</a></li>
-            <li><span aria-current="page">Oświetlenie</span></li>
+            <li><a href="/examples/sklep/">Shop</a></li>
+            <li><span aria-current="page">Lighting</span></li>
           </ul>
         </nav>
         <div class="pl-grid pl-grid-large pl-flex-bottom pl-margin-top">
           <div class="pl-width-3-5@m">
-            <p class="pl-heading-eyebrow">Kolekcja jesień 2026</p>
-            <h1 class="pl-heading-medium pl-margin-remove-top pl-margin-small-bottom">Oświetlenie</h1>
+            <p class="pl-heading-eyebrow">Fall 2026 collection</p>
+            <h1 class="pl-heading-medium pl-margin-remove-top pl-margin-small-bottom">Lighting</h1>
             <p class="pl-text-lead pl-text-muted pl-margin-remove">
-              Lampy, które robią nastrój zamiast hałasu. Matowe szkło, len, ceramika i szczotkowany metal — ręcznie
-              wykańczane w małych seriach, z ciepłym, miękkim światłem.
+              Lamps that set a mood instead of making noise. Frosted glass, linen, ceramic and brushed metal — finished
+              by hand in small batches, with a warm, soft light.
             </p>
           </div>
           <div class="pl-width-2-5@m">
             <ul class="pl-list pl-list-check pl-list-primary pl-text-sm pl-margin-remove">
-              <li>Darmowa dostawa od 299 zł</li>
-              <li>30 dni na zwrot, bez pytań</li>
-              <li>Żarówki LED 2700 K w zestawie</li>
+              <li>Free shipping over $75</li>
+              <li>30-day returns, no questions asked</li>
+              <li>2700 K LED bulbs included</li>
             </ul>
           </div>
         </div>
@@ -67,10 +67,10 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
 
     <section class="pl-section pl-section-small">
       <div class="pl-container" id="katalog" data-pl-filter="target: .js-products; duration: 320">
-        <!-- Podkategorie -->
+        <!-- Subcategories -->
         <div class="pl-overflow-x-auto pl-margin-medium-bottom">
           <ul class="pl-subnav pl-subnav-pill pl-flex-nowrap pl-width-max-content">
-            <li class="pl-active" data-pl-filter-control="group: sub"><a href="#">Wszystkie <span class="pl-filter-count">{products.length}</span></a></li>
+            <li class="pl-active" data-pl-filter-control="group: sub"><a href="#">All <span class="pl-filter-count">{products.length}</span></a></li>
             {Object.entries(subs).map(([key, label]) => (
               <li data-pl-filter-control={`filter: [data-sub='${key}']; group: sub`}>
                 <a href="#">{label} <span class="pl-filter-count">{products.filter((p) => p.sub === key).length}</span></a>
@@ -80,32 +80,32 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
         </div>
 
         <div class="pl-grid pl-grid-large">
-          <!-- Panel filtrów (desktop) -->
-          <aside class="pl-width-1-4@m pl-visible@m" aria-label="Filtry">
+          <!-- Filter panel (desktop) -->
+          <aside class="pl-width-1-4@m pl-visible@m" aria-label="Filters">
             <div id="filters-desktop">
               <form id="filters" class="shop-filters">
                 <div class="pl-flex pl-flex-between pl-flex-middle pl-margin-small-bottom">
-                  <h2 class="pl-text-eyebrow pl-margin-remove">Filtry</h2>
-                  <button class="pl-button pl-button-text pl-button-small" type="button" data-filters-clear>Wyczyść</button>
+                  <h2 class="pl-text-eyebrow pl-margin-remove">Filters</h2>
+                  <button class="pl-button pl-button-text pl-button-small" type="button" data-filters-clear>Clear</button>
                 </div>
 
                 <div class="pl-accordion pl-accordion-small" data-pl-accordion="multiple: true">
                   <div class="pl-accordion-item pl-open">
-                    <button class="pl-accordion-title" type="button">Cena</button>
+                    <button class="pl-accordion-title" type="button">Price</button>
                     <div class="pl-accordion-content">
                       <div class="pl-flex pl-flex-between pl-flex-middle pl-margin-small-bottom">
-                        <span class="pl-text-sm pl-text-muted" id="price-label">Zakres</span>
+                        <span class="pl-text-sm pl-text-muted" id="price-label">Range</span>
                         <strong class="pl-text-sm pl-text-tabular" id="price-out"></strong>
                       </div>
-                      <div class="pl-range-dual" id="price-range" role="group" aria-labelledby="price-label" data-pl-range="dual: true; gap: 100; suffix: ' zł'; output: #price-out">
-                        <input class="pl-range" type="range" min="200" max="1200" step="50" value="200" aria-label="Cena od" />
-                        <input class="pl-range" type="range" min="200" max="1200" step="50" value="1200" aria-label="Cena do" />
+                      <div class="pl-range-dual" id="price-range" role="group" aria-labelledby="price-label" data-pl-range="dual: true; gap: 25; prefix: '$'; output: #price-out">
+                        <input class="pl-range" type="range" min="50" max="300" step="10" value="50" aria-label="Price from" />
+                        <input class="pl-range" type="range" min="50" max="300" step="10" value="300" aria-label="Price to" />
                       </div>
                     </div>
                   </div>
 
                   <div class="pl-accordion-item pl-open">
-                    <button class="pl-accordion-title" type="button">Kolor</button>
+                    <button class="pl-accordion-title" type="button">Color</button>
                     <div class="pl-accordion-content">
                       <div class="pl-chip-group">
                         {Object.entries(colors).map(([key, c]) => (
@@ -120,7 +120,7 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
                   </div>
 
                   <div class="pl-accordion-item pl-open">
-                    <button class="pl-accordion-title" type="button">Materiał</button>
+                    <button class="pl-accordion-title" type="button">Material</button>
                     <div class="pl-accordion-content">
                       <div class="pl-form-checks">
                         {Object.entries(materials).map(([key, label]) => (
@@ -135,29 +135,29 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
                   </div>
 
                   <div class="pl-accordion-item pl-open">
-                    <button class="pl-accordion-title" type="button">Dostępność</button>
+                    <button class="pl-accordion-title" type="button">Availability</button>
                     <div class="pl-accordion-content">
                       <label class="pl-form-check pl-form-check-reverse">
                         <input class="pl-switch" type="checkbox" role="switch" name="stock" />
-                        Tylko dostępne od ręki
+                        In stock only
                       </label>
                     </div>
                   </div>
 
                   <div class="pl-accordion-item">
-                    <button class="pl-accordion-title" type="button">Ocena</button>
+                    <button class="pl-accordion-title" type="button">Rating</button>
                     <div class="pl-accordion-content">
                       <div class="pl-form-checks">
-                        <label class="pl-form-check"><input class="pl-radio" type="radio" name="rating" value="" checked /> Dowolna</label>
+                        <label class="pl-form-check"><input class="pl-radio" type="radio" name="rating" value="" checked /> Any</label>
                         <label class="pl-form-check">
-                          <input class="pl-radio" type="radio" name="rating" value="45" data-label="Ocena 4,5+" />
+                          <input class="pl-radio" type="radio" name="rating" value="45" data-label="Rating 4.5+" />
                           <span class="pl-rating pl-rating-small" style="--pl-rating-value: 5" aria-hidden="true"></span>
-                          4,5 i więcej
+                          4.5 &amp; up
                         </label>
                         <label class="pl-form-check">
-                          <input class="pl-radio" type="radio" name="rating" value="4" data-label="Ocena 4+" />
+                          <input class="pl-radio" type="radio" name="rating" value="4" data-label="Rating 4+" />
                           <span class="pl-rating pl-rating-small" style="--pl-rating-value: 4" aria-hidden="true"></span>
-                          4 i więcej
+                          4 &amp; up
                         </label>
                       </div>
                     </div>
@@ -168,50 +168,50 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
 
             <div class="pl-card pl-card-muted pl-card-small pl-margin-medium-top">
               <div class="pl-card-body">
-                <p class="pl-text-eyebrow pl-margin-remove">Poradnik</p>
-                <h3 class="pl-card-title pl-margin-xsmall-top">Jak dobrać światło do salonu?</h3>
-                <p class="pl-card-text pl-text-sm">Trzy warstwy, ciepła barwa i ściemniacz — krótka ściąga od naszych projektantek.</p>
-                <a class="pl-link-arrow pl-text-sm" href="/examples/wpis/">Czytaj poradnik</a>
+                <p class="pl-text-eyebrow pl-margin-remove">Guide</p>
+                <h3 class="pl-card-title pl-margin-xsmall-top">How to light a living room</h3>
+                <p class="pl-card-text pl-text-sm">Three layers, a warm color temperature and a dimmer — a quick cheat sheet from our designers.</p>
+                <a class="pl-link-arrow pl-text-sm" href="/examples/wpis/">Read the guide</a>
               </div>
             </div>
           </aside>
 
-          <!-- Lista produktów -->
+          <!-- Product list -->
           <div class="pl-width-expand">
             <div class="pl-flex pl-flex-between pl-flex-middle pl-flex-wrap pl-gap-small">
               <div class="pl-flex pl-flex-middle pl-gap-small">
                 <button class="pl-button pl-hidden@m" type="button" data-pl-offcanvas-open="#filters-offcanvas">
-                  <span data-pl-icon="sliders-horizontal"></span> Filtry
+                  <span data-pl-icon="sliders-horizontal"></span> Filters
                   <span class="pl-badge pl-badge-primary" id="filters-badge" hidden>0</span>
                 </button>
                 <p class="pl-margin-remove pl-text-muted" aria-live="polite">
-                  <strong class="pl-text-default" id="result-count">{products.length}</strong> <span id="result-noun">produktów</span>
+                  <strong class="pl-text-default" id="result-count">{products.length}</strong> <span id="result-noun">products</span>
                 </p>
               </div>
 
               <div class="pl-flex pl-flex-middle pl-gap-small">
                 <button class="pl-button" type="button" aria-haspopup="true">
                   <span data-pl-icon="chevrons-up-down"></span>
-                  <span class="pl-visible@s pl-text-muted">Sortuj:</span> <span id="sort-label">Polecane</span>
+                  <span class="pl-visible@s pl-text-muted">Sort:</span> <span id="sort-label">Featured</span>
                 </button>
                 <div class="pl-drop pl-dropdown" data-pl-drop="pos: bottom-end">
                   <ul class="pl-dropdown-nav">
-                    <li class="pl-active" data-pl-filter-control="sort: data-pos"><a href="#">Polecane</a></li>
-                    <li data-pl-filter-control="sort: data-price"><a href="#">Cena: od najniższej</a></li>
-                    <li data-pl-filter-control="sort: data-price; order: desc"><a href="#">Cena: od najwyższej</a></li>
-                    <li data-pl-filter-control="sort: data-rating; order: desc"><a href="#">Najwyżej oceniane</a></li>
-                    <li data-pl-filter-control="sort: data-name"><a href="#">Nazwa: A–Z</a></li>
+                    <li class="pl-active" data-pl-filter-control="sort: data-pos"><a href="#">Featured</a></li>
+                    <li data-pl-filter-control="sort: data-price"><a href="#">Price: low to high</a></li>
+                    <li data-pl-filter-control="sort: data-price; order: desc"><a href="#">Price: high to low</a></li>
+                    <li data-pl-filter-control="sort: data-rating; order: desc"><a href="#">Top rated</a></li>
+                    <li data-pl-filter-control="sort: data-name"><a href="#">Name: A–Z</a></li>
                   </ul>
                 </div>
 
-                <ul class="pl-iconnav pl-iconnav-bar pl-visible@s" aria-label="Widok listy">
-                  <li class="pl-active"><a href="#" data-view="grid" aria-label="Widok siatki" data-pl-tooltip="Siatka"><span data-pl-icon="layout-grid"></span></a></li>
-                  <li><a href="#" data-view="list" aria-label="Widok listy" data-pl-tooltip="Lista"><span data-pl-icon="layout-list"></span></a></li>
+                <ul class="pl-iconnav pl-iconnav-bar pl-visible@s" aria-label="List view">
+                  <li class="pl-active"><a href="#" data-view="grid" aria-label="Grid view" data-pl-tooltip="Grid"><span data-pl-icon="layout-grid"></span></a></li>
+                  <li><a href="#" data-view="list" aria-label="List view" data-pl-tooltip="List"><span data-pl-icon="layout-list"></span></a></li>
                 </ul>
               </div>
             </div>
 
-            <!-- Aktywne filtry -->
+            <!-- Active filters -->
             <div class="pl-chip-group pl-margin-small-top" id="active-filters" hidden></div>
 
             <hr class="pl-divider pl-divider-compact" />
@@ -236,22 +236,22 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
                         <img src={`/img/photo-${p.img}.svg`} alt="" loading="lazy" />
                       </a>
                       <div class="pl-position-top-left pl-position-small pl-flex pl-gap-xsmall">
-                        {p.isNew && <span class="pl-label pl-label-spark pl-label-pill">Nowość</span>}
+                        {p.isNew && <span class="pl-label pl-label-spark pl-label-pill">New</span>}
                         {p.off > 0 && <span class="pl-label pl-label-danger pl-label-solid pl-label-pill">−{p.off}%</span>}
-                        {!p.stock && <span class="pl-label pl-label-pill">Na zamówienie</span>}
+                        {!p.stock && <span class="pl-label pl-label-pill">Made to order</span>}
                       </div>
                       <button
                         class="pl-button pl-button-icon pl-button-small pl-button-pill pl-position-top-right pl-position-small shop-wish"
                         type="button"
-                        aria-label={`Dodaj do ulubionych: ${p.name}`}
+                        aria-label={`Add to wishlist: ${p.name}`}
                         aria-pressed="false"
                         data-wish
-                        data-pl-tooltip="title: Dodaj do ulubionych; pos: left"
+                        data-pl-tooltip="title: Add to wishlist; pos: left"
                       >
                         <span data-pl-icon="heart"></span>
                       </button>
                       <div class="pl-position-bottom pl-position-small pl-transition-slide-bottom-small pl-visible@m">
-                        <a class="pl-button pl-button-small pl-button-block pl-glass" href="/examples/produkt/"><span data-pl-icon="eye"></span> Szybki podgląd</a>
+                        <a class="pl-button pl-button-small pl-button-block pl-glass" href="/examples/produkt/"><span data-pl-icon="eye"></span> Quick view</a>
                       </div>
                     </div>
                     <div class="pl-card-body">
@@ -260,21 +260,21 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
                         <a class="pl-link-reset" href="/examples/produkt/">{p.name}</a>
                       </h3>
                       <div class="pl-flex pl-flex-middle pl-gap-xsmall pl-text-sm pl-text-muted">
-                        <span class="pl-rating pl-rating-small" style={`--pl-rating-value: ${p.rating}`} role="img" aria-label={`Ocena ${String(p.rating).replace('.', ',')} na 5`}></span>
-                        <span class="pl-text-tabular">{String(p.rating).replace('.', ',')}</span>
+                        <span class="pl-rating pl-rating-small" style={`--pl-rating-value: ${p.rating}`} role="img" aria-label={`Rated ${p.rating} out of 5`}></span>
+                        <span class="pl-text-tabular">{String(p.rating)}</span>
                         <span class="pl-text-subtle">({p.reviews})</span>
                       </div>
                       <div class="pl-flex pl-flex-between pl-flex-bottom pl-gap-small pl-margin-auto-top shop-buy">
                         <p class="pl-margin-remove pl-text-tabular">
-                          <strong class={`pl-text-lg ${p.old ? 'pl-text-danger' : ''}`}>{zl(p.price)}</strong>
-                          {p.old > 0 && <s class="pl-text-subtle pl-text-sm pl-margin-xsmall-left">{zl(p.old)}</s>}
+                          <strong class={`pl-text-lg ${p.old ? 'pl-text-danger' : ''}`}>{usd(p.price)}</strong>
+                          {p.old > 0 && <s class="pl-text-subtle pl-text-sm pl-margin-xsmall-left">{usd(p.old)}</s>}
                         </p>
                         <button
                           class="pl-button pl-button-primary pl-button-icon pl-button-pill pl-flex-none"
                           type="button"
-                          aria-label={`Dodaj do koszyka: ${p.name}`}
+                          aria-label={`Add to cart: ${p.name}`}
                           data-add-cart={p.name}
-                          data-pl-tooltip="Do koszyka"
+                          data-pl-tooltip="Add to cart"
                         >
                           <span data-pl-icon="shopping-bag"></span>
                         </button>
@@ -287,22 +287,22 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
 
             <div class="pl-placeholder pl-filter-empty" hidden>
               <span class="pl-placeholder-icon" data-pl-icon="search"></span>
-              <h3 class="pl-placeholder-title">Nic nie pasuje do tych filtrów</h3>
-              <p class="pl-placeholder-text">Poszerz zakres cen albo usuń któryś z wybranych filtrów.</p>
+              <h3 class="pl-placeholder-title">Nothing matches these filters</h3>
+              <p class="pl-placeholder-text">Widen the price range or remove one of the selected filters.</p>
               <div class="pl-placeholder-actions">
-                <button class="pl-button pl-button-primary" type="button" data-filters-clear>Wyczyść filtry</button>
+                <button class="pl-button pl-button-primary" type="button" data-filters-clear>Clear filters</button>
               </div>
             </div>
 
-            <nav class="pl-margin-large-top" aria-label="Stronicowanie wyników">
+            <nav class="pl-margin-large-top" aria-label="Results pagination">
               <ul class="pl-pagination pl-pagination-pill pl-pagination-center">
-                <li class="pl-disabled"><a href="#" aria-label="Poprzednia strona"><span class="pl-pagination-previous"></span></a></li>
+                <li class="pl-disabled"><a href="#" aria-label="Previous page"><span class="pl-pagination-previous"></span></a></li>
                 <li class="pl-active"><a href="#" aria-current="page">1</a></li>
                 <li><a href="#">2</a></li>
                 <li><a href="#">3</a></li>
                 <li><span>…</span></li>
                 <li><a href="#">7</a></li>
-                <li><a href="#" aria-label="Następna strona"><span class="pl-pagination-next"></span></a></li>
+                <li><a href="#" aria-label="Next page"><span class="pl-pagination-next"></span></a></li>
               </ul>
             </nav>
           </div>
@@ -310,47 +310,47 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
       </div>
     </section>
 
-    <!-- Tekst SEO -->
+    <!-- SEO text -->
     <section class="pl-section pl-section-small pl-section-muted">
       <div class="pl-container pl-container-small" data-pl-scrollspy="cls: pl-animation-slide-up">
-        <p class="pl-heading-eyebrow">O kategorii</p>
-        <h2 class="pl-margin-remove-top">Oświetlenie w skandynawskim duchu</h2>
+        <p class="pl-heading-eyebrow">About this category</p>
+        <h2 class="pl-margin-remove-top">Lighting with a Scandinavian spirit</h2>
         <p class="pl-text-muted">
-          W Lorem wierzymy, że dobre światło to połowa wnętrza. Dlatego nasze lampy projektujemy tak, by
-          rozpraszały blask miękko i równomiernie — bez olśnień i ostrych cieni. Każdy klosz powstaje w niewielkiej
-          manufakturze: szkło dmuchane jest ręcznie, len tkany w Żyrardowie, a ceramika wypalana w piecach pod
-          Bolesławcem.
+          At Lorem, we believe good light is half of any interior. That's why we design our lamps to spread their
+          glow softly and evenly — no glare and no harsh shadows. Every shade is made in a small workshop: the glass
+          is hand-blown, the linen is woven in Poland, and the ceramics are fired in small kilns on the island of
+          Bornholm.
         </p>
         <div id="seo-more" hidden>
           <p class="pl-text-muted">
-            Zastanawiasz się, od czego zacząć? Najprościej od trzech warstw: światła ogólnego (lampa wisząca nad
-            stołem lub pośrodku pokoju), zadaniowego (lampa stołowa przy fotelu, kinkiet nad blatem) i nastrojowego
-            (lampa podłogowa w rogu). Wszystkie modele współpracują ze ściemniaczami i mają gwint E27 lub E14, więc
-            żarówkę wymienisz w każdym markecie.
+            Not sure where to start? The easiest way is with three layers: ambient light (a pendant over the table or
+            in the middle of the room), task light (a table lamp by the armchair, a wall light over the counter) and
+            mood light (a floor lamp in the corner). Every model works with dimmers and takes a standard E26 or E12
+            bulb, so you can find a replacement at any hardware store.
           </p>
           <p class="pl-text-muted">
-            Do każdej lampy dołączamy żarówkę LED o barwie 2700 K, komplet kołków i instrukcję montażu. Na okablowanie
-            i oprawki dajemy 5 lat gwarancji, a jeśli lampa nie przypadnie Ci do gustu — masz 30 dni na bezpłatny zwrot.
+            Every lamp comes with a 2700 K LED bulb, a set of wall anchors and mounting instructions. Wiring and
+            sockets are covered by a 5-year warranty, and if the lamp isn't quite your style — you have 30 days for a free return.
           </p>
         </div>
         <button class="pl-button pl-button-text" type="button" data-pl-toggle="target: #seo-more; animation: true" data-seo-toggle>
-          Czytaj więcej
+          Read more
         </button>
       </div>
     </section>
   </main>
 
-  <!-- Filtry na telefonie -->
+  <!-- Filters on mobile -->
   <dialog class="pl-offcanvas" id="filters-offcanvas" data-pl-offcanvas="side: left">
     <div class="pl-offcanvas-bar">
       <div class="pl-offcanvas-header">
-        <h2 class="pl-offcanvas-title">Filtry</h2>
-        <button class="pl-close" type="button" aria-label="Zamknij" data-pl-offcanvas-close></button>
+        <h2 class="pl-offcanvas-title">Filters</h2>
+        <button class="pl-close" type="button" aria-label="Close" data-pl-offcanvas-close></button>
       </div>
       <div class="pl-offcanvas-body" id="filters-mobile"></div>
       <div class="pl-offcanvas-footer">
         <button class="pl-button pl-button-primary pl-button-block" type="button" data-pl-offcanvas-close>
-          Pokaż wyniki&nbsp;<span class="pl-badge pl-badge-spark" id="result-count-mobile">{products.length}</span></button>
+          Show results&nbsp;<span class="pl-badge pl-badge-spark" id="result-count-mobile">{products.length}</span></button>
       </div>
     </div>
   </dialog>
@@ -372,7 +372,7 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
     .shop-buy {
       padding-top: var(--pl-space-3);
     }
-    /* Widok listy: karta pozioma z węższym zdjęciem. */
+    /* List view: horizontal card with a narrower photo. */
     .shop-list .shop-product > .pl-card-media {
       flex-basis: clamp(7rem, 30%, 14rem);
     }
@@ -390,9 +390,9 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
       const chips = document.querySelector('#active-filters');
       const items = [...grid.children];
       const checked = (name) => [...form.querySelectorAll(`[name="${name}"]:checked`)];
-      const subLabels = { wiszace: 'Wiszące', stolowe: 'Stołowe', podlogowe: 'Podłogowe', kinkiety: 'Kinkiety' };
+      const subLabels = { wiszace: 'Pendant', stolowe: 'Table', podlogowe: 'Floor', kinkiety: 'Wall lights' };
 
-      // Panel filtrów: na desktopie w kolumnie, na telefonie w offcanvasie.
+      // Filter panel: in a column on desktop, in an offcanvas on mobile.
       const wide = matchMedia('(min-width: 960px)');
       const place = () => {
         document.querySelector(wide.matches ? '#filters-desktop' : '#filters-mobile').append(form);
@@ -401,7 +401,7 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
       wide.addEventListener('change', place);
       place();
 
-      // Kontrolki formularza → stan komponentu Filter (grupy łączone warunkiem „i").
+      // Form controls → Filter component state (groups combined with "and").
       const sync = () => {
         const state = filter.getState();
         delete state.filter[''];
@@ -434,8 +434,8 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
         if (event.target.closest('[data-filters-clear]')) clearAll();
       });
 
-      // Licznik wyników, etykieta sortowania i chipy aktywnych filtrów.
-      const noun = (n) => (n === 1 ? 'produkt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'produkty' : 'produktów');
+      // Result count, sort label and active-filter chips.
+      const noun = (n) => (n === 1 ? 'product' : 'products');
       const render = () => {
         const state = filter.getState();
         const count = items.filter((item) => !item.hidden).length;
@@ -451,12 +451,12 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
         for (const input of [...checked('color'), ...checked('material')]) {
           active.push({ label: input.dataset.label, clear: () => { input.checked = false; sync(); } });
         }
-        if (form.elements.stock.checked) active.push({ label: 'Dostępne od ręki', clear: () => { form.elements.stock.checked = false; sync(); } });
+        if (form.elements.stock.checked) active.push({ label: 'In stock', clear: () => { form.elements.stock.checked = false; sync(); } });
         const rating = checked('rating')[0];
         if (rating?.value) active.push({ label: rating.dataset.label, clear: () => { form.elements.rating.value = ''; sync(); } });
         if (state.filter.price) {
           active.push({
-            label: `${minInput.value}–${maxInput.value} zł`,
+            label: `$${minInput.value}–$${maxInput.value}`,
             clear: () => { Plossy.range(range)?.set([Number(minInput.min), Number(maxInput.max)]); sync(); },
           });
         }
@@ -469,7 +469,7 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
             const button = document.createElement('button');
             button.className = 'pl-chip-remove';
             button.type = 'button';
-            button.setAttribute('aria-label', `Usuń filtr: ${label}`);
+            button.setAttribute('aria-label', `Remove filter: ${label}`);
             button.addEventListener('click', clear);
             chip.append(button);
             return chip;
@@ -479,7 +479,7 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
           const all = document.createElement('button');
           all.className = 'pl-button pl-button-text pl-button-small';
           all.type = 'button';
-          all.textContent = 'Wyczyść wszystko';
+          all.textContent = 'Clear all';
           all.addEventListener('click', clearAll);
           chips.append(all);
         }
@@ -492,7 +492,7 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
       root.addEventListener('pl:afterfilter', render);
       render();
 
-      // Widok siatka / lista.
+      // Grid / list view.
       document.querySelectorAll('[data-view]').forEach((link) => {
         link.addEventListener('click', (event) => {
           event.preventDefault();
@@ -506,30 +506,30 @@ const zl = (n) => n.toLocaleString('pl-PL').replace(/ /g, ' ') + ' zł';
         });
       });
 
-      // Koszyk i ulubione.
+      // Cart and wishlist.
       document.addEventListener('click', (event) => {
         const add = event.target.closest('[data-add-cart]');
         if (add) {
           Plossy.notification({
-            title: 'Dodano do koszyka',
+            title: 'Added to cart',
             message: add.dataset.addCart,
             status: 'success',
             icon: 'shopping-bag',
             timeout: 3500,
-            action: { label: 'Zobacz koszyk', onClick: () => (location.href = '/examples/koszyk/') },
+            action: { label: 'View cart', onClick: () => (location.href = '/examples/cart/') },
           });
         }
         const wish = event.target.closest('[data-wish]');
         if (wish) {
           const on = wish.getAttribute('aria-pressed') !== 'true';
           wish.setAttribute('aria-pressed', String(on));
-          Plossy.notification({ message: on ? 'Zapisano na liście ulubionych.' : 'Usunięto z ulubionych.', icon: 'heart', timeout: 2200 });
+          Plossy.notification({ message: on ? 'Saved to your wishlist.' : 'Removed from your wishlist.', icon: 'heart', timeout: 2200 });
         }
       });
 
       const seo = document.querySelector('[data-seo-toggle]');
       seo.addEventListener('click', () => {
-        seo.textContent = seo.textContent.trim() === 'Czytaj więcej' ? 'Zwiń' : 'Czytaj więcej';
+        seo.textContent = seo.textContent.trim() === 'Read more' ? 'Show less' : 'Read more';
       });
     });
   </script>

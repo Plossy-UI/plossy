@@ -1,0 +1,448 @@
+---
+import Example from '../../layouts/Example.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
+
+const cards = [
+  { icon: 'map-pin', tone: 'primary', title: 'Studio and showroom', lines: ['14 Shipyard Way', 'Portland, OR 97201'], link: 'Get directions', href: '#mapa' },
+  { icon: 'phone', tone: 'success', title: 'Phone', lines: ['+1 555 010 0142', 'Mon – Fri, 9 a.m. – 5 p.m.'], link: 'Call us', href: '#' },
+  { icon: 'mail', tone: 'info', title: 'Email', lines: ['hello@lorem.example', 'We reply within 24 hours'], link: 'Send a message', href: '#formularz' },
+  { icon: 'clock', tone: 'warning', title: 'Opening hours', lines: ['Mon – Fri 10 a.m. – 6 p.m.', 'Sat 10 a.m. – 3 p.m.'], link: 'Open Fridays at the studio', href: '/examples/cms/' },
+];
+
+const showrooms = [
+  {
+    city: 'Portland', name: 'The shipyard studio', image: 3,
+    address: '14 Shipyard Way, Portland, OR 97201', phone: '+1 555 010 0142',
+    hours: 'Mon – Fri 10 a.m. – 6 p.m., Sat 10 a.m. – 3 p.m.',
+    tags: ['Full collection', 'Order pickup', 'Parking'], open: true,
+  },
+  {
+    city: 'Seattle', name: 'Pioneer Square showroom', image: 7,
+    address: '81 Western Ave, Seattle, WA 98104', phone: '+1 555 010 0177',
+    hours: 'Tue – Fri 11 a.m. – 7 p.m., Sat 11 a.m. – 4 p.m.',
+    tags: ['Furniture and lighting', 'Interior design advice'], open: false,
+  },
+];
+
+const faq = [
+  {
+    label: 'Orders',
+    items: [
+      ['How long will my order take?', 'In-stock products ship within 2 business days. Made-to-order pieces — ceramics in a custom glaze, furniture made to measure — take 3 to 6 weeks. The exact lead time is always shown on the product page.'],
+      ['Can I change my order after placing it?', 'Yes, as long as it hasn\'t been packed yet. Send us a message with your order number — we usually have one business day.'],
+      ['Do you issue invoices?', 'Of course. Just enter your Tax ID at checkout; the invoice will be emailed to you along with your shipping confirmation.'],
+    ],
+  },
+  {
+    label: 'Shipping',
+    items: [
+      ['How much is shipping?', 'Parcels up to 66 lb ship by courier for $4, and free on orders over $100. Furniture comes with our own white-glove delivery; the cost depends on distance and is shown in your cart.'],
+      ['Do you ship internationally?', 'Yes, to Canada and most of Europe. Delivery usually takes 3–6 business days.'],
+      ['How do you pack ceramics and glass?', 'In recycled cardboard with wood wool and paper tape. Every parcel is insured — if anything arrives damaged, we send a new one, no questions asked.'],
+    ],
+  },
+  {
+    label: 'Returns & repairs',
+    items: [
+      ['How long do I have to return something?', 'You have 30 days from receiving your parcel. Fill in the return form and we\'ll book a courier at our expense.'],
+      ['My lamp shade broke. What now?', 'Send us a message with a photo. We stock shades and spare parts for every lamp from the past ten years — a replacement usually costs a fraction of a new lamp.'],
+      ['How does the "Second Life" program work?', 'We buy back used Lorem furniture in exchange for a store voucher. We restore it in our woodshop and put it back on sale at a lower price.'],
+    ],
+  },
+];
+---
+
+<Example title="Contact — Lorem" description="A contact page: contact cards, a validated form, a directions map, showrooms and an FAQ.">
+  <ShopHeader active="kontakt" />
+
+  <main>
+    <!-- Header -->
+    <section class="pl-section pl-section-large pl-section-remove-bottom">
+      <div class="pl-container">
+        <div class="pl-width-2xlarge" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 100">
+          <p class="pl-heading-eyebrow">Contact</p>
+          <h1 class="pl-heading-medium">Let's talk about your <span class="pl-heading-accent">home</span></h1>
+          <p class="pl-text-lead">A question about a product, a custom order, or a visit to the studio? Write, call or just drop by — there's always coffee.</p>
+        </div>
+
+        <div class="pl-grid pl-grid-match pl-child-width-1-1 pl-child-width-1-2@s pl-child-width-1-4@m pl-margin-large-top" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 80">
+          {cards.map((card) => (
+            <div>
+              <div class="pl-card pl-card-hover">
+                <div class="pl-card-body">
+                  <span class={`pl-icon-box pl-icon-${card.tone}`} data-pl-icon={card.icon}></span>
+                  <h2 class="pl-card-title pl-margin-top">{card.title}</h2>
+                  <p class="pl-card-text">
+                    <span class="pl-text-emphasis pl-text-medium pl-text-break">{card.lines[0]}</span><br>
+                    <span class="pl-text-muted">{card.lines[1]}</span>
+                  </p>
+                </div>
+                <div class="pl-card-footer">
+                  <a class="pl-card-stretch pl-flex-inline pl-flex-middle pl-gap-xsmall" href={card.href}>{card.link} <span class="pl-icon-small" data-pl-icon="arrow-right"></span></a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Form + map -->
+    <section class="pl-section pl-section-large" id="formularz">
+      <div class="pl-container">
+        <div class="pl-grid pl-grid-large">
+          <div class="pl-width-1-1 pl-width-1-2@m">
+            <p class="pl-heading-eyebrow pl-heading-eyebrow-line">Form</p>
+            <h2 class="pl-heading-small">Send us a message</h2>
+            <p class="pl-text-muted">We reply on business days, usually within a few hours. Fields marked with an asterisk are required.</p>
+
+            <form class="pl-form-grid pl-margin-medium-top" id="kontakt-form" data-pl-form-validate="success: true" novalidate>
+              <div class="pl-form-field">
+                <label class="pl-form-label pl-form-required" for="k-name">Full name</label>
+                <div class="pl-form-icon">
+                  <span data-pl-icon="user"></span>
+                  <input class="pl-input" id="k-name" name="name" type="text" required minlength="3" autocomplete="name" placeholder="Emma Johnson">
+                </div>
+              </div>
+              <div class="pl-form-field">
+                <label class="pl-form-label pl-form-required" for="k-email">Email</label>
+                <div class="pl-form-icon">
+                  <span data-pl-icon="mail"></span>
+                  <input class="pl-input" id="k-email" name="email" type="email" required autocomplete="email" placeholder="emma@example.com">
+                </div>
+              </div>
+              <div class="pl-form-field">
+                <label class="pl-form-label pl-form-required" for="k-topic">Topic</label>
+                <select class="pl-select" id="k-topic" name="topic" required data-pl-combobox data-pl-message-required="Please choose a topic.">
+                  <option value="">Choose a topic…</option>
+                  <option value="produkt">Product question</option>
+                  <option value="zamowienie">My order</option>
+                  <option value="wymiar">Custom project</option>
+                  <option value="zwrot">Return or complaint</option>
+                  <option value="naprawa">Repairs and spare parts</option>
+                  <option value="b2b">Partnerships and business orders</option>
+                  <option value="prasa">Media and press</option>
+                </select>
+              </div>
+              <div class="pl-form-field">
+                <label class="pl-form-label" for="k-order">Order number <span class="pl-form-optional">optional</span></label>
+                <input class="pl-input" id="k-order" name="order" type="text" pattern="AN-[0-9]{5}" placeholder="AN-00000" data-pl-message-pattern="Use the format AN-00000.">
+              </div>
+              <div class="pl-form-field pl-form-span-full">
+                <label class="pl-form-label pl-form-required" for="k-message">Message</label>
+                <textarea class="pl-textarea" id="k-message" name="message" rows="5" required minlength="20" maxlength="800" data-pl-char-count data-pl-autosize="max-rows: 12" placeholder="How can we help?" data-pl-message-minlength="Write at least a couple of sentences — it'll help us help you."></textarea>
+                <div class="pl-form-help pl-form-help-split">
+                  <span>The more details you give, the faster we can reply.</span>
+                  <span class="pl-form-count"></span>
+                </div>
+              </div>
+              <div class="pl-form-field pl-form-span-full">
+                <span class="pl-form-label">Attachments <span class="pl-form-optional">optional</span></span>
+                <div class="pl-upload pl-upload-small" id="kontakt-upload" data-pl-upload="multiple: true; max-size: 5; max-files: 3; accept: image/*,application/pdf">
+                  <span class="pl-upload-icon" data-pl-icon="paperclip"></span>
+                  <p class="pl-upload-text">Drag photos here or <label class="pl-upload-link">choose files<input type="file" name="files" multiple data-pl-novalidate></label></p>
+                  <p class="pl-upload-hint">max. 3 × 5 MB</p>
+                </div>
+              </div>
+              <div class="pl-form-field pl-form-span-full">
+                <label class="pl-form-check">
+                  <input class="pl-checkbox" type="checkbox" name="consent" required data-pl-message-required="We can't reply without your consent.">
+                  <span>I agree to the processing of my data so you can reply to me. <a href="/examples/cms/#regulamin">Privacy policy</a></span>
+                </label>
+              </div>
+              <div class="pl-form-field pl-form-span-full">
+                <label class="pl-form-check">
+                  <input class="pl-checkbox" type="checkbox" name="newsletter">
+                  <span>Send me the studio letter — once a month, no spam.</span>
+                </label>
+              </div>
+              <div class="pl-form-actions pl-form-span-full">
+                <button class="pl-button pl-button-primary pl-button-large" type="submit">Send message <span class="pl-button-arrow" data-pl-icon="send"></span></button>
+                <button class="pl-button pl-button-ghost pl-button-large" type="reset">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="pl-width-1-1 pl-width-1-2@m" id="mapa">
+            <div data-pl-sticky="offset: 96; end: parent; media: @m">
+              <!-- Map: a placeholder built from background utilities, no external resources -->
+              <div class="pl-card kontakt-map-card">
+                <div class="pl-background-muted pl-background-grid pl-position-relative pl-overflow-hidden kontakt-map" role="group" aria-label="Schematic map with directions to the Lorem studio">
+                  <div class="pl-position-absolute pl-background-info-soft kontakt-map-water"></div>
+                  <div class="pl-position-absolute pl-background-success-soft pl-border-pill kontakt-map-park"></div>
+                  <div class="pl-position-absolute pl-background-surface kontakt-map-road kontakt-map-road-a"></div>
+                  <div class="pl-position-absolute pl-background-surface kontakt-map-road kontakt-map-road-b"></div>
+                  <span class="pl-position-absolute pl-text-eyebrow kontakt-map-label-water">Willamette</span>
+                  <span class="pl-position-absolute pl-text-eyebrow kontakt-map-label-park">Shipyard Park</span>
+
+                  <div class="pl-position-absolute kontakt-map-pin-main">
+                    <button class="pl-marker pl-marker-large" type="button" aria-label="Show the studio address"><span data-pl-icon="map-pin"></span></button>
+                    <div class="pl-drop" data-pl-drop="mode: click; pos: top">
+                      <p class="pl-text-eyebrow pl-margin-remove">Lorem</p>
+                      <h3 class="pl-drop-title">The shipyard studio</h3>
+                      <p class="pl-drop-text">14 Shipyard Way, Hall 14<br>entrance by crane M3</p>
+                      <div class="pl-drop-footer">
+                        <a class="pl-button pl-button-small pl-button-primary" href="#">Navigate <span data-pl-icon="navigation"></span></a>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="pl-position-absolute kontakt-map-pin-tram">
+                    <button class="pl-marker pl-marker-small pl-marker-static pl-marker-secondary" type="button" aria-label="Streetcar stop" data-pl-tooltip="title: Streetcar NS and A — Shipyard stop, 4 min walk; pos: top">T</button>
+                  </div>
+                  <div class="pl-position-absolute kontakt-map-pin-parking">
+                    <button class="pl-marker pl-marker-small pl-marker-static pl-marker-info" type="button" aria-label="Parking" data-pl-tooltip="title: Free visitor parking — 12 spaces; pos: top">P</button>
+                  </div>
+                  <div class="pl-position-absolute kontakt-map-pin-train">
+                    <button class="pl-marker pl-marker-small pl-marker-static pl-marker-success" type="button" aria-label="Light rail station" data-pl-tooltip="title: MAX Shipyard station — 9 min walk; pos: top">S</button>
+                  </div>
+
+                  <div class="pl-overlay pl-overlay-default pl-overlay-rounded pl-overlay-small pl-position-bottom-left pl-position-small">
+                    <span class="pl-label pl-label-success pl-label-dot pl-label-pulse">Open until 6 p.m.</span>
+                  </div>
+                </div>
+                <div class="pl-card-body">
+                  <dl class="pl-description-list pl-description-list-horizontal pl-description-list-small kontakt-dl">
+                    <dt>Address</dt>
+                    <dd>14 Shipyard Way, Portland, OR 97201</dd>
+                    <dt>Getting here</dt>
+                    <dd>Streetcar NS, A · MAX Shipyard station</dd>
+                    <dt>Parking</dt>
+                    <dd>Free, 12 spaces by the hall</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Showrooms -->
+    <section class="pl-section pl-section-large pl-section-muted">
+      <div class="pl-container">
+        <div class="pl-flex pl-flex-between pl-flex-bottom pl-flex-wrap pl-gap-medium">
+          <div>
+            <p class="pl-heading-eyebrow">Showrooms</p>
+            <h2 class="pl-heading-small pl-margin-remove-bottom">Touch it before you buy it</h2>
+          </div>
+          <a class="pl-button pl-button-text" href="/examples/cms/">Meet the studio <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
+        </div>
+
+        <div class="pl-grid pl-grid-match pl-child-width-1-1 pl-child-width-1-2@m pl-margin-large-top" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 120">
+          {showrooms.map((room) => (
+            <div>
+              <article class="pl-card pl-card-hover">
+                <div class="pl-card-media pl-image pl-ratio-21-9">
+                  <img src={`/img/photo-${room.image}.svg`} alt={`${room.city} showroom`} width="1200" height="800" loading="lazy">
+                  <div class="pl-position-top-left pl-position-small">
+                    {room.open
+                      ? <span class="pl-label pl-label-success pl-label-solid pl-label-dot">Open now</span>
+                      : <span class="pl-label pl-label-solid">Closed · opens tomorrow at 11 a.m.</span>}
+                  </div>
+                </div>
+                <div class="pl-card-body">
+                  <p class="pl-card-meta">{room.city}</p>
+                  <h3 class="pl-card-title">{room.name}</h3>
+                  <ul class="pl-list pl-margin-top">
+                    <li class="pl-flex pl-gap-small"><span class="pl-text-subtle" data-pl-icon="map-pin"></span><span>{room.address}</span></li>
+                    <li class="pl-flex pl-gap-small"><span class="pl-text-subtle" data-pl-icon="clock"></span><span>{room.hours}</span></li>
+                    <li class="pl-flex pl-gap-small"><span class="pl-text-subtle" data-pl-icon="phone"></span><span>{room.phone}</span></li>
+                  </ul>
+                  <div class="pl-chip-group pl-margin-top">
+                    {room.tags.map((tag) => <span class="pl-chip pl-chip-small">{tag}</span>)}
+                  </div>
+                </div>
+                <div class="pl-card-footer pl-flex pl-flex-between pl-flex-middle">
+                  <a class="pl-link-arrow" href="#mapa">Get directions</a>
+                  <button class="pl-button pl-button-small pl-button-soft pl-button-primary" type="button" data-kontakt-visit={room.city}><span data-pl-icon="calendar"></span> Book a visit</button>
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="pl-section pl-section-large">
+      <div class="pl-container pl-container-small">
+        <div class="pl-text-center">
+          <p class="pl-heading-eyebrow pl-heading-eyebrow-center">FAQ</p>
+          <h2 class="pl-heading-small">Before you write</h2>
+          <p class="pl-text-lead">Answers to the questions we hear most often.</p>
+        </div>
+
+        <div class="pl-flex pl-flex-center pl-margin-medium-top">
+          <ul class="pl-tab pl-tab-segment" data-pl-switcher="connect: #kontakt-faq">
+            {faq.map((group, index) => (
+              <li class={index === 0 ? 'pl-active' : undefined}><a href="#">{group.label}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="pl-switcher pl-margin-medium-top" id="kontakt-faq">
+          {faq.map((group, index) => (
+            <div class={index === 0 ? 'pl-active' : undefined}>
+              <div class="pl-accordion pl-accordion-card" data-pl-accordion>
+                {group.items.map(([question, answer], itemIndex) => (
+                  <div class={`pl-accordion-item${itemIndex === 0 ? ' pl-open' : ''}`}>
+                    <button class="pl-accordion-title" type="button">{question}</button>
+                    <div class="pl-accordion-content"><p>{answer}</p></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Help -->
+    <section class="pl-section pl-section-remove-top">
+      <div class="pl-container">
+        <div class="pl-tile pl-tile-secondary pl-tile-large pl-tile-rounded" data-pl-scrollspy="cls: pl-animation-scale-up">
+          <div class="pl-grid pl-grid-large pl-grid-middle">
+            <div class="pl-width-1-1 pl-width-expand@m">
+              <div class="pl-avatar-group pl-margin-bottom">
+                <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-5.svg" alt="Lena"></span>
+                <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-3.svg" alt="Hannah"></span>
+                <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-6.svg" alt="Tim"></span>
+              </div>
+              <h2 class="pl-heading-small pl-margin-small-bottom">Didn't find an answer?</h2>
+              <p class="pl-text-lead pl-margin-remove">Lena, Hannah and Tim answer the phone themselves. No robots, no "press 4".</p>
+            </div>
+            <div class="pl-width-1-1 pl-width-auto@m">
+              <div class="pl-flex pl-flex-wrap pl-gap-small">
+                <a class="pl-button pl-button-primary pl-button-large" href="#"><span data-pl-icon="phone"></span> +1 555 010 0142</a>
+                <a class="pl-button pl-button-large" href="#formularz"><span data-pl-icon="message-circle"></span> Send us a message</a>
+              </div>
+              <p class="pl-text-meta pl-margin-small-top"><span class="pl-badge pl-badge-dot pl-badge-success pl-badge-pulse"></span>&nbsp; Average wait time: 40 seconds</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <ShopFooter />
+</Example>
+
+<script>
+  const api = () => (window as any).Plossy;
+  const form = document.querySelector<HTMLFormElement>('#kontakt-form');
+
+  form?.addEventListener('pl:valid', (event) => {
+    (event as CustomEvent).detail.originalEvent?.preventDefault();
+    const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim().split(' ')[0];
+    const button = form.querySelector<HTMLButtonElement>('[type="submit"]');
+    button?.classList.add('pl-button-loading');
+    // Fake sending — after a moment, show a confirmation and clear the form.
+    setTimeout(() => {
+      button?.classList.remove('pl-button-loading');
+      api().notification({
+        title: `Thank you, ${name}!`,
+        message: 'Your message has reached the studio. We\'ll reply by 5 p.m. tomorrow at the latest.',
+        status: 'success',
+        timeout: 6000,
+      });
+      form.reset();
+    }, 900);
+  });
+
+  form?.addEventListener('pl:invalid', (event) => {
+    const count = (event as CustomEvent).detail.fields?.length ?? 0;
+    api().notification({ message: `Fix the highlighted fields (${count}) to send your message.`, status: 'warning', group: 'kontakt' });
+  });
+
+  form?.addEventListener('reset', () => {
+    api().combobox?.('#k-topic')?.clear();
+    api().upload?.('#kontakt-upload')?.clear();
+    requestAnimationFrame(() => {
+      api().formValidate?.(form)?.reset();
+      api().charCount?.('#k-message')?.update();
+      api().autosize?.('#k-message')?.update();
+    });
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-kontakt-visit]').forEach((button) => {
+    button.addEventListener('click', () => {
+      api().notification({
+        title: `Visit — ${button.dataset.kontaktVisit}`,
+        message: 'We\'ll call you back to confirm a time. Choose "Custom project" as the topic in the form.',
+        status: 'primary',
+        action: { label: 'Go to form', onClick: () => document.querySelector('#formularz')?.scrollIntoView({ behavior: 'smooth' }) },
+      });
+    });
+  });
+</script>
+
+<style>
+  #formularz,
+  #mapa {
+    scroll-margin-top: 5rem;
+  }
+
+  /* Map diagram: geometry of the "streets", water and park — colors from Plossy classes. */
+  .kontakt-map-card {
+    overflow: hidden;
+  }
+
+  .kontakt-map {
+    aspect-ratio: 4 / 3;
+    --pl-pattern-size: 40px;
+  }
+
+  .kontakt-map-water {
+    inset: -10% auto -10% 68%;
+    width: 22%;
+    rotate: 12deg;
+  }
+
+  .kontakt-map-park {
+    top: 10%;
+    left: 6%;
+    width: 30%;
+    height: 26%;
+  }
+
+  .kontakt-map-road {
+    box-shadow: 0 0 0 1px var(--pl-border);
+  }
+
+  .kontakt-map-road-a {
+    top: 58%;
+    left: -5%;
+    width: 110%;
+    height: 0.9rem;
+    rotate: -6deg;
+  }
+
+  .kontakt-map-road-b {
+    top: -10%;
+    left: 44%;
+    width: 0.9rem;
+    height: 120%;
+    rotate: 14deg;
+  }
+
+  .kontakt-map-label-water {
+    top: 16%;
+    left: 74%;
+    rotate: 102deg;
+    transform-origin: left top;
+  }
+
+  .kontakt-map-label-park {
+    top: 20%;
+    left: 11%;
+  }
+
+  .kontakt-map-pin-main { top: 40%; left: 50%; }
+  .kontakt-map-pin-tram { top: 50%; left: 20%; }
+  .kontakt-map-pin-parking { top: 30%; left: 60%; }
+  .kontakt-map-pin-train { top: 74%; left: 76%; }
+
+  .kontakt-dl {
+    --pl-dl-term-w: 6rem;
+  }
+</style>

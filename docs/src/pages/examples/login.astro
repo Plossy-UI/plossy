@@ -2,9 +2,9 @@
 import Example from '../../layouts/Example.astro';
 ---
 
-<Example title="Lorem — konto" description="Logowanie i rejestracja w sklepie: zakładki, miernik siły hasła, walidacja, przypomnienie hasła i weryfikacja kodem jednorazowym.">
+<Example title="Lorem — account" description="Shop sign-in and sign-up: tabs, a password strength meter, validation, password reset and one-time code verification.">
   <div class="pl-grid pl-grid-collapse pl-grid-match auth">
-    <!-- Panel marki -->
+    <!-- Brand panel -->
     <aside class="pl-width-1-2@m pl-visible@m">
       <div class="pl-cover-container pl-light pl-background-secondary pl-background-aurora pl-background-aurora-strong auth-visual">
         <img class="pl-cover auth-visual-img" src="/img/photo-6.svg" alt="" />
@@ -12,131 +12,131 @@ import Example from '../../layouts/Example.astro';
           <a class="pl-logo" href="/examples/sklep/"><span class="pl-logo-mark"></span> Lorem</a>
 
           <div class="pl-animation-slide-up">
-            <p class="pl-heading-eyebrow">Klub Lorem</p>
-            <h2 class="pl-heading-medium pl-margin-remove-top pl-text-balance">Dom, do którego <span class="pl-text-gradient pl-text-gradient-animated">chce się wracać</span></h2>
+            <p class="pl-heading-eyebrow">Lorem Club</p>
+            <h2 class="pl-heading-medium pl-margin-remove-top pl-text-balance">A home you'll <span class="pl-text-gradient pl-text-gradient-animated">love coming back to</span></h2>
             <ul class="pl-list pl-list-check pl-margin-medium-top">
-              <li>10% rabatu na pierwsze zamówienie</li>
-              <li>Historia zakupów i szybkie zwroty w jednym miejscu</li>
-              <li>Przedsprzedaże kolekcji 48 h przed premierą</li>
+              <li>10% off your first order</li>
+              <li>Order history and quick returns in one place</li>
+              <li>Collection pre-sales 48 hours before launch</li>
             </ul>
           </div>
 
           <figure class="pl-overlay pl-overlay-default pl-overlay-rounded pl-margin-remove">
-            <blockquote class="auth-quote">„Zamawiam trzeci raz i za każdym razem paczka wygląda jak prezent. Konto przydaje się zwłaszcza przy zwrotach — dwa kliknięcia.”</blockquote>
+            <blockquote class="auth-quote">"This is my third order, and every time the package looks like a gift. The account really pays off with returns — two clicks and done."</blockquote>
             <figcaption class="pl-flex pl-flex-middle pl-gap-small pl-margin-small-top">
               <img class="pl-avatar pl-avatar-small" src="/img/avatar-3.svg" alt="" width="32" height="32" />
-              <span class="pl-text-small"><strong>Agnieszka Nowak</strong> · klientka od 2021 r.</span>
+              <span class="pl-text-small"><strong>Amy Newman</strong> · customer since 2021</span>
             </figcaption>
           </figure>
         </div>
       </div>
     </aside>
 
-    <!-- Formularze -->
+    <!-- Forms -->
     <div class="pl-width-1-1 pl-width-1-2@m">
       <div class="pl-flex pl-flex-column auth-main">
         <header class="pl-flex pl-flex-between pl-flex-middle pl-gap-small">
           <a class="pl-logo pl-hidden@m" href="/examples/sklep/"><span class="pl-logo-mark"></span> Lorem</a>
-          <a class="pl-link-arrow pl-link-arrow-left pl-link-muted pl-margin-auto-left" href="/examples/sklep/">Wróć do sklepu</a>
+          <a class="pl-link-arrow pl-link-arrow-left pl-link-muted pl-margin-auto-left" href="/examples/sklep/">Back to the shop</a>
         </header>
 
         <main class="pl-margin-auto-vertical auth-card pl-animation-fade">
-          <h1 class="pl-heading-small pl-margin-remove-bottom">Miło Cię widzieć</h1>
-          <p class="pl-text-muted pl-margin-small-top">Zaloguj się lub załóż konto, aby śledzić zamówienia i zbierać rabaty.</p>
+          <h1 class="pl-heading-small pl-margin-remove-bottom">Good to see you</h1>
+          <p class="pl-text-muted pl-margin-small-top">Sign in or create an account to track orders and collect discounts.</p>
 
           <ul class="pl-tab pl-tab-segment pl-tab-fill pl-margin-top" data-pl-switcher="connect: #auth-panels" id="auth-tabs">
-            <li class="pl-active"><a href="#">Logowanie</a></li>
-            <li><a href="#">Rejestracja</a></li>
+            <li class="pl-active"><a href="#">Sign in</a></li>
+            <li><a href="#">Sign up</a></li>
           </ul>
 
           <div class="pl-switcher pl-margin-top" id="auth-panels">
-            <!-- Logowanie -->
+            <!-- Sign in -->
             <div class="pl-active">
               <form class="pl-form-stacked" id="auth-login" data-pl-form-validate novalidate>
                 <div class="pl-form-field">
-                  <label class="pl-form-label" for="auth-login-email">E-mail</label>
+                  <label class="pl-form-label" for="auth-login-email">Email</label>
                   <div class="pl-form-icon">
                     <span data-pl-icon="mail"></span>
-                    <input class="pl-input pl-form-large" id="auth-login-email" type="email" name="email" placeholder="anna@example.com" autocomplete="email" required data-pl-message-required="Podaj adres e-mail." data-pl-message-type="To nie wygląda na poprawny adres e-mail." />
+                    <input class="pl-input pl-form-large" id="auth-login-email" type="email" name="email" placeholder="anna@example.com" autocomplete="email" required data-pl-message-required="Enter your email address." data-pl-message-type="That doesn't look like a valid email address." />
                   </div>
                 </div>
                 <div class="pl-form-field">
                   <div class="pl-flex pl-flex-between pl-flex-baseline">
-                    <label class="pl-form-label" for="auth-login-password">Hasło</label>
-                    <a class="pl-text-small" href="#auth-reset" data-pl-modal-open="#auth-reset">Nie pamiętasz hasła?</a>
+                    <label class="pl-form-label" for="auth-login-password">Password</label>
+                    <a class="pl-text-small" href="#auth-reset" data-pl-modal-open="#auth-reset">Forgot your password?</a>
                   </div>
                   <div class="pl-form-icon">
                     <span data-pl-icon="lock"></span>
-                    <input class="pl-input pl-form-large" id="auth-login-password" type="password" name="password" placeholder="Twoje hasło" autocomplete="current-password" required minlength="8" data-pl-message-required="Wpisz hasło." data-pl-message-minlength="Hasło ma co najmniej 8 znaków." />
-                    <button class="pl-form-icon-flip" type="button" aria-label="Pokaż lub ukryj hasło" data-pl-password-toggle><span data-pl-icon="eye"></span></button>
+                    <input class="pl-input pl-form-large" id="auth-login-password" type="password" name="password" placeholder="Your password" autocomplete="current-password" required minlength="8" data-pl-message-required="Enter your password." data-pl-message-minlength="Your password is at least 8 characters long." />
+                    <button class="pl-form-icon-flip" type="button" aria-label="Show or hide password" data-pl-password-toggle><span data-pl-icon="eye"></span></button>
                   </div>
                 </div>
                 <label class="pl-form-check">
                   <input class="pl-checkbox" type="checkbox" name="remember" checked />
-                  Zapamiętaj mnie na tym urządzeniu
+                  Remember me on this device
                 </label>
-                <button class="pl-button pl-button-primary pl-button-large pl-button-block" type="submit">Zaloguj się <span data-pl-icon="arrow-right"></span></button>
+                <button class="pl-button pl-button-primary pl-button-large pl-button-block" type="submit">Sign in <span data-pl-icon="arrow-right"></span></button>
               </form>
 
-              <div class="pl-divider-label pl-margin" role="separator">lub</div>
+              <div class="pl-divider-label pl-margin" role="separator">or</div>
 
               <div class="pl-grid pl-grid-small pl-child-width-1-2@s">
                 <div>
-                  <button class="pl-button pl-button-block" type="button" data-auth-demo="Wysłaliśmy link logowania na Twój e-mail."><span data-pl-icon="wand-sparkles"></span> Link na e-mail</button>
+                  <button class="pl-button pl-button-block" type="button" data-auth-demo="We've sent a sign-in link to your email."><span data-pl-icon="wand-sparkles"></span> Email link</button>
                 </div>
                 <div>
-                  <button class="pl-button pl-button-block" type="button" data-auth-demo="Potwierdź logowanie kluczem dostępu na urządzeniu."><span data-pl-icon="key"></span> Klucz dostępu</button>
+                  <button class="pl-button pl-button-block" type="button" data-auth-demo="Confirm the sign-in with the passkey on your device."><span data-pl-icon="key"></span> Passkey</button>
                 </div>
               </div>
               <p class="pl-text-small pl-text-muted pl-text-center pl-margin-top">
-                Nie masz konta? <a href="#" data-auth-tab="1">Zarejestruj się</a>
+                Don't have an account? <a href="#" data-auth-tab="1">Sign up</a>
               </p>
             </div>
 
-            <!-- Rejestracja -->
+            <!-- Sign up -->
             <div>
               <form class="pl-form-stacked" id="auth-register" data-pl-form-validate="success: true" novalidate>
                 <div class="pl-form-grid">
                   <div class="pl-form-field">
-                    <label class="pl-form-label" for="auth-reg-name">Imię</label>
-                    <input class="pl-input pl-form-large" id="auth-reg-name" type="text" name="firstname" placeholder="Anna" autocomplete="given-name" required data-pl-message-required="Podaj imię." />
+                    <label class="pl-form-label" for="auth-reg-name">First name</label>
+                    <input class="pl-input pl-form-large" id="auth-reg-name" type="text" name="firstname" placeholder="Anna" autocomplete="given-name" required data-pl-message-required="Enter your first name." />
                   </div>
                   <div class="pl-form-field">
-                    <label class="pl-form-label" for="auth-reg-surname">Nazwisko</label>
-                    <input class="pl-input pl-form-large" id="auth-reg-surname" type="text" name="lastname" placeholder="Kowalska" autocomplete="family-name" required data-pl-message-required="Podaj nazwisko." />
+                    <label class="pl-form-label" for="auth-reg-surname">Last name</label>
+                    <input class="pl-input pl-form-large" id="auth-reg-surname" type="text" name="lastname" placeholder="Smith" autocomplete="family-name" required data-pl-message-required="Enter your last name." />
                   </div>
                 </div>
                 <div class="pl-form-field">
-                  <label class="pl-form-label" for="auth-reg-email">E-mail</label>
+                  <label class="pl-form-label" for="auth-reg-email">Email</label>
                   <div class="pl-form-icon">
                     <span data-pl-icon="mail"></span>
-                    <input class="pl-input pl-form-large" id="auth-reg-email" type="email" name="email" placeholder="anna@example.com" autocomplete="email" required data-pl-message-required="Podaj adres e-mail." data-pl-message-type="To nie wygląda na poprawny adres e-mail." />
+                    <input class="pl-input pl-form-large" id="auth-reg-email" type="email" name="email" placeholder="anna@example.com" autocomplete="email" required data-pl-message-required="Enter your email address." data-pl-message-type="That doesn't look like a valid email address." />
                   </div>
                 </div>
                 <div class="pl-form-field">
-                  <label class="pl-form-label" for="auth-reg-password">Hasło</label>
-                  <div data-pl-strength="rules: true; min-length: 8; empty-label: Wpisz hasło">
+                  <label class="pl-form-label" for="auth-reg-password">Password</label>
+                  <div data-pl-strength="rules: true; min-length: 8; empty-label: Enter a password">
                     <div class="pl-form-icon">
                       <span data-pl-icon="lock"></span>
-                      <input class="pl-input pl-form-large" id="auth-reg-password" type="password" name="password" placeholder="Minimum 8 znaków" autocomplete="new-password" required minlength="8" data-pl-message-required="Ustaw hasło." data-pl-message-minlength="Hasło musi mieć co najmniej 8 znaków." />
-                      <button class="pl-form-icon-flip" type="button" aria-label="Pokaż lub ukryj hasło" data-pl-password-toggle><span data-pl-icon="eye"></span></button>
+                      <input class="pl-input pl-form-large" id="auth-reg-password" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8" data-pl-message-required="Choose a password." data-pl-message-minlength="Your password must be at least 8 characters long." />
+                      <button class="pl-form-icon-flip" type="button" aria-label="Show or hide password" data-pl-password-toggle><span data-pl-icon="eye"></span></button>
                     </div>
                   </div>
                 </div>
                 <div class="pl-form-field">
                   <label class="pl-form-check">
-                    <input class="pl-checkbox" type="checkbox" name="terms" required data-pl-message-required="Zaakceptuj regulamin, aby założyć konto." />
-                    <span>Akceptuję <a href="/examples/cms/">regulamin sklepu</a> i <a href="/examples/cms/">politykę prywatności</a>.</span>
+                    <input class="pl-checkbox" type="checkbox" name="terms" required data-pl-message-required="Accept the terms to create an account." />
+                    <span>I accept the <a href="/examples/cms/">store terms</a> and <a href="/examples/cms/">privacy policy</a>.</span>
                   </label>
                 </div>
                 <label class="pl-form-check">
                   <input class="pl-checkbox" type="checkbox" name="newsletter" />
-                  <span>Chcę dostawać newsletter i kod −10% na pierwsze zakupy <span class="pl-text-muted">(opcjonalnie)</span>.</span>
+                  <span>Send me the newsletter and a −10% code for my first order <span class="pl-text-muted">(optional)</span>.</span>
                 </label>
-                <button class="pl-button pl-button-primary pl-button-large pl-button-block" type="submit">Załóż konto <span data-pl-icon="arrow-right"></span></button>
+                <button class="pl-button pl-button-primary pl-button-large pl-button-block" type="submit">Create account <span data-pl-icon="arrow-right"></span></button>
               </form>
               <p class="pl-text-small pl-text-muted pl-text-center pl-margin-top">
-                Masz już konto? <a href="#" data-auth-tab="0">Zaloguj się</a>
+                Already have an account? <a href="#" data-auth-tab="0">Sign in</a>
               </p>
             </div>
           </div>
@@ -144,66 +144,66 @@ import Example from '../../layouts/Example.astro';
 
         <footer class="pl-flex pl-flex-between pl-flex-wrap pl-gap-small pl-text-meta">
           <span>© 2027 Lorem</span>
-          <span class="pl-flex pl-flex-middle pl-gap-xsmall"><span data-pl-icon="shield-check"></span> Połączenie szyfrowane · dane zgodnie z RODO</span>
+          <span class="pl-flex pl-flex-middle pl-gap-xsmall"><span data-pl-icon="shield-check"></span> Encrypted connection · GDPR-compliant data</span>
         </footer>
       </div>
     </div>
   </div>
 
-  <!-- Przypomnienie hasła -->
+  <!-- Password reset -->
   <dialog class="pl-modal pl-modal-small pl-modal-center pl-modal-sheet" id="auth-reset" data-pl-modal>
     <div class="pl-modal-dialog">
       <div class="pl-modal-header">
         <div>
-          <p class="pl-modal-eyebrow">Odzyskiwanie dostępu</p>
-          <h2 class="pl-modal-title">Nie pamiętasz hasła?</h2>
+          <p class="pl-modal-eyebrow">Account recovery</p>
+          <h2 class="pl-modal-title">Forgot your password?</h2>
         </div>
-        <button class="pl-close" type="button" aria-label="Zamknij" data-pl-modal-close></button>
+        <button class="pl-close" type="button" aria-label="Close" data-pl-modal-close></button>
       </div>
       <form id="auth-reset-form" data-pl-form-validate novalidate>
         <div class="pl-modal-body">
-          <p class="pl-text-muted pl-margin-remove-top">Podaj e-mail użyty przy rejestracji. Wyślemy link do ustawienia nowego hasła — będzie ważny przez 30 minut.</p>
+          <p class="pl-text-muted pl-margin-remove-top">Enter the email you signed up with. We'll send you a link to set a new password — it's valid for 30 minutes.</p>
           <div class="pl-form-field">
-            <label class="pl-form-label" for="auth-reset-email">E-mail</label>
+            <label class="pl-form-label" for="auth-reset-email">Email</label>
             <div class="pl-form-icon">
               <span data-pl-icon="mail"></span>
-              <input class="pl-input" id="auth-reset-email" type="email" name="email" placeholder="anna@example.com" required data-pl-message-required="Podaj adres e-mail." data-pl-message-type="To nie wygląda na poprawny adres e-mail." />
+              <input class="pl-input" id="auth-reset-email" type="email" name="email" placeholder="anna@example.com" required data-pl-message-required="Enter your email address." data-pl-message-type="That doesn't look like a valid email address." />
             </div>
           </div>
         </div>
         <div class="pl-modal-footer">
-          <button class="pl-button pl-button-ghost" type="button" data-pl-modal-close>Anuluj</button>
-          <button class="pl-button pl-button-primary" type="submit">Wyślij link</button>
+          <button class="pl-button pl-button-ghost" type="button" data-pl-modal-close>Cancel</button>
+          <button class="pl-button pl-button-primary" type="submit">Send link</button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <!-- Weryfikacja kodem -->
+  <!-- Code verification -->
   <dialog class="pl-modal pl-modal-small pl-modal-center pl-modal-sheet" id="auth-otp" data-pl-modal="static: true">
     <div class="pl-modal-dialog">
       <div class="pl-modal-body pl-text-center">
-        <button class="pl-close pl-modal-close-default" type="button" aria-label="Zamknij" data-pl-modal-close></button>
+        <button class="pl-close pl-modal-close-default" type="button" aria-label="Close" data-pl-modal-close></button>
         <span class="auth-otp-icon pl-background-primary-soft pl-text-primary"><span data-pl-icon="mail"></span></span>
-        <h2 class="pl-modal-title pl-margin-top">Potwierdź adres e-mail</h2>
-        <p class="pl-text-muted pl-margin-small-top">Wysłaliśmy 6-cyfrowy kod na <strong class="pl-text-emphasis" id="auth-otp-email">anna@example.com</strong>. Wpisz go poniżej.</p>
+        <h2 class="pl-modal-title pl-margin-top">Confirm your email</h2>
+        <p class="pl-text-muted pl-margin-small-top">We've sent a 6-digit code to <strong class="pl-text-emphasis" id="auth-otp-email">anna@example.com</strong>. Enter it below.</p>
 
         <div class="pl-flex pl-flex-center pl-margin-top">
-          <div class="pl-otp" id="auth-otp-input" data-pl-otp="length: 6; separator: 3" aria-label="Kod weryfikacyjny">
+          <div class="pl-otp" id="auth-otp-input" data-pl-otp="length: 6; separator: 3" aria-label="Verification code">
             <input type="text" name="code" />
           </div>
         </div>
-        <p class="pl-text-meta pl-margin-small-top">W wersji demonstracyjnej poprawny kod to <strong class="pl-text-mono">123456</strong>.</p>
+        <p class="pl-text-meta pl-margin-small-top">In this demo, the correct code is <strong class="pl-text-mono">123456</strong>.</p>
 
         <p class="pl-text-small pl-text-muted pl-margin-top pl-margin-remove-bottom">
-          Kod nie dotarł?
+          Didn't get the code?
           <span id="auth-otp-wait">
-            Wyślemy nowy za
+            We'll send a new one in
             <strong class="pl-countdown pl-countdown-inline" id="auth-otp-timer" data-pl-countdown="seconds: 30; autostart: false">
               <span class="pl-countdown-item"><span class="pl-countdown-number pl-countdown-seconds"></span><span class="pl-countdown-label">s</span></span>
             </strong>
           </span>
-          <button class="pl-button pl-button-link" type="button" id="auth-otp-resend" hidden>Wyślij ponownie</button>
+          <button class="pl-button pl-button-link" type="button" id="auth-otp-resend" hidden>Resend</button>
         </p>
       </div>
     </div>
@@ -214,7 +214,7 @@ import Example from '../../layouts/Example.astro';
   const Plossy = (window as any).Plossy;
   const notify = (message: string, status = 'success') => Plossy?.notification({ message, status, timeout: 3500 });
 
-  // Linki „Zarejestruj się" / „Zaloguj się" pod formularzami przełączają zakładki.
+  // The "Sign up" / "Sign in" links under the forms switch tabs.
   document.querySelectorAll<HTMLElement>('[data-auth-tab]').forEach((link) => {
     link.addEventListener('click', (event) => {
       event.preventDefault();
@@ -226,7 +226,7 @@ import Example from '../../layouts/Example.astro';
     button.addEventListener('click', () => notify(button.dataset.authDemo ?? '', 'primary'));
   });
 
-  // Logowanie.
+  // Sign in.
   document.querySelector('#auth-login')?.addEventListener('pl:valid', (event) => {
     const button = (event.target as HTMLFormElement).querySelector<HTMLButtonElement>('[type="submit"]')!;
     button.classList.add('pl-button-loading');
@@ -234,19 +234,19 @@ import Example from '../../layouts/Example.astro';
     setTimeout(() => {
       button.classList.remove('pl-button-loading');
       button.disabled = false;
-      notify('Zalogowano. Witaj ponownie w Lorem!');
+      notify('Signed in. Welcome back to Lorem!');
     }, 900);
   });
 
-  // Przypomnienie hasła.
+  // Password reset.
   document.querySelector('#auth-reset-form')?.addEventListener('pl:valid', (event) => {
     const form = event.target as HTMLFormElement;
     Plossy.modal('#auth-reset').hide();
-    notify(`Link do zmiany hasła wysłaliśmy na <strong>${form.email.value}</strong>.`);
+    notify(`We've sent a password reset link to <strong>${form.email.value}</strong>.`);
     form.reset();
   });
 
-  // Rejestracja → weryfikacja kodem.
+  // Sign up → code verification.
   const otp = () => Plossy.otp('#auth-otp-input');
   const timer = () => Plossy.countdown('#auth-otp-timer');
   const wait = document.querySelector<HTMLElement>('#auth-otp-wait')!;
@@ -275,7 +275,7 @@ import Example from '../../layouts/Example.astro';
   });
 
   resend.addEventListener('click', () => {
-    notify('Nowy kod jest już w drodze.', 'primary');
+    notify('A new code is on its way.', 'primary');
     otp().clear(true);
     startTimer();
   });
@@ -289,7 +289,7 @@ import Example from '../../layouts/Example.astro';
     otp().success();
     setTimeout(() => {
       Plossy.modal('#auth-otp').hide();
-      notify('Konto utworzone. Kod −10% czeka w Twojej skrzynce!');
+      notify('Account created. Your −10% code is waiting in your inbox!');
       (document.querySelector('#auth-register') as HTMLFormElement).reset();
       Plossy.switcher('#auth-tabs').show(0);
     }, 900);
@@ -297,7 +297,7 @@ import Example from '../../layouts/Example.astro';
 </script>
 
 <style>
-  /* Układ dzielony na pełną wysokość okna. */
+  /* Split layout at full viewport height. */
   .auth,
   .auth-visual,
   .auth-main {

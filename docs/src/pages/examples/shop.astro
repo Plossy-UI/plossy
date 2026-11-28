@@ -1,64 +1,64 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const slides = [
   {
     img: '/img/photo-6.svg',
-    eyebrow: 'Kolekcja zimowa 2027',
-    title: 'Ciepłe światło na długie wieczory',
-    text: 'Lampy z dębu i lnu, ręcznie toczona ceramika, wełna z Gotlandii.',
-    cta: 'Zobacz kolekcję',
+    eyebrow: 'Winter collection 2027',
+    title: 'Warm light for long evenings',
+    text: 'Oak and linen lamps, hand-thrown ceramics, wool from Gotland.',
+    cta: 'Shop the collection',
   },
   {
     img: '/img/photo-3.svg',
-    eyebrow: 'Nowość · Ceramika',
-    title: 'Seria Otoczak — kształty wygładzone przez morze',
-    text: 'Wazony i misy z kamionki, szkliwione w pracowni w Bornholmie.',
-    cta: 'Poznaj serię',
+    eyebrow: 'New · Ceramics',
+    title: 'The Pebble series — shapes smoothed by the sea',
+    text: 'Stoneware vases and bowls, glazed in a studio on Bornholm.',
+    cta: 'Meet the series',
   },
   {
     img: '/img/photo-8.svg',
-    eyebrow: 'Do −30% · tylko do niedzieli',
-    title: 'Tydzień tekstyliów',
-    text: 'Pledy, pościel lniana i poduszki w cenach, które wracają raz w roku.',
-    cta: 'Sprawdź okazje',
+    eyebrow: 'Up to −30% · ends Sunday',
+    title: 'Textile week',
+    text: 'Throws, linen bedding and pillows at prices that come back once a year.',
+    cta: 'See the deals',
   },
 ];
 
 const products = [
-  { name: 'Lampa stołowa Mgła', cat: 'Oświetlenie', price: '349 zł', img: '/img/photo-2.svg', label: 'Nowość', tone: 'pl-label-spark' },
-  { name: 'Wazon Otoczak 24 cm', cat: 'Ceramika', price: '129 zł', img: '/img/photo-5.svg', label: 'Nowość', tone: 'pl-label-spark' },
-  { name: 'Koc wełniany Szron', cat: 'Tekstylia', price: '389 zł', old: '459 zł', img: '/img/photo-7.svg', label: '−15%', tone: 'pl-label-danger pl-label-solid' },
-  { name: 'Fotel Fjord, dąb', cat: 'Meble', price: '1 890 zł', img: '/img/photo-1.svg', label: 'Bestseller', tone: 'pl-label-primary' },
-  { name: 'Kubek Brzeg, zestaw 2 szt.', cat: 'Ceramika', price: '98 zł', img: '/img/photo-4.svg', label: 'Nowość', tone: 'pl-label-spark' },
-  { name: 'Lampa wisząca Kropla', cat: 'Oświetlenie', price: '529 zł', img: '/img/photo-8.svg', label: 'Nowość', tone: 'pl-label-spark' },
-  { name: 'Poduszka lniana Wydma', cat: 'Tekstylia', price: '119 zł', old: '149 zł', img: '/img/photo-3.svg', label: '−20%', tone: 'pl-label-danger pl-label-solid' },
+  { name: 'Mist table lamp', cat: 'Lighting', price: '$89.00', img: '/img/photo-2.svg', label: 'New', tone: 'pl-label-spark' },
+  { name: 'Pebble vase, 9.5 in', cat: 'Ceramics', price: '$39.00', img: '/img/photo-5.svg', label: 'New', tone: 'pl-label-spark' },
+  { name: 'Frost wool throw', cat: 'Textiles', price: '$99.00', old: '$119.00', img: '/img/photo-7.svg', label: '−17%', tone: 'pl-label-danger pl-label-solid' },
+  { name: 'Fjord armchair, oak', cat: 'Furniture', price: '$479.00', img: '/img/photo-1.svg', label: 'Bestseller', tone: 'pl-label-primary' },
+  { name: 'Shore mug, set of 2', cat: 'Ceramics', price: '$29.00', img: '/img/photo-4.svg', label: 'New', tone: 'pl-label-spark' },
+  { name: 'Droplet pendant lamp', cat: 'Lighting', price: '$139.00', img: '/img/photo-8.svg', label: 'New', tone: 'pl-label-spark' },
+  { name: 'Dune linen pillow', cat: 'Textiles', price: '$29.00', old: '$39.00', img: '/img/photo-3.svg', label: '−25%', tone: 'pl-label-danger pl-label-solid' },
 ];
 
 const usps = [
-  { icon: 'truck', title: 'Darmowa dostawa od 299 zł', text: 'Wysyłamy w 24 h kurierem lub do paczkomatu.' },
-  { icon: 'rotate-ccw', title: '30 dni na zwrot', text: 'Bez podawania przyczyny, z darmową etykietą.' },
-  { icon: 'shield-check', title: '5 lat gwarancji', text: 'Na meble i oświetlenie z naszych pracowni.' },
-  { icon: 'leaf', title: 'Naturalne materiały', text: 'Drewno FSC, len, wełna i kamionka.' },
+  { icon: 'truck', title: 'Free shipping over $75', text: 'Ships within 24 h by courier or to a parcel locker.' },
+  { icon: 'rotate-ccw', title: '30-day returns', text: 'No questions asked, with a free return label.' },
+  { icon: 'shield-check', title: '5-year warranty', text: 'On furniture and lighting from our studios.' },
+  { icon: 'leaf', title: 'Natural materials', text: 'FSC wood, linen, wool and stoneware.' },
 ];
 
 const posts = [
-  { title: 'Jak dobrać światło do salonu? Trzy warstwy, które robią nastrój', cat: 'Poradnik', date: '18 listopada 2026', time: '6 min', img: '/img/photo-6.svg' },
-  { title: 'Z wizytą w pracowni: jak powstaje wazon Otoczak', cat: 'Pracownie', date: '9 listopada 2026', time: '8 min', img: '/img/photo-5.svg' },
-  { title: 'Len czy bawełna? Krótki przewodnik po pościeli na zimę', cat: 'Materiały', date: '28 października 2026', time: '5 min', img: '/img/photo-7.svg' },
+  { title: 'How to light a living room: three layers that set the mood', cat: 'Guide', date: 'Nov 18, 2026', time: '6 min', img: '/img/photo-6.svg' },
+  { title: 'Studio visit: how the Pebble vase is made', cat: 'Studios', date: 'Nov 9, 2026', time: '8 min', img: '/img/photo-5.svg' },
+  { title: 'Linen or cotton? A short guide to winter bedding', cat: 'Materials', date: 'Oct 28, 2026', time: '5 min', img: '/img/photo-7.svg' },
 ];
 
 const reviews = [
-  { name: 'Marta Wolska', city: 'Gdańsk', avatar: '/img/avatar-1.svg', product: 'Lampa stołowa Mgła', text: 'Lampa wygląda jeszcze lepiej niż na zdjęciach. Daje miękkie, ciepłe światło, a paczka dotarła następnego dnia — zapakowana bez grama plastiku.' },
-  { name: 'Tomasz Zieliński', city: 'Poznań', avatar: '/img/avatar-2.svg', product: 'Fotel Fjord', text: 'Szukałem fotela, który przetrwa dzieci i kota. Po pół roku dąb wygląda jak nowy, a obsługa pomogła mi dobrać tkaninę przez telefon.' },
-  { name: 'Agnieszka Nowak', city: 'Kraków', avatar: '/img/avatar-3.svg', product: 'Koc wełniany Szron', text: 'Trzeci koc z Lorem w naszym domu. Wełna nie gryzie, nie mechaci się i pachnie… po prostu wełną. Polecam na prezent.' },
-  { name: 'Paweł Kamiński', city: 'Wrocław', avatar: '/img/avatar-4.svg', product: 'Seria Otoczak', text: 'Zamówiłem cały zestaw ceramiki do nowego mieszkania. Jeden talerz dotarł wyszczerbiony — wymienili go w dwa dni, bez żadnych formularzy.' },
+  { name: 'Emily Walker', city: 'Seattle', avatar: '/img/avatar-1.svg', product: 'Mist table lamp', text: 'The lamp looks even better than in the photos. It gives a soft, warm light, and the package arrived the next day — wrapped without a single bit of plastic.' },
+  { name: 'Tom Fisher', city: 'Denver', avatar: '/img/avatar-2.svg', product: 'Fjord armchair', text: 'I wanted an armchair that would survive kids and a cat. Six months in, the oak still looks brand new, and support helped me pick the fabric over the phone.' },
+  { name: 'Sarah Newman', city: 'Boston', avatar: '/img/avatar-3.svg', product: 'Frost wool throw', text: 'Our third throw from Lorem. The wool doesn’t itch, doesn’t pill and smells… just like wool. A great gift idea.' },
+  { name: 'Paul Mason', city: 'Chicago', avatar: '/img/avatar-4.svg', product: 'Pebble series', text: 'I ordered the whole ceramics set for my new apartment. One plate arrived chipped — they replaced it in two days, no forms to fill out.' },
 ];
 ---
 
-<Example title="Lorem — sklep" description="Strona główna sklepu z wyposażeniem wnętrz: pokaz slajdów, kategorie, nowości, promocja z odliczaniem i opinie.">
+<Example title="Lorem — shop" description="Home page of a home decor shop: slideshow, categories, new arrivals, a countdown promo and reviews.">
   <ShopHeader active="sklep" />
 
   <main>
@@ -68,7 +68,7 @@ const reviews = [
         <div
           class="pl-slideshow pl-slideshow-arrows-hover home-hero"
           data-pl-slideshow="animation: fade; autoplay: true; autoplay-interval: 7000; kenburns: true; ratio: false"
-          aria-label="Aktualne kolekcje"
+          aria-label="Current collections"
         >
           <ul class="pl-slideshow-items">
             {
@@ -89,8 +89,8 @@ const reviews = [
               ))
             }
           </ul>
-          <button class="pl-slidenav-previous pl-visible@s" type="button" aria-label="Poprzedni slajd" data-pl-slideshow-item="previous"></button>
-          <button class="pl-slidenav-next pl-visible@s" type="button" aria-label="Następny slajd" data-pl-slideshow-item="next"></button>
+          <button class="pl-slidenav-previous pl-visible@s" type="button" aria-label="Previous slide" data-pl-slideshow-item="previous"></button>
+          <button class="pl-slidenav-next pl-visible@s" type="button" aria-label="Next slide" data-pl-slideshow-item="next"></button>
           <ul class="pl-slideshow-nav pl-slideshow-nav-inside pl-dotnav"></ul>
         </div>
       </div>
@@ -119,63 +119,63 @@ const reviews = [
       </div>
     </section>
 
-    <!-- Kategorie -->
+    <!-- Categories -->
     <section class="pl-section">
       <div class="pl-container">
         <div class="pl-flex pl-flex-between pl-flex-bottom pl-flex-wrap pl-gap-small pl-margin-medium-bottom">
           <div>
-            <p class="pl-heading-eyebrow">Kategorie</p>
-            <h2 class="pl-heading-small pl-margin-remove">Urządź dom <span class="pl-text-highlight">po swojemu</span></h2>
+            <p class="pl-heading-eyebrow">Categories</p>
+            <h2 class="pl-heading-small pl-margin-remove">Make your home <span class="pl-text-highlight">your own</span></h2>
           </div>
-          <a class="pl-link-arrow" href="/examples/kategoria/">Wszystkie kategorie</a>
+          <a class="pl-link-arrow" href="/examples/kategoria/">All categories</a>
         </div>
 
         <div class="pl-bento home-bento" data-pl-scrollspy="cls: pl-animation-scale-up; target: > *; delay: 90">
           <a class="pl-image pl-image-rounded pl-image-zoom pl-span-2 pl-row-span-2 pl-light" href="/examples/kategoria/">
             <img class="pl-cover" src="/img/photo-2.svg" alt="" />
             <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
-              <span class="pl-label pl-label-spark pl-label-small">142 produkty</span>
-              <h3 class="pl-margin-small-top pl-margin-remove-bottom">Oświetlenie</h3>
-              <p class="pl-margin-remove">Lampy stołowe, wiszące i kinkiety z ciepłym światłem.</p>
+              <span class="pl-label pl-label-spark pl-label-small">142 products</span>
+              <h3 class="pl-margin-small-top pl-margin-remove-bottom">Lighting</h3>
+              <p class="pl-margin-remove">Table lamps, pendants and wall lights with a warm glow.</p>
             </div>
           </a>
           <a class="pl-image pl-image-rounded pl-image-zoom pl-span-2 pl-light" href="/examples/kategoria/">
             <img class="pl-cover" src="/img/photo-5.svg" alt="" />
             <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
-              <h3 class="pl-margin-remove">Ceramika</h3>
-              <p class="pl-margin-remove">Wazony, kubki i misy z kamionki.</p>
+              <h3 class="pl-margin-remove">Ceramics</h3>
+              <p class="pl-margin-remove">Stoneware vases, mugs and bowls.</p>
             </div>
           </a>
           <a class="pl-image pl-image-rounded pl-image-zoom pl-light" href="/examples/kategoria/">
             <img class="pl-cover" src="/img/photo-7.svg" alt="" />
             <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
-              <h3 class="pl-margin-remove">Tekstylia</h3>
-              <p class="pl-margin-remove">Wełna i len.</p>
+              <h3 class="pl-margin-remove">Textiles</h3>
+              <p class="pl-margin-remove">Wool and linen.</p>
             </div>
           </a>
           <a class="pl-image pl-image-rounded pl-image-zoom pl-light" href="/examples/kategoria/">
             <img class="pl-cover" src="/img/photo-1.svg" alt="" />
             <div class="pl-overlay pl-overlay-gradient pl-position-bottom">
-              <h3 class="pl-margin-remove">Meble</h3>
-              <p class="pl-margin-remove">Dąb i jesion.</p>
+              <h3 class="pl-margin-remove">Furniture</h3>
+              <p class="pl-margin-remove">Oak and ash.</p>
             </div>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Nowości -->
+    <!-- New arrivals -->
     <section class="pl-section pl-section-muted">
       <div class="pl-container">
         <div class="pl-flex pl-flex-between pl-flex-bottom pl-flex-wrap pl-gap-small pl-margin-medium-bottom">
           <div>
-            <p class="pl-heading-eyebrow">Prosto z pracowni</p>
-            <h2 class="pl-heading-small pl-margin-remove">Nowości</h2>
+            <p class="pl-heading-eyebrow">Fresh from the studio</p>
+            <h2 class="pl-heading-small pl-margin-remove">New arrivals</h2>
           </div>
-          <a class="pl-link-arrow" href="/examples/kategoria/">Zobacz wszystkie</a>
+          <a class="pl-link-arrow" href="/examples/kategoria/">View all</a>
         </div>
 
-        <div class="pl-slider" data-pl-slider="finite: true" aria-label="Nowości">
+        <div class="pl-slider" data-pl-slider="finite: true" aria-label="New arrivals">
           <div class="pl-slider-container pl-slider-container-offset">
             <ul class="pl-slider-items pl-slider-cols-1 pl-slider-cols-2@s pl-slider-cols-3@m pl-slider-cols-4@l">
               {
@@ -201,8 +201,8 @@ const reviews = [
                           <button
                             class="pl-button pl-button-secondary pl-button-icon pl-drag-ignore"
                             type="button"
-                            aria-label={`Dodaj do koszyka: ${p.name}`}
-                            data-pl-tooltip="title: Dodaj do koszyka; pos: top"
+                            aria-label={`Add to cart: ${p.name}`}
+                            data-pl-tooltip="title: Add to cart; pos: top"
                             data-shop-add={p.name}
                           >
                             <span data-pl-icon="shopping-bag" />
@@ -217,37 +217,37 @@ const reviews = [
           </div>
           <div class="pl-slider-arrows">
             <ul class="pl-slider-nav pl-dotnav"></ul>
-            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzednie produkty" data-pl-slider-item="previous"></button>
-            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następne produkty" data-pl-slider-item="next"></button>
+            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous products" data-pl-slider-item="previous"></button>
+            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next products" data-pl-slider-item="next"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Promocja z odliczaniem -->
+    <!-- Countdown promo -->
     <section class="pl-section">
       <div class="pl-container">
         <div class="pl-tile pl-tile-secondary pl-tile-rounded pl-tile-large pl-background-aurora home-promo" data-pl-scrollspy="cls: pl-animation-scale-up">
           <div class="pl-grid pl-grid-large pl-flex-middle">
             <div class="pl-width-1-1 pl-width-3-5@m">
-              <span class="pl-label pl-label-spark pl-label-dot pl-label-pulse">Trwa do niedzieli</span>
-              <h2 class="pl-heading-medium pl-margin-top pl-margin-remove-bottom">Tydzień tekstyliów<br /><span class="pl-text-gradient pl-text-gradient-animated">do −30%</span></h2>
-              <p class="pl-text-lead pl-margin-small-top">Pledy z wełny gotlandzkiej, pościel z lnu i poduszki — z kodem <strong class="pl-text-mono">CIEPLO</strong> dodatkowe 5% przy zamówieniu od 500 zł.</p>
+              <span class="pl-label pl-label-spark pl-label-dot pl-label-pulse">Ends Sunday</span>
+              <h2 class="pl-heading-medium pl-margin-top pl-margin-remove-bottom">Textile week<br /><span class="pl-text-gradient pl-text-gradient-animated">up to −30%</span></h2>
+              <p class="pl-text-lead pl-margin-small-top">Gotland wool throws, linen bedding and pillows — use code <strong class="pl-text-mono">WARM</strong> for an extra 5% off orders over $125.</p>
               <div class="pl-flex pl-flex-wrap pl-gap-small pl-margin-top">
-                <a class="pl-button pl-button-primary pl-button-large" href="/examples/kategoria/">Kup taniej <span data-pl-icon="arrow-right"></span></a>
-                <button class="pl-button pl-button-ghost pl-button-large" type="button" data-home-copy="CIEPLO"><span data-pl-icon="copy"></span> Skopiuj kod</button>
+                <a class="pl-button pl-button-primary pl-button-large" href="/examples/kategoria/">Shop the sale <span data-pl-icon="arrow-right"></span></a>
+                <button class="pl-button pl-button-ghost pl-button-large" type="button" data-home-copy="WARM"><span data-pl-icon="copy"></span> Copy code</button>
               </div>
             </div>
             <div class="pl-width-1-1 pl-width-2-5@m">
-              <p class="pl-text-eyebrow pl-margin-small-bottom">Do końca promocji</p>
+              <p class="pl-text-eyebrow pl-margin-small-bottom">Sale ends in</p>
               <div class="pl-countdown pl-countdown-card home-countdown" data-pl-countdown="seconds: 311400; reload: true">
                 <div class="pl-countdown-item">
                   <div class="pl-countdown-number pl-countdown-days"></div>
-                  <div class="pl-countdown-label">Dni</div>
+                  <div class="pl-countdown-label">Days</div>
                 </div>
                 <div class="pl-countdown-item">
                   <div class="pl-countdown-number pl-countdown-hours"></div>
-                  <div class="pl-countdown-label">Godz.</div>
+                  <div class="pl-countdown-label">Hrs</div>
                 </div>
                 <div class="pl-countdown-item">
                   <div class="pl-countdown-number pl-countdown-minutes"></div>
@@ -255,7 +255,7 @@ const reviews = [
                 </div>
                 <div class="pl-countdown-item">
                   <div class="pl-countdown-number pl-countdown-seconds"></div>
-                  <div class="pl-countdown-label">Sek.</div>
+                  <div class="pl-countdown-label">Sec</div>
                 </div>
               </div>
             </div>
@@ -269,10 +269,10 @@ const reviews = [
       <div class="pl-container">
         <div class="pl-flex pl-flex-between pl-flex-bottom pl-flex-wrap pl-gap-small pl-margin-medium-bottom">
           <div>
-            <p class="pl-heading-eyebrow">Dziennik Lorem</p>
-            <h2 class="pl-heading-small pl-margin-remove">Inspiracje i poradniki</h2>
+            <p class="pl-heading-eyebrow">The Lorem Journal</p>
+            <h2 class="pl-heading-small pl-margin-remove">Inspiration and guides</h2>
           </div>
-          <a class="pl-link-arrow" href="/examples/blog/">Przejdź do bloga</a>
+          <a class="pl-link-arrow" href="/examples/blog/">Go to the blog</a>
         </div>
 
         <div class="pl-grid pl-grid-match pl-child-width-1-1 pl-child-width-1-3@m" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 100">
@@ -285,7 +285,7 @@ const reviews = [
                   </div>
                   <div class="pl-card-body">
                     <p class="pl-card-meta">
-                      <span class="pl-label pl-label-small">{post.cat}</span> {post.date} · {post.time} czytania
+                      <span class="pl-label pl-label-small">{post.cat}</span> {post.date} · {post.time} read
                     </p>
                     <h3 class="pl-card-title">
                       <a class="pl-link-heading pl-card-stretch" href="/examples/wpis/">
@@ -301,17 +301,17 @@ const reviews = [
       </div>
     </section>
 
-    <!-- Opinie -->
+    <!-- Reviews -->
     <section class="pl-section pl-section-muted">
       <div class="pl-container">
         <div class="pl-text-center pl-margin-medium-bottom">
-          <p class="pl-heading-eyebrow pl-heading-eyebrow-center">Opinie klientów</p>
+          <p class="pl-heading-eyebrow pl-heading-eyebrow-center">Customer reviews</p>
           <h2 class="pl-heading-small pl-margin-remove">
-            <span data-pl-counter="to: 4.9; decimals: 1"></span> / 5 na podstawie <span data-pl-counter="2846"></span> opinii
+            <span data-pl-counter="to: 4.9; decimals: 1"></span> / 5 from <span data-pl-counter="2846"></span> reviews
           </h2>
         </div>
 
-        <div class="pl-slider" data-pl-slider="autoplay: true; autoplay-interval: 6000" aria-label="Opinie klientów">
+        <div class="pl-slider" data-pl-slider="autoplay: true; autoplay-interval: 6000" aria-label="Customer reviews">
           <div class="pl-slider-container pl-slider-container-offset">
             <ul class="pl-slider-items pl-slider-cols-1 pl-slider-cols-2@s pl-slider-cols-3@l">
               {
@@ -319,7 +319,7 @@ const reviews = [
                   <li>
                     <figure class="pl-card pl-margin-remove home-review">
                       <div class="pl-card-body">
-                        <div class="pl-flex pl-gap-xsmall pl-text-warning" role="img" aria-label="Ocena: 5 na 5">
+                        <div class="pl-flex pl-gap-xsmall pl-text-warning" role="img" aria-label="Rating: 5 out of 5">
                           {[1, 2, 3, 4, 5].map(() => (
                             <span class="home-star" data-pl-icon="star" />
                           ))}
@@ -330,7 +330,7 @@ const reviews = [
                           <span>
                             <strong class="pl-display-block">{r.name}</strong>
                             <span class="pl-text-meta">
-                              {r.city} · kupiono: {r.product}
+                              {r.city} · bought: {r.product}
                             </span>
                           </span>
                         </figcaption>
@@ -346,37 +346,37 @@ const reviews = [
       </div>
     </section>
 
-    <!-- O marce -->
+    <!-- About the brand -->
     <section class="pl-section pl-section-large">
       <div class="pl-container">
         <div class="pl-grid pl-grid-large pl-flex-middle">
           <div class="pl-width-1-1 pl-width-1-2@m" data-pl-scrollspy="cls: pl-animation-slide-right">
             <div class="pl-image pl-image-rounded pl-image-shadow pl-ratio-4-3">
-              <img src="/img/photo-4.svg" alt="Pracownia ceramiki Lorem" width="1200" height="800" loading="lazy" />
-              <div class="pl-image-caption pl-image-caption-chip">Pracownia w Gdyni-Orłowie</div>
+              <img src="/img/photo-4.svg" alt="The Lorem ceramics studio" width="1200" height="800" loading="lazy" />
+              <div class="pl-image-caption pl-image-caption-chip">Our studio in Portland, OR</div>
             </div>
           </div>
           <div class="pl-width-1-1 pl-width-1-2@m" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 80">
-            <p class="pl-heading-eyebrow">O Lorem</p>
-            <h2 class="pl-heading-small pl-margin-remove-top">Mniej rzeczy, <span class="pl-heading-accent">za to na lata</span></h2>
-            <p class="pl-text-lead">Od 2014 roku współpracujemy z małymi pracowniami z Polski, Danii i Szwecji. Każdy przedmiot znamy z imienia i nazwiska rzemieślnika, który go zrobił.</p>
+            <p class="pl-heading-eyebrow">About Lorem</p>
+            <h2 class="pl-heading-small pl-margin-remove-top">Fewer things, <span class="pl-heading-accent">made to last</span></h2>
+            <p class="pl-text-lead">Since 2014 we’ve worked with small studios in Poland, Denmark and Sweden. We know every piece by the name of the maker who made it.</p>
             <div class="pl-grid pl-grid-small pl-child-width-1-3 pl-margin-medium-top">
               <div>
                 <div class="pl-text-3xl pl-text-display pl-text-semibold"><span data-pl-counter="12"></span></div>
-                <div class="pl-text-small pl-text-muted">lat na rynku</div>
+                <div class="pl-text-small pl-text-muted">years in business</div>
               </div>
               <div>
                 <div class="pl-text-3xl pl-text-display pl-text-semibold"><span data-pl-counter="38"></span></div>
-                <div class="pl-text-small pl-text-muted">pracowni partnerskich</div>
+                <div class="pl-text-small pl-text-muted">partner studios</div>
               </div>
               <div>
-                <div class="pl-text-3xl pl-text-display pl-text-semibold"><span data-pl-counter="to: 64; suffix: ' tys.'"></span></div>
-                <div class="pl-text-small pl-text-muted">wysłanych zamówień</div>
+                <div class="pl-text-3xl pl-text-display pl-text-semibold"><span data-pl-counter="to: 64; suffix: 'k'"></span></div>
+                <div class="pl-text-small pl-text-muted">orders shipped</div>
               </div>
             </div>
             <div class="pl-flex pl-flex-wrap pl-gap-small pl-margin-medium-top">
-              <a class="pl-button pl-button-secondary" href="/examples/cms/">Poznaj naszą historię</a>
-              <a class="pl-button pl-button-ghost" href="/examples/kontakt/"><span data-pl-icon="map-pin"></span> Odwiedź showroom</a>
+              <a class="pl-button pl-button-secondary" href="/examples/cms/">Read our story</a>
+              <a class="pl-button pl-button-ghost" href="/examples/kontakt/"><span data-pl-icon="map-pin"></span> Visit the showroom</a>
             </div>
           </div>
         </div>
@@ -388,18 +388,18 @@ const reviews = [
 </Example>
 
 <script>
-  // Kopiowanie kodu rabatowego.
+  // Copying the discount code.
   document.querySelectorAll<HTMLElement>('[data-home-copy]').forEach((button) => {
     button.addEventListener('click', () => {
       const code = button.dataset.homeCopy ?? '';
       navigator.clipboard?.writeText(code).catch(() => {});
-      (window as any).Plossy?.notification({ message: `Skopiowano kod <strong>${code}</strong>`, status: 'success', timeout: 2500 });
+      (window as any).Plossy?.notification({ message: `Copied code <strong>${code}</strong>`, status: 'success', timeout: 2500 });
     });
   });
 </script>
 
 <style>
-  /* Okrągłe pole ikony w pasku korzyści. */
+  /* Round icon box in the benefits bar. */
   .home-icon {
     display: inline-flex;
     flex: none;
@@ -409,11 +409,11 @@ const reviews = [
     height: 2.75rem;
     border-radius: 50%;
   }
-  /* Podpis slajdu: węższa kolumna tekstu. */
+  /* Slide caption: narrower text column. */
   .home-hero-caption > :is(h1, h2, p) {
     max-width: 34rem;
   }
-  /* Kafle kategorii: wyższe wiersze od tabletu w górę. */
+  /* Category tiles: taller rows from tablet up. */
   .home-bento {
     --pl-bento-row: 13rem;
   }
@@ -442,7 +442,7 @@ const reviews = [
     justify-content: flex-start;
     flex-wrap: nowrap;
   }
-  /* Wysokość pokazu slajdów bez proporcji — patrz uwaga w raporcie (ratio + min-height rozpycha wąskie ekrany). */
+  /* Slideshow height without a ratio — see the note in the report (ratio + min-height stretches narrow screens). */
   .home-hero :global(.pl-slideshow-items) {
     --pl-slideshow-min-height: clamp(27rem, 42vw, 38rem);
   }

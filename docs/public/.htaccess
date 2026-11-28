@@ -2,6 +2,10 @@
 ErrorDocument 404 /404.html
 Options -Indexes
 
+# Wersje Markdown stron i pliki dla agentów AI (llms.txt) — jako tekst w UTF-8, nie do pobrania.
+AddType text/markdown .md
+AddCharset utf-8 .md .txt
+
 <IfModule mod_expires.c>
   ExpiresActive On
   # Pliki w /_astro/ mają skrót treści w nazwie — można je trzymać w pamięci podręcznej długo.
@@ -21,3 +25,5 @@ RedirectMatch 301 ^/docs/start/wprowadzenie/?$ /pl/docs/start/wprowadzenie/
 RedirectMatch 301 ^/docs/start/motywy/?$ /pl/docs/start/motywy/
 RedirectMatch 301 ^/kreator/?$ /pl/kreator/
 RedirectMatch 301 ^/kontakt/?$ /pl/kontakt/
+# Przykłady: dawne polskie adresy → wersja polska (angielskie mają inne nazwy, np. /examples/shop/).
+RedirectMatch 301 ^/examples/(sklep|kategoria|produkt|koszyk|kontakt|wpis|blad-404|logowanie|karty|slidery)/?$ /pl/examples/$1/

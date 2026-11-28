@@ -16,6 +16,31 @@ const nav = await getNav(lang);
 const groups = nav.filter((group) => group.id !== 'start');
 const count = groups.reduce((sum, group) => sum + group.items.length, 0);
 const intro = pathFor(lang, 'docs/start/wprowadzenie');
+// Dane strukturalne: witryna + biblioteka (dla wyszukiwarek i asystentów AI).
+const site = Astro.site!;
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Plossy',
+    url: new URL(pathFor(lang, ''), site).href,
+    inLanguage: lang,
+    description: t('site.description'),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: 'Plossy',
+    description: t('site.description'),
+    url: site.href,
+    codeRepository: 'https://github.com/plossy-ui/plossy',
+    programmingLanguage: ['CSS', 'JavaScript', 'TypeScript'],
+    runtimePlatform: 'Web browser',
+    license: 'https://opensource.org/licenses/MIT',
+    version: pkg.version,
+    author: { '@type': 'Person', name: 'Katarzyna Płoska' },
+  },
+];
 
 const features = [
   ['zap', 'f1'],
@@ -28,7 +53,7 @@ const features = [
 ---
 
 
-<Base home>
+<Base home schema={schema}>
   <main id="main" class="home">
     <!-- Hero -->
     <section class="home-hero">

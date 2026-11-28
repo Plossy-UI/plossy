@@ -54,6 +54,16 @@ export const slugs: Record<string, Partial<Record<Lang, string>>> = {
   'docs/start/motywy': { en: 'docs/start/theming' },
   kreator: { en: 'builder' },
   kontakt: { en: 'contact' },
+  'examples/sklep': { en: 'examples/shop' },
+  'examples/kategoria': { en: 'examples/category' },
+  'examples/produkt': { en: 'examples/product' },
+  'examples/koszyk': { en: 'examples/cart' },
+  'examples/kontakt': { en: 'examples/contact' },
+  'examples/wpis': { en: 'examples/post' },
+  'examples/blad-404': { en: 'examples/not-found' },
+  'examples/logowanie': { en: 'examples/login' },
+  'examples/karty': { en: 'examples/cards' },
+  'examples/slidery': { en: 'examples/sliders' },
 };
 
 const prefixed = langs.filter((lang) => lang !== defaultLang);
@@ -75,7 +85,7 @@ export function isPage(pathname: string) {
   if (path === '/') return true;
   if (!path.endsWith('/')) return false;
   const key = path.slice(1, -1);
-  return key.startsWith('docs/') || toKeyMap.has(key);
+  return key.startsWith('docs/') || key === 'examples' || key.startsWith('examples/') || toKeyMap.has(key);
 }
 
 const toKeyMap = new Map<string, string>();

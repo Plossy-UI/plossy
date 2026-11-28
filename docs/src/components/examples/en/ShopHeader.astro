@@ -1,0 +1,264 @@
+---
+// Shared header for the "Lorem" shop: announcement bar, sticky navbar,
+// search (modal), mini cart and mobile navigation (offcanvas).
+interface Props {
+  active?: 'sklep' | 'kategoria' | 'blog' | 'kontakt' | 'cms';
+}
+const { active } = Astro.props;
+
+const categories = [
+  { name: 'Lighting', icon: 'lightbulb', items: ['Table lamps', 'Pendant lights', 'Wall lights', 'Candles & lanterns'] },
+  { name: 'Ceramics', icon: 'coffee', items: ['Vases', 'Mugs & cups', 'Plates & bowls', 'Planters'] },
+  { name: 'Textiles', icon: 'layers', items: ['Throws & blankets', 'Pillows', 'Linen bedding', 'Rugs'] },
+  { name: 'Furniture', icon: 'box', items: ['Armchairs', 'Side tables', 'Shelving', 'Chairs'] },
+];
+
+const cart = [
+  { name: 'Mist table lamp', variant: 'Oak / linen', qty: 1, price: '$89.00', img: '/img/photo-2.svg' },
+  { name: 'Pebble ceramic vase', variant: 'Sand, 9.5 in', qty: 2, price: '$78.00', img: '/img/photo-5.svg' },
+  { name: 'Frost wool throw', variant: '51 × 71 in', qty: 1, price: '$119.00', img: '/img/photo-7.svg' },
+];
+---
+
+<div class="pl-background-secondary pl-light shop-announce">
+  <div class="pl-container pl-flex pl-flex-center pl-flex-middle pl-gap-small pl-text-small">
+    <span data-pl-icon="truck"></span>
+    <span>Free shipping over $75 <span class="pl-visible@s">· 30-day returns · ships within 24 h</span></span>
+    <a class="pl-link-text pl-text-semibold pl-visible@m" href="/examples/cms/">Details</a>
+  </div>
+</div>
+
+<header class="pl-navbar-container shop-navbar" data-pl-sticky="cls-active: pl-navbar-glass pl-navbar-scrolled">
+  <div class="pl-container">
+    <nav class="pl-navbar" aria-label="Main">
+      <div class="pl-navbar-left">
+        <button class="pl-navbar-toggle pl-hidden@m" type="button" aria-label="Open menu" data-pl-toggle="#shop-nav"></button>
+        <a class="pl-navbar-logo" href="/examples/sklep/"><span class="pl-navbar-logo-mark"></span> Lorem</a>
+      </div>
+
+      <div class="pl-navbar-center pl-visible@m">
+        <ul class="pl-navbar-nav">
+          <li class:list={{ 'pl-active': active === 'sklep' }}><a href="/examples/sklep/">Shop</a></li>
+          <li class:list={{ 'pl-active': active === 'kategoria' }}>
+            <a href="/examples/kategoria/">Categories <span class="pl-navbar-caret"></span></a>
+            <div class="pl-drop pl-navbar-dropdown shop-mega" data-pl-drop="mode: hover; pos: bottom-start; offset: 12">
+              <div class="pl-navbar-dropdown-grid">
+                {
+                  categories.map((cat) => (
+                    <ul class="pl-dropdown-nav">
+                      <li class="pl-nav-header">{cat.name}</li>
+                      {cat.items.map((item) => (
+                        <li>
+                          <a href="/examples/kategoria/">{item}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  ))
+                }
+                <a class="pl-navbar-dropdown-feature" href="/examples/kategoria/">
+                  <span class="pl-label pl-label-spark pl-label-small pl-flex-self-top">Up to −30%</span>
+                  <strong>Winter light</strong>
+                  <span>Lamps, candles and wool for long evenings.</span>
+                </a>
+              </div>
+            </div>
+          </li>
+          <li class:list={{ 'pl-active': active === 'blog' }}><a href="/examples/blog/">Blog</a></li>
+          <li class:list={{ 'pl-active': active === 'cms' }}><a href="/examples/cms/">About</a></li>
+          <li class:list={{ 'pl-active': active === 'kontakt' }}><a href="/examples/kontakt/">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="pl-navbar-right">
+        <button class="pl-button pl-button-ghost pl-button-icon" type="button" aria-label="Search" data-pl-modal-open="#shop-search" data-pl-tooltip="title: Search; pos: bottom">
+          <span data-pl-icon="search"></span>
+        </button>
+        <a class="pl-button pl-button-ghost pl-button-icon pl-visible@s" href="/examples/logowanie/" aria-label="My account" data-pl-tooltip="title: My account; pos: bottom">
+          <span data-pl-icon="user-round"></span>
+        </a>
+        <span class="pl-badge-anchor">
+          <button class="pl-button pl-button-ghost pl-button-icon" type="button" aria-label="Cart, 4 items" data-pl-offcanvas-open="#shop-cart">
+            <span data-pl-icon="shopping-bag"></span>
+          </button>
+          <span class="pl-badge pl-badge-primary pl-badge-small" data-shop-cart-count>4</span>
+        </span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- Search -->
+<dialog class="pl-modal" id="shop-search" data-pl-modal aria-label="Search">
+  <div class="pl-modal-dialog">
+    <div class="pl-modal-body">
+      <form class="pl-search pl-search-large pl-search-block shop-search-form" role="search" action="/examples/kategoria/">
+        <span class="pl-search-icon" data-pl-icon="search"></span>
+        <input class="pl-search-input" type="search" name="q" placeholder="Search lamps, ceramics, textiles…" aria-label="Search the shop" autofocus />
+        <button class="pl-search-clear" type="reset" aria-label="Clear"></button>
+        <kbd class="pl-search-kbd">Esc</kbd>
+      </form>
+
+      <p class="pl-text-eyebrow pl-margin-top pl-margin-small-bottom">Popular</p>
+      <div class="pl-flex pl-flex-wrap pl-gap-xsmall">
+        <a class="pl-chip" href="/examples/kategoria/">table lamp</a>
+        <a class="pl-chip" href="/examples/kategoria/">vase</a>
+        <a class="pl-chip" href="/examples/kategoria/">wool throw</a>
+        <a class="pl-chip" href="/examples/kategoria/">linen bedding</a>
+        <a class="pl-chip" href="/examples/kategoria/">armchair</a>
+      </div>
+
+      <p class="pl-text-eyebrow pl-margin-top pl-margin-small-bottom">Recommended</p>
+      <ul class="pl-list pl-list-divider pl-margin-remove-bottom">
+        {
+          cart.map((item) => (
+            <li>
+              <a class="pl-link-reset pl-flex pl-flex-middle pl-gap-small" href="/examples/produkt/">
+                <img class="pl-radius-sm pl-object-cover shop-thumb" src={item.img} alt="" width="48" height="48" />
+                <span class="pl-flex-1">
+                  <span class="pl-text-semibold pl-display-block">{item.name}</span>
+                  <span class="pl-text-meta">{item.variant}</span>
+                </span>
+                <span data-pl-icon="arrow-up-right" class="pl-text-muted"></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<!-- Mini cart -->
+<dialog class="pl-offcanvas" id="shop-cart" data-pl-offcanvas="side: right" aria-label="Cart">
+  <div class="pl-offcanvas-bar">
+    <div class="pl-offcanvas-header">
+      <h2 class="pl-offcanvas-title">Your cart <span class="pl-badge pl-badge-soft pl-badge-primary">4</span></h2>
+      <button class="pl-close" type="button" aria-label="Close" data-pl-offcanvas-close></button>
+    </div>
+    <div class="pl-offcanvas-body">
+      <div class="pl-margin-bottom">
+        <div class="pl-flex pl-flex-between pl-text-small pl-margin-xsmall-bottom">
+          <span><strong>You get free shipping</strong> — $75 threshold reached</span>
+          <span data-pl-icon="truck" class="pl-text-success"></span>
+        </div>
+        <progress class="pl-progress pl-progress-success pl-progress-small" value="100" max="100" aria-label="Progress toward free shipping"></progress>
+      </div>
+      <ul class="pl-list pl-list-divider">
+        {
+          cart.map((item) => (
+            <li>
+              <div class="pl-flex pl-flex-middle pl-gap-small">
+                <img class="pl-radius-md pl-object-cover shop-thumb shop-thumb-large" src={item.img} alt="" width="72" height="72" />
+                <div class="pl-flex-1">
+                  <a class="pl-link-heading pl-text-semibold" href="/examples/produkt/">
+                    {item.name}
+                  </a>
+                  <div class="pl-text-meta">{item.variant}</div>
+                  <div class="pl-flex pl-flex-between pl-flex-middle pl-margin-xsmall-top">
+                    <span class="pl-text-small pl-text-muted">Qty: {item.qty}</span>
+                    <strong class="pl-text-tabular">{item.price}</strong>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="pl-offcanvas-footer">
+      <div class="pl-flex pl-flex-between pl-flex-middle shop-cart-total">
+        <span class="pl-text-muted">Subtotal</span>
+        <strong class="pl-text-large pl-text-tabular">$286.00</strong>
+      </div>
+      <a class="pl-button pl-button-primary pl-button-block" href="/examples/koszyk/">Go to cart <span data-pl-icon="arrow-right"></span></a>
+      <button class="pl-button pl-button-ghost pl-button-block" type="button" data-pl-offcanvas-close>Continue shopping</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Mobile navigation -->
+<dialog class="pl-offcanvas" id="shop-nav" data-pl-offcanvas="side: left" aria-label="Menu">
+  <div class="pl-offcanvas-bar">
+    <div class="pl-offcanvas-header">
+      <a class="pl-logo" href="/examples/sklep/"><span class="pl-logo-mark"></span> Lorem</a>
+      <button class="pl-close" type="button" aria-label="Close" data-pl-offcanvas-close></button>
+    </div>
+    <div class="pl-offcanvas-body">
+      <ul class="pl-nav pl-nav-default pl-nav-large" data-pl-nav>
+        <li class:list={{ 'pl-active': active === 'sklep' }}><a href="/examples/sklep/"><span data-pl-icon="home"></span> Shop</a></li>
+        {
+          categories.map((cat) => (
+            <li class="pl-parent">
+              <a href="#">
+                <span data-pl-icon={cat.icon} /> {cat.name}
+              </a>
+              <ul class="pl-nav-sub">
+                {cat.items.map((item) => (
+                  <li>
+                    <a href="/examples/kategoria/">{item}</a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+        <li class="pl-nav-divider"></li>
+        <li class:list={{ 'pl-active': active === 'blog' }}><a href="/examples/blog/"><span data-pl-icon="book-open"></span> Blog</a></li>
+        <li class:list={{ 'pl-active': active === 'cms' }}><a href="/examples/cms/"><span data-pl-icon="leaf"></span> About</a></li>
+        <li class:list={{ 'pl-active': active === 'kontakt' }}><a href="/examples/kontakt/"><span data-pl-icon="mail"></span> Contact</a></li>
+      </ul>
+    </div>
+    <div class="pl-offcanvas-footer">
+      <a class="pl-button pl-button-secondary pl-button-block" href="/examples/logowanie/"><span data-pl-icon="user-round"></span> Sign in</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // Shared "Add to cart": any element with data-shop-add="Product name"
+  // shows a notification and bumps the counter on the cart icon.
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as Element).closest?.<HTMLElement>('[data-shop-add]');
+    if (!trigger) return;
+    const name = trigger.dataset.shopAdd || 'Product';
+    document.querySelectorAll<HTMLElement>('[data-shop-cart-count]').forEach((badge) => {
+      badge.textContent = String((parseInt(badge.textContent || '0', 10) || 0) + 1);
+      badge.classList.remove('pl-animation-spring');
+      void badge.offsetWidth;
+      badge.classList.add('pl-animation-spring');
+    });
+    (window as any).Plossy?.notification({
+      message: `<strong>${name}</strong> — added to cart`,
+      status: 'success',
+      timeout: 3000,
+    });
+  });
+</script>
+
+<style is:global>
+  /* Small shop-header extras that aren't in the library. */
+  .shop-announce {
+    padding-block: var(--pl-space-2);
+  }
+  .shop-navbar {
+    z-index: var(--pl-z-navbar);
+  }
+  .shop-navbar .pl-navbar {
+    --pl-navbar-px: 0;
+  }
+  .shop-thumb {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+  }
+  .shop-thumb-large {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .shop-cart-total {
+    flex-basis: 100%;
+  }
+  .shop-search-form {
+    box-shadow: none;
+  }
+</style>

@@ -1,64 +1,64 @@
 ---
 import Example from '../../layouts/Example.astro';
-import ShopHeader from '../../components/examples/ShopHeader.astro';
-import ShopFooter from '../../components/examples/ShopFooter.astro';
+import ShopHeader from '../../components/examples/en/ShopHeader.astro';
+import ShopFooter from '../../components/examples/en/ShopFooter.astro';
 
 const gallery = [
-  { photo: 2, caption: 'Salon: lampa stojąca przy fotelu i dwie świece na parapecie.' },
-  { photo: 8, caption: 'Kuchnia: listwa pod szafkami w barwie 2700 K.' },
-  { photo: 4, caption: 'Sypialnia: kinkiet z lnianym abażurem zamiast lampy sufitowej.' },
-  { photo: 1, caption: 'Przedpokój: lustro naprzeciw okna podwaja światło dzienne.' },
-  { photo: 6, caption: 'Jadalnia: lampa Fjord zawieszona 65 cm nad blatem.' },
-  { photo: 7, caption: 'Pracownia: światło zadaniowe ustawione z lewej strony biurka.' },
+  { photo: 2, caption: 'Living room: a floor lamp by the armchair and two candles on the windowsill.' },
+  { photo: 8, caption: 'Kitchen: an under-cabinet light strip at 2700 K.' },
+  { photo: 4, caption: 'Bedroom: a wall light with a linen shade instead of a ceiling fixture.' },
+  { photo: 1, caption: 'Hallway: a mirror opposite the window doubles the daylight.' },
+  { photo: 6, caption: 'Dining room: the Fjord pendant hung 26 in above the table.' },
+  { photo: 7, caption: 'Studio: task lighting placed to the left of the desk.' },
 ];
 
 const related = [
-  { photo: 2, cat: 'Światło', title: 'Trzy warstwy światła, czyli jak oświetlić salon', time: 7 },
-  { photo: 8, cat: 'Światło', title: 'Barwa światła: 2700 czy 3000 kelwinów?', time: 4 },
-  { photo: 3, cat: 'Wnętrza', title: 'Sypialnia bez niebieskiego światła', time: 5 },
-  { photo: 1, cat: 'Wnętrza', title: 'Małe mieszkanie po skandynawsku', time: 6 },
-  { photo: 4, cat: 'Pielęgnacja', title: 'Len po pięciu latach prania. Co się z nim dzieje?', time: 5 },
+  { photo: 2, cat: 'Light', title: 'Three layers of light: how to light a living room', time: 7 },
+  { photo: 8, cat: 'Light', title: 'Color temperature: 2700 or 3000 kelvin?', time: 4 },
+  { photo: 3, cat: 'Interiors', title: 'A bedroom without blue light', time: 5 },
+  { photo: 1, cat: 'Interiors', title: 'A small apartment, Scandinavian style', time: 6 },
+  { photo: 4, cat: 'Care', title: 'Linen after five years of washing. What happens to it?', time: 5 },
 ];
 
 const share = [
-  { icon: 'link', label: 'Kopiuj link', action: 'copy' },
-  { icon: 'mail', label: 'Wyślij e-mailem', action: 'mail' },
-  { icon: 'share-2', label: 'Udostępnij', action: 'share' },
-  { icon: 'bookmark', label: 'Zapisz na później', action: 'save' },
+  { icon: 'link', label: 'Copy link', action: 'copy' },
+  { icon: 'mail', label: 'Send by email', action: 'mail' },
+  { icon: 'share-2', label: 'Share', action: 'share' },
+  { icon: 'bookmark', label: 'Save for later', action: 'save' },
 ];
 ---
 
-<Example title="Zimowe światło — Dziennik Lorem" description="Pojedynczy wpis bloga: nagłówek artykułu, bogata typografia, galeria w lightboksie, komentarze i powiązane wpisy.">
+<Example title="Winter light — Lorem Journal" description="A single blog post: article header, rich typography, a lightbox gallery, comments and related posts.">
   <div class="wpis-progress" aria-hidden="true"><span></span></div>
   <ShopHeader active="blog" />
 
   <main>
-    <!-- Nagłówek artykułu -->
+    <!-- Article header -->
     <section class="pl-section pl-section-remove-bottom">
       <div class="pl-container pl-container-small">
-        <nav aria-label="Okruszki">
+        <nav aria-label="Breadcrumb">
           <ul class="pl-breadcrumb pl-breadcrumb-small pl-breadcrumb-chevron">
             <li><a href="/examples/sklep/">Lorem</a></li>
-            <li><a href="/examples/blog/">Dziennik</a></li>
-            <li><a href="/examples/blog/">Światło</a></li>
-            <li><span aria-current="page">Zimowe światło</span></li>
+            <li><a href="/examples/blog/">Journal</a></li>
+            <li><a href="/examples/blog/">Light</a></li>
+            <li><span aria-current="page">Winter light</span></li>
           </ul>
         </nav>
 
         <header class="pl-margin-medium-top" data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 90">
-          <a class="pl-heading-eyebrow pl-link-reset" href="/examples/blog/">Światło</a>
-          <h1 class="pl-heading-medium pl-text-balance">Zimowe światło. Jak urządzić dom na najciemniejsze miesiące</h1>
-          <p class="pl-text-lead">Od listopada do lutego słońce zachodzi przed szesnastą. Skandynawowie mają na to sposób od stuleci — i nie chodzi o mocniejsze żarówki.</p>
+          <a class="pl-heading-eyebrow pl-link-reset" href="/examples/blog/">Light</a>
+          <h1 class="pl-heading-medium pl-text-balance">Winter light. How to set up your home for the darkest months</h1>
+          <p class="pl-text-lead">From November to February the sun sets before 4 PM. Scandinavians have had a way of dealing with it for centuries — and it isn't brighter bulbs.</p>
 
           <div class="pl-flex pl-flex-between pl-flex-middle pl-flex-wrap pl-gap-medium pl-margin-medium-top">
             <div class="pl-avatar-item">
               <span class="pl-avatar pl-avatar-large pl-avatar-ring"><img src="/img/avatar-2.svg" alt=""></span>
               <span class="pl-avatar-text">
-                <span class="pl-avatar-name">Mikołaj Sarna</span>
-                <span class="pl-avatar-meta"><time datetime="2026-11-24">24 listopada 2026</time> · 11 min czytania</span>
+                <span class="pl-avatar-name">Nick Sawyer</span>
+                <span class="pl-avatar-meta"><time datetime="2026-11-24">Nov 24, 2026</time> · 11 min read</span>
               </span>
             </div>
-            <ul class="pl-iconnav pl-iconnav-bar pl-iconnav-pill" aria-label="Udostępnij artykuł">
+            <ul class="pl-iconnav pl-iconnav-bar pl-iconnav-pill" aria-label="Share the article">
               {share.map((item) => (
                 <li><a href="#" aria-label={item.label} data-wpis-share={item.action} data-pl-tooltip={`title: ${item.label}; pos: bottom`}><span data-pl-icon={item.icon}></span></a></li>
               ))}
@@ -69,64 +69,64 @@ const share = [
 
       <div class="pl-container pl-margin-large-top">
         <figure class="pl-image pl-image-rounded pl-ratio-4-3 pl-ratio-16-9@s pl-ratio-21-9@m pl-margin-remove" data-pl-scrollspy="cls: pl-animation-scale-up">
-          <img src="/img/photo-5.svg" alt="Stół w jadalni oświetlony nisko zawieszoną lampą" width="1200" height="800" data-pl-parallax="y: -24,24; scale: 1.25,1.25">
-          <figcaption class="pl-image-caption pl-image-caption-chip">Jadalnia w pracowni, godz. 15:40</figcaption>
+          <img src="/img/photo-5.svg" alt="A dining table lit by a low-hanging pendant lamp" width="1200" height="800" data-pl-parallax="y: -24,24; scale: 1.25,1.25">
+          <figcaption class="pl-image-caption pl-image-caption-chip">The dining room in our studio, 3:40 PM</figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- Treść -->
+    <!-- Content -->
     <section class="pl-section" id="wpis-tresc">
       <div class="pl-container">
         <article class="pl-article pl-article-center">
-          <p class="pl-article-dropcap">Grudniowe popołudnie w Gdańsku trwa mniej więcej tyle, ile dobra kawa. O piętnastej robi się szaro, pół godziny później — ciemno. Przez lata walczyliśmy z tym tak jak wszyscy: zapalając górne światło i udając, że nadal jest dzień. Dopiero zima spędzona w Göteborgu pokazała nam, że można inaczej. Zamiast udawać dzień, lepiej dobrze urządzić wieczór.</p>
-          <p>Szwedzi nazywają to <em>mys</em>, Duńczycy <em>hygge</em>, ale za modnymi słowami stoi bardzo praktyczna wiedza: gdzie postawić lampę, na jakiej wysokości i z jaką żarówką. Zebraliśmy ją w kilku zasadach, które stosujemy we własnych domach i w obu showroomach.</p>
+          <p class="pl-article-dropcap">A December afternoon in Portland lasts about as long as a good cup of coffee. By three it turns gray, half an hour later it's dark. For years we fought it like everyone else: switching on the overhead light and pretending it was still daytime. It took a winter in Gothenburg to show us there's another way. Instead of faking the day, make the evening a good one.</p>
+          <p>Swedes call it <em>mys</em>, Danes <em>hygge</em>, but behind the trendy words lies very practical know-how: where to put a lamp, at what height and with which bulb. We've boiled it down to a few rules we follow in our own homes and in both showrooms.</p>
 
-          <h2 id="wiele-zrodel">Wiele małych źródeł zamiast jednego dużego</h2>
-          <p>Lampa pod sufitem oświetla pokój równo — i właśnie dlatego jest w nim płasko jak w poczekalni. Oko lubi kontrast: jasną plamę na stole, półcień w kącie, ciepły blask na ścianie. W typowym salonie warto mieć <strong>od pięciu do siedmiu</strong> punktów światła, każdy słabszy, niż podpowiada intuicja.</p>
+          <h2 id="wiele-zrodel">Many small sources instead of one big one</h2>
+          <p>A ceiling light lights a room evenly — and that's exactly why it feels as flat as a waiting room. The eye loves contrast: a bright pool on the table, half-shadow in a corner, a warm glow on the wall. A typical living room deserves <strong>five to seven</strong> points of light, each dimmer than your instinct suggests.</p>
           <ul>
-            <li><strong>Światło ogólne</strong> — rozproszone, najlepiej odbite od sufitu lub ściany. Włączane rzadko.</li>
-            <li><strong>Światło zadaniowe</strong> — nad stołem, blatem, przy fotelu do czytania. Skupione i jaśniejsze.</li>
-            <li><strong>Światło nastrojowe</strong> — małe lampki, świece, podświetlona półka. To ono robi wieczór.</li>
+            <li><strong>Ambient light</strong> — diffused, ideally bounced off the ceiling or a wall. Rarely switched on.</li>
+            <li><strong>Task light</strong> — over the table, the counter, by the reading chair. Focused and brighter.</li>
+            <li><strong>Accent light</strong> — small lamps, candles, a lit shelf. This is what makes the evening.</li>
           </ul>
 
           <blockquote class="pl-article-quote">
-            <p>Dobrze oświetlony pokój to taki, w którym nie widać żarówek — widać tylko to, co oświetlają.</p>
-            <footer>Mikołaj Sarna</footer>
+            <p>A well-lit room is one where you don't see the bulbs — only what they light up.</p>
+            <footer>Nick Sawyer</footer>
           </blockquote>
 
-          <h2 id="nisko">Im niżej, tym cieplej</h2>
-          <p>Światło padające z góry kojarzy nam się z południem i pracą. Światło z wysokości oczu i niżej — z zachodem słońca i ogniskiem. Wieczorem warto więc „obniżyć" pokój: zgasić sufit, zapalić lampę stojącą, kinkiet i lampkę na komodzie.</p>
+          <h2 id="nisko">The lower, the warmer</h2>
+          <p>Light from above reminds us of noon and work. Light from eye level and below — of sunsets and campfires. So in the evening it pays to "lower" the room: turn off the ceiling light, switch on the floor lamp, the wall light and the little lamp on the dresser.</p>
 
           <figure class="pl-article-figure pl-article-figure-wide">
-            <img src="/img/photo-3.svg" alt="Lampa wisząca nisko nad drewnianym stołem" width="1200" height="800" loading="lazy">
-            <figcaption>Lampa nad stołem powinna wisieć 60–70 cm nad blatem — oświetla talerze, nie twarze.</figcaption>
+            <img src="/img/photo-3.svg" alt="A pendant lamp hanging low over a wooden table" width="1200" height="800" loading="lazy">
+            <figcaption>A lamp over the table should hang 24–28 in above it — lighting the plates, not the faces.</figcaption>
           </figure>
 
-          <p>Dla lamp wiszących nad stołem mamy prostą regułę, którą sprawdziliśmy na kilkudziesięciu jadalniach:</p>
+          <p>For pendants over a table we have a simple rule, tested in dozens of dining rooms:</p>
           <div class="pl-overflow-x-auto pl-margin-medium">
             <table class="pl-table pl-table-divider pl-table-small">
               <thead>
-                <tr><th>Stół</th><th>Średnica klosza</th><th class="pl-table-numeric">Wysokość nad blatem</th></tr>
+                <tr><th>Table</th><th>Shade diameter</th><th class="pl-table-numeric">Height above table</th></tr>
               </thead>
               <tbody>
-                <tr><td>Okrągły, 90–110 cm</td><td>35–45 cm</td><td class="pl-table-numeric">60 cm</td></tr>
-                <tr><td>Prostokątny, 160 cm</td><td>2 × 30 cm</td><td class="pl-table-numeric">65 cm</td></tr>
-                <tr><td>Prostokątny, 200+ cm</td><td>3 × 25 cm</td><td class="pl-table-numeric">70 cm</td></tr>
+                <tr><td>Round, 36–43 in</td><td>14–18 in</td><td class="pl-table-numeric">24 in</td></tr>
+                <tr><td>Rectangular, 63 in</td><td>2 × 12 in</td><td class="pl-table-numeric">26 in</td></tr>
+                <tr><td>Rectangular, 79+ in</td><td>3 × 10 in</td><td class="pl-table-numeric">28 in</td></tr>
               </tbody>
             </table>
           </div>
 
-          <h2 id="barwa">Barwa: 2700 K i ani kelwina więcej</h2>
-          <p>Zimne światło hamuje wydzielanie melatoniny i sprawia, że o dwudziestej drugiej wciąż czujemy się jak w biurze. W pokojach dziennych i sypialni wybieraj żarówki o barwie <span class="pl-text-highlight">2700 K lub cieplejszej</span>, a tam, gdzie to możliwe — ściemnialne.</p>
+          <h2 id="barwa">Color: 2700 K and not a kelvin more</h2>
+          <p>Cool light suppresses melatonin and leaves us feeling like we're still at the office at 10 PM. In living rooms and bedrooms, choose bulbs rated <span class="pl-text-highlight">2700 K or warmer</span> and, wherever you can, dimmable ones.</p>
 
           <div class="pl-article-note">
-            <strong>Na co patrzeć na opakowaniu</strong>
-            Oprócz barwy (K) sprawdź współczynnik oddawania barw: CRI 90 lub wyższy. Przy niższym drewno wygląda szaro, a jedzenie — nieapetycznie.
+            <strong>What to check on the box</strong>
+            Besides color temperature (K), check the color rendering index: CRI 90 or higher. Below that, wood looks gray and food looks unappetizing.
           </div>
 
-          <h2 id="galeria">Sześć pomieszczeń, sześć pomysłów</h2>
-          <p>Poniżej kilka ujęć z naszych domów i z showroomu na Powiślu. Kliknij zdjęcie, aby je powiększyć.</p>
+          <h2 id="galeria">Six rooms, six ideas</h2>
+          <p>Below are a few shots from our homes and from our Pearl District showroom. Click a photo to enlarge it.</p>
           <div class="pl-grid pl-grid-small pl-child-width-1-2 pl-child-width-1-3@s pl-margin-medium" data-pl-lightbox="thumbs: true">
             {gallery.map((item) => (
               <div>
@@ -137,20 +137,20 @@ const share = [
             ))}
           </div>
 
-          <h2 id="na-poczatek">Od czego zacząć</h2>
-          <p>Nie trzeba wymieniać wszystkiego naraz. Jeśli masz zrobić tej zimy tylko trzy rzeczy, niech to będą te:</p>
+          <h2 id="na-poczatek">Where to start</h2>
+          <p>You don't have to change everything at once. If you only do three things this winter, make them these:</p>
           <ol>
-            <li>Wymień żarówki w salonie i sypialni na ciepłe, 2700 K, z CRI 90+.</li>
-            <li>Dostaw jedną lampę na wysokości oczu w miejscu, gdzie siadasz wieczorem.</li>
-            <li>Przez tydzień nie zapalaj górnego światła po zmroku — i zobacz, co się zmieni.</li>
+            <li>Swap the bulbs in the living room and bedroom for warm 2700 K ones with CRI 90+.</li>
+            <li>Add one eye-level lamp where you sit in the evening.</li>
+            <li>For one week, don't turn on the overhead light after dark — and see what changes.</li>
           </ol>
-          <p>A jeśli chcesz zobaczyć to wszystko na żywo, w każdy piątek po piętnastej gasimy w pracowni świetlówki. Zostaje dwanaście lamp, kawa i pierniki.</p>
+          <p>And if you'd like to see it all in person, every Friday after 3 PM we switch off the fluorescent lights in the studio. That leaves twelve lamps, coffee and gingerbread.</p>
 
           <footer class="pl-article-footer">
             <div class="pl-chip-group">
-              <a class="pl-chip pl-chip-small" href="/examples/blog/">#światło</a>
-              <a class="pl-chip pl-chip-small" href="/examples/blog/">#żarówki</a>
-              <a class="pl-chip pl-chip-small" href="/examples/blog/">#salon</a>
+              <a class="pl-chip pl-chip-small" href="/examples/blog/">#light</a>
+              <a class="pl-chip pl-chip-small" href="/examples/blog/">#bulbs</a>
+              <a class="pl-chip pl-chip-small" href="/examples/blog/">#livingroom</a>
               <a class="pl-chip pl-chip-small" href="/examples/blog/">#hygge</a>
             </div>
             <button class="pl-button pl-button-soft pl-button-small" type="button" id="wpis-like"><span data-pl-icon="heart"></span> <span data-wpis-likes>128</span></button>
@@ -159,38 +159,38 @@ const share = [
       </div>
     </section>
 
-    <!-- Autor + sąsiednie wpisy -->
+    <!-- Author + adjacent posts -->
     <section class="pl-section pl-section-remove-top">
       <div class="pl-container pl-container-xsmall">
         <div class="pl-card pl-card-muted">
           <div class="pl-card-body">
             <div class="pl-flex pl-flex-column pl-flex-row@s pl-gap-medium">
-              <span class="pl-avatar pl-avatar-xlarge pl-avatar-ring-spark pl-flex-none"><img src="/img/avatar-2.svg" alt="Mikołaj Sarna"></span>
+              <span class="pl-avatar pl-avatar-xlarge pl-avatar-ring-spark pl-flex-none"><img src="/img/avatar-2.svg" alt="Nick Sawyer"></span>
               <div>
-                <p class="pl-text-eyebrow pl-margin-remove">Autor</p>
-                <h2 class="pl-card-title pl-margin-remove">Mikołaj Sarna</h2>
-                <p class="pl-card-text pl-margin-small-top">Współzałożyciel Lorem. Z wykształcenia inżynier, z zamiłowania szklarz. Projektuje nasze lampy i od dziesięciu lat przekonuje ludzi do gaszenia górnego światła.</p>
+                <p class="pl-text-eyebrow pl-margin-remove">Author</p>
+                <h2 class="pl-card-title pl-margin-remove">Nick Sawyer</h2>
+                <p class="pl-card-text pl-margin-small-top">Co-founder of Lorem. An engineer by training, a glassmaker by passion. He designs our lamps and has spent ten years convincing people to switch off the overhead light.</p>
                 <div class="pl-flex pl-flex-middle pl-flex-wrap pl-gap-small">
-                  <a class="pl-button pl-button-small pl-button-primary" href="/examples/blog/">Wszystkie wpisy autora</a>
-                  <a class="pl-button pl-button-small pl-button-ghost" href="/examples/kontakt/"><span data-pl-icon="mail"></span> Napisz</a>
+                  <a class="pl-button pl-button-small pl-button-primary" href="/examples/blog/">All posts by the author</a>
+                  <a class="pl-button pl-button-small pl-button-ghost" href="/examples/kontakt/"><span data-pl-icon="mail"></span> Write</a>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <nav class="pl-margin-medium-top" aria-label="Sąsiednie wpisy">
+        <nav class="pl-margin-medium-top" aria-label="Adjacent posts">
           <ul class="pl-pager">
             <li>
               <a href="/examples/wpis/">
-                <span class="pl-pager-label">Poprzedni</span>
-                <span class="pl-pager-title">Trzy warstwy światła, czyli jak oświetlić salon</span>
+                <span class="pl-pager-label">Previous</span>
+                <span class="pl-pager-title">Three layers of light: how to light a living room</span>
               </a>
             </li>
             <li>
               <a href="/examples/wpis/">
-                <span class="pl-pager-label">Następny</span>
-                <span class="pl-pager-title">Len po pięciu latach prania</span>
+                <span class="pl-pager-label">Next</span>
+                <span class="pl-pager-title">Linen after five years of washing</span>
               </a>
             </li>
           </ul>
@@ -198,14 +198,14 @@ const share = [
       </div>
     </section>
 
-    <!-- Komentarze -->
+    <!-- Comments -->
     <section class="pl-section pl-section-muted" id="komentarze">
       <div class="pl-container pl-container-xsmall">
         <div class="pl-flex pl-flex-between pl-flex-middle pl-flex-wrap pl-gap-small">
-          <h2 class="pl-heading-small pl-margin-remove">Komentarze <span class="pl-badge pl-badge-soft pl-badge-primary pl-badge-large" data-wpis-count>4</span></h2>
+          <h2 class="pl-heading-small pl-margin-remove">Comments <span class="pl-badge pl-badge-soft pl-badge-primary pl-badge-large" data-wpis-count>4</span></h2>
           <ul class="pl-subnav pl-subnav-pill pl-subnav-small" data-pl-switcher="connect: #wpis-sort-dummy">
-            <li class="pl-active"><a href="#">Najnowsze</a></li>
-            <li><a href="#">Najlepsze</a></li>
+            <li class="pl-active"><a href="#">Newest</a></li>
+            <li><a href="#">Top</a></li>
           </ul>
         </div>
         <div class="pl-switcher" id="wpis-sort-dummy" hidden><div></div><div></div></div>
@@ -216,16 +216,16 @@ const share = [
               <header class="pl-comment-header">
                 <img class="pl-comment-avatar" src="/img/avatar-5.svg" alt="" width="40" height="40">
                 <div>
-                  <h3 class="pl-comment-title">Agata Reszka</h3>
-                  <ul class="pl-comment-meta"><li>2 dni temu</li><li>Klientka od 2022</li></ul>
+                  <h3 class="pl-comment-title">Abby Reed</h3>
+                  <ul class="pl-comment-meta"><li>2 days ago</li><li>Customer since 2022</li></ul>
                 </div>
               </header>
               <div class="pl-comment-body">
-                <p>Zgasiliśmy górne światło na tydzień, tak jak radzicie. Dzieci protestowały przez pierwszy wieczór, a teraz same proszą o „lampkowy tryb". Dziękuję za tabelkę z wysokościami — nasza lampa wisiała o 20 cm za wysoko.</p>
+                <p>We switched off the overhead light for a week, just like you suggested. The kids protested the first evening, and now they ask for "lamp mode" themselves. Thanks for the height table — our pendant was hanging 8 inches too high.</p>
               </div>
               <div class="pl-comment-actions">
                 <button class="pl-comment-action" type="button" data-wpis-vote><span data-pl-icon="thumbs-up"></span> <span>14</span></button>
-                <button class="pl-comment-action" type="button" data-wpis-reply="Agata Reszka"><span data-pl-icon="message-circle"></span> Odpowiedz</button>
+                <button class="pl-comment-action" type="button" data-wpis-reply="Abby Reed"><span data-pl-icon="message-circle"></span> Reply</button>
               </div>
             </article>
             <ul>
@@ -234,12 +234,12 @@ const share = [
                   <header class="pl-comment-header">
                     <img class="pl-comment-avatar" src="/img/avatar-2.svg" alt="" width="40" height="40">
                     <div>
-                      <h3 class="pl-comment-title">Mikołaj Sarna <span class="pl-comment-badge">Autor</span></h3>
-                      <ul class="pl-comment-meta"><li>2 dni temu</li></ul>
+                      <h3 class="pl-comment-title">Nick Sawyer <span class="pl-comment-badge">Author</span></h3>
+                      <ul class="pl-comment-meta"><li>2 days ago</li></ul>
                     </div>
                   </header>
                   <div class="pl-comment-body">
-                    <p>„Lampkowy tryb" — kradnę to określenie! 20 cm robi ogromną różnicę, szczególnie przy okrągłym stole.</p>
+                    <p>"Lamp mode" — I'm stealing that! 8 inches makes a huge difference, especially over a round table.</p>
                   </div>
                   <div class="pl-comment-actions">
                     <button class="pl-comment-action" type="button" data-wpis-vote><span data-pl-icon="thumbs-up"></span> <span>6</span></button>
@@ -253,16 +253,16 @@ const share = [
               <header class="pl-comment-header">
                 <img class="pl-comment-avatar" src="/img/avatar-4.svg" alt="" width="40" height="40">
                 <div>
-                  <h3 class="pl-comment-title">Paweł Olszyna</h3>
-                  <ul class="pl-comment-meta"><li>3 dni temu</li></ul>
+                  <h3 class="pl-comment-title">Paul Alder</h3>
+                  <ul class="pl-comment-meta"><li>3 days ago</li></ul>
                 </div>
               </header>
               <div class="pl-comment-body">
-                <p>A co z kuchnią? Przy krojeniu potrzebuję jednak mocnego światła, a 2700 K wydaje mi się za żółte nad blatem.</p>
+                <p>What about the kitchen? When I'm chopping I really need strong light, and 2700 K feels too yellow over the counter.</p>
               </div>
               <div class="pl-comment-actions">
                 <button class="pl-comment-action" type="button" data-wpis-vote><span data-pl-icon="thumbs-up"></span> <span>3</span></button>
-                <button class="pl-comment-action" type="button" data-wpis-reply="Paweł Olszyna"><span data-pl-icon="message-circle"></span> Odpowiedz</button>
+                <button class="pl-comment-action" type="button" data-wpis-reply="Paul Alder"><span data-pl-icon="message-circle"></span> Reply</button>
               </div>
             </article>
             <ul>
@@ -271,12 +271,12 @@ const share = [
                   <header class="pl-comment-header">
                     <img class="pl-comment-avatar" src="/img/avatar-3.svg" alt="" width="40" height="40">
                     <div>
-                      <h3 class="pl-comment-title">Hanna Wrzos <span class="pl-comment-badge">Lorem</span></h3>
-                      <ul class="pl-comment-meta"><li>3 dni temu</li></ul>
+                      <h3 class="pl-comment-title">Hannah Heath <span class="pl-comment-badge">Lorem</span></h3>
+                      <ul class="pl-comment-meta"><li>3 days ago</li></ul>
                     </div>
                   </header>
                   <div class="pl-comment-body">
-                    <p>Nad blatem roboczym spokojnie można dać 3000 K — to światło zadaniowe. Ważne, żeby dało się je włączać osobno i żeby nie świeciło w oczy osobom przy stole.</p>
+                    <p>Over the work counter you can easily go with 3000 K — that's task lighting. What matters is that it switches on separately and doesn't shine in the eyes of whoever's sitting at the table.</p>
                   </div>
                   <div class="pl-comment-actions">
                     <button class="pl-comment-action" type="button" data-wpis-vote><span data-pl-icon="thumbs-up"></span> <span>9</span></button>
@@ -287,31 +287,31 @@ const share = [
           </li>
         </ul>
 
-        <!-- Formularz komentarza -->
+        <!-- Comment form -->
         <div class="pl-card pl-margin-large-top">
           <div class="pl-card-body">
-            <h3 class="pl-card-title">Dodaj komentarz</h3>
+            <h3 class="pl-card-title">Leave a comment</h3>
             <form class="pl-form-grid pl-margin-top" id="wpis-form" data-pl-form-validate novalidate>
               <div class="pl-form-field">
-                <label class="pl-form-label pl-form-required" for="w-name">Imię</label>
+                <label class="pl-form-label pl-form-required" for="w-name">Name</label>
                 <input class="pl-input" id="w-name" name="name" type="text" required minlength="2" autocomplete="given-name">
               </div>
               <div class="pl-form-field">
-                <label class="pl-form-label pl-form-required" for="w-email">E-mail</label>
+                <label class="pl-form-label pl-form-required" for="w-email">Email</label>
                 <input class="pl-input" id="w-email" name="email" type="email" required autocomplete="email">
-                <p class="pl-form-help">Nie będzie widoczny publicznie.</p>
+                <p class="pl-form-help">Won't be shown publicly.</p>
               </div>
               <div class="pl-form-field pl-form-span-full">
-                <label class="pl-form-label pl-form-required" for="w-text">Komentarz</label>
-                <textarea class="pl-textarea" id="w-text" name="text" rows="3" required minlength="10" maxlength="600" data-pl-char-count data-pl-autosize placeholder="Co u Ciebie sprawdza się zimą?"></textarea>
+                <label class="pl-form-label pl-form-required" for="w-text">Comment</label>
+                <textarea class="pl-textarea" id="w-text" name="text" rows="3" required minlength="10" maxlength="600" data-pl-char-count data-pl-autosize placeholder="What works for you in winter?"></textarea>
                 <div class="pl-form-help pl-form-help-split">
-                  <span>Bądźmy dla siebie mili.</span>
+                  <span>Let's be kind to each other.</span>
                   <span class="pl-form-count"></span>
                 </div>
               </div>
               <div class="pl-form-actions pl-form-span-full">
-                <button class="pl-button pl-button-primary" type="submit">Opublikuj komentarz</button>
-                <label class="pl-form-check"><input class="pl-checkbox" type="checkbox" name="notify"> Powiadom mnie o odpowiedziach</label>
+                <button class="pl-button pl-button-primary" type="submit">Post comment</button>
+                <label class="pl-form-check"><input class="pl-checkbox" type="checkbox" name="notify"> Notify me of replies</label>
               </div>
             </form>
           </div>
@@ -319,17 +319,17 @@ const share = [
       </div>
     </section>
 
-    <!-- Powiązane wpisy -->
+    <!-- Related posts -->
     <section class="pl-section pl-section-large">
       <div class="pl-container">
         <div class="pl-flex pl-flex-between pl-flex-bottom pl-flex-wrap pl-gap-small pl-margin-medium-bottom">
           <div>
-            <p class="pl-heading-eyebrow">Czytaj dalej</p>
-            <h2 class="pl-heading-small pl-margin-remove">Powiązane wpisy</h2>
+            <p class="pl-heading-eyebrow">Keep reading</p>
+            <h2 class="pl-heading-small pl-margin-remove">Related posts</h2>
           </div>
-          <a class="pl-button pl-button-text" href="/examples/blog/">Cały dziennik <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
+          <a class="pl-button pl-button-text" href="/examples/blog/">The whole journal <span class="pl-button-arrow" data-pl-icon="arrow-right"></span></a>
         </div>
-        <div class="pl-slider" data-pl-slider="finite: true" aria-label="Powiązane wpisy">
+        <div class="pl-slider" data-pl-slider="finite: true" aria-label="Related posts">
           <div class="pl-slider-container pl-slider-container-offset">
             <ul class="pl-slider-items pl-slider-cols-1 pl-slider-cols-2@s pl-slider-cols-3@m">
               {related.map((post) => (
@@ -337,7 +337,7 @@ const share = [
                   <article class="pl-card pl-card-hover">
                     <div class="pl-card-media"><img src={`/img/photo-${post.photo}.svg`} alt="" width="1200" height="800" loading="lazy" draggable="false"></div>
                     <div class="pl-card-body">
-                      <p class="pl-card-meta">{post.cat} · {post.time} min czytania</p>
+                      <p class="pl-card-meta">{post.cat} · {post.time} min read</p>
                       <h3 class="pl-card-title"><a class="pl-link-heading pl-card-stretch" href="/examples/wpis/">{post.title}</a></h3>
                     </div>
                   </article>
@@ -347,8 +347,8 @@ const share = [
           </div>
           <div class="pl-slider-arrows">
             <ul class="pl-slider-nav pl-dotnav"></ul>
-            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzednie" data-pl-slider-item="previous"></button>
-            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następne" data-pl-slider-item="next"></button>
+            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous" data-pl-slider-item="previous"></button>
+            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next" data-pl-slider-item="next"></button>
           </div>
         </div>
       </div>
@@ -362,7 +362,7 @@ const share = [
 <script>
   const api = () => (window as any).Plossy;
 
-  // Pasek postępu czytania — liczony względem treści artykułu.
+  // Reading progress bar — measured against the article content.
   const bar = document.querySelector<HTMLElement>('.wpis-progress > span');
   const body = document.querySelector<HTMLElement>('#wpis-tresc');
   const progress = () => {
@@ -376,23 +376,23 @@ const share = [
   window.addEventListener('resize', progress);
   progress();
 
-  // Udostępnianie.
+  // Sharing.
   document.querySelectorAll<HTMLElement>('[data-wpis-share]').forEach((link) => {
     link.addEventListener('click', async () => {
       const action = link.dataset.wpisShare;
       if (action === 'copy') {
         try { await navigator.clipboard.writeText(location.href); } catch {}
-        api().notification({ message: 'Link skopiowany do schowka.', status: 'success', icon: 'clipboard-check', timeout: 2500 });
+        api().notification({ message: 'Link copied to clipboard.', status: 'success', icon: 'clipboard-check', timeout: 2500 });
       } else if (action === 'save') {
         const saved = link.parentElement!.classList.toggle('pl-active');
-        api().notification({ message: saved ? 'Zapisano na liście „Do przeczytania".' : 'Usunięto z listy.', timeout: 2500 });
+        api().notification({ message: saved ? 'Saved to your "Read later" list.' : 'Removed from the list.', timeout: 2500 });
       } else {
-        api().notification({ message: 'W wersji demonstracyjnej udostępnianie jest wyłączone.', status: 'info', timeout: 2500 });
+        api().notification({ message: 'Sharing is turned off in this demo.', status: 'info', timeout: 2500 });
       }
     });
   });
 
-  // Polubienia artykułu i komentarzy.
+  // Likes for the article and comments.
   const like = document.querySelector<HTMLElement>('#wpis-like');
   like?.addEventListener('click', () => {
     const on = like.classList.toggle('pl-button-danger');
@@ -419,7 +419,7 @@ const share = [
     }
   });
 
-  // Nowy komentarz trafia na górę listy.
+  // A new comment goes to the top of the list.
   const form = document.querySelector<HTMLFormElement>('#wpis-form');
   form?.addEventListener('pl:valid', (event) => {
     (event as CustomEvent).detail.originalEvent?.preventDefault();
@@ -432,7 +432,7 @@ const share = [
           <span class="pl-comment-avatar pl-avatar pl-avatar-primary"></span>
           <div>
             <h3 class="pl-comment-title"></h3>
-            <ul class="pl-comment-meta"><li>przed chwilą</li><li>Czeka na moderację</li></ul>
+            <ul class="pl-comment-meta"><li>just now</li><li>Awaiting moderation</li></ul>
           </div>
         </header>
         <div class="pl-comment-body"><p></p></div>
@@ -449,13 +449,13 @@ const share = [
     api().formValidate?.(form)?.reset();
     api().charCount?.('#w-text')?.update();
     api().autosize?.('#w-text')?.update();
-    api().notification({ title: 'Dziękujemy!', message: 'Komentarz pojawi się publicznie po akceptacji.', status: 'success' });
+    api().notification({ title: 'Thank you!', message: 'Your comment will appear publicly once approved.', status: 'success' });
     item.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 </script>
 
 <style>
-  /* Cienki pasek postępu czytania nad nagłówkiem. */
+  /* Thin reading progress bar above the header. */
   .wpis-progress {
     position: fixed;
     inset: 0 0 auto;

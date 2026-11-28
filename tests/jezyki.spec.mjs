@@ -74,3 +74,14 @@ test('strona przetłumaczona ma odnośniki do wszystkich wersji językowych', as
     .evaluateAll((list) => Object.fromEntries(list.map((l) => [l.hreflang, new URL(l.href).pathname])));
   expect(alternates).toEqual({ en: '/docs/start/theming/', pl: '/pl/docs/start/motywy/', 'x-default': '/docs/start/theming/' });
 });
+
+test('przykłady: pasek ma przełącznik języka, odnośniki zostają w języku strony', async ({ page }) => {
+  await open(page, '/examples/shop/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('.example-bar-lang').click();
+  await expect(page).toHaveURL(/\/pl\/examples\/sklep\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+  const links = await page.locator('a[href^="/"]:not([hreflang])').evaluateAll((list) => list.map((a) => a.getAttribute('href')));
+  expect(links.filter((href) => /^\/(examples|docs|builder|contact)\//.test(href)), 'odnośniki do wersji angielskiej').toEqual([]);
+  await expect(page.locator('.example-bar-back')).toHaveAttribute('href', '/pl/examples/');
+});

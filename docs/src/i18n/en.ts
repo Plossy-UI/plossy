@@ -261,6 +261,22 @@ const en: Record<keyof typeof pl, string> = {
   'builderJs.linkCopied': 'Link copied',
   'builderJs.codeCopied': 'Code copied',
   'builderJs.copyFailed': 'Couldn’t copy — please select the code by hand.',
+
+  // ── Examples ──
+  'examples.title': 'Examples',
+  'examples.description': 'Ready-made pages built from Plossy components.',
+  'examples.heading': 'Whole pages from ready-made blocks.',
+  'examples.lead': 'Shop, content, patterns — every page below is built only from Plossy components and utilities. Open one, view the source and copy what you need.',
+  'examples.group.shop': 'Shop',
+  'examples.group.content': 'Content',
+  'examples.group.patterns': 'Patterns',
+  'examples.fictional': 'All content and brands in the examples are fictional.',
+  'example.suffix': 'Plossy examples',
+  'example.description': 'A sample page built from Plossy components.',
+  'example.bar': 'Preview settings',
+  'example.defaultAccent': 'The style’s default color',
+  'example.theme': 'Toggle light / dark theme',
+  'example.themeTitle': 'Theme',
 };
 
 export default en;

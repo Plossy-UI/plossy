@@ -3,94 +3,94 @@ import Example from '../../layouts/Example.astro';
 
 const sections = [
   ['hero', 'Hero'],
-  ['produkty', 'Karuzela produktów'],
-  ['srodek', 'Tryb wyśrodkowany'],
-  ['opinie', 'Opinie'],
-  ['logotypy', 'Logotypy'],
-  ['galeria', 'Galeria z miniaturami'],
-  ['peek', 'Karty z zajawką'],
-  ['kenburns', 'Fade i Ken Burns'],
-  ['split', 'Pokaz dzielony'],
-  ['combo', 'Slider + zakładki'],
+  ['produkty', 'Product carousel'],
+  ['srodek', 'Centered mode'],
+  ['opinie', 'Reviews'],
+  ['logotypy', 'Logos'],
+  ['galeria', 'Gallery with thumbnails'],
+  ['peek', 'Peek cards'],
+  ['kenburns', 'Fade and Ken Burns'],
+  ['split', 'Split showcase'],
+  ['combo', 'Slider + tabs'],
 ];
 
 const hero = [
-  { img: 8, eyebrow: 'Kolekcja jesień 2026', title: 'Światło, które zostaje na dłużej', text: 'Lampy z mosiądzu i szkła dmuchanego — ręcznie składane w Gdyni.', cta: 'Zobacz lampy' },
-  { img: 6, eyebrow: 'Ceramika Fjell', title: 'Naczynia z charakterem', text: 'Szkliwa reaktywne: każdy kubek wychodzi z pieca trochę inny.', cta: 'Poznaj serię' },
-  { img: 3, eyebrow: 'Tekstylia', title: 'Wełna na chłodne wieczory', text: 'Pledy z merynosa tkane w rodzinnej tkalni pod Bergen.', cta: 'Wybierz pled' },
-  { img: 5, eyebrow: 'Meble', title: 'Dąb, który pamięta las', text: 'Krzesła i stoliki olejowane naturalnie, bez lakieru.', cta: 'Zobacz meble' },
+  { img: 8, eyebrow: 'Fall 2026 collection', title: 'Light that lingers', text: 'Brass and hand-blown glass lamps — assembled by hand in Portland.', cta: 'Shop lamps' },
+  { img: 6, eyebrow: 'Fjell ceramics', title: 'Dishes with character', text: 'Reactive glazes: every mug comes out of the kiln a little different.', cta: 'Explore the series' },
+  { img: 3, eyebrow: 'Textiles', title: 'Wool for chilly evenings', text: 'Merino throws woven at a family-run mill near Bergen.', cta: 'Choose a throw' },
+  { img: 5, eyebrow: 'Furniture', title: 'Oak that remembers the forest', text: 'Chairs and tables finished with natural oil, no lacquer.', cta: 'Shop furniture' },
 ];
 
 const products = [
-  { img: 1, name: 'Lampa stołowa Arko', meta: 'Mosiądz szczotkowany', price: '429 zł', label: 'Nowość', tone: 'spark' },
-  { img: 2, name: 'Wazon Fjell', meta: 'Ceramika szkliwiona', price: '189 zł', label: '−20%', tone: 'danger' },
-  { img: 3, name: 'Pled Skog', meta: 'Wełna merino', price: '349 zł', label: '', tone: '' },
-  { img: 4, name: 'Krzesło Nord', meta: 'Dąb olejowany', price: '529 zł', label: 'Bestseller', tone: 'primary' },
-  { img: 5, name: 'Stolik Lund', meta: 'Jesion bielony', price: '689 zł', label: '', tone: '' },
-  { img: 6, name: 'Kubek Fjell, 2 szt.', meta: 'Kamionka', price: '98 zł', label: '', tone: '' },
-  { img: 7, name: 'Poduszka Mose', meta: 'Len prany', price: '129 zł', label: 'Nowość', tone: 'spark' },
-  { img: 8, name: 'Kinkiet Halo', meta: 'Szkło opalowe', price: '359 zł', label: '', tone: '' },
+  { img: 1, name: 'Arko Table Lamp', meta: 'Brushed brass', price: '$109.00', label: 'New', tone: 'spark' },
+  { img: 2, name: 'Fjell Vase', meta: 'Glazed ceramic', price: '$49.00', label: '−20%', tone: 'danger' },
+  { img: 3, name: 'Skog Throw', meta: 'Merino wool', price: '$89.00', label: '', tone: '' },
+  { img: 4, name: 'Nord Chair', meta: 'Oiled oak', price: '$139.00', label: 'Bestseller', tone: 'primary' },
+  { img: 5, name: 'Lund Side Table', meta: 'White-washed ash', price: '$179.00', label: '', tone: '' },
+  { img: 6, name: 'Fjell Mug, set of 2', meta: 'Stoneware', price: '$29.00', label: '', tone: '' },
+  { img: 7, name: 'Mose Pillow', meta: 'Washed linen', price: '$39.00', label: 'New', tone: 'spark' },
+  { img: 8, name: 'Halo Wall Sconce', meta: 'Opal glass', price: '$89.00', label: '', tone: '' },
 ];
 
 const places = [
-  { img: 2, title: 'Pracownia ceramiki', meta: 'Gdynia Orłowo' },
-  { img: 5, title: 'Stolarnia', meta: 'Kartuzy' },
-  { img: 8, title: 'Salon firmowy', meta: 'Gdańsk Wrzeszcz' },
-  { img: 3, title: 'Tkalnia', meta: 'Bergen' },
-  { img: 6, title: 'Magazyn i wysyłka', meta: 'Pruszcz Gdański' },
+  { img: 2, title: 'Ceramics studio', meta: 'Portland, Sellwood' },
+  { img: 5, title: 'Woodshop', meta: 'Hillsboro' },
+  { img: 8, title: 'Flagship store', meta: 'Portland, Pearl District' },
+  { img: 3, title: 'Weaving mill', meta: 'Bergen' },
+  { img: 6, title: 'Warehouse & shipping', meta: 'Tigard' },
 ];
 
 const quotes = [
-  { av: 4, name: 'Karolina Bąk', role: 'Architektka wnętrz', text: 'Lampa Arko dotarła w dwa dni, zapakowana jak prezent. Światło jest ciepłe i miękkie — dokładnie takie, jak na zdjęciach.' },
-  { av: 5, name: 'Jakub Sowa', role: 'Właściciel kawiarni Mielone', text: 'Czterdzieści kubków Fjell po roku codziennego zmywania wygląda jak nowe. Goście pytają, skąd są.' },
-  { av: 6, name: 'Zofia Rak', role: 'Stała klientka', text: 'Wymiana pledu na inny kolor zajęła jedną wiadomość. Rzadko spotyka się tak ludzką obsługę.' },
-  { av: 1, name: 'Anna Kowalska', role: 'Projektantka', text: 'Krzesła Nord mają proporcje, których szukałam latami. I nie skrzypią, co wcale nie jest oczywiste.' },
-  { av: 2, name: 'Marek Nowak', role: 'Kupił stolik Lund', text: 'Instrukcja na jednej kartce, sześć śrub, kwadrans pracy. Stolik stoi równo jak od linijki.' },
+  { av: 4, name: 'Caroline Baker', role: 'Interior architect', text: 'The Arko lamp arrived in two days, wrapped like a gift. The light is warm and soft — exactly like in the photos.' },
+  { av: 5, name: 'Jacob Owens', role: 'Owner of Grounds Café', text: 'Forty Fjell mugs, a year of daily dishwashing, and they still look brand new. Guests ask where they’re from.' },
+  { av: 6, name: 'Sophie Crane', role: 'Loyal customer', text: 'Swapping my throw for a different color took one message. You rarely get service this human.' },
+  { av: 1, name: 'Anna Smith', role: 'Designer', text: 'The Nord chairs have the proportions I’d been looking for for years. And they don’t creak, which is no small thing.' },
+  { av: 2, name: 'Mark Newman', role: 'Bought the Lund table', text: 'A one-page manual, six screws, fifteen minutes of work. The table stands perfectly level.' },
 ];
 
 const logos = [
-  ['leaf', 'Nordwind'], ['droplet', 'Studio Fala'], ['flame', 'Brzask'], ['compass', 'Halny'],
-  ['coffee', 'Mielone'], ['sun', 'Dom Bursztyn'], ['box', 'Kamień & Len'], ['globe', 'Sosna Hotel'],
+  ['leaf', 'Nordwind'], ['droplet', 'Studio Wave'], ['flame', 'Daybreak'], ['compass', 'Highwind'],
+  ['coffee', 'Grounds'], ['sun', 'Amber House'], ['box', 'Stone & Linen'], ['globe', 'Pine Hotel'],
 ];
 
 const stories = [
-  { img: 4, eyebrow: 'Krok 1', title: 'Szkic i prototyp', text: 'Każdy przedmiot zaczyna się od rysunku w skali 1:1 i modelu z tektury. Dopiero gdy dobrze leży w dłoni, trafia do pracowni.' },
-  { img: 7, eyebrow: 'Krok 2', title: 'Materiał z bliska', text: 'Dąb z Kaszub, wełna z Norwegii, glina z Bolesławca. Znamy z imienia ludzi, od których kupujemy surowce.' },
-  { img: 1, eyebrow: 'Krok 3', title: 'Ręczne wykończenie', text: 'Olejowanie, szlifowanie krawędzi, kontrola każdej sztuki. Ostatni etap zajmuje tyle samo czasu, co wszystkie poprzednie.' },
+  { img: 4, eyebrow: 'Step 1', title: 'Sketch and prototype', text: 'Every piece starts as a 1:1 drawing and a cardboard model. Only once it feels right in the hand does it go to the workshop.' },
+  { img: 7, eyebrow: 'Step 2', title: 'Materials up close', text: 'Oak from the Cascades, wool from Norway, clay from Ohio. We know the people we buy our materials from by name.' },
+  { img: 1, eyebrow: 'Step 3', title: 'Finished by hand', text: 'Oiling, sanding the edges, checking every single piece. The last step takes as long as all the others combined.' },
 ];
 
 const guides = [
-  'Jak czyścić mosiądz, żeby nie stracił patyny',
-  'Pielęgnacja ceramiki szkliwionej',
-  'Pranie wełny merino krok po kroku',
-  'Olejowanie dębu raz w roku',
-  'Jak usuwać plamy z lnu',
-  'Dobór żarówki do klosza z opalu',
-  'Przechowywanie tekstyliów latem',
+  'How to clean brass without losing the patina',
+  'Caring for glazed ceramics',
+  'Washing merino wool step by step',
+  'Oiling oak once a year',
+  'How to get stains out of linen',
+  'Choosing a bulb for an opal shade',
+  'Storing textiles over the summer',
 ];
 
 const tabs = [
-  { label: 'Nowości', items: [0, 6, 4, 7, 2] },
-  { label: 'Bestsellery', items: [3, 1, 5, 0, 7] },
-  { label: 'Wyprzedaż', items: [1, 2, 5, 6, 4] },
+  { label: 'New in', items: [0, 6, 4, 7, 2] },
+  { label: 'Bestsellers', items: [3, 1, 5, 0, 7] },
+  { label: 'Sale', items: [1, 2, 5, 6, 4] },
 ];
 ---
 
-<Example title="Slidery" description="Galeria wzorców sliderów i pokazów slajdów zbudowanych z komponentów Slider i Slideshow biblioteki Plossy.">
+<Example title="Sliders" description="A gallery of slider and slideshow patterns built from the Plossy Slider and Slideshow components.">
   <header class="pl-navbar-container pl-navbar-glass pl-navbar-sticky" data-pl-navbar>
-    <nav class="pl-navbar" aria-label="Wzorce">
+    <nav class="pl-navbar" aria-label="Patterns">
       <div class="pl-navbar-left">
-        <a class="pl-navbar-logo" href="/examples/"><span class="pl-navbar-logo-mark"></span> Wzorce</a>
+        <a class="pl-navbar-logo" href="/examples/"><span class="pl-navbar-logo-mark"></span> Patterns</a>
         <ul class="pl-navbar-nav pl-visible@s">
-          <li><a href="/examples/karty/">Karty</a></li>
-          <li class="pl-active"><a href="/examples/slidery/">Slidery</a></li>
+          <li><a href="/examples/karty/">Cards</a></li>
+          <li class="pl-active"><a href="/examples/slidery/">Sliders</a></li>
           <li><a href="/examples/landing/">Landing</a></li>
-          <li><a href="/examples/panel/">Panel</a></li>
+          <li><a href="/examples/panel/">Dashboard</a></li>
         </ul>
       </div>
       <div class="pl-navbar-right">
-        <span class="pl-navbar-item pl-text-meta pl-visible@m">10 wzorców</span>
-        <button class="pl-button pl-button-small" type="button">Spis treści <span data-pl-icon="chevron-down"></span></button>
+        <span class="pl-navbar-item pl-text-meta pl-visible@m">10 patterns</span>
+        <button class="pl-button pl-button-small" type="button">Contents <span data-pl-icon="chevron-down"></span></button>
         <div class="pl-drop pl-dropdown" data-pl-drop="mode: click; pos: bottom-end">
           <ul class="pl-dropdown-nav">
             {sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
@@ -103,9 +103,9 @@ const tabs = [
   <main>
     <section class="pl-section pl-section-small pl-background-dots pl-background-fade">
       <div class="pl-container pl-container-small pl-text-center" data-pl-scrollspy="cls: pl-animation-slide-up-small; target: > *; delay: 80">
-        <p class="pl-heading-eyebrow pl-heading-eyebrow-center">Wzorce interfejsu</p>
-        <h1 class="pl-heading-medium pl-text-balance">Slidery, które <span class="pl-heading-mark">czują palec</span></h1>
-        <p class="pl-text-lead pl-text-muted pl-text-balance">Dziesięć gotowych układów na komponentach Slider i Slideshow. Przeciągaj myszą lub palcem — tor ma bezwładność i sprężyście dociąga.</p>
+        <p class="pl-heading-eyebrow pl-heading-eyebrow-center">UI patterns</p>
+        <h1 class="pl-heading-medium pl-text-balance">Sliders that <span class="pl-heading-mark">follow your finger</span></h1>
+        <p class="pl-text-lead pl-text-muted pl-text-balance">Ten ready-made layouts built on the Slider and Slideshow components. Drag with a mouse or finger — the track has inertia and snaps back with a spring.</p>
       </div>
     </section>
 
@@ -113,10 +113,10 @@ const tabs = [
     <section id="hero">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">01 · Slideshow</p>
-        <h2>Pokaz hero na całą szerokość</h2>
+        <h2>Full-width hero slideshow</h2>
         <p class="sx-opts"><code>data-pl-slideshow="animation: push; autoplay: true; autoplay-interval: 5000; ratio: 21:9; min-height: 420; max-height: 620"</code> · <code>.pl-slideshow-square</code></p>
       </div>
-      <div class="pl-slideshow pl-slideshow-square pl-slideshow-arrows-hover pl-margin-top" data-pl-slideshow="animation: push; autoplay: true; autoplay-interval: 5000; ratio: 21:9; min-height: 420; max-height: 620" aria-label="Kolekcje Lorem">
+      <div class="pl-slideshow pl-slideshow-square pl-slideshow-arrows-hover pl-margin-top" data-pl-slideshow="animation: push; autoplay: true; autoplay-interval: 5000; ratio: 21:9; min-height: 420; max-height: 620" aria-label="Lorem collections">
         <ul class="pl-slideshow-items">
           {hero.map((s, i) => (
             <li>
@@ -132,20 +132,20 @@ const tabs = [
             </li>
           ))}
         </ul>
-        <button class="pl-slidenav-previous pl-slidenav-large pl-visible@s" type="button" aria-label="Poprzedni" data-pl-slideshow-item="previous"></button>
-        <button class="pl-slidenav-next pl-slidenav-large pl-visible@s" type="button" aria-label="Następny" data-pl-slideshow-item="next"></button>
+        <button class="pl-slidenav-previous pl-slidenav-large pl-visible@s" type="button" aria-label="Previous" data-pl-slideshow-item="previous"></button>
+        <button class="pl-slidenav-next pl-slidenav-large pl-visible@s" type="button" aria-label="Next" data-pl-slideshow-item="next"></button>
         <ul class="pl-slideshow-nav pl-slideshow-nav-inside pl-dotnav pl-dotnav-light"></ul>
       </div>
     </section>
 
-    <!-- 2. Karuzela produktów -->
+    <!-- 2. Product carousel -->
     <section class="pl-section pl-section-small" id="produkty">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">02 · Slider</p>
-        <h2>Karuzela produktów</h2>
+        <h2>Product carousel</h2>
         <p class="sx-opts"><code>data-pl-slider="sets: true"</code> · <code>.pl-slider-cols-1 -2@s -3@m -4@l</code> · <code>.pl-slider-container-offset</code> · <code>.pl-slider-arrows</code></p>
 
-        <div class="pl-slider pl-margin-top" data-pl-slider="sets: true" aria-label="Polecane produkty">
+        <div class="pl-slider pl-margin-top" data-pl-slider="sets: true" aria-label="Featured products">
           <div class="pl-slider-container pl-slider-container-offset">
             <ul class="pl-slider-items pl-slider-cols-1 pl-slider-cols-2@s pl-slider-cols-3@m pl-slider-cols-4@l">
               {products.map((p) => (
@@ -158,7 +158,7 @@ const tabs = [
                       <h3 class="pl-card-title"><a class="pl-link-heading" href="/examples/produkt/">{p.name}</a></h3>
                       <div class="pl-flex pl-flex-middle pl-flex-between pl-margin-small-top">
                         <strong class="pl-text-lg pl-text-display">{p.price}</strong>
-                        <button class="pl-button pl-button-primary pl-button-soft pl-button-icon pl-button-small pl-drag-ignore" type="button" aria-label={`Dodaj do koszyka: ${p.name}`} data-add={p.name}><span data-pl-icon="shopping-bag"></span></button>
+                        <button class="pl-button pl-button-primary pl-button-soft pl-button-icon pl-button-small pl-drag-ignore" type="button" aria-label={`Add to cart: ${p.name}`} data-add={p.name}><span data-pl-icon="shopping-bag"></span></button>
                       </div>
                     </div>
                   </article>
@@ -168,21 +168,21 @@ const tabs = [
           </div>
           <div class="pl-slider-arrows">
             <ul class="pl-slider-nav pl-dotnav"></ul>
-            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzedni zestaw" data-pl-slider-item="previous"></button>
-            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następny zestaw" data-pl-slider-item="next"></button>
+            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous set" data-pl-slider-item="previous"></button>
+            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next set" data-pl-slider-item="next"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. Tryb wyśrodkowany -->
+    <!-- 3. Centered mode -->
     <section class="pl-section pl-section-small pl-section-muted pl-overflow-hidden" id="srodek">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">03 · Slider</p>
-        <h2>Tryb wyśrodkowany</h2>
+        <h2>Centered mode</h2>
         <p class="sx-opts"><code>data-pl-slider="center: true"</code> · <code>.pl-slider-focus</code> · <code>--pl-slider-items: 1.6</code></p>
 
-        <div class="pl-slider pl-slider-focus pl-margin-top" data-pl-slider="center: true; index: 1" aria-label="Nasze miejsca">
+        <div class="pl-slider pl-slider-focus pl-margin-top" data-pl-slider="center: true; index: 1" aria-label="Our places">
           <div class="pl-slider-container">
             <ul class="pl-slider-items pl-slider-gap-small sx-center">
               {places.map((p) => (
@@ -195,21 +195,21 @@ const tabs = [
               ))}
             </ul>
           </div>
-          <button class="pl-slidenav-previous" type="button" aria-label="Poprzedni" data-pl-slider-item="previous"></button>
-          <button class="pl-slidenav-next" type="button" aria-label="Następny" data-pl-slider-item="next"></button>
+          <button class="pl-slidenav-previous" type="button" aria-label="Previous" data-pl-slider-item="previous"></button>
+          <button class="pl-slidenav-next" type="button" aria-label="Next" data-pl-slider-item="next"></button>
           <ul class="pl-slider-nav pl-dotnav"></ul>
         </div>
       </div>
     </section>
 
-    <!-- 4. Opinie -->
+    <!-- 4. Reviews -->
     <section class="pl-section pl-section-small" id="opinie">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">04 · Slider</p>
-        <h2>Slider opinii</h2>
-        <p class="sx-opts"><code>data-pl-slider="autoplay: true; autoplay-interval: 4500"</code> · <code>.pl-slider-cols-1 -2@m -3@l</code> · przycisk <code>data-pl-slider-item="toggle"</code></p>
+        <h2>Review slider</h2>
+        <p class="sx-opts"><code>data-pl-slider="autoplay: true; autoplay-interval: 4500"</code> · <code>.pl-slider-cols-1 -2@m -3@l</code> · <code>data-pl-slider-item="toggle"</code> button</p>
 
-        <div class="pl-slider pl-margin-top" data-pl-slider="autoplay: true; autoplay-interval: 4500" aria-label="Opinie klientów">
+        <div class="pl-slider pl-margin-top" data-pl-slider="autoplay: true; autoplay-interval: 4500" aria-label="Customer reviews">
           <div class="pl-slider-container pl-slider-container-offset">
             <ul class="pl-slider-items pl-slider-cols-1 pl-slider-cols-2@m pl-slider-cols-3@l">
               {quotes.map((q) => (
@@ -235,22 +235,22 @@ const tabs = [
           </div>
           <div class="pl-slider-arrows">
             <ul class="pl-slider-nav pl-dotnav pl-dotnav-spark"></ul>
-            <button class="pl-button pl-button-small pl-button-ghost" type="button" data-pl-slider-item="toggle"><span data-pl-icon="pause"></span> Autoodtwarzanie</button>
-            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzednia opinia" data-pl-slider-item="previous"></button>
-            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następna opinia" data-pl-slider-item="next"></button>
+            <button class="pl-button pl-button-small pl-button-ghost" type="button" data-pl-slider-item="toggle"><span data-pl-icon="pause"></span> Autoplay</button>
+            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous review" data-pl-slider-item="previous"></button>
+            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next review" data-pl-slider-item="next"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. Logotypy -->
+    <!-- 5. Logos -->
     <section class="pl-section pl-section-small pl-section-muted" id="logotypy">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">05 · Slider</p>
-        <h2>Karuzela logotypów</h2>
-        <p class="sx-opts"><code>data-pl-slider="autoplay: true; autoplay-interval: 1800; pause-on-hover: false; velocity: 0.6"</code> · <code>.pl-slider-fade</code> · pętla nieskończona (domyślna)</p>
+        <h2>Logo carousel</h2>
+        <p class="sx-opts"><code>data-pl-slider="autoplay: true; autoplay-interval: 1800; pause-on-hover: false; velocity: 0.6"</code> · <code>.pl-slider-fade</code> · infinite loop (default)</p>
 
-        <div class="pl-slider pl-margin-top" data-pl-slider="autoplay: true; autoplay-interval: 1800; pause-on-hover: false; velocity: 0.6" aria-label="Zaufali nam">
+        <div class="pl-slider pl-margin-top" data-pl-slider="autoplay: true; autoplay-interval: 1800; pause-on-hover: false; velocity: 0.6" aria-label="Trusted by">
           <div class="pl-slider-container pl-slider-fade">
             <ul class="pl-slider-items pl-slider-cols-2 pl-slider-cols-3@s pl-slider-cols-5@m">
               {logos.map(([icon, name]) => (
@@ -267,22 +267,22 @@ const tabs = [
       </div>
     </section>
 
-    <!-- 6. Galeria -->
+    <!-- 6. Gallery -->
     <section class="pl-section pl-section-small" id="galeria">
       <div class="pl-container pl-container-small">
         <p class="pl-heading-eyebrow">06 · Slideshow + Thumbnav + Lightbox</p>
-        <h2>Galeria z miniaturami</h2>
-        <p class="sx-opts"><code>data-pl-slideshow="animation: fade; ratio: 3:2"</code> · <code>.pl-slideshow-nav.pl-thumbnav</code> · powiększenie: <code>Plossy.lightboxPanel()</code></p>
+        <h2>Gallery with thumbnails</h2>
+        <p class="sx-opts"><code>data-pl-slideshow="animation: fade; ratio: 3:2"</code> · <code>.pl-slideshow-nav.pl-thumbnav</code> · zoom: <code>Plossy.lightboxPanel()</code></p>
 
-        <div class="pl-slideshow pl-slideshow-arrows-hover pl-margin-top" id="sx-gallery" data-pl-slideshow="animation: fade; ratio: 3:2" aria-label="Galeria produktu">
+        <div class="pl-slideshow pl-slideshow-arrows-hover pl-margin-top" id="sx-gallery" data-pl-slideshow="animation: fade; ratio: 3:2" aria-label="Product gallery">
           <ul class="pl-slideshow-items">
-            {[1, 2, 3, 4, 5, 6].map((n) => <li><img src={`/img/photo-${n}.svg`} alt={`Lampa Arko — ujęcie ${n}`} loading="lazy" /></li>)}
+            {[1, 2, 3, 4, 5, 6].map((n) => <li><img src={`/img/photo-${n}.svg`} alt={`Arko Lamp — view ${n}`} loading="lazy" /></li>)}
           </ul>
-          <button class="pl-button pl-button-icon pl-button-pill pl-position-top-right pl-position-small pl-position-z-index" type="button" id="sx-gallery-zoom" aria-label="Powiększ zdjęcie" data-pl-tooltip="Powiększ"><span data-pl-icon="maximize-2"></span></button>
-          <button class="pl-slidenav-previous" type="button" aria-label="Poprzednie" data-pl-slideshow-item="previous"></button>
-          <button class="pl-slidenav-next" type="button" aria-label="Następne" data-pl-slideshow-item="next"></button>
+          <button class="pl-button pl-button-icon pl-button-pill pl-position-top-right pl-position-small pl-position-z-index" type="button" id="sx-gallery-zoom" aria-label="Enlarge photo" data-pl-tooltip="Enlarge"><span data-pl-icon="maximize-2"></span></button>
+          <button class="pl-slidenav-previous" type="button" aria-label="Previous" data-pl-slideshow-item="previous"></button>
+          <button class="pl-slidenav-next" type="button" aria-label="Next" data-pl-slideshow-item="next"></button>
           <ul class="pl-slideshow-nav pl-thumbnav pl-thumbnav-center">
-            {[1, 2, 3, 4, 5, 6].map((n) => <li><a href="#" aria-label={`Ujęcie ${n}`}><img src={`/img/photo-${n}.svg`} alt="" /></a></li>)}
+            {[1, 2, 3, 4, 5, 6].map((n) => <li><a href="#" aria-label={`View ${n}`}><img src={`/img/photo-${n}.svg`} alt="" /></a></li>)}
           </ul>
         </div>
       </div>
@@ -294,16 +294,16 @@ const tabs = [
         <div class="pl-flex pl-flex-bottom pl-flex-between pl-gap-small">
           <div>
             <p class="pl-heading-eyebrow">07 · Slider</p>
-            <h2>Karty z zajawką następnej</h2>
+            <h2>Cards that peek at the next one</h2>
           </div>
           <div class="pl-slidenav-container pl-visible@s">
-            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzednia" data-sx-peek="previous"></button>
-            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następna" data-sx-peek="next"></button>
+            <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous" data-sx-peek="previous"></button>
+            <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next" data-sx-peek="next"></button>
           </div>
         </div>
-        <p class="sx-opts"><code>data-pl-slider="finite: true"</code> · ułamkowe <code>--pl-slider-items: 1.25 / 2.4 / 3.4</code> · kontener <code>overflow: visible</code> · strzałki przez <code>Plossy.slider().show()</code></p>
+        <p class="sx-opts"><code>data-pl-slider="finite: true"</code> · fractional <code>--pl-slider-items: 1.25 / 2.4 / 3.4</code> · container <code>overflow: visible</code> · arrows via <code>Plossy.slider().show()</code></p>
 
-        <div class="pl-slider pl-margin-top" id="sx-peek" data-pl-slider="finite: true" aria-label="Poradniki">
+        <div class="pl-slider pl-margin-top" id="sx-peek" data-pl-slider="finite: true" aria-label="Guides">
           <div class="pl-slider-container pl-overflow-visible">
             <ul class="pl-slider-items sx-peek">
               {guides.map((g, i) => (
@@ -311,9 +311,9 @@ const tabs = [
                   <a class="pl-card pl-card-hover pl-height-1-1" href="/examples/wpis/">
                     <figure class="pl-card-media pl-card-media-inset pl-image pl-ratio-3-2"><img src={`/img/photo-${i + 1}.svg`} alt="" loading="lazy" draggable="false" /></figure>
                     <div class="pl-card-body">
-                      <p class="pl-card-meta">Poradnik · {4 + i} min</p>
+                      <p class="pl-card-meta">Guide · {4 + i} min</p>
                       <h3 class="pl-card-title">{g}</h3>
-                      <span class="pl-link-arrow pl-text-small">Czytaj</span>
+                      <span class="pl-link-arrow pl-text-small">Read</span>
                     </div>
                   </a>
                 </li>
@@ -328,10 +328,10 @@ const tabs = [
     <section class="pl-section pl-section-small" id="kenburns">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">08 · Slideshow</p>
-        <h2>Przenikanie z efektem Kena Burnsa</h2>
+        <h2>Crossfade with a Ken Burns effect</h2>
         <p class="sx-opts"><code>data-pl-slideshow="animation: fade; kenburns: true; autoplay: true; autoplay-interval: 5000; progress: false; ratio: 21:9; min-height: 360"</code> · <code>.pl-slideshow-caption-center</code></p>
 
-        <div class="pl-slideshow pl-margin-top" data-pl-slideshow="animation: fade; kenburns: true; autoplay: true; autoplay-interval: 5000; progress: false; ratio: 21:9; min-height: 360" aria-label="Historie z pracowni">
+        <div class="pl-slideshow pl-margin-top" data-pl-slideshow="animation: fade; kenburns: true; autoplay: true; autoplay-interval: 5000; progress: false; ratio: 21:9; min-height: 360" aria-label="Stories from the workshop">
           <ul class="pl-slideshow-items">
             {hero.slice(0, 3).map((s) => (
               <li>
@@ -350,32 +350,32 @@ const tabs = [
         <div class="pl-grid pl-child-width-1-1 pl-child-width-1-2@m pl-margin-top">
           <div>
             <p class="sx-opts"><code>animation: scale</code> · <code>.pl-slideshow-caption-card</code></p>
-            <div class="pl-slideshow pl-slideshow-arrows-hover" data-pl-slideshow="animation: scale; ratio: 3:2" aria-label="Animacja scale">
+            <div class="pl-slideshow pl-slideshow-arrows-hover" data-pl-slideshow="animation: scale; ratio: 3:2" aria-label="Scale animation">
               <ul class="pl-slideshow-items">
                 {[2, 5, 8].map((n, i) => (
                   <li>
                     <img src={`/img/photo-${n}.svg`} alt="" loading="lazy" />
                     <div class="pl-slideshow-caption pl-slideshow-caption-card">
                       <span class="pl-slideshow-eyebrow">Lookbook 0{i + 1}</span>
-                      <h3>{['Poranek w kuchni', 'Kąt do czytania', 'Stół na sześć osób'][i]}</h3>
+                      <h3>{['Morning in the kitchen', 'A reading nook', 'A table for six'][i]}</h3>
                     </div>
                   </li>
                 ))}
               </ul>
-              <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzedni" data-pl-slideshow-item="previous"></button>
-              <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następny" data-pl-slideshow-item="next"></button>
+              <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous" data-pl-slideshow-item="previous"></button>
+              <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next" data-pl-slideshow-item="next"></button>
             </div>
           </div>
           <div>
             <p class="sx-opts"><code>animation: zoom; finite: true</code> · <code>.pl-slideshow-arrows</code></p>
-            <div class="pl-slideshow" data-pl-slideshow="animation: zoom; finite: true; ratio: 3:2" aria-label="Animacja zoom">
+            <div class="pl-slideshow" data-pl-slideshow="animation: zoom; finite: true; ratio: 3:2" aria-label="Zoom animation">
               <ul class="pl-slideshow-items">
                 {[7, 4, 1].map((n) => <li><img src={`/img/photo-${n}.svg`} alt="" loading="lazy" /></li>)}
               </ul>
               <div class="pl-slideshow-arrows">
                 <ul class="pl-slideshow-nav pl-dotnav"></ul>
-                <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzedni" data-pl-slideshow-item="previous"></button>
-                <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następny" data-pl-slideshow-item="next"></button>
+                <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous" data-pl-slideshow-item="previous"></button>
+                <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next" data-pl-slideshow-item="next"></button>
               </div>
             </div>
           </div>
@@ -387,13 +387,13 @@ const tabs = [
     <section class="pl-section pl-section-small pl-section-muted" id="split">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">09 · Slideshow + Switcher</p>
-        <h2>Pokaz dzielony</h2>
-        <p class="sx-opts"><code>data-pl-slideshow="animation: pull; ratio: 4:3"</code> zsynchronizowany z <code>data-pl-switcher</code> przez zdarzenia <code>pl:itemshow</code> / <code>pl:show</code>. Slider i Slideshow nie mają trybu pionowego — układ dzielony zastępuje go tutaj.</p>
+        <h2>Split showcase</h2>
+        <p class="sx-opts"><code>data-pl-slideshow="animation: pull; ratio: 4:3"</code> kept in sync with <code>data-pl-switcher</code> through the <code>pl:itemshow</code> / <code>pl:show</code> events. Slider and Slideshow have no vertical mode — this split layout stands in for it.</p>
 
         <div class="pl-card pl-overflow-hidden pl-margin-top">
           <div class="pl-grid pl-grid-collapse pl-grid-match pl-child-width-1-1 pl-child-width-1-2@m">
             <div>
-              <div class="pl-slideshow pl-slideshow-square pl-width-1-1" id="sx-split" data-pl-slideshow="animation: pull; ratio: 4:3" aria-label="Jak powstają nasze produkty">
+              <div class="pl-slideshow pl-slideshow-square pl-width-1-1" id="sx-split" data-pl-slideshow="animation: pull; ratio: 4:3" aria-label="How our products are made">
                 <ul class="pl-slideshow-items">
                   {stories.map((s) => <li><img src={`/img/photo-${s.img}.svg`} alt="" loading="lazy" /></li>)}
                 </ul>
@@ -415,10 +415,10 @@ const tabs = [
                   ))}
                 </div>
                 <div class="pl-flex pl-flex-middle pl-flex-between">
-                  <a class="pl-link-arrow" href="/examples/cms/">Poznaj pracownię</a>
+                  <a class="pl-link-arrow" href="/examples/cms/">Meet the workshop</a>
                   <div class="pl-slidenav-container">
-                    <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzedni krok" data-sx-split="previous"></button>
-                    <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następny krok" data-sx-split="next"></button>
+                    <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous step" data-sx-split="previous"></button>
+                    <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next step" data-sx-split="next"></button>
                   </div>
                 </div>
               </div>
@@ -432,14 +432,14 @@ const tabs = [
     <section class="pl-section pl-section-small" id="combo">
       <div class="pl-container">
         <p class="pl-heading-eyebrow">10 · Switcher + Slider</p>
-        <h2>Slider w zakładkach</h2>
-        <p class="sx-opts"><code>.pl-tab.pl-tab-segment</code> + <code>data-pl-switcher</code>, w każdym panelu <code>data-pl-slider="finite: true"</code> z <code>.pl-slider-arrows-hover</code></p>
+        <h2>Slider in tabs</h2>
+        <p class="sx-opts"><code>.pl-tab.pl-tab-segment</code> + <code>data-pl-switcher</code>, each panel holds a <code>data-pl-slider="finite: true"</code> with <code>.pl-slider-arrows-hover</code></p>
 
         <div class="pl-flex pl-flex-middle pl-flex-between pl-flex-wrap pl-gap-small pl-margin-top">
           <ul class="pl-tab pl-tab-segment" data-pl-switcher="connect: #sx-combo-panels">
             {tabs.map((t, i) => <li class={i === 0 ? 'pl-active' : ''}><a href="#">{t.label}</a></li>)}
           </ul>
-          <a class="pl-link-arrow" href="/examples/kategoria/">Wszystkie produkty</a>
+          <a class="pl-link-arrow" href="/examples/kategoria/">All products</a>
         </div>
         <div class="pl-switcher pl-margin-top" id="sx-combo-panels">
           {tabs.map((t, i) => (
@@ -463,8 +463,8 @@ const tabs = [
                     })}
                   </ul>
                 </div>
-                <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Poprzedni" data-pl-slider-item="previous"></button>
-                <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Następny" data-pl-slider-item="next"></button>
+                <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous" data-pl-slider-item="previous"></button>
+                <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next" data-pl-slider-item="next"></button>
               </div>
             </div>
           ))}
@@ -475,8 +475,8 @@ const tabs = [
 
   <footer class="pl-section pl-section-xsmall pl-border-top">
     <div class="pl-container pl-flex pl-flex-between pl-flex-wrap pl-gap-small pl-text-meta">
-      <span>Wzorce sliderów · zbudowane z Plossy</span>
-      <span><a class="pl-link-muted" href="/examples/karty/">Karty</a> · <a class="pl-link-muted" href="/examples/landing/">Landing</a> · <a class="pl-link-muted" href="/examples/panel/">Panel</a></span>
+      <span>Slider patterns · built with Plossy</span>
+      <span><a class="pl-link-muted" href="/examples/karty/">Cards</a> · <a class="pl-link-muted" href="/examples/landing/">Landing</a> · <a class="pl-link-muted" href="/examples/panel/">Dashboard</a></span>
     </div>
   </footer>
 
@@ -484,7 +484,7 @@ const tabs = [
     section[id] {
       scroll-margin-top: 4.5rem;
     }
-    /* Podpis z użytymi opcjami. */
+    /* Caption listing the options used. */
     .sx-opts {
       margin: 0.5rem 0 0;
       color: var(--pl-text-muted);
@@ -496,12 +496,12 @@ const tabs = [
     .sx-opts code {
       white-space: normal;
     }
-    /* Obejście: ratio + min-height rozpychało pokaz w poziomie na wąskich ekranach. */
+    /* Workaround: ratio + min-height pushed the slideshow wider than the viewport on narrow screens. */
     .pl-slideshow-items {
       width: 100%;
       min-width: 0;
     }
-    /* Ułamkowa liczba kart — widać zajawkę następnej. */
+    /* A fractional number of cards — the next one peeks in. */
     .sx-peek {
       --pl-slider-items: 1.25;
       --pl-slider-gap: 1rem;
@@ -530,7 +530,7 @@ const tabs = [
       const P = window.Plossy;
       if (!P) return;
 
-      // Galeria: przycisk powiększenia otwiera lightbox na bieżącym slajdzie.
+      // Gallery: the zoom button opens a lightbox on the current slide.
       const gallery = document.getElementById('sx-gallery');
       let current = 0;
       gallery.addEventListener('pl:itemshow', (event) => {
@@ -540,16 +540,16 @@ const tabs = [
         P.lightboxPanel({
           index: current,
           thumbs: true,
-          items: [1, 2, 3, 4, 5, 6].map((n) => ({ source: `/img/photo-${n}.svg`, type: 'image', caption: `Lampa Arko — ujęcie ${n}` })),
+          items: [1, 2, 3, 4, 5, 6].map((n) => ({ source: `/img/photo-${n}.svg`, type: 'image', caption: `Arko Lamp — view ${n}` })),
         });
       });
 
-      // Karty z zajawką: strzałki w nagłówku sekcji.
+      // Peek cards: arrows in the section header.
       document.querySelectorAll('[data-sx-peek]').forEach((button) => {
         button.addEventListener('click', () => P.slider('#sx-peek').show(button.dataset.sxPeek));
       });
 
-      // Pokaz dzielony: slajdy i panele tekstu chodzą razem.
+      // Split showcase: slides and text panels move together.
       const split = document.getElementById('sx-split');
       const nav = document.getElementById('sx-split-nav');
       let splitIndex = 0;
@@ -567,7 +567,7 @@ const tabs = [
         button.addEventListener('click', () => P.slideshow(split).show(button.dataset.sxSplit));
       });
 
-      // Slidery w ukrytych panelach przeliczają układ po pokazaniu.
+      // Sliders in hidden panels recalculate their layout once shown.
       document.getElementById('sx-combo-panels').addEventListener('pl:shown', () => {
         document.querySelectorAll('#sx-combo-panels .pl-active [data-pl-slider]').forEach((el) => P.slider(el).update());
       });
@@ -578,7 +578,7 @@ const tabs = [
 
     document.addEventListener('click', (event) => {
       const add = event.target.closest('[data-add]');
-      if (add) window.Plossy.notification({ title: 'Dodano do koszyka', message: add.dataset.add, status: 'success', timeout: 2600 });
+      if (add) window.Plossy.notification({ title: 'Added to cart', message: add.dataset.add, status: 'success', timeout: 2600 });
     });
   </script>
 </Example>

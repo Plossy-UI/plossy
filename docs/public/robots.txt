@@ -1,3 +1,36 @@
+# plossyui.com — dokumentacja biblioteki open source (MIT).
+# Wszystkie roboty mają pełny dostęp: wyszukiwarki, wyszukiwanie w asystentach AI i trenowanie modeli.
+# Boty AI są wypisane wprost, żeby każdego można było w razie potrzeby zablokować jedną linią (Disallow: /).
+
+# Wyszukiwarki
+User-agent: Googlebot
+Allow: /
+
+# Trenowanie modeli Google (Gemini) — znacznik, nie osobny robot
+User-agent: Google-Extended
+Allow: /
+
+# OpenAI: wyszukiwanie w ChatGPT / trenowanie modeli / pobieranie na prośbę użytkownika
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Anthropic: wyszukiwanie w Claude / trenowanie modeli / pobieranie na prośbę użytkownika
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+# Pozostałe
 User-agent: *
 Allow: /
 
