@@ -111,7 +111,7 @@ Zorza najlepiej wygląda w parze z ciemnym tłem i klasą [`.pl-light`](/docs/ut
 | Zmienna | Domyślnie | Opis |
 | --- | --- | --- |
 | `--pl-aurora-strength` | `1` | Mnożnik nasycenia plam. |
-| `--pl-aurora-blur` | `48px` | Rozmycie. |
+| `--pl-aurora-blur` | `0px` | Dodatkowe rozmycie miękkich gradientów (rzadko potrzebne — duże rozmycie potrafi dawać pasy). |
 | `--pl-aurora-speed` | `24s` | Czas jednego przebiegu animacji. |
 
 ### Ziarno

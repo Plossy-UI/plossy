@@ -40,26 +40,26 @@
   &::after {
     content: '';
     position: absolute;
-    border-radius: 50%;
-    filter: blur(90px);
+    // Miękka poświata z gradientu (bez filtra blur — ten dawał pasy i piksele). Pudełko jest większe
+    // o pełny zasięg dawnego rozmycia (2 × 90px), żeby plama miała ten sam rozmiar.
     opacity: 0.5;
     animation: home-drift 16s var(--pl-ease-in-out) infinite alternate;
   }
 
   &::before {
-    top: -8rem;
-    left: calc(50% - 34rem);
-    width: 36rem;
-    height: 30rem;
-    background: color-mix(in oklab, var(--pl-primary) 55%, transparent);
+    top: calc(-8rem - 180px);
+    left: calc(50% - 34rem - 180px);
+    width: calc(36rem + 360px);
+    height: calc(30rem + 360px);
+    background: radial-gradient(closest-side, soft-glow(var(--pl-primary), 55%));
   }
 
   &::after {
-    top: 2rem;
-    right: calc(50% - 34rem);
-    width: 28rem;
-    height: 24rem;
-    background: color-mix(in oklab, var(--pl-spark) 60%, transparent);
+    top: calc(2rem - 180px);
+    right: calc(50% - 34rem - 180px);
+    width: calc(28rem + 360px);
+    height: calc(24rem + 360px);
+    background: radial-gradient(closest-side, soft-glow(var(--pl-spark), 60%));
     animation-delay: -6s;
     animation-duration: 20s;
   }
@@ -611,13 +611,12 @@
 }
 
 .home-cta-glow {
+  // Liniowy zanik bez filtra blur (ten dawał pasy); pudełko większe o zasięg dawnego rozmycia (40px).
   position: absolute;
-  inset: auto 10% -60% 10%;
+  inset: auto calc(10% - 40px) calc(-60% - 40px);
   z-index: -1;
-  height: 100%;
-  border-radius: 50%;
+  height: calc(100% + 80px);
   background: radial-gradient(closest-side, color-mix(in oklab, var(--pl-primary) 70%, transparent), transparent);
-  filter: blur(40px);
 }
 
 .home-footer {

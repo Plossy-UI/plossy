@@ -111,7 +111,7 @@ The aurora looks best paired with a dark background and the [`.pl-light`](/docs/
 | Variable | Default | Description |
 | --- | --- | --- |
 | `--pl-aurora-strength` | `1` | Blob saturation multiplier. |
-| `--pl-aurora-blur` | `48px` | Blur. |
+| `--pl-aurora-blur` | `0px` | Extra blur on top of the soft gradients (rarely needed — large blurs can show banding). |
 | `--pl-aurora-speed` | `24s` | Duration of one animation cycle. |
 
 ### Grain

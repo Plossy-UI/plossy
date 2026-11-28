@@ -3,6 +3,12 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [Unreleased]
+
+### Fixed
+
+- `.pl-background-aurora` renders smooth, high-quality gradients instead of a large `blur()` filter, which showed visible banding and pixelation (especially while animating). The default `--pl-aurora-blur` is now `0px`; a custom value still works.
+
 ## [0.4.0] — 2026-11-27
 
 ### Added
@@ -72,6 +78,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[Unreleased]: https://github.com/plossy-ui/plossy/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/plossy-ui/plossy/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/plossy-ui/plossy/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/plossy-ui/plossy/compare/v0.2.2...v0.3.0

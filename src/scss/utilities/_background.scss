@@ -147,7 +147,8 @@ $positions: (
 // Zorza: rozmyte plamy akcentu i iskry, które powoli dryfują.
 .pl-background-aurora {
   --pl-aurora-strength: 1;
-  --pl-aurora-blur: 48px;
+  // Dodatkowe rozmycie — domyślnie zbędne: plamy to szerokie, miękkie gradienty (duże blur() daje pasy i piksele).
+  --pl-aurora-blur: 0px;
   --pl-aurora-speed: 24s;
 
   position: relative;
@@ -161,10 +162,10 @@ $positions: (
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(34% 38% at 26% 34%, color-mix(in oklab, var(--pl-primary) calc(42% * var(--pl-aurora-strength)), transparent), transparent 72%),
-      radial-gradient(28% 32% at 72% 30%, color-mix(in oklab, var(--pl-spark) calc(40% * var(--pl-aurora-strength)), transparent), transparent 72%),
-      radial-gradient(36% 36% at 62% 72%, color-mix(in oklab, var(--pl-primary) calc(26% * var(--pl-aurora-strength)), transparent), transparent 72%),
-      radial-gradient(24% 28% at 30% 74%, color-mix(in oklab, var(--pl-spark) calc(22% * var(--pl-aurora-strength)), transparent), transparent 72%);
+      radial-gradient(42% 47% at 26% 34%, soft-glow(var(--pl-primary), 33%, var(--pl-aurora-strength), bell)),
+      radial-gradient(35% 40% at 72% 30%, soft-glow(var(--pl-spark), 31%, var(--pl-aurora-strength), bell)),
+      radial-gradient(44% 44% at 62% 72%, soft-glow(var(--pl-primary), 21%, var(--pl-aurora-strength), bell)),
+      radial-gradient(31% 35% at 30% 74%, soft-glow(var(--pl-spark), 17%, var(--pl-aurora-strength), bell));
     filter: blur(var(--pl-aurora-blur));
     will-change: transform;
   }

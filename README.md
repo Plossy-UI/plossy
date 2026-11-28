@@ -4,6 +4,7 @@
 
 Plossy is a UI component library made of clean, token-based CSS and small vanilla JavaScript modules — with ten switchable styles, light and dark themes, and custom accent colors. No dependencies, no build step required.
 
+[![Tests](https://github.com/plossy-ui/plossy/actions/workflows/test.yml/badge.svg)](https://github.com/plossy-ui/plossy/actions/workflows/test.yml)
 [![npm](https://img.shields.io/npm/v/plossy?color=5b4fd9)](https://www.npmjs.com/package/plossy)
 [![license: MIT](https://img.shields.io/badge/license-MIT-5b4fd9)](./LICENSE)
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-5b4fd9)
@@ -108,7 +109,7 @@ The documentation site doubles as the test bed: **417 automated Playwright tests
 | Languages | English/Polish docs: switcher, localized links, alternate-language metadata. |
 | Visual | Screenshot comparison against local reference images. |
 
-Run them with `npm test` (requires Google Chrome).
+They run on every push and pull request in [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) (all suites except the visual one, whose reference images are local). Locally: `npm test` (requires Google Chrome).
 
 ## Versioning and compatibility
 

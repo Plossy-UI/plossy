@@ -5,6 +5,8 @@ const PORT = 4391;
 
 export default defineConfig({
   testDir: 'tests',
+  // W CI (GitHub Actions) pomijamy porównanie zrzutów ekranu — wzorce są tylko lokalne (tests/zrzuty/).
+  testIgnore: process.env.CI ? ['**/wyglad.spec.mjs'] : [],
   outputDir: 'tests/.wyniki',
   snapshotPathTemplate: 'tests/zrzuty/{arg}{ext}',
   fullyParallel: true,
@@ -12,11 +14,12 @@ export default defineConfig({
   // na którym równocześnie się pracuje. Mocniejsza maszyna lub CI: PW_WORKERS=8 npm test.
   workers: Number(process.env.PW_WORKERS) || 2,
   timeout: 45_000,
-  retries: 0,
-  reporter: [['list'], ['html', { outputFolder: 'tests/.raport', open: 'never' }]],
+  // W CI jedna powtórka — wolniejsza, współdzielona maszyna; lokalnie błąd ma być widać od razu.
+  retries: process.env.CI ? 1 : 0,
+  reporter: [[process.env.CI ? 'github' : 'list'], ['html', { outputFolder: 'tests/.raport', open: 'never' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    // Systemowy Chrome — bez pobierania osobnej przeglądarki. W CI: `npx playwright install chromium` i usuń `channel`.
+    // Systemowy Chrome — bez pobierania osobnej przeglądarki. W CI (PW_CHANNEL=none): Chromium z `npx playwright install chromium`.
     channel: process.env.PW_CHANNEL === 'none' ? undefined : 'chrome',
     reducedMotion: 'no-preference',
     locale: 'pl-PL',

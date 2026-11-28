@@ -1,6 +1,7 @@
 // Plossy — narzędzia Sass współdzielone przez wszystkie partiale.
 // Użycie:  @use '../abstracts' as *;
 @use 'sass:map';
+@use 'sass:list';
 
 $breakpoints: (
   s: 640px,
@@ -130,4 +131,26 @@ $tones: primary, secondary, success, warning, danger, info !default;
   clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important;
   border: 0 !important;
+}
+
+// Miękka poświata: punkty gradientu radialnego z łagodnym, „gaussowskim" zanikiem.
+// Zastępuje plamę rozmytą filtrem blur() — przeglądarka liczy duże rozmycie w niższej rozdzielczości,
+// przez co widać pasy i piksele; gradient jest rysowany w pełnej rozdzielczości.
+// $amount — siła koloru w środku (np. 55%); $factor — opcjonalny mnożnik CSS (np. var(--pl-aurora-strength));
+// $shape — disc: rozmyta tarcza (pełny kolor w środku, miękka krawędź), bell: łagodna „dzwonowa" plama bez szpica.
+// Użycie: background: radial-gradient(closest-side, soft-glow(var(--pl-primary), 55%));
+@function soft-glow($color, $amount, $factor: null, $shape: disc) {
+  $falloff: (0%: 1, 12%: 0.99, 24%: 0.97, 36%: 0.91, 48%: 0.75, 60%: 0.46, 72%: 0.18, 84%: 0.05, 94%: 0.01, 100%: 0);
+  @if $shape == bell {
+    $falloff: (0%: 1, 12%: 0.95, 24%: 0.83, 36%: 0.66, 48%: 0.48, 60%: 0.31, 72%: 0.17, 84%: 0.07, 94%: 0.02, 100%: 0);
+  }
+  $stops: ();
+  @each $position, $weight in $falloff {
+    $mix: $amount * $weight;
+    @if $factor {
+      $mix: calc(#{$mix} * #{$factor});
+    }
+    $stops: list.append($stops, color-mix(in oklab, #{$color} #{$mix}, transparent) $position, $separator: comma);
+  }
+  @return $stops;
 }
