@@ -13,6 +13,7 @@
     "preview": "astro preview --root docs",
     "icons": "node build/icons.mjs",
     "dist": "node build/dist.mjs",
+    "indexnow": "node build/indexnow.mjs",
     "build": "npm run dist && npm run docs",
     "test": "npm run docs && playwright test",
     "test:zrzuty": "npm run docs && playwright test wyglad --update-snapshots",

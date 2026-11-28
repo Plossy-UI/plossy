@@ -161,6 +161,10 @@ Dokumentacja jest dwujęzyczna: **angielski** pod głównym adresem (`/docs/…`
 - JS: `node --check src/js/components/{nazwa}.js`.
 - Dev-serwer dokumentacji: `npm run dev` (gdy ENOSPC: `PLOSSY_POLL=1 npm run dev`).
 
+## Wdrożenie dokumentacji
+
+`npm run docs` → zip `docs/dist` → FTP → `npm run indexnow`. Skrypt zgłasza do IndexNow tylko strony nowe, zmienione i usunięte (obie wersje językowe), i tylko te, które na serwerze mają już nową treść. Stan ostatniego zgłoszenia: `build/.indexnow-state.json` (lokalnie, poza repozytorium). `--dry-run` pokazuje listę bez wysyłania. Błąd IndexNow nie przerywa wdrożenia.
+
 ## Testy
 
 `npm test` buduje dokumentację i uruchamia testy Playwright na wszystkich jej stronach (wymaga Google Chrome).
