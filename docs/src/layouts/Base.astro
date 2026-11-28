@@ -1,4 +1,5 @@
 ---
+import Analytics from '../components/Analytics.astro';
 import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
@@ -96,6 +97,7 @@ const image = new URL('/og.png', Astro.site);
       })();
     </script>
     <ClientRouter />
+    <Analytics />
   </head>
   <body class:list={['docs', { 'docs-home': home }]}>
     <a class="docs-skip" href="#main">{t('site.skip')}</a>

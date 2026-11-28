@@ -1,0 +1,15 @@
+---
+// Cloudflare Web Analytics — bez cookies i danych osobowych. Tylko na plossyui.com, bez podglądów w galerii (?embed).
+---
+
+<script is:inline>
+  (() => {
+    if (location.hostname !== 'plossyui.com' || new URLSearchParams(location.search).has('embed')) return;
+    if (document.querySelector('script[data-cf-beacon]')) return;
+    const beacon = document.createElement('script');
+    beacon.defer = true;
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.dataset.cfBeacon = JSON.stringify({ token: 'e2f32296fa934a668eb3c3c855426055', spa: true });
+    document.head.append(beacon);
+  })();
+</script>
