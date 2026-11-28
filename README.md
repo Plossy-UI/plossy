@@ -1,4 +1,4 @@
-# Plossy
+# Plossy™
 
 **One framework. Many personalities.**
 
@@ -41,8 +41,8 @@ import Plossy from 'plossy';
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.5/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.5/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -119,7 +119,7 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
 - **patch** releases (`0.4.0 → 0.4.1`) contain only fixes.
 
-The CDN links above use `plossy@0.4`, so you get fixes automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.5`, so you get fixes automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
 The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events and the `Plossy` JavaScript API.
 
@@ -151,3 +151,5 @@ Created by **Katarzyna Płoska**. Questions, bugs and ideas: [plossyui.com/conta
 [MIT](./LICENSE) © 2026 Katarzyna Płoska
 
 Icons from [Lucide](https://lucide.dev) (ISC License); the license text ships with the package in `dist/LICENSE-LUCIDE`.
+
+Plossy™ is a trademark of Katarzyna Płoska. The MIT license covers the code — not the Plossy name or logo. You're welcome to say that your project is built with Plossy; please don't use the name for your own forks or products.

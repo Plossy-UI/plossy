@@ -3,6 +3,16 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.5.2] — 2026-11-28
+
+### Fixed
+
+- Modal and Offcanvas: `show()` on an explicitly destroyed, detached instance no longer re-attaches the element to the document.
+
+### Changed
+
+- The README now states that Plossy™ is a trademark and that the MIT license covers the code, not the name or logo.
+
 ## [0.5.1] — 2026-11-28
 
 ### Fixed
@@ -103,6 +113,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[0.5.2]: https://github.com/plossy-ui/plossy/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/plossy-ui/plossy/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/plossy-ui/plossy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/plossy-ui/plossy/compare/v0.3.1...v0.4.0

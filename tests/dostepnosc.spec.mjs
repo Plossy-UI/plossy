@@ -61,6 +61,7 @@ for (const style of STYLES) {
   for (const theme of THEMES) {
     if (style === 'soft' && theme === 'light') continue; // sprawdzone wyżej
     test(`axe — styl ${style} / ${theme}`, async ({ page }) => {
+      test.slow(); // kilka stron w jednym teście — na wolnym serwerze CI 45 s nie wystarcza
       const found = [];
       for (const path of KEY_PAGES) {
         await open(page, path, { style, theme });

@@ -140,10 +140,10 @@ export class Overlay extends Component {
     if (this.state === 'closing') await this.closing;
     if (this.state !== 'closed' || typeof el.showModal !== 'function') return;
 
-    if (!el.isConnected) document.body.append(el);
     // Instancja zniszczona po odłączeniu okna wraca do życia, zanim ustawimy jej stan.
     if (!alive(this)) scan(el);
     if (!alive(this)) return;
+    if (!el.isConnected) document.body.append(el);
     if (!this.emit('beforeshow', {}, true)) return;
 
     if (!this.options.stack) {

@@ -617,6 +617,13 @@ test.describe('cykl życia — regresje po code review', () => {
       await wait(400);
       const explicit = { open: dead.open, closing: dead.classList.contains('pl-closing'), state: instance.state };
       dead.remove();
+      // Jawnie zniszczona i odłączona — show() nie dokleja jej z powrotem do dokumentu.
+      const detached = make();
+      const gone = window.Plossy.modal(detached);
+      detached.remove();
+      gone.destroy();
+      await gone.show();
+      const detachedResult = { connected: detached.isConnected, open: detached.open };
       // Uśpiona automatycznie (odłączona) — show() przywraca tę samą instancję.
       const sleeping = make();
       const revived = window.Plossy.modal(sleeping);
@@ -625,8 +632,9 @@ test.describe('cykl życia — regresje po code review', () => {
       await revived.show();
       const auto = { open: sleeping.open, same: window.Plossy.getInstance(sleeping, 'modal') === revived };
       await revived.hide();
-      return { explicit, auto, closedAfter: !sleeping.open };
+      return { explicit, detachedResult, auto, closedAfter: !sleeping.open };
     });
+    expect(result.detachedResult).toEqual({ connected: false, open: false });
     expect(result.explicit).toEqual({ open: false, closing: false, state: 'closed' });
     expect(result.auto).toEqual({ open: true, same: true });
     expect(result.closedAfter).toBe(true);

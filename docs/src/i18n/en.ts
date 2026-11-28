@@ -67,7 +67,7 @@ const en: Record<keyof typeof pl, string> = {
   'client.noResults': 'No results',
 
   // ── Footer ──
-  'footer.license': 'Plossy · MIT license',
+  'footer.license': 'Plossy™ · MIT license',
   'footer.contact': 'Contact',
   'footer.credits': 'Icons: Lucide · Fonts: Geist, Bricolage Grotesque',
 

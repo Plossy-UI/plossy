@@ -66,7 +66,7 @@ export default {
   'client.noResults': 'Brak wyników',
 
   // ── Stopka ──
-  'footer.license': 'Plossy · licencja MIT',
+  'footer.license': 'Plossy™ · licencja MIT',
   'footer.contact': 'Kontakt',
   'footer.credits': 'Ikony: Lucide · Kroje: Geist, Bricolage Grotesque',
 
