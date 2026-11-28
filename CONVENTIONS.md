@@ -17,7 +17,9 @@ src/scss/plossy.bootstrap.scss     sama zgodność z Bootstrapem
 src/js/core.js                   rdzeń: Component, register, narzędzia
 src/js/components/{nazwa}.js
 src/js/index.js                  indeks importów — nie zmieniaj
-docs/src/content/docs/{grupa}/{nazwa}.md   strony dokumentacji
+docs/src/content/docs/{grupa}/{nazwa}.md      strony dokumentacji (polski — oryginał)
+docs/src/content/docs-en/{grupa}/{nazwa}.md   tłumaczenia stron (angielski)
+docs/src/i18n/                   języki, adresy i słowniki interfejsu dokumentacji (pl.ts, en.ts)
 docs/public/img/                 photo-1…8.svg (1200×800), avatar-1…6.svg
 ```
 
@@ -140,6 +142,15 @@ Krótki opis.
 - Obrazy: `/img/photo-1.svg` … `/img/photo-8.svg`, `/img/avatar-1.svg` … `/img/avatar-6.svg`. Nie linkuj zewnętrznych zasobów.
 - Style inline w przykładach tylko wtedy, gdy to konieczne do pokazania działania (np. wysokość pojemnika).
 
+### Wersje językowe
+
+Dokumentacja jest dwujęzyczna: **angielski** pod głównym adresem (`/docs/…`), **polski** pod `/pl/…`. Sama biblioteka (`src/`) zostaje po polsku — tłumaczymy tylko dokumentację.
+
+- Oryginał piszemy po polsku w `content/docs/`. Tłumaczenie to plik o **tej samej ścieżce** w `content/docs-en/` — we frontmatterze tylko `title` i `description` (kolejność i znaczek są brane z oryginału). Strona bez tłumaczenia pokazuje pod angielskim adresem tekst polski z informacją.
+- Krótkie napisy interfejsu (menu, przyciski, strona główna, kreator, kontakt, napisy skryptów) są w słownikach `i18n/pl.ts` i `i18n/en.ts` — nie wpisuj ich na sztywno w komponentach. W `.astro`: `const t = useT(lang)`, potem `t('klucz')`.
+- Odnośniki w treści pisz zwykłymi adresami, np. `[Select](/docs/forms/select/)` — przy budowaniu trafiają do języka strony (`middleware.ts`). Strony o różnych adresach w różnych językach (np. `motywy` ↔ `theming`) są w `slugs` w `i18n/index.ts`.
+- Nowy język: patrz komentarz na początku `i18n/index.ts`.
+
 ## Sprawdzanie
 
 - SCSS: `npx sass --no-source-map src/scss/plossy.scss > /dev/null` (kompiluje całość).
@@ -158,6 +169,7 @@ Krótki opis.
 | `tests/dostepnosc.spec.mjs` | Audyt axe-core (WCAG 2.1 AA). Znane naruszenia: `tests/znane-naruszenia/`. |
 | `tests/zachowanie.spec.mjs` | Zachowanie komponentów: klawiatura, fokus, zdarzenia, animacje. |
 | `tests/cykl-zycia.spec.mjs` | Cykl życia: automatyczne `destroy()` po usunięciu z DOM, przenoszenie, ponowne montowanie, zwalnianie zasobów. |
+| `tests/jezyki.spec.mjs` | Wersje językowe: przełącznik, odnośniki w języku strony, strony bez tłumaczenia, `hreflang`. |
 | `tests/wyglad.spec.mjs` | Porównanie zrzutów ekranu z wzorcami w `tests/zrzuty/`. |
 
 - Wzorce zrzutów są lokalne (nie w repozytorium). Przed zmianą wyglądu zapisz je: `npm run test:zrzuty`; po zmianie `npm test` pokaże różnice (raport: `npx playwright show-report tests/.raport`).

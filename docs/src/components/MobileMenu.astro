@@ -2,13 +2,17 @@
 // Menu na telefon: główne działy oraz styl i akcent, które w nagłówku nie mieszczą się na wąskim ekranie.
 // Siedzi w wysuwanym panelu (na stronach dokumentacji — nad spisem komponentów).
 import { styles } from '../styles';
+import LangSwitch from './LangSwitch.astro';
+import { useT, langFromPath, pathFor } from '../i18n';
 
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
 const links = [
-  ['/docs/start/wprowadzenie/', 'Dokumentacja', 'book-open'],
-  ['/docs/elements/button/', 'Komponenty', 'layout-grid'],
-  ['/examples/', 'Przykłady', 'monitor'],
-  ['/docs/start/motywy/', 'Motywy', 'palette'],
-  ['/kreator/', 'Kreator', 'sliders-horizontal'],
+  [pathFor(lang, 'docs/start/wprowadzenie'), t('nav.docs'), 'book-open'],
+  [pathFor(lang, 'docs/elements/button'), t('nav.components'), 'layout-grid'],
+  ['/examples/', t('nav.examples'), 'monitor'],
+  [pathFor(lang, 'docs/start/motywy'), t('nav.themes'), 'palette'],
+  [pathFor(lang, 'kreator'), t('nav.builder'), 'sliders-horizontal'],
 ];
 const accents = [
   ['iris', 'Iris'],
@@ -21,7 +25,7 @@ const accents = [
 ---
 
 <div class="docs-mobile">
-  <nav class="docs-mobile-links" aria-label="Główna">
+  <nav class="docs-mobile-links" aria-label={t('nav.main')}>
     {
       links.map(([href, label, icon]) => (
         <a href={href}>
@@ -33,7 +37,7 @@ const accents = [
   </nav>
 
   <div class="docs-mobile-settings">
-    <p class="docs-nav-label">Styl</p>
+    <p class="docs-nav-label">{t('style.label')}</p>
     <ul class="docs-mobile-styles">
       {
         styles.map((style) => (
@@ -45,9 +49,11 @@ const accents = [
         ))
       }
     </ul>
-    <p class="docs-nav-label">Akcent</p>
-    <div class="docs-mobile-accents" role="group" aria-label="Kolor akcentu">
-      {accents.map(([id, label]) => <button type="button" class="docs-accent" data-docs-accent={id} data-pl-accent={id} title={label} aria-label={`Akcent ${label}`} />)}
+    <p class="docs-nav-label">{t('accent.label')}</p>
+    <div class="docs-mobile-accents" role="group" aria-label={t('accent.group')}>
+      {accents.map(([id, label]) => <button type="button" class="docs-accent" data-docs-accent={id} data-pl-accent={id} title={label} aria-label={t('accent.item', { name: label })} />)}
     </div>
+    <p class="docs-nav-label">{t('nav.language')}</p>
+    <LangSwitch full />
   </div>
 </div>

@@ -1,12 +1,16 @@
 ---
 import { styles } from '../styles';
 import pkg from '../../../package.json';
+import LangSwitch from './LangSwitch.astro';
+import { useT, langFromPath, pathFor } from '../i18n';
 
 interface Props {
   home?: boolean;
   sidebar?: boolean;
 }
 const { home = false, sidebar = false } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
 const accents = [
   ['iris', 'Iris'],
   ['moss', 'Moss'],
@@ -19,44 +23,44 @@ const accents = [
 
 <header class="docs-header" transition:name="docs-header" transition:animate="none">
   <div class="docs-header-inner">
-    <button class:list={['docs-icon-btn docs-menu-btn', { 'docs-menu-btn-mobile': !sidebar }]} type="button" data-docs-menu aria-label="Menu">
+    <button class:list={['docs-icon-btn docs-menu-btn', { 'docs-menu-btn-mobile': !sidebar }]} type="button" data-docs-menu aria-label={t('nav.menu')}>
       <span data-pl-icon="menu" />
     </button>
-    <a class="docs-logo" href="/" title="Strona główna">
+    <a class="docs-logo" href={pathFor(lang, '')} title={t('nav.home')}>
       <span class="docs-logo-text">plossy<span class="docs-logo-dot">.</span></span>
       <span class="docs-logo-version">{pkg.version}</span>
     </a>
 
-    <nav class="docs-topnav" aria-label="Główna">
-      <a href="/docs/start/wprowadzenie/">Dokumentacja</a>
-      <a href="/docs/elements/button/">Komponenty</a>
-      <a href="/examples/">Przykłady</a>
-      <a href="/docs/start/motywy/">Motywy</a>
-      <a class="docs-topnav-strong" href="/kreator/">Kreator</a>
+    <nav class="docs-topnav" aria-label={t('nav.main')}>
+      <a href={pathFor(lang, 'docs/start/wprowadzenie')}>{t('nav.docs')}</a>
+      <a href={pathFor(lang, 'docs/elements/button')}>{t('nav.components')}</a>
+      <a href="/examples/">{t('nav.examples')}</a>
+      <a href={pathFor(lang, 'docs/start/motywy')}>{t('nav.themes')}</a>
+      <a class="docs-topnav-strong" href={pathFor(lang, 'kreator')}>{t('nav.builder')}</a>
     </nav>
 
     <button class="docs-search-btn" type="button" data-docs-search-open>
       <span data-pl-icon="search"></span>
-      <span class="docs-search-btn-label">Szukaj…</span>
+      <span class="docs-search-btn-label">{t('search.button')}</span>
       <kbd>Ctrl</kbd><kbd>K</kbd>
     </button>
 
     <button class="docs-style-btn" type="button">
       <span data-pl-icon="palette"></span>
-      <span class="pl-visually-hidden">Styl:</span>
+      <span class="pl-visually-hidden">{t('style.label')}:</span>
       <span data-docs-style-label>Soft</span>
       <span data-pl-icon="chevron-down"></span>
     </button>
     <div class="pl-drop pl-dropdown docs-style-drop" data-pl-drop="mode: click; pos: bottom-end">
       <ul class="pl-dropdown-nav">
-        <li class="pl-nav-header">Styl</li>
+        <li class="pl-nav-header">{t('style.label')}</li>
         {
           styles.map((style) => (
             <li>
               <a href="#" data-docs-style={style.id}>
                 <span>
                   {style.label}
-                  <small>{style.text}</small>
+                  <small>{t(`style.${style.id}`)}</small>
                 </span>
               </a>
             </li>
@@ -65,15 +69,17 @@ const accents = [
       </ul>
     </div>
 
-    <div class="docs-accents" role="group" aria-label="Kolor akcentu">
+    <div class="docs-accents" role="group" aria-label={t('accent.group')}>
       {
         accents.map(([id, label]) => (
-          <button type="button" class="docs-accent" data-docs-accent={id} data-pl-accent={id} title={label} aria-label={`Akcent ${label}`} />
+          <button type="button" class="docs-accent" data-docs-accent={id} data-pl-accent={id} title={label} aria-label={t('accent.item', { name: label })} />
         ))
       }
     </div>
 
-    <button class="docs-icon-btn" type="button" data-docs-theme aria-label="Przełącz motyw">
+    <LangSwitch />
+
+    <button class="docs-icon-btn" type="button" data-docs-theme aria-label={t('theme.toggle')}>
       <span class="docs-theme-sun" data-pl-icon="sun"></span>
       <span class="docs-theme-moon" data-pl-icon="moon"></span>
     </button>

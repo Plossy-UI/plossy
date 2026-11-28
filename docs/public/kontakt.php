@@ -1,7 +1,9 @@
 <?php
 // Formularz kontaktowy plossyui.com (strona /kontakt/).
 //   GET  kontakt.php → nowe działanie do zabezpieczenia: {"question": "3 + 4"}
-//   POST kontakt.php → sprawdza dane i wysyła wiadomość mailem: {"ok": true} albo {"error": …, "message": …}
+//   POST kontakt.php → sprawdza dane i wysyła wiadomość mailem: {"ok": true} albo {"error": "kod"}
+// Serwer zwraca same kody (expired, wrong, fast, limit, name, email, message, mail, method) —
+// komunikat w języku strony pokazuje formularz (teksty w docs/src/i18n/, klucze contactMsg.*).
 // Wynik działania zna tylko serwer (sesja). Każde pytanie można rozwiązać raz; boty odsiewa też
 // ukryte pole „website", minimalny czas wypełnienia i limit wiadomości na godzinę.
 // Wymaga PHP 7.3+ i działającej funkcji mail() na hostingu.
@@ -33,9 +35,9 @@ function reply($status, $data)
     exit;
 }
 
-function fail($status, $code, $message)
+function fail($status, $code)
 {
-    reply($status, ['error' => $code, 'message' => $message]);
+    reply($status, ['error' => $code]);
 }
 
 function field($name)
@@ -63,7 +65,7 @@ if ($method === 'GET') {
 
 if ($method !== 'POST') {
     header('Allow: GET, POST');
-    fail(405, 'method', 'Niedozwolona metoda.');
+    fail(405, 'method');
 }
 
 // Pułapka: pole niewidoczne dla ludzi. Bot dostaje „sukces", ale nic nie jest wysyłane.
@@ -76,14 +78,14 @@ $started = isset($_SESSION['started']) ? $_SESSION['started'] : time();
 unset($_SESSION['captcha']); // jedno pytanie = jedna próba
 
 if ($expected === null) {
-    fail(400, 'captcha', 'Pytanie wygasło. Odpowiedz na nowe działanie i wyślij jeszcze raz.');
+    fail(400, 'expired');
 }
 $answer = field('captcha');
 if (!preg_match('/^\d{1,3}$/', $answer) || (int) $answer !== $expected) {
-    fail(422, 'captcha', 'Wynik działania się nie zgadza. Spróbuj z nowym.');
+    fail(422, 'wrong');
 }
 if (time() - $started < MIN_SECONDS) {
-    fail(422, 'captcha', 'Za szybko. Odpowiedz na nowe działanie i wyślij jeszcze raz.');
+    fail(422, 'fast');
 }
 
 $sent = isset($_SESSION['sent']) && is_array($_SESSION['sent']) ? $_SESSION['sent'] : [];
@@ -91,7 +93,7 @@ $sent = array_values(array_filter($sent, function ($time) {
     return $time > time() - 3600;
 }));
 if (count($sent) >= MAX_PER_HOUR) {
-    fail(429, 'limit', 'Wysłano już kilka wiadomości. Spróbuj ponownie za godzinę.');
+    fail(429, 'limit');
 }
 
 // Znaki nowej linii w nagłówkach pozwoliłyby dopisać własnych odbiorców — usuwamy je.
@@ -100,13 +102,13 @@ $email = preg_replace('/[\r\n\t]+/', '', field('email'));
 $message = str_replace("\r\n", "\n", field('message'));
 
 if ($name === '' || length($name) > 100) {
-    fail(422, 'name', 'Podaj imię (do 100 znaków).');
+    fail(422, 'name');
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || length($email) > 200) {
-    fail(422, 'email', 'Podaj poprawny adres e-mail.');
+    fail(422, 'email');
 }
 if (length($message) < 10 || length($message) > 5000) {
-    fail(422, 'message', 'Wiadomość powinna mieć od 10 do 5000 znaków.');
+    fail(422, 'message');
 }
 
 $subject = '=?UTF-8?B?' . base64_encode("Plossy — wiadomość od $name") . '?=';
@@ -120,7 +122,7 @@ $headers = implode("\r\n", [
 ]);
 
 if (!mail(RECIPIENT, $subject, $body, $headers, '-f' . SENDER)) {
-    fail(500, 'mail', 'Serwer nie zdołał wysłać wiadomości. Spróbuj ponownie później.');
+    fail(500, 'mail');
 }
 
 $sent[] = time();

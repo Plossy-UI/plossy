@@ -1,14 +1,23 @@
 ---
-// Kreator motywu — ustawia tokeny Plossy na podglądzie i wypisuje gotowy CSS.
+// Kreator motywu — wspólny dla wszystkich języków (pages/builder.astro, pages/pl/kreator.astro).
+// Ustawia tokeny Plossy na podglądzie i wypisuje gotowy CSS.
 import Base from '../layouts/Base.astro';
+import { useT, pick, type Lang } from '../i18n';
 import { styles } from '../styles';
 import pkg from '../../../package.json';
 
 // Adresy CDN w eksporcie wskazują bieżące wydanie (np. 0.3).
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+
 const cdn = `https://cdn.jsdelivr.net/npm/plossy@${pkg.version.split('.').slice(0, 2).join('.')}/dist`;
 
 const fonts = [
-  ['', 'Ze stylu'],
+  ['', t('builder.fromStyle')],
   ["'Geist Variable', 'Geist', system-ui, sans-serif", 'Geist'],
   ["'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif", 'Bricolage Grotesque'],
   ["'Jost Variable', 'Jost', system-ui, sans-serif", 'Jost'],
@@ -18,84 +27,84 @@ const fonts = [
   ["'Playfair Display Variable', 'Playfair Display', Georgia, serif", 'Playfair Display'],
   ["'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif", 'Cormorant Garamond'],
   ["'DM Serif Display', Georgia, serif", 'DM Serif Display'],
-  ['system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', 'Systemowy'],
+  ['system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', t('builder.system')],
 ];
 ---
 
-<Base title="Kreator motywu" description="Ułóż własny wygląd Plossy: styl, motyw, akcent, zaokrąglenia, cienie i kroje pisma — z podglądem na żywo, kontrolą kontrastu i gotowym CSS do skopiowania.">
-  <main id="main" class="kreator" data-kreator data-cdn={cdn}>
+<Base title={t('builder.title')} description={t('builder.description')}>
+  <main id="main" class="kreator" data-kreator data-cdn={cdn} data-lang={lang} data-i18n={JSON.stringify(pick(lang, 'builderJs.'))}>
     <header class="kreator-head">
-      <p class="pl-heading-eyebrow">Kreator motywu</p>
-      <h1 class="kreator-title">Jeden framework. <em>Twoja osobowość.</em></h1>
-      <p class="kreator-lead">Wybierz styl, dobierz kolor i kształt, a na końcu skopiuj kilka linii CSS. Zmienia się cała strona — tak jak będzie wyglądać Twoja — a kontrast sprawdza się sam.</p>
+      <p class="pl-heading-eyebrow">{t('builder.eyebrow')}</p>
+      <h1 class="kreator-title" set:html={t('builder.headingHtml')} />
+      <p class="kreator-lead">{t('builder.lead')}</p>
     </header>
 
     <div class="kreator-grid">
-      <form class="kreator-panel" data-kreator-form aria-label="Ustawienia motywu">
+      <form class="kreator-panel" data-kreator-form aria-label={t('builder.settings')}>
         <fieldset class="kreator-group">
-          <legend>Punkt wyjścia</legend>
+          <legend>{t('builder.start')}</legend>
           <div class="pl-form-field">
-            <label class="pl-form-label" for="k-style">Styl</label>
+            <label class="pl-form-label" for="k-style">{t('builder.style')}</label>
             <select class="pl-select" id="k-style" name="style">
-              {styles.map((style) => <option value={style.id}>{style.label} — {style.text}</option>)}
+              {styles.map((style) => <option value={style.id}>{style.label} — {t(`style.${style.id}`)}</option>)}
             </select>
           </div>
           <div class="pl-form-field">
-            <span class="pl-form-label" id="k-theme-label">Motyw</span>
+            <span class="pl-form-label" id="k-theme-label">{t('builder.theme')}</span>
             <div class="pl-button-group kreator-theme" role="group" aria-labelledby="k-theme-label">
-              <button class="pl-button pl-button-small" type="button" data-kreator-theme="light" aria-pressed="true">Jasny</button>
-              <button class="pl-button pl-button-small" type="button" data-kreator-theme="dark" aria-pressed="false">Ciemny</button>
+              <button class="pl-button pl-button-small" type="button" data-kreator-theme="light" aria-pressed="true">{t('builder.light')}</button>
+              <button class="pl-button pl-button-small" type="button" data-kreator-theme="dark" aria-pressed="false">{t('builder.dark')}</button>
             </div>
           </div>
         </fieldset>
 
         <fieldset class="kreator-group">
-          <legend>Akcent</legend>
+          <legend>{t('builder.accent')}</legend>
           <label class="pl-form-check">
             <input class="pl-switch" type="checkbox" role="switch" name="accentOn">
-            Własny kolor akcentu
+            {t('builder.accentOn')}
           </label>
           <div class="kreator-sub" data-kreator-sub="accentOn">
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-h">Odcień <output data-kreator-out="h"></output></label>
+              <label class="pl-form-label" for="k-h">{t('builder.hue')} <output data-kreator-out="h"></output></label>
               <input class="kreator-hue" id="k-h" name="h" type="range" min="0" max="360" step="1" value="282">
             </div>
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-c">Nasycenie <output data-kreator-out="c"></output></label>
+              <label class="pl-form-label" for="k-c">{t('builder.chroma')} <output data-kreator-out="c"></output></label>
               <input class="pl-range" data-pl-range id="k-c" name="c" type="range" min="0" max="0.3" step="0.005" value="0.21">
             </div>
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-l">Jasność <output data-kreator-out="l"></output></label>
+              <label class="pl-form-label" for="k-l">{t('builder.lightness')} <output data-kreator-out="l"></output></label>
               <input class="pl-range" data-pl-range id="k-l" name="l" type="range" min="0.25" max="0.8" step="0.005" value="0.52">
             </div>
           </div>
         </fieldset>
 
         <fieldset class="kreator-group">
-          <legend>Kształt</legend>
+          <legend>{t('builder.shape')}</legend>
           <label class="pl-form-check">
             <input class="pl-switch" type="checkbox" role="switch" name="shapeOn">
-            Własne zaokrąglenia, ramki i cienie
+            {t('builder.shapeOn')}
           </label>
           <div class="kreator-sub" data-kreator-sub="shapeOn">
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-r">Zaokrąglenie <output data-kreator-out="r"></output></label>
+              <label class="pl-form-label" for="k-r">{t('builder.radius')} <output data-kreator-out="r"></output></label>
               <input class="pl-range" data-pl-range id="k-r" name="r" type="range" min="0" max="28" step="1" value="12">
             </div>
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-b">Grubość ramek <output data-kreator-out="b"></output></label>
+              <label class="pl-form-label" for="k-b">{t('builder.border')} <output data-kreator-out="b"></output></label>
               <input class="pl-range" data-pl-range id="k-b" name="b" type="range" min="0.5" max="3" step="0.5" value="1">
             </div>
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-s">Siła cieni <output data-kreator-out="s"></output></label>
+              <label class="pl-form-label" for="k-s">{t('builder.shadow')} <output data-kreator-out="s"></output></label>
               <input class="pl-range" data-pl-range id="k-s" name="s" type="range" min="0" max="2.5" step="0.05" value="1">
             <div class="pl-form-field">
-              <label class="pl-form-label" for="k-sz">Rozmiar cieni <output data-kreator-out="sz"></output></label>
+              <label class="pl-form-label" for="k-sz">{t('builder.shadowSize')} <output data-kreator-out="sz"></output></label>
               <input class="pl-range" data-pl-range id="k-sz" name="sz" type="range" min="0.25" max="2.5" step="0.05" value="1">
             </div>
             <label class="pl-form-check">
               <input class="pl-switch" type="checkbox" role="switch" name="tint">
-              Cień w kolorze akcentu
+              {t('builder.tint')}
             </label>
             <p class="pl-form-help" data-kreator-shadownote hidden></p>
             </div>
@@ -103,15 +112,15 @@ const fonts = [
         </fieldset>
 
         <fieldset class="kreator-group">
-          <legend>Typografia</legend>
+          <legend>{t('builder.type')}</legend>
           <div class="pl-form-field">
-            <label class="pl-form-label" for="k-fd">Nagłówki</label>
+            <label class="pl-form-label" for="k-fd">{t('builder.headings')}</label>
             <select class="pl-select" id="k-fd" name="fd">
               {fonts.map(([value, label]) => <option value={value}>{label}</option>)}
             </select>
           </div>
           <div class="pl-form-field">
-            <label class="pl-form-label" for="k-fs">Tekst</label>
+            <label class="pl-form-label" for="k-fs">{t('builder.text')}</label>
             <select class="pl-select" id="k-fs" name="fs">
               {fonts.map(([value, label]) => <option value={value}>{label}</option>)}
             </select>
@@ -119,100 +128,100 @@ const fonts = [
         </fieldset>
 
         <button class="pl-button pl-button-ghost pl-button-small" type="button" data-kreator-reset>
-          <span data-pl-icon="rotate-ccw"></span> Zacznij od nowa
+          <span data-pl-icon="rotate-ccw"></span> {t('builder.reset')}
         </button>
       </form>
 
       <div class="kreator-main">
         <section class="kreator-contrast" aria-labelledby="k-contrast-title">
-          <h2 class="kreator-h2" id="k-contrast-title">Kontrast</h2>
+          <h2 class="kreator-h2" id="k-contrast-title">{t('builder.contrast')}</h2>
           <ul class="kreator-checks" data-kreator-contrast aria-live="polite"></ul>
         </section>
 
-        <section class="kreator-preview" data-kreator-preview aria-label="Podgląd komponentów">
+        <section class="kreator-preview" data-kreator-preview aria-label={t('builder.preview')}>
           <div class="kreator-row">
-            <button class="pl-button pl-button-primary" type="button">Zapisz zmiany</button>
-            <button class="pl-button" type="button">Anuluj</button>
-            <button class="pl-button pl-button-primary pl-button-soft" type="button">Podgląd</button>
-            <button class="pl-button pl-button-ghost" type="button">Pomiń</button>
-            <a class="pl-link-arrow" href="#">Dowiedz się więcej</a>
+            <button class="pl-button pl-button-primary" type="button">{t('builder.p.save')}</button>
+            <button class="pl-button" type="button">{t('builder.p.cancel')}</button>
+            <button class="pl-button pl-button-primary pl-button-soft" type="button">{t('builder.p.preview')}</button>
+            <button class="pl-button pl-button-ghost" type="button">{t('builder.p.skip')}</button>
+            <a class="pl-link-arrow" href="#">{t('builder.p.more')}</a>
           </div>
 
           <div class="kreator-row">
-            <span class="pl-label">Szkic</span>
-            <span class="pl-label pl-label-primary">Nowość</span>
-            <span class="pl-label pl-label-success">Opłacone</span>
-            <span class="pl-label pl-label-warning">Oczekuje</span>
-            <span class="pl-label pl-label-danger">Błąd</span>
+            <span class="pl-label">{t('builder.p.draft')}</span>
+            <span class="pl-label pl-label-primary">{t('builder.p.new')}</span>
+            <span class="pl-label pl-label-success">{t('builder.p.paid')}</span>
+            <span class="pl-label pl-label-warning">{t('builder.p.pending')}</span>
+            <span class="pl-label pl-label-danger">{t('builder.p.error')}</span>
           </div>
 
           <div class="kreator-cols">
             <div class="pl-card">
               <div class="pl-card-body">
-                <p class="pl-card-meta">Plan zespołowy</p>
-                <h3 class="pl-card-title">Wszystko, czego potrzebuje zespół</h3>
-                <p class="pl-card-text">Wspólne projekty, role i uprawnienia oraz historia zmian w jednym miejscu.</p>
-                <progress class="pl-progress" value="64" max="100" aria-label="Wykorzystanie planu">64%</progress>
+                <p class="pl-card-meta">{t('builder.p.cardMeta')}</p>
+                <h3 class="pl-card-title">{t('builder.p.cardTitle')}</h3>
+                <p class="pl-card-text">{t('builder.p.cardText')}</p>
+                <progress class="pl-progress" value="64" max="100" aria-label={t('builder.p.usage')}>64%</progress>
               </div>
               <div class="pl-card-footer">
-                <button class="pl-button pl-button-primary pl-button-small" type="button">Wybierz plan</button>
-                <button class="pl-button pl-button-small pl-button-ghost" type="button">Szczegóły</button>
+                <button class="pl-button pl-button-primary pl-button-small" type="button">{t('builder.p.choose')}</button>
+                <button class="pl-button pl-button-small pl-button-ghost" type="button">{t('builder.p.details')}</button>
               </div>
             </div>
 
             <div class="pl-card">
               <div class="pl-card-body">
                 <div class="pl-form-field">
-                  <label class="pl-form-label" for="k-demo-mail">Adres e-mail</label>
+                  <label class="pl-form-label" for="k-demo-mail">{t('builder.p.email')}</label>
                   <input class="pl-input" id="k-demo-mail" type="email" placeholder="anna@example.com" autocomplete="off">
-                  <p class="pl-form-help">Wyślemy na niego potwierdzenie.</p>
+                  <p class="pl-form-help">{t('builder.p.emailHelp')}</p>
                 </div>
                 <div class="pl-form-field">
-                  <label class="pl-form-label" for="k-demo-plan">Plan</label>
+                  <label class="pl-form-label" for="k-demo-plan">{t('builder.p.plan')}</label>
                   <select class="pl-select" id="k-demo-plan">
-                    <option>Miesięczny</option>
-                    <option>Roczny</option>
+                    <option>{t('builder.p.monthly')}</option>
+                    <option>{t('builder.p.yearly')}</option>
                   </select>
                 </div>
-                <label class="pl-form-check"><input class="pl-checkbox" type="checkbox" checked> Zapamiętaj mnie</label>
-                <label class="pl-form-check"><input class="pl-radio" type="radio" name="k-demo-radio" checked> Kurier</label>
-                <label class="pl-form-check"><input class="pl-radio" type="radio" name="k-demo-radio"> Odbiór osobisty</label>
-                <label class="pl-form-check"><input class="pl-switch" type="checkbox" role="switch" checked> Powiadomienia</label>
+                <label class="pl-form-check"><input class="pl-checkbox" type="checkbox" checked> {t('builder.p.remember')}</label>
+                <label class="pl-form-check"><input class="pl-radio" type="radio" name="k-demo-radio" checked> {t('builder.p.courier')}</label>
+                <label class="pl-form-check"><input class="pl-radio" type="radio" name="k-demo-radio"> {t('builder.p.pickup')}</label>
+                <label class="pl-form-check"><input class="pl-switch" type="checkbox" role="switch" checked> {t('builder.p.notifications')}</label>
               </div>
             </div>
           </div>
 
           <div class="pl-alert pl-alert-primary">
-            <div class="pl-alert-body">Zmiany w dokumencie zapisują się automatycznie co 30 sekund.</div>
+            <div class="pl-alert-body">{t('builder.p.alert')}</div>
           </div>
 
           <ul class="pl-tab" data-pl-switcher>
-            <li class="pl-active"><a href="#">Opis</a></li>
-            <li><a href="#">Specyfikacja</a></li>
-            <li><a href="#">Opinie</a></li>
+            <li class="pl-active"><a href="#">{t('builder.p.tab1')}</a></li>
+            <li><a href="#">{t('builder.p.tab2')}</a></li>
+            <li><a href="#">{t('builder.p.tab3')}</a></li>
           </ul>
           <div class="pl-switcher pl-margin-small-top">
-            <div class="pl-active"><p>Tekst zwykły i <a href="#">odnośnik w zdaniu</a>, a obok <span class="pl-text-muted">tekst pomocniczy</span>.</p></div>
-            <div><p>Wymiary, materiały i sposób pielęgnacji.</p></div>
-            <div><p>Opinie klientów z ostatnich 30 dni.</p></div>
+            <div class="pl-active"><p set:html={t('builder.p.tab1TextHtml')} /></div>
+            <div><p>{t('builder.p.tab2Text')}</p></div>
+            <div><p>{t('builder.p.tab3Text')}</p></div>
           </div>
         </section>
 
         <section class="kreator-export" aria-labelledby="k-export-title">
           <div class="kreator-export-head">
-            <h2 class="kreator-h2" id="k-export-title">Twój motyw</h2>
+            <h2 class="kreator-h2" id="k-export-title">{t('builder.export')}</h2>
             <div class="kreator-row">
-              <button class="pl-button pl-button-small" type="button" data-kreator-copy="link"><span data-pl-icon="link"></span> Kopiuj link</button>
-              <button class="pl-button pl-button-primary pl-button-small" type="button" data-kreator-copy="css"><span data-pl-icon="copy"></span> Kopiuj wszystko</button>
+              <button class="pl-button pl-button-small" type="button" data-kreator-copy="link"><span data-pl-icon="link"></span> {t('builder.copyLink')}</button>
+              <button class="pl-button pl-button-primary pl-button-small" type="button" data-kreator-copy="css"><span data-pl-icon="copy"></span> {t('builder.copyAll')}</button>
             </div>
           </div>
-          <h3 class="kreator-h3">1. Pliki i atrybuty</h3>
-          <p class="kreator-note">Styl i motyw są wbudowane w Plossy — wybiera się je atrybutami znacznika <code>&lt;html&gt;</code>. Do tego rdzeń biblioteki i plik wybranego stylu.</p>
-          <pre class="kreator-code" tabindex="0" aria-label="Znaczniki do wklejenia w dokumencie HTML"><code data-kreator-html></code></pre>
-          <h3 class="kreator-h3">2. Twoje zmiany</h3>
+          <h3 class="kreator-h3">{t('builder.step1')}</h3>
+          <p class="kreator-note" set:html={t('builder.step1NoteHtml')} />
+          <pre class="kreator-code" tabindex="0" aria-label={t('builder.step1Label')}><code data-kreator-html></code></pre>
+          <h3 class="kreator-h3">{t('builder.step2')}</h3>
           <p class="kreator-note" data-kreator-cssnote></p>
-          <pre class="kreator-code" tabindex="0" aria-label="Kod CSS motywu"><code data-kreator-css></code></pre>
-          <p class="kreator-note" data-kreator-fontnote hidden>Biblioteka nie dołącza krojów pisma — wybrany krój załaduj u siebie (np. z Google Fonts albo paczki Fontsource).</p>
+          <pre class="kreator-code" tabindex="0" aria-label={t('builder.step2Label')}><code data-kreator-css></code></pre>
+          <p class="kreator-note" data-kreator-fontnote hidden>{t('builder.fontNote')}</p>
         </section>
       </div>
     </div>
@@ -508,6 +517,8 @@ const fonts = [
     const root = document.querySelector('[data-kreator]');
     if (!root || root.dataset.ready) return;
     root.dataset.ready = 'true';
+    // Napisy w języku strony (słownik z i18n/, klucze builderJs.*).
+    const T = JSON.parse(root.dataset.i18n || '{}');
 
     const page = document.documentElement;
     const form = root.querySelector('[data-kreator-form]');
@@ -623,11 +634,11 @@ const fonts = [
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const PAIRS = [
-      ['Tekst na tle', 'text', 'bg'],
-      ['Tekst pomocniczy', 'text-muted', 'bg'],
-      ['Napis na przycisku', 'on-primary', 'primary'],
-      ['Odnośnik na tle', 'primary-text', 'bg'],
-      ['Odnośnik na karcie', 'primary-text', 'surface'],
+      [T.cText, 'text', 'bg'],
+      [T.cMuted, 'text-muted', 'bg'],
+      [T.cButton, 'on-primary', 'primary'],
+      [T.cLink, 'primary-text', 'bg'],
+      [T.cLinkCard, 'primary-text', 'surface'],
     ];
     function renderContrast() {
       const ground = paint('bg', [255, 255, 255]);
@@ -637,7 +648,7 @@ const fonts = [
         const b = luminance(back);
         const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
         const ok = ratio >= 4.5;
-        return `<li class="${ok ? 'kreator-ok' : 'kreator-bad'}"><span>${label}</span> <b>${ratio.toFixed(1)}:1</b> <span>${ok ? 'w porządku' : 'za słaby'}</span></li>`;
+        return `<li class="${ok ? 'kreator-ok' : 'kreator-bad'}"><span>${label}</span> <b>${ratio.toFixed(1)}:1</b> <span>${ok ? T.ok : T.bad}</span></li>`;
       }).join('');
     }
 
@@ -654,11 +665,11 @@ const fonts = [
       const cdn = root.dataset.cdn;
       const head = [`<link rel="stylesheet" href="${cdn}/plossy.core.min.css">`];
       if (state.style !== 'soft') head.push(`<link rel="stylesheet" href="${cdn}/presets/${state.style}.min.css">`);
-      if (css.length) head.push('<link rel="stylesheet" href="motyw.css"> <!-- kod z punktu 2 -->');
+      if (css.length) head.push(`<link rel="stylesheet" href="${T.file}"> <!-- ${T.fileComment} -->`);
       head.push(`<script src="${cdn}/plossy.min.js" defer></${'script'}>`);
       return {
-        html: `<html lang="pl" ${attrs.join(' ')}>\n<head>\n  ${head.join('\n  ')}\n</head>`,
-        css: css.length ? `/* motyw.css — Plossy, motyw z kreatora */\n${css.join('\n\n')}` : '',
+        html: `<html lang="${root.dataset.lang}" ${attrs.join(' ')}>\n<head>\n  ${head.join('\n  ')}\n</head>`,
+        css: css.length ? `/* ${T.file} — ${T.cssComment} */\n${css.join('\n\n')}` : '',
         custom: css.length > 0,
       };
     }
@@ -688,16 +699,16 @@ const fonts = [
       const note = root.querySelector('[data-kreator-shadownote]');
       note.hidden = !(flat || hard);
       note.textContent = flat
-        ? 'Ten styl jest płaski — nie ma cieni, więc te ustawienia nic w nim nie zmieniają.'
-        : 'Ten styl ma twarde cienie: działa rozmiar, a siła i kolor są stałe.';
+        ? T.flatNote
+        : T.hardNote;
       const code = exportCode();
       root.querySelector('[data-kreator-html]').textContent = code.html;
       const cssBox = root.querySelector('[data-kreator-css]');
       cssBox.textContent = code.css;
       cssBox.parentElement.hidden = !code.custom;
       root.querySelector('[data-kreator-cssnote]').textContent = code.custom
-        ? 'Zapisz ten kod jako motyw.css (albo wklej do własnego arkusza) i załaduj po plikach Plossy.'
-        : 'Na razie nic tu nie ma: wybrany styl i motyw nie wymagają dodatkowego CSS. Włącz „Własny kolor akcentu” albo „Własne zaokrąglenia, ramki i cienie” lub zmień krój pisma — wtedy pojawi się tu kod.';
+        ? T.cssNote.replace('{file}', T.file)
+        : T.emptyNote;
       root.querySelector('[data-kreator-copy="css"]').lastChild.textContent = code.custom ? ' Kopiuj wszystko' : ' Kopiuj znaczniki';
       root.querySelector('[data-kreator-fontnote]').hidden = !(state.fd || state.fs);
       history.replaceState(null, '', `${location.pathname}${location.search}${shareHash() ? `#${shareHash()}` : ''}`);
@@ -736,9 +747,9 @@ const fonts = [
         const text = copy.dataset.kreatorCopy === 'link' ? location.href : code.custom ? `${code.html}\n\n${code.css}` : code.html;
         try {
           await navigator.clipboard.writeText(text);
-          window.Plossy?.notification(copy.dataset.kreatorCopy === 'link' ? 'Link skopiowany' : 'Kod skopiowany', { status: 'success', timeout: 2200 });
+          window.Plossy?.notification(copy.dataset.kreatorCopy === 'link' ? T.linkCopied : T.codeCopied, { status: 'success', timeout: 2200 });
         } catch {
-          window.Plossy?.notification('Nie udało się skopiować — zaznacz kod ręcznie.', { status: 'danger' });
+          window.Plossy?.notification(T.copyFailed, { status: 'danger' });
         }
       } else if (event.target.closest('[data-kreator-preview] a[href="#"]')) {
         event.preventDefault();

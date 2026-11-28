@@ -1,0 +1,18 @@
+---
+// Dokumentacja po polsku (/pl/docs/…).
+import { render } from 'astro:content';
+import Docs from '../../../layouts/Docs.astro';
+import { getPages } from '../../../nav';
+
+export async function getStaticPaths() {
+  const pages = await getPages('pl');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page.entry);
+---
+
+<Docs title={page.title} description={page.description} badge={page.badge} id={page.id} headings={headings}>
+  <Content />
+</Docs>

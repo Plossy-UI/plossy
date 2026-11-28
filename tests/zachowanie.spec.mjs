@@ -73,7 +73,8 @@ test('rating: wybór gwiazdki, ponowne kliknięcie zeruje', async ({ page }) => 
 });
 
 test('combobox: wyszukiwanie bez polskich znaków i wybór klawiaturą', async ({ page }) => {
-  await open(page, '/docs/forms/combobox/');
+  // Polska wersja strony — przykład z polskimi miastami.
+  await open(page, '/pl/docs/forms/combobox/');
   const select = page.locator('#demo-combo-city');
   const input = page.locator('.pl-combobox:has(#demo-combo-city) .pl-combobox-input, .pl-combobox-input').first();
   await input.click();
@@ -197,7 +198,7 @@ test('filter: kontrolka jest przyciskiem ze stanem wciśnięcia i reaguje na spa
 test('kreator: ustawienia zmieniają podgląd, a wyeksportowany CSS daje ten sam wygląd na innej stronie', async ({ page }) => {
   // Bez animacji — kolory czytamy od razu po zmianie ustawień.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(page, '/kreator/');
+  await open(page, '/builder/');
   await page.selectOption('#k-style', 'flat');
   await page.locator('input[name=accentOn]').check();
   await page.locator('#k-h').fill('150');
@@ -272,7 +273,7 @@ test('zagnieżdżanie: fragment z własnym motywem i stylem nie przejmuje wyglą
 test.describe('telefon', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  for (const path of ['/', '/docs/elements/button/', '/kreator/', '/examples/']) {
+  for (const path of ['/', '/docs/elements/button/', '/builder/', '/pl/', '/examples/']) {
     test(`menu mobilne na ${path}: działy, styl i akcent są dostępne`, async ({ page }) => {
       await open(page, path);
       const drawer = page.locator('.docs-sidebar');
@@ -291,8 +292,9 @@ test.describe('telefon', () => {
       await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'coral');
 
       // Przejście do innego działu zamyka menu.
-      await drawer.locator('.docs-mobile-links a[href="/docs/start/motywy/"]').click();
-      await expect(page).toHaveURL(/\/docs\/start\/motywy\/$/);
+      // Dział „Motywy" ma w każdym języku inny adres: /docs/start/theming/ albo /pl/docs/start/motywy/.
+      await drawer.locator('.docs-mobile-links a[href$="/docs/start/theming/"], .docs-mobile-links a[href$="/docs/start/motywy/"]').click();
+      await expect(page).toHaveURL(/\/docs\/start\/(theming|motywy)\/$/);
       await expect(page.locator('body')).not.toHaveClass(/docs-menu-open/);
     });
   }

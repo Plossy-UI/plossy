@@ -34,6 +34,16 @@ document.addEventListener('astro:page-load', () => {
 });
 
 function init(signal) {
+  // Napisy w języku strony (słownik z i18n/, wstawiany przez Base.astro przy każdej stronie).
+  const L = JSON.parse(document.querySelector('[data-docs-i18n]')?.textContent || '{}');
+
+  // Przyciski kopiowania w przykładach powstają przy budowaniu (bez znajomości języka strony).
+  document.querySelectorAll('[data-docs-copy]').forEach((button) => {
+    button.setAttribute('aria-label', L.copyCode);
+    const label = button.querySelector('span');
+    if (label) label.textContent = L.copy;
+  });
+
   // ── Skrypty przykładów (bloki „js example-js") ──────────────────────────
   // Uruchamiane po zainicjowaniu komponentów; błąd w jednym nie zatrzymuje pozostałych.
   // Podglądy, które się przewijają, muszą być osiągalne z klawiatury.
@@ -43,7 +53,7 @@ function init(signal) {
       if (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1) {
         box.tabIndex = 0;
         box.setAttribute('role', 'region');
-        box.setAttribute('aria-label', box.matches('code') ? 'Kod — przewiń' : box.classList.contains('docs-table') ? 'Tabela — przewiń' : 'Podgląd przykładu — przewiń');
+        box.setAttribute('aria-label', box.matches('code') ? L.scrollCode : box.classList.contains('docs-table') ? L.scrollTable : L.scrollPreview);
       }
     });
   });
@@ -153,10 +163,10 @@ function init(signal) {
     }
     const label = button.querySelector('span');
     button.classList.add('is-copied');
-    if (label) label.textContent = 'Skopiowano';
+    if (label) label.textContent = L.copied;
     setTimeout(() => {
       button.classList.remove('is-copied');
-      if (label) label.textContent = 'Kopiuj';
+      if (label) label.textContent = L.copy;
     }, 1600);
   }
 
@@ -182,10 +192,10 @@ function init(signal) {
       const more = document.createElement('button');
       more.type = 'button';
       more.className = 'docs-code-more';
-      more.textContent = 'Pokaż cały kod';
+      more.textContent = L.showCode;
       more.addEventListener('click', () => {
         const collapsed = pane.classList.toggle('is-collapsed');
-        more.textContent = collapsed ? 'Pokaż cały kod' : 'Zwiń kod';
+        more.textContent = collapsed ? L.showCode : L.hideCode;
       });
       pane.append(more);
     });
@@ -199,8 +209,8 @@ function init(signal) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'docs-copy';
-    button.setAttribute('aria-label', 'Kopiuj kod');
-    button.innerHTML = '<span>Kopiuj</span>';
+    button.setAttribute('aria-label', L.copyCode);
+    button.innerHTML = `<span>${L.copy}</span>`;
     button.addEventListener('click', () => copy(pre.innerText.replace(/\n$/, ''), button));
     wrap.append(pre, button);
   });
@@ -265,7 +275,7 @@ function init(signal) {
                 `<li><a href="${d.h}" class="${i === active ? 'is-active' : ''}"><span>${d.t}</span><small>${d.g}</small></a></li>`,
             )
             .join('')
-        : '<li class="docs-search-empty">Brak wyników</li>';
+        : `<li class="docs-search-empty">${L.noResults}</li>`;
       list.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' });
     };
 

@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import { getNav } from '../nav';
+import { useT, langFromPath, sourceLang } from '../i18n';
 import MobileMenu from '../components/MobileMenu.astro';
 import type { MarkdownHeading } from 'astro';
 
@@ -10,10 +11,14 @@ interface Props {
   badge?: string;
   id: string;
   headings: MarkdownHeading[];
+  /** Strona bez tłumaczenia — treść w języku oryginału. */
+  fallback?: boolean;
 }
 
-const { title, description, badge, id, headings } = Astro.props;
-const nav = await getNav();
+const { title, description, badge, id, headings, fallback = false } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+const nav = await getNav(lang);
 const flat = nav.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })));
 const index = flat.findIndex((item) => item.id === id);
 const current = flat[index];
@@ -22,11 +27,11 @@ const next = flat[index + 1];
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-<Base title={title} description={description} sidebar>
+<Base title={title} description={description} sidebar translated={!fallback}>
   <div class="docs-shell">
     <aside class="docs-sidebar" data-docs-sidebar transition:name="docs-sidebar" transition:animate="none">
       <MobileMenu />
-      <nav class="docs-nav" aria-label="Dokumentacja">
+      <nav class="docs-nav" aria-label={t('docs.nav')}>
         {
           nav.map((group) => (
             <section class="docs-nav-group">
@@ -49,7 +54,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     <div class="docs-backdrop" data-docs-menu></div>
 
     <main class="docs-main" id="main">
-      <article class="docs-article">
+      <article class="docs-article" lang={fallback ? sourceLang : undefined}>
         <header class="docs-page-header">
           <p class="docs-eyebrow">
             <span>{current?.group}</span>
@@ -57,6 +62,13 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
           </p>
           <h1>{title}</h1>
           {description && <p class="docs-lead">{description}</p>}
+          {
+            fallback && (
+              <div class="pl-alert pl-alert-info docs-untranslated" lang={lang}>
+                <div class="pl-alert-body">{t('docs.untranslated')}</div>
+              </div>
+            )
+          }
         </header>
 
         <div class="docs-content">
@@ -67,7 +79,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
           {
             prev ? (
               <a class="docs-pager-link" href={prev.href}>
-                <small>Poprzednie</small>
+                <small>{t('docs.prev')}</small>
                 <span>{prev.title}</span>
               </a>
             ) : (
@@ -77,7 +89,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
           {
             next && (
               <a class="docs-pager-link docs-pager-next" href={next.href}>
-                <small>Następne</small>
+                <small>{t('docs.next')}</small>
                 <span>{next.title}</span>
               </a>
             )
@@ -85,11 +97,11 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         </footer>
       </article>
 
-      <aside class="docs-toc" aria-label="Na tej stronie">
+      <aside class="docs-toc" aria-label={t('docs.toc')}>
         {
           toc.length > 1 && (
             <>
-              <p class="docs-toc-title">Na tej stronie</p>
+              <p class="docs-toc-title">{t('docs.toc')}</p>
               <ul data-docs-toc>
                 {toc.map((h) => (
                   <li class={`docs-toc-${h.depth}`}>

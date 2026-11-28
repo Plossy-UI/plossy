@@ -291,6 +291,45 @@ html {
   }
 }
 
+// Przełącznik języka (nagłówek i menu na telefonie).
+.docs-lang {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.25rem;
+  padding: 0 0.55rem;
+  border-radius: var(--pl-radius-sm);
+  font-family: var(--pl-font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--pl-text-muted);
+  text-decoration: none;
+  @include transition('background-color, color', var(--pl-dur-2));
+
+  &:hover {
+    background: var(--pl-muted-strong);
+    color: var(--pl-text);
+  }
+
+  [data-pl-icon] {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.docs-lang-full {
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  height: auto;
+  font-family: inherit;
+  font-size: var(--pl-text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 .docs-icon-btn {
   @include button-reset;
   display: inline-flex;
@@ -636,6 +675,11 @@ html {
   font-size: var(--pl-text-lg);
   line-height: 1.55;
   color: var(--pl-text-muted);
+}
+
+.docs-untranslated {
+  max-width: 40rem;
+  margin-top: 1.25rem;
 }
 
 // ── Treść ───────────────────────────────────────────────────────────────

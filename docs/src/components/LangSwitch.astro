@@ -1,0 +1,30 @@
+---
+// Przełącznik języka: odnośnik do tej samej strony w innym języku (na stronach bez odpowiednika — do strony głównej).
+import { languages, langs, langFromPath, isPage, toKey, pathFor } from '../i18n';
+
+interface Props {
+  /** Pełna nazwa języka zamiast skrótu (menu na telefonie). */
+  full?: boolean;
+}
+
+const { full = false } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const key = isPage(Astro.url.pathname) ? toKey(Astro.url.pathname) : '';
+const others = langs.filter((code) => code !== lang);
+---
+
+{
+  others.map((code) => (
+    <a class:list={['docs-lang', { 'docs-lang-full': full }]} href={pathFor(code, key)} hreflang={code} lang={code} title={languages[code].switchTo}>
+      <span data-pl-icon="globe" aria-hidden="true" />
+      {full ? (
+        languages[code].label
+      ) : (
+        <>
+          <span class="pl-visually-hidden">{languages[code].label}</span>
+          <span aria-hidden="true">{code.toUpperCase()}</span>
+        </>
+      )}
+    </a>
+  ))
+}

@@ -1,0 +1,164 @@
+---
+title: Tooltip
+description: A short hint in an "ink" bubble — it shows up on hover or focus, with a springy feel and no needless delay.
+---
+
+## Basic usage
+
+Add a `data-pl-tooltip` attribute with the hint text. The tooltip appears on mouse hover and on keyboard focus, and disappears when the pointer leaves, on click, on page scroll, or when you press <kbd>Esc</kbd>.
+
+```html example center
+<button class="pl-button" type="button" data-pl-tooltip="Save changes to the document">Hover over me</button>
+<button class="pl-button pl-button-icon" type="button" data-pl-tooltip="Copy link"><span data-pl-icon="link"></span></button>
+<button class="pl-button pl-button-icon" type="button" data-pl-tooltip="Add to favorites"><span data-pl-icon="star"></span></button>
+<button class="pl-button pl-button-icon" type="button" data-pl-tooltip="Delete"><span data-pl-icon="trash-2"></span></button>
+```
+
+Move the pointer across neighboring buttons: once one tooltip is visible, the next ones appear instantly, with no delay.
+
+## The title attribute
+
+An empty `data-pl-tooltip` uses the text of the `title` attribute. The browser's native tooltip is turned off, and elements without their own text (e.g. icon-only buttons) get an `aria-label` from it.
+
+```html example center
+<button class="pl-button" type="button" title="Text taken from the title attribute" data-pl-tooltip>Button with title</button>
+<a href="#" title="Opens in a new tab" data-pl-tooltip="pos: bottom">API documentation</a>
+```
+
+## Position
+
+The `pos` option sets the side (`top`, `bottom`, `left`, `right`) and an optional alignment (`-start`, `-end`). When there isn't enough room, the tooltip flips to the opposite side, and the arrow always points at the center of the element.
+
+```html example center
+<button class="pl-button" type="button" data-pl-tooltip="title: On top; pos: top">top</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: On the right; pos: right">right</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: At the bottom; pos: bottom">bottom</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: On the left; pos: left">left</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: Aligned to the start of the button; pos: top-start">top-start</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: Aligned to the end of the button; pos: bottom-end">bottom-end</button>
+```
+
+## Delay and offset
+
+`delay` sets the time (ms) before showing, `offset` the distance between the bubble and the element.
+
+```html example center
+<button class="pl-button" type="button" data-pl-tooltip="title: Right away; delay: 0">No delay</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: After half a second; delay: 500">500 ms delay</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: Keeping my distance; offset: 20">20 px offset</button>
+```
+
+## Variants
+
+The `cls` option adds classes to the bubble. `.pl-tooltip-light` gives a light surface with a border, and the tone classes add a semantic color.
+
+```html example center
+<button class="pl-button" type="button" data-pl-tooltip="title: Default, ink-colored">Default</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: Light surface with a border; cls: pl-tooltip-light">Light</button>
+<button class="pl-button pl-button-primary" type="button" data-pl-tooltip="title: New in this version; cls: pl-tooltip-primary">Primary</button>
+<button class="pl-button pl-button-success" type="button" data-pl-tooltip="title: Saved successfully; cls: pl-tooltip-success">Success</button>
+<button class="pl-button pl-button-warning" type="button" data-pl-tooltip="title: Needs attention; cls: pl-tooltip-warning">Warning</button>
+<button class="pl-button pl-button-danger" type="button" data-pl-tooltip="title: This can't be undone; cls: pl-tooltip-danger">Danger</button>
+<button class="pl-button pl-button-info" type="button" data-pl-tooltip="title: Extra information; cls: pl-tooltip-info">Info</button>
+```
+
+### Sizes
+
+```html example center
+<button class="pl-button pl-button-small" type="button" data-pl-tooltip="title: Small; cls: pl-tooltip-small">Small</button>
+<button class="pl-button" type="button" data-pl-tooltip="title: Standard size">Default</button>
+<button class="pl-button pl-button-large" type="button" data-pl-tooltip="title: A bigger bubble fits a longer explanation — the text is left-aligned and wraps at 22 rem.; cls: pl-tooltip-large">Large</button>
+```
+
+## Longer content and HTML
+
+Long text wraps automatically (max. `17.5rem`). With `html: true` the content is inserted as HTML — use it only for trusted data.
+
+```html example center
+<button class="pl-button" type="button" data-pl-tooltip="Your password should be at least 12 characters long, including a digit and a special character.">Longer text</button>
+<button class="pl-button" type="button" data-pl-tooltip='{"title": "Save <kbd>Ctrl S</kbd>", "html": true}'>With a shortcut</button>
+<button class="pl-button" type="button" data-pl-tooltip='{"title": "<strong>Pro plan</strong><br>Unlimited projects", "html": true, "cls": "pl-tooltip-light pl-tooltip-left"}'>With formatting</button>
+```
+
+Content that contains a semicolon or quotes is easiest to pass as JSON, as shown above.
+
+## In text and on icons
+
+Tooltips work on any element. Non-interactive elements should have `tabindex="0"` so they're reachable from the keyboard; the `.pl-tooltip-hint` class adds a dotted underline.
+
+```html example
+<p>Billing runs on an <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Monthly Recurring Revenue">MRR</span> cycle, and invoices are issued with <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="title: Payment due within 14 days of the issue date; pos: bottom">NET 14</span> terms.</p>
+<p class="pl-flex pl-flex-middle" style="gap: .375rem">
+  API key <span tabindex="0" style="display: inline-flex; color: var(--pl-text-subtle)" data-pl-tooltip="title: You'll find the key in Settings, on the Integrations tab; pos: right"><span data-pl-icon="circle-help"></span></span>
+</p>
+```
+
+## Controlling from JavaScript
+
+`Plossy.tooltip(element, options)` creates or returns an instance. The `setTitle()` method swaps the content — even while the tooltip is visible.
+
+```html example center
+<button class="pl-button" id="demo-tooltip-copy" type="button" data-pl-tooltip="Copy address"><span data-pl-icon="copy"></span> contact@example.com</button>
+<button class="pl-button pl-button-ghost" id="demo-tooltip-api" type="button">Show for 2 seconds</button>
+```
+
+```js example-js
+const button = document.querySelector('#demo-tooltip-copy');
+const tooltip = Plossy.tooltip(button);
+
+button.addEventListener('click', () => {
+  tooltip.setTitle('Copied!');
+  tooltip.show();
+  setTimeout(() => tooltip.setTitle('Copy address'), 1500);
+});
+
+document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
+  tooltip.show();
+  setTimeout(() => tooltip.hide(), 2000);
+});
+```
+
+## API
+
+### Options
+
+Content only: `data-pl-tooltip="Text"`. With options: `data-pl-tooltip="title: Text; pos: bottom; delay: 300"`.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | `''` | The hint text (defaults to the `title` attribute). |
+| `pos` | string | `top` | Side and alignment: `top\|bottom\|left\|right` + `-start\|-end`. |
+| `offset` | number | `10` | Distance from the element in px. |
+| `delay` | number | `120` | Delay before showing, in ms (skipped when another tooltip was visible a moment ago). |
+| `cls` | string | `''` | Extra classes for the bubble. |
+| `html` | boolean | `false` | Inserts the content as HTML. |
+
+### Methods
+
+| Method | Description |
+| --- | --- |
+| `show()` | Shows the tooltip. |
+| `hide()` | Hides the tooltip. |
+| `setTitle(text)` | Changes the content. |
+
+### Events
+
+| Event | Description |
+| --- | --- |
+| `pl:beforeshow` | Before showing. Can be canceled with `preventDefault()`. |
+| `pl:show` | The tooltip has been shown. |
+| `pl:hide` | Hiding has started. |
+| `pl:hidden` | The tooltip has been hidden. |
+
+### Classes
+
+| Class | Description |
+| --- | --- |
+| `.pl-tooltip` | The bubble (a single shared element, created by JS). |
+| `.pl-tooltip-light` | Light surface with a border. |
+| `.pl-tooltip-primary` … `.pl-tooltip-info` | Tones. |
+| `.pl-tooltip-small`, `.pl-tooltip-large` | Sizes. |
+| `.pl-tooltip-left` | Left-aligned text. |
+| `.pl-tooltip-hint` | Dotted underline for terms in running text. |
+
+Variables: `--pl-tooltip-bg`, `--pl-tooltip-color`, `--pl-tooltip-max`, `--pl-tooltip-arrow`.

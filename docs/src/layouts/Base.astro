@@ -19,27 +19,39 @@ import Header from '../components/Header.astro';
 import Search from '../components/Search.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 
+import { useT, pick, langs, defaultLang, langFromPath, isPage, toKey, pathFor, sourceLang, type Lang } from '../i18n';
+
 interface Props {
   title?: string;
   description?: string;
   home?: boolean;
   /** Strona ma własny pasek boczny (dokumentacja) — wtedy menu mobilne siedzi w nim. */
   sidebar?: boolean;
+  /** false: strona pokazuje tekst oryginału zamiast tłumaczenia — bez odnośników do wersji językowych,
+   *  adres kanoniczny wskazuje oryginał. */
+  translated?: boolean;
 }
 
-const { title, description = 'Plossy — jeden framework, wiele osobowości. Biblioteka komponentów UI z przełączanymi stylami, motywami i akcentami.', home = false, sidebar = false } = Astro.props;
-const fullTitle = title ? `${title} · Plossy` : 'Plossy — jeden framework, wiele osobowości';
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const lang: Lang = langFromPath(Astro.url.pathname);
+const t = useT(lang);
+const { title, description = t('site.description'), home = false, sidebar = false, translated = true } = Astro.props;
+const fullTitle = title ? `${title} · Plossy` : t('site.title');
+const page = isPage(Astro.url.pathname) ? toKey(Astro.url.pathname) : null;
+const canonical = new URL(page !== null && !translated ? pathFor(sourceLang, page) : Astro.url.pathname, Astro.site);
+const alternates = page !== null && translated ? langs.map((code) => [code, new URL(pathFor(code, page), Astro.site)] as const) : [];
+const client = pick(lang, 'client.');
 ---
 
 <!doctype html>
-<html lang="pl" data-pl-theme="light">
+<html lang={lang} data-pl-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map(([code, href]) => <link rel="alternate" hreflang={code} href={href} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates.find(([code]) => code === defaultLang)![1]} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Plossy" />
     <meta property="og:title" content={fullTitle} />
@@ -71,7 +83,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <ClientRouter />
   </head>
   <body class:list={['docs', { 'docs-home': home }]}>
-    <a class="docs-skip" href="#main">Przejdź do treści</a>
+    <a class="docs-skip" href="#main">{t('site.skip')}</a>
     <Header home={home} sidebar={sidebar} />
     {
       !sidebar && (
@@ -85,6 +97,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     }
     <slot />
     <Search />
+    <script type="application/json" data-docs-i18n set:html={JSON.stringify(client)} />
     <script>
       import '@plossy/js/index.js';
       import '../scripts/docs.js';

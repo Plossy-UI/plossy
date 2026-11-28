@@ -11,7 +11,9 @@ export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };
 export const TABLET = { width: 1024, height: 768 };
 
-/** Wszystkie strony zbudowanej dokumentacji (ścieżki zakończone „/"). */
+/** Wszystkie strony zbudowanej dokumentacji (ścieżki zakończone „/").
+ *  Polskie wersje stron komponentów (/pl/docs/…) pomijamy: mają ten sam kod przykładów co angielskie
+ *  (te same podglądy), a podwoiłyby czas testów. Zostają polska strona główna, kreator, kontakt i strony „Start". */
 export function allPages() {
   if (!existsSync(dist)) throw new Error('Brak docs/dist — najpierw `npm run docs` (robi to `npm test`).');
   const pages = [];
@@ -23,7 +25,7 @@ export function allPages() {
     }
   };
   walk(dist);
-  return pages.sort();
+  return pages.filter((path) => !path.startsWith('/pl/docs/') || path.startsWith('/pl/docs/start/')).sort();
 }
 
 /** Strony-reprezentanci: sprawdzane we wszystkich stylach i motywach. */

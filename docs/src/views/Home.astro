@@ -1,0 +1,242 @@
+---
+// Strona główna — wspólna dla wszystkich języków (pages/index.astro, pages/pl/index.astro).
+import Base from '../layouts/Base.astro';
+import { getNav } from '../nav';
+import { useT, pathFor, type Lang } from '../i18n';
+import pkg from '../../../package.json';
+import '../styles/home.scss';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useT(lang);
+const nav = await getNav(lang);
+const groups = nav.filter((group) => group.id !== 'start');
+const count = groups.reduce((sum, group) => sum + group.items.length, 0);
+const intro = pathFor(lang, 'docs/start/wprowadzenie');
+
+const features = [
+  ['zap', 'f1'],
+  ['palette', 'f2'],
+  ['moon', 'f3'],
+  ['sparkles', 'f4'],
+  ['shield-check', 'f5'],
+  ['puzzle', 'f6'],
+] as const;
+---
+
+
+<Base home>
+  <main id="main" class="home">
+    <!-- Hero -->
+    <section class="home-hero">
+      <div class="home-hero-bg" aria-hidden="true"></div>
+      <div class="home-container">
+        <a class="home-pill" href={intro}>
+          <span class="home-pill-dot"></span>
+          {t('home.pill', { version: pkg.version, count })}
+          <span data-pl-icon="arrow-right"></span>
+        </a>
+        <h1 class="home-title" set:html={t('home.titleHtml')} />
+        <p class="home-lead">{t('home.lead')}</p>
+        <div class="home-actions">
+          <a class="pl-button pl-button-primary pl-button-large" href={intro}>
+            {t('home.start')}
+            <span class="pl-button-arrow" data-pl-icon="arrow-right"></span>
+          </a>
+          <a class="pl-button pl-button-large" href={pathFor(lang, 'docs/elements/button')}>{t('home.browse')}</a>
+        </div>
+        <p class="home-install">
+          <code>&lt;link rel="stylesheet" href="plossy.min.css"&gt;</code>
+        </p>
+      </div>
+
+      <!-- Kolaż żywych komponentów -->
+      <div class="home-container">
+        <div class="home-bento" data-pl-spotlight="target: > .home-tile">
+          <div class="home-tile home-tile-a">
+            <p class="home-tile-label">{t('home.tile.buttons')}</p>
+            <div class="home-row">
+              <button class="pl-button pl-button-primary" type="button">{t('home.tile.save')}</button>
+              <button class="pl-button" type="button">{t('home.tile.cancel')}</button>
+              <button class="pl-button pl-button-soft pl-button-primary" type="button">
+                <span data-pl-icon="sparkles"></span>
+                {t('home.tile.upgrade')}
+              </button>
+              <button class="pl-button pl-button-icon pl-button-ghost" type="button" aria-label={t('home.tile.more')}>
+                <span data-pl-icon="ellipsis"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="home-tile home-tile-b">
+            <p class="home-tile-label">{t('home.tile.form')}</p>
+            <div class="pl-form-field">
+              <label class="pl-form-label" for="home-email">{t('home.tile.email')}</label>
+              <input class="pl-input" id="home-email" type="email" placeholder={t('home.tile.emailPlaceholder')} />
+            </div>
+            <label class="home-switch">
+              <span>{t('home.tile.notifications')}</span>
+              <input class="pl-switch" type="checkbox" role="switch" checked />
+            </label>
+            <label class="home-switch">
+              <span>{t('home.tile.focus')}</span>
+              <input class="pl-switch" type="checkbox" role="switch" />
+            </label>
+          </div>
+
+          <div class="home-tile home-tile-c">
+            <p class="home-tile-label">{t('home.tile.accordion')}</p>
+            <div class="pl-accordion pl-accordion-small" data-pl-accordion>
+              <div class="pl-accordion-item pl-open">
+                <button class="pl-accordion-title" type="button">{t('home.tile.q1')}</button>
+                <div class="pl-accordion-content">{t('home.tile.a1')}</div>
+              </div>
+              <div class="pl-accordion-item">
+                <button class="pl-accordion-title" type="button">{t('home.tile.q2')}</button>
+                <div class="pl-accordion-content">{t('home.tile.a2')}</div>
+              </div>
+              <div class="pl-accordion-item">
+                <button class="pl-accordion-title" type="button">{t('home.tile.q3')}</button>
+                <div class="pl-accordion-content" set:html={t('home.tile.a3Html')} />
+              </div>
+            </div>
+          </div>
+
+          <div class="home-tile home-tile-d">
+            <p class="home-tile-label">{t('home.tile.progress')}</p>
+            <p class="home-stat"><span data-pl-counter="to: 86; suffix: %">86%</span></p>
+            <progress class="pl-progress" value="86" max="100"></progress>
+            <p class="home-tile-note">{t('home.tile.progressNote')}</p>
+          </div>
+
+          <div class="home-tile home-tile-e">
+            <p class="home-tile-label">{t('home.tile.team')}</p>
+            <div class="pl-avatar-group">
+              <span class="pl-avatar"><img src="/img/avatar-1.svg" alt="" /></span>
+              <span class="pl-avatar"><img src="/img/avatar-2.svg" alt="" /></span>
+              <span class="pl-avatar"><img src="/img/avatar-3.svg" alt="" /></span>
+              <span class="pl-avatar"><img src="/img/avatar-4.svg" alt="" /></span>
+            </div>
+            <div class="home-row">
+              <span class="pl-label pl-label-success">{t('home.tile.active')}</span>
+              <span class="pl-label pl-label-warning">{t('home.tile.pending')}</span>
+              <span class="pl-label">{t('home.tile.draft')}</span>
+            </div>
+          </div>
+
+          <div class="home-tile home-tile-f">
+            <p class="home-tile-label">{t('home.tile.toasts')}</p>
+            <p class="home-tile-note">{t('home.tile.toastsNote')}</p>
+            <div class="home-row">
+              <button class="pl-button pl-button-small" type="button" data-pl-notification={`message: ${t('home.tile.successMessage')}; status: success`}>
+                {t('home.tile.success')}
+              </button>
+              <button class="pl-button pl-button-small" type="button" data-pl-notification={`message: ${t('home.tile.errorMessage')}; status: danger`}>
+                {t('home.tile.error')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cechy -->
+    <section class="home-section">
+      <div class="home-container">
+        <p class="home-eyebrow">{t('home.why')}</p>
+        <h2 class="home-h2">{t('home.whyTitle')}</h2>
+        <div class="home-features" data-pl-spotlight="target: > .home-feature" data-pl-scrollspy="cls: pl-animation-slide-up; target: > .home-feature; delay: 70">
+          {
+            features.map(([icon, key]) => (
+              <article class="home-feature">
+                <span class="pl-icon pl-icon-box pl-icon-primary" data-pl-icon={icon} />
+                <h3>{t(`home.${key}.title`)}</h3>
+                <p>{t(`home.${key}.text`)}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Jeden atrybut -->
+    <section class="home-section home-section-muted">
+      <div class="home-container home-split">
+        <div>
+          <p class="home-eyebrow">{t('home.how')}</p>
+          <h2 class="home-h2">{t('home.howTitle')}</h2>
+          <p class="home-text" set:html={t('home.howTextHtml')} />
+          <ul class="home-checks">
+            <li><span data-pl-icon="check"></span><span set:html={t('home.check1Html')} /></li>
+            <li><span data-pl-icon="check"></span><span set:html={t('home.check2Html')} /></li>
+            <li><span data-pl-icon="check"></span><span set:html={t('home.check3Html')} /></li>
+          </ul>
+          <a class="pl-button pl-button-text" href={pathFor(lang, 'docs/start/javascript')}>
+            {t('home.api')}
+            <span class="pl-button-arrow" data-pl-icon="arrow-right"></span>
+          </a>
+        </div>
+        <div class="home-code">
+          <div class="home-code-bar"><span></span><span></span><span></span><small>index.html</small></div>
+          <pre><code><span class="c-p">&lt;</span><span class="c-t">div</span> <span class="c-a">class</span>=<span class="c-s">"pl-accordion"</span> <span class="c-a c-hl">data-pl-accordion</span><span class="c-p">&gt;</span>
+  <span class="c-p">&lt;</span><span class="c-t">div</span> <span class="c-a">class</span>=<span class="c-s">"pl-accordion-item"</span><span class="c-p">&gt;</span>
+    <span class="c-p">&lt;</span><span class="c-t">button</span> <span class="c-a">class</span>=<span class="c-s">"pl-accordion-title"</span><span class="c-p">&gt;</span>
+      {t('home.codeQuestion')}
+    <span class="c-p">&lt;/</span><span class="c-t">button</span><span class="c-p">&gt;</span>
+    <span class="c-p">&lt;</span><span class="c-t">div</span> <span class="c-a">class</span>=<span class="c-s">"pl-accordion-content"</span><span class="c-p">&gt;</span>
+      {t('home.codeAnswer')}
+    <span class="c-p">&lt;/</span><span class="c-t">div</span><span class="c-p">&gt;</span>
+  <span class="c-p">&lt;/</span><span class="c-t">div</span><span class="c-p">&gt;</span>
+<span class="c-p">&lt;/</span><span class="c-t">div</span><span class="c-p">&gt;</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Indeks komponentów -->
+    <section class="home-section">
+      <div class="home-container">
+        <p class="home-eyebrow">{t('home.library')}</p>
+        <h2 class="home-h2">{t('home.libraryTitle', { count, groups: groups.length })}</h2>
+        <div class="home-index">
+          {
+            groups.map((group) => (
+              <div class="home-index-group">
+                <h3>
+                  {group.label} <small>{group.items.length}</small>
+                </h3>
+                <ul>
+                  {group.items.map((item) => (
+                    <li>
+                      <a href={item.href}>{item.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="home-container">
+      <div class="home-cta" data-pl-theme="dark">
+        <div class="home-cta-glow" aria-hidden="true"></div>
+        <h2>{t('home.ctaTitle')}</h2>
+        <p>{t('home.ctaText')}</p>
+        <a class="pl-button pl-button-primary pl-button-large" href={intro}>
+          {t('home.ctaButton')}
+          <span class="pl-button-arrow" data-pl-icon="arrow-right"></span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="home-footer home-container">
+      <span>{t('footer.license')} · <a href={pathFor(lang, 'kontakt')}>{t('footer.contact')}</a></span>
+      <span>{t('footer.credits')}</span>
+    </footer>
+  </main>
+</Base>
