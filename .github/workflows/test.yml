@@ -51,3 +51,47 @@ jobs:
           name: playwright-report
           path: tests/.raport/
           retention-days: 14
+
+  # Firefox i Safari (WebKit). Na razie informacyjnie: porażka nie czerwieni odznaki testów.
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      CI: true
+      PW_BROWSER: ${{ matrix.browser }}
+      PW_WORKERS: 4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Build library (dist/)
+        run: npm run dist
+
+      - name: Build documentation
+        run: npm run docs
+
+      - name: Run tests
+        run: npx playwright test
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: tests/.raport/
+          retention-days: 14

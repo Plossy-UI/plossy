@@ -251,7 +251,7 @@ All it takes is a CSS block with a name of your choice. The example below define
 
 ### In Sass
 
-The library's presets live in `src/scss/styles/` and are included in `plossy.scss` — remove the ones you don't need from there. In the NPM package, each preset is also a separate `dist/presets/{name}.min.css` file that loads after `plossy.core.min.css`. Add your own with the mixins from `_engine.scss`; they take care of recalculating derived colors (hover, "soft" backgrounds, shadows), even when the style is applied locally rather than on `<html>`.
+The library's presets live in `src/scss/styles/` and are included in `plossy.scss` — remove the ones you don't need from there. In the NPM package, each preset is also a separate `dist/presets/{name}.min.css` file that loads after `plossy.core.min.css`; `plossy.pure.min.css` is the core with all presets in one file, without the Bootstrap layer. Add your own with the mixins from `_engine.scss`; they take care of recalculating derived colors (hover, "soft" backgrounds, shadows), even when the style is applied locally rather than on `<html>`.
 
 ```scss
 @use 'engine' as *;

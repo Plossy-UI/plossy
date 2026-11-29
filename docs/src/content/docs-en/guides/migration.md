@@ -133,7 +133,7 @@ Differences worth knowing:
 - **Plugins built on Bootstrap's JavaScript** (e.g. jQuery plugins calling `$.fn.modal`) won't find it.
 - **Bootstrap Icons aren't included** — Plossy ships Lucide icons. Keep your icon font if you rely on it.
 - **Modern browsers only** — Plossy uses `oklch`, `:has` and the Popover API, so it targets current Chrome, Edge, Firefox and Safari (Bootstrap 5 supports slightly older versions).
-- **No right-to-left layout support yet.** If you need RTL, stay on Bootstrap's RTL build for now.
+- **Right-to-left works without a separate build** — one stylesheet for both directions, switched with `dir="rtl"`. See [Right-to-left languages](/docs/start/rtl/).
 
 ## Checklist
 
@@ -142,4 +142,4 @@ Differences worth knowing:
 3. Replace `bootstrap.*` calls and `*.bs.*` events in your scripts.
 4. Move Sass variables to CSS variables (or generate them in the [theme builder](/kreator/)).
 5. Set `<html lang="…">` — component texts follow it (see [Localization](/docs/start/jezyki/)).
-6. When you're done with Bootstrap classes, switch to `plossy.core.min.css`.
+6. When you're done with Bootstrap classes, switch to `plossy.pure.min.css` (all ten styles) or `plossy.core.min.css` (the default style only).

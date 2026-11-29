@@ -91,11 +91,12 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 
 | File | What it is | Minified | Gzipped |
 | --- | --- | --- | --- |
-| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 773 kB | 87 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 498 kB | 66 kB |
+| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 74 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB |
 | `presets/{style}.min.css` | One extra style | ~20 kB | ~2 kB |
-| `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 189 kB | 25 kB |
-| `plossy.min.js` | All components, icons included | 254 kB | 76 kB |
+| `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB |
+| `plossy.min.js` | All components, icons included | 266 kB | 79 kB |
 | `plossy.esm.js` / `plossy.d.ts` | ES module build and TypeScript types | | |
 
 Need less? Load the core, add only the style you use, and skip the Bootstrap layer.

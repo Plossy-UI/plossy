@@ -36,7 +36,7 @@ This order gives you:
 - **Plossy components keep their look** despite Tailwind's preflight reset (borders, radii, form fields).
 - **Your own `@layer components`** rules can still override Plossy.
 
-Use **`plossy.core.min.css`, not `plossy.min.css`**. The full file includes the [Bootstrap compatibility layer](/docs/start/bootstrap/), whose classes share names with Tailwind's (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…) but mean different things — and its utilities use `!important`, which beats Tailwind even inside a layer.
+Use **`plossy.core.min.css`, not `plossy.min.css`**. The full file includes the [Bootstrap compatibility layer](/docs/start/bootstrap/), whose classes share names with Tailwind's (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…) but mean different things — and its utilities use `!important`, which beats Tailwind even inside a layer. If you want all ten styles in one file, use `plossy.pure.min.css` — it has no Bootstrap layer either.
 
 ## Your Tailwind colors as Plossy tokens
 

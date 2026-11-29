@@ -112,6 +112,23 @@ test('auto-inicjalizacja: komponent dodany po załadowaniu uruchamia się sam', 
   await expect(page.locator('#t-i svg')).toHaveCount(1);
 });
 
+test('opcje z atrybutu: tekst ze średnikiem bez znanych opcji zostaje w całości opcją główną', async ({ page }) => {
+  await open(page, '/docs/overlays/tooltip/');
+  const parsed = await page.evaluate(() => {
+    const parse = (str) => window.Plossy.util.parseOptions(str, { title: '', pos: 'top', delay: 0 }, 'title');
+    return ['Cena: 20 zł; promocja', 'Cena: 20 zł; promocja;', 'Tekst; pos: bottom', 'title: A; delay: 300', 'Sam tekst', 'Sam tekst;', '#menu;'].map(parse);
+  });
+  expect(parsed).toEqual([
+    { title: 'Cena: 20 zł; promocja' },
+    { title: 'Cena: 20 zł; promocja' },
+    { title: 'Tekst', pos: 'bottom' },
+    { title: 'A', delay: 300 },
+    { title: 'Sam tekst' },
+    { title: 'Sam tekst' },
+    { title: '#menu' },
+  ]);
+});
+
 test('radio: kropka zaznaczonego pola jest na środku', async ({ page }) => {
   await open(page, '/docs/forms/checkbox-radio/');
   await mount(page, '<input class="pl-radio" id="t-radio" type="radio" checked>');

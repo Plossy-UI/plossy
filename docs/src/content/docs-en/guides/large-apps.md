@@ -87,6 +87,5 @@ Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting a view
 
 - **Not an application framework** — no state management, data binding, routing or rendering. Plossy is the component layer.
 - **Bundle:** the JavaScript is one 76 kB (gzipped) file with all components and icons; per-component imports aren't available yet.
-- **No right-to-left layout yet.**
 - **Young project** — version 0.x, one maintainer. The public API is documented and changes are listed in the changelog with a way to keep the old behavior, but plan for minor-version updates.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari).

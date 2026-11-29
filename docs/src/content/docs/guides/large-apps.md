@@ -89,6 +89,5 @@ Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawi
 
 - **To nie framework aplikacji** — nie ma zarządzania stanem, wiązania danych, routingu ani renderowania. Plossy to warstwa komponentów.
 - **Paczka:** JavaScript to jeden plik 76 kB (po kompresji gzip) ze wszystkimi komponentami i ikonami; importu pojedynczych komponentów jeszcze nie ma.
-- **Brak układu od prawej do lewej (RTL).**
 - **Młody projekt** — wersja 0.x, jeden opiekun. Publiczne API jest udokumentowane, a zmiany opisuje changelog razem ze sposobem na zachowanie dawnego działania, ale planuj aktualizacje wersji minor.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari).

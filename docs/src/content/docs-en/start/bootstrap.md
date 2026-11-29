@@ -132,3 +132,15 @@ The most common Bootstrap component classes are aliases for Plossy components �
 | Borders and shape | `border`, `border-top …`, `border-0`, `border-1 … 5`, `rounded`, `rounded-0 … 5`, `rounded-circle`, `rounded-pill`, `rounded-top …`, `shadow-sm`, `shadow`, `shadow-lg`, `shadow-none` |
 | Position | `position-*`, `top-0 / 50 / 100`, `start-*`, `end-*`, `bottom-*`, `translate-middle`, `fixed-top`, `sticky-top`, `z-0 … z-3` |
 | Helpers | `hstack`, `vstack`, `vr`, `ratio ratio-16x9`, `stretched-link`, `visually-hidden`, `clearfix`, `img-fluid`, `img-thumbnail`, `list-unstyled`, `list-inline`, `overflow-*`, `visible`, `invisible`, `pe-none`, `user-select-*`, `float-*`, `object-fit-*`, `align-*` |
+
+## Which file to load
+
+The compatibility layer is part of the full stylesheet, so with `plossy.min.css` everything on this page works right away. If you don't use Bootstrap classes, pick a file without the layer:
+
+| File | Bootstrap classes | Styles | Gzipped |
+| --- | --- | --- | --- |
+| `plossy.min.css` | yes | all ten | 88 kB |
+| `plossy.pure.min.css` | no | all ten | 74 kB |
+| `plossy.core.min.css` | no | default only | 67 kB |
+
+You can also add the layer to the core yourself: load `plossy.bootstrap.min.css` after `plossy.core.min.css` — see [Only what you use](/docs/start/wprowadzenie/#only-what-you-use).

@@ -135,7 +135,7 @@ Różnice, o których warto wiedzieć:
 - **Wtyczki oparte na JavaScripcie Bootstrapa** (np. wtyczki jQuery wywołujące `$.fn.modal`) go nie znajdą.
 - **Bootstrap Icons nie są dołączone** — Plossy ma ikony Lucide. Jeśli korzystasz z fontu ikon, zostaw go.
 - **Tylko nowoczesne przeglądarki** — Plossy używa `oklch`, `:has` i Popover API, więc celuje w aktualne Chrome, Edge, Firefoksa i Safari (Bootstrap 5 obsługuje nieco starsze wersje).
-- **Brak obsługi układu od prawej do lewej (RTL).** Jeśli potrzebujesz RTL, na razie zostań przy wersji RTL Bootstrapa.
+- **Układ od prawej do lewej działa bez osobnej wersji** — jeden arkusz dla obu kierunków, przełączany atrybutem `dir="rtl"`. Zob. [Języki pisane od prawej](/docs/start/rtl/).
 
 ## Lista kontrolna
 
@@ -144,4 +144,4 @@ Różnice, o których warto wiedzieć:
 3. Zamień wywołania `bootstrap.*` i zdarzenia `*.bs.*` w swoich skryptach.
 4. Przenieś zmienne Sass do zmiennych CSS (albo wygeneruj je w [kreatorze motywu](/kreator/)).
 5. Ustaw `<html lang="…">` — teksty komponentów dopasują się do niego (patrz [Języki](/docs/start/jezyki/)).
-6. Gdy skończysz z klasami Bootstrapa, przejdź na `plossy.core.min.css`.
+6. Gdy skończysz z klasami Bootstrapa, przejdź na `plossy.pure.min.css` (wszystkie dziesięć stylów) albo `plossy.core.min.css` (tylko domyślny styl).

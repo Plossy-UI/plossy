@@ -133,3 +133,15 @@ Najczęściej używane klasy komponentów Bootstrapa są aliasami komponentów P
 | Ramki i kształt | `border`, `border-top …`, `border-0`, `border-1 … 5`, `rounded`, `rounded-0 … 5`, `rounded-circle`, `rounded-pill`, `rounded-top …`, `shadow-sm`, `shadow`, `shadow-lg`, `shadow-none` |
 | Pozycja | `position-*`, `top-0 / 50 / 100`, `start-*`, `end-*`, `bottom-*`, `translate-middle`, `fixed-top`, `sticky-top`, `z-0 … z-3` |
 | Helpery | `hstack`, `vstack`, `vr`, `ratio ratio-16x9`, `stretched-link`, `visually-hidden`, `clearfix`, `img-fluid`, `img-thumbnail`, `list-unstyled`, `list-inline`, `overflow-*`, `visible`, `invisible`, `pe-none`, `user-select-*`, `float-*`, `object-fit-*`, `align-*` |
+
+## Który plik załadować
+
+Warstwa zgodności jest częścią pełnego arkusza, więc z `plossy.min.css` wszystko z tej strony działa od razu. Jeśli nie używasz klas Bootstrapa, wybierz plik bez tej warstwy:
+
+| Plik | Klasy Bootstrapa | Style | Po gzip |
+| --- | --- | --- | --- |
+| `plossy.min.css` | tak | wszystkie dziesięć | 88 kB |
+| `plossy.pure.min.css` | nie | wszystkie dziesięć | 74 kB |
+| `plossy.core.min.css` | nie | tylko domyślny | 67 kB |
+
+Warstwę możesz też dołożyć do rdzenia samodzielnie: załaduj `plossy.bootstrap.min.css` po `plossy.core.min.css` — zob. [Tylko to, czego używasz](/docs/start/wprowadzenie/#tylko-to-czego-używasz).

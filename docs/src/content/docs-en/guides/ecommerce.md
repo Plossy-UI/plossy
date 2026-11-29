@@ -59,7 +59,18 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
    <script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
    ```
 
-   Use `plossy.core.min.css` (without the Bootstrap layer) when the shop theme already uses Bootstrap — Plossy's `pl-` prefix then never collides with the theme's classes.
+   Use `plossy.core.min.css` (without the Bootstrap layer) when the shop theme already uses Bootstrap — Plossy's `pl-` prefix then never collides with the theme's classes. `plossy.pure.min.css` works the same way and adds all ten styles.
+
+   **Fighting the theme's selectors?** Load Plossy in a CSS cascade layer. Then every style of the theme wins over Plossy's, however weak its selector — no `!important` needed:
+
+   ```css
+   /* plossy.css in your theme — load it instead of linking Plossy directly */
+   @import url("https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css") layer(plossy);
+   ```
+
+   Plossy's utility classes with `!important` (`pl-margin-remove`, `pl-text-center`…) still win — inside a layer, `!important` gets stronger, not weaker. The flip side: the theme's plain element rules win too. In a Bootstrap theme, its reboot styles for `a:hover`, `button`, `input` or headings will then show through Plossy components on those elements — check them after switching.
+
+   The address can be a CDN or your own copy (`@import url("plossy.core.min.css") layer(plossy);`). `@import` must be the first rule in its file, so if the platform merges CSS files (PrestaShop's smart cache, a theme bundler), check that Plossy still loads with merging on. The imported file also starts downloading a moment later than a `<link>`.
 
 2. **Start with one area** — e.g. the product page gallery or the mini cart — and use `pl-*` classes only there. The rest of the shop keeps working as before.
 
@@ -87,5 +98,4 @@ Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting **1,00
 
 - **Not a store platform.** Plossy is the UI layer: it doesn't render products, manage a cart or talk to your API — your platform does, Plossy makes the result interactive.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari). If your analytics show a meaningful share of very old browsers, test first.
-- **No right-to-left layout yet** — not suitable for Arabic or Hebrew storefronts today.
 - **Sizes:** the full CSS is 87 kB gzipped, the core 66 kB and the JavaScript 76 kB (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.

@@ -12,6 +12,7 @@ src/scss/components/_{nazwa}.scss
 src/scss/utilities/_{nazwa}.scss
 src/scss/_core.scss                rdzeń: indeks komponentów i narzędzi (lista @use)
 src/scss/plossy.scss               pełny arkusz: rdzeń + presety + zgodność z Bootstrapem
+src/scss/plossy.pure.scss          rdzeń + presety, bez zgodności z Bootstrapem
 src/scss/plossy.core.scss          sam rdzeń
 src/scss/plossy.bootstrap.scss     sama zgodność z Bootstrapem
 src/js/core.js                   rdzeń: Component, register, narzędzia

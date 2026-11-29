@@ -3,6 +3,16 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.6.2] — 2026-11-29
+
+### Added
+
+- `plossy.pure.css` / `plossy.pure.min.css`: the core with all ten styles, without the Bootstrap compatibility layer — one file for projects that don't use Bootstrap classes. `plossy.css` is unchanged.
+
+### Fixed
+
+- A bare attribute value with a semicolon and no known option, e.g. `data-pl-tooltip="Price: $20; on sale"`, is now kept whole instead of being cut at the semicolon.
+
 ## [0.6.1] — 2026-11-29
 
 ### Changed
@@ -144,6 +154,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[0.6.2]: https://github.com/plossy-ui/plossy/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/plossy-ui/plossy/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/plossy-ui/plossy/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/plossy-ui/plossy/compare/v0.5.2...v0.5.3

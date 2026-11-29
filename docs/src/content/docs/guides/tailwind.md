@@ -38,7 +38,7 @@ Taka kolejność daje:
 - **Komponenty Plossy zachowują wygląd** mimo resetu Tailwinda (preflight) — ramki, zaokrąglenia, pola formularzy.
 - **Twoje reguły w `@layer components`** nadal mogą nadpisać Plossy.
 
-Wczytaj **`plossy.core.min.css`, a nie `plossy.min.css`**. Pełny plik zawiera [warstwę zgodności z Bootstrapem](/docs/start/bootstrap/), której klasy mają te same nazwy co w Tailwindzie (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…), ale inne znaczenie — a jej klasy narzędziowe używają `!important`, które wygrywa z Tailwindem nawet w warstwie.
+Wczytaj **`plossy.core.min.css`, a nie `plossy.min.css`**. Pełny plik zawiera [warstwę zgodności z Bootstrapem](/docs/start/bootstrap/), której klasy mają te same nazwy co w Tailwindzie (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…), ale inne znaczenie — a jej klasy narzędziowe używają `!important`, które wygrywa z Tailwindem nawet w warstwie. Jeśli chcesz mieć wszystkie dziesięć stylów w jednym pliku, użyj `plossy.pure.min.css` — on też nie zawiera warstwy Bootstrapa.
 
 ## Kolory z Tailwinda jako tokeny Plossy
 

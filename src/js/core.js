@@ -156,16 +156,21 @@ export function parseOptions(str, defaults = {}, primary = null) {
     }
   }
   const parts = str.split(';');
+  let known = false;
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
     const idx = part.indexOf(':');
     const key = idx > 0 ? camel(part.slice(0, idx).trim()) : null;
     if (key && key in defaults) {
       out[key] = coerce(part.slice(idx + 1));
+      known = true;
     } else if (i === 0 && primary) {
-      out[primary] = coerce(parts.length === 1 ? str : part);
+      out[primary] = coerce(part);
     }
   }
+  // Bez żadnej znanej opcji cała wartość (także ze średnikami) jest opcją główną.
+  const whole = str.replace(/[;\s]+$/, '');
+  if (!known && primary && whole.includes(';')) out[primary] = coerce(whole);
   return out;
 }
 

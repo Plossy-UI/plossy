@@ -21,7 +21,7 @@ Key facts:
 - Components start automatically from \`data-pl-*\` attributes, also for elements added later (AJAX, SPA); removed elements are cleaned up automatically.
 - Options: \`data-pl-accordion="multiple: true; duration: 200"\` or JSON. JS API: \`Plossy.modal('#id').show()\`. Events are prefixed \`pl:\` (e.g. \`pl:shown\`).
 - Styles: \`data-pl-style="flat"\` on \`<html>\` (soft, flat, elegant, tender, round, pop, editorial, paper, glass, toy). Theme: \`data-pl-theme="dark"\`. Accent: \`data-pl-accent="…"\`.
-- Bootstrap utility classes and grid (\`d-flex\`, \`col-md-6\`…) are supported.
+- Bootstrap utility classes and grid (\`d-flex\`, \`col-md-6\`…) are supported by \`plossy.min.css\`. Without that layer: \`plossy.pure.min.css\` (core and all styles) or \`plossy.core.min.css\` (core with the default style).
 - Single components: \`import { modal } from 'plossy/modal'\` loads only that component plus the shared core (no \`window.Plossy\`); all modules share one core with the full \`plossy\` import.
 - SCSS sources ship with the package: \`@use 'pkg:plossy/scss/plossy';\` or a single component, e.g. \`@use 'pkg:plossy/scss/components/modal';\` (Sass 1.71+).
 - Right-to-left languages: \`dir="rtl"\` on \`<html>\` or any container; one stylesheet for both directions (CSS logical properties), keyboard and swipe follow the direction.

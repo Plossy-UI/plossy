@@ -1,17 +1,8 @@
 // Plossy — pełny arkusz: rdzeń + wszystkie presety stylu + zgodność z Bootstrapem.
-// Osobno: plossy.core.scss (rdzeń), styles/_{nazwa}.scss (preset), plossy.bootstrap.scss (zgodność).
+// Osobno: plossy.pure.scss (bez Bootstrapa), plossy.core.scss (rdzeń), styles/_{nazwa}.scss (preset), plossy.bootstrap.scss (zgodność).
 @use 'core';
 
-// Presety stylu (data-pl-style). Własny preset: patrz styles/_flat.scss.
-@use 'styles/flat';
-@use 'styles/elegant';
-@use 'styles/tender';
-@use 'styles/round';
-@use 'styles/pop';
-@use 'styles/editorial';
-@use 'styles/paper';
-@use 'styles/glass';
-@use 'styles/toy';
+@use 'presets';
 
 // Zgodność z klasami Bootstrapa (d-flex, my-2, row/col-md-6 …).
 @use 'compat/bootstrap';

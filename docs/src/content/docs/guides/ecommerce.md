@@ -61,7 +61,18 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
    <script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
    ```
 
-   Użyj `plossy.core.min.css` (bez warstwy zgodności z Bootstrapem), gdy motyw sklepu już korzysta z Bootstrapa — prefiks `pl-` sprawi wtedy, że klasy Plossy nigdy nie zderzą się z klasami motywu.
+   Użyj `plossy.core.min.css` (bez warstwy zgodności z Bootstrapem), gdy motyw sklepu już korzysta z Bootstrapa — prefiks `pl-` sprawi wtedy, że klasy Plossy nigdy nie zderzą się z klasami motywu. `plossy.pure.min.css` działa tak samo i dokłada wszystkie dziesięć stylów.
+
+   **Walczysz z selektorami motywu?** Wczytaj Plossy do warstwy CSS (cascade layer). Wtedy każdy styl motywu wygrywa ze stylem Plossy, nawet przy słabszym selektorze — bez `!important`:
+
+   ```css
+   /* plossy.css w motywie — ładuj go zamiast bezpośredniego linku do Plossy */
+   @import url("https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css") layer(plossy);
+   ```
+
+   Klasy narzędziowe Plossy z `!important` (`pl-margin-remove`, `pl-text-center`…) nadal wygrywają — w warstwie `!important` staje się silniejsze, nie słabsze. Druga strona medalu: wygrywają też zwykłe style elementów z motywu. W motywie na Bootstrapie jego bazowe style dla `a:hover`, `button`, `input` czy nagłówków będą wtedy przebijać przez komponenty Plossy na tych elementach — sprawdź je po przełączeniu.
+
+   Adres może prowadzić do CDN albo do własnej kopii (`@import url("plossy.core.min.css") layer(plossy);`). `@import` musi być pierwszą regułą w pliku, więc jeśli platforma łączy pliki CSS (inteligentna pamięć podręczna PrestaShop, bundler motywu), sprawdź, czy Plossy nadal się wczytuje przy włączonym łączeniu. Plik wczytany w ten sposób zaczyna się też pobierać chwilę później niż przez `<link>`.
 
 2. **Zacznij od jednego obszaru** — np. galerii na stronie produktu albo minikoszyka — i tylko tam używaj klas `pl-*`. Reszta sklepu działa jak dotąd.
 
@@ -89,5 +100,4 @@ Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawi
 
 - **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
-- **Brak układu od prawej do lewej (RTL)** — na dziś nie nadaje się do sklepów po arabsku czy hebrajsku.
 - **Rozmiary:** pełny CSS to 87 kB po kompresji gzip, rdzeń 66 kB, a JavaScript 76 kB (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.

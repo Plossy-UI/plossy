@@ -103,8 +103,8 @@ document.addEventListener('pl:change', (event) => {
 
 ## Uczciwie o ograniczeniach
 
-- **Plossy dołożony do Classic zmienia zwykłe elementy.** Rdzeń Plossy zawiera bazowe style dla `body`, nagłówków, linków, list i elementów formularzy. Załadowany do Classic poprawia typografię i odstępy w całym sklepie. Gdy Plossy ładuje się *przed* CSS-em motywu (`priority: 10`), Classic wygrywa wszędzie tam, gdzie ma własne style, ale licz się z przejrzeniem stron. Najczystszy wynik daje motyw od początku budowany na Plossy.
-- **Nie ładuj `plossy.min.css` (z warstwą zgodności z Bootstrapem) do Classic** — Classic ma Bootstrapa 4, a warstwa przestylowałaby jego `.btn`, `.card` i `.form-control`. Użyj `plossy.core.min.css`.
+- **Plossy dołożony do Classic zmienia zwykłe elementy.** Rdzeń Plossy zawiera bazowe style dla `body`, nagłówków, linków, list i elementów formularzy. Załadowany do Classic poprawia typografię i odstępy w całym sklepie. Gdy Plossy ładuje się *przed* CSS-em motywu (`priority: 10`), Classic wygrywa wszędzie tam, gdzie ma własne style, ale licz się z przejrzeniem stron. Żeby Classic wygrywał wszędzie, niezależnie od selektorów, wczytaj Plossy do warstwy CSS — zob. [Dodanie do istniejącego sklepu](/docs/guides/ecommerce/#dodanie-do-istniejącego-sklepu). Najczystszy wynik daje motyw od początku budowany na Plossy.
+- **Nie ładuj `plossy.min.css` (z warstwą zgodności z Bootstrapem) do Classic** — Classic ma Bootstrapa 4, a warstwa przestylowałaby jego `.btn`, `.card` i `.form-control`. Użyj `plossy.core.min.css` albo `plossy.pure.min.css`, jeśli chcesz mieć wszystkie dziesięć stylów.
 - **Widżety JavaScript z Classic zostają** — zdjęcia produktu, modale i dropdowny to Bootstrap 4 + jQuery. Zamieniaj je na komponenty Plossy szablon po szablonie albo zostaw w spokoju.
 - **Panel administracyjny (back office) nie jest celem** — Plossy służy do frontu sklepu.
 - **Demo w przygotowaniu** — pełny motyw Classic przebudowany na klasach Plossy jest planowany jako przykład z prawdziwego życia; do tego czasu zajrzyj do [przykładów sklepu](/examples/sklep/).

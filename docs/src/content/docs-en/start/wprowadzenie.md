@@ -43,7 +43,19 @@ The script exposes a global `window.Plossy` object.
 
 ### Only what you use
 
-`plossy.min.css` has everything. If size matters, load just the core and add only the parts you need — in this order:
+`plossy.min.css` has everything, including the Bootstrap compatibility layer. Not using Bootstrap classes? Load `plossy.pure.min.css` instead — the same components and all ten styles, without that layer:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.pure.min.css" />
+```
+
+| File | Contents | Gzipped |
+| --- | --- | --- |
+| `plossy.min.css` | core, all styles, Bootstrap classes | 88 kB |
+| `plossy.pure.min.css` | core, all styles | 74 kB |
+| `plossy.core.min.css` | core with the default style | 67 kB |
+
+For the smallest result, load just the core and add only the parts you need — in this order:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.core.min.css" />
@@ -53,7 +65,7 @@ The script exposes a global `window.Plossy` object.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.bootstrap.min.css" />
 ```
 
-The core includes the default look (the "soft" style), light and dark themes, and all accents. Gzipped, it weighs about 65 kB instead of the full file's 85 kB; a single preset is 1–2 kB, and the Bootstrap layer about 25 kB.
+The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about 25 kB.
 
 ### Individual JavaScript components
 
@@ -88,6 +100,7 @@ The package includes the SCSS sources. With Sass 1.71+ (the `pkg:` importer) you
 | File | What it's for |
 | --- | --- |
 | `dist/plossy.min.css` | Everything: core, all styles and Bootstrap compatibility. |
+| `dist/plossy.pure.min.css` | Core and all styles, without Bootstrap compatibility. |
 | `dist/plossy.core.min.css` | Just the core: components, utilities, themes and accents. |
 | `dist/presets/{name}.min.css` | A single style (`flat`, `glass`, `pop`…), loaded after the core. |
 | `dist/plossy.bootstrap.min.css` | Bootstrap classes, loaded after the core. |

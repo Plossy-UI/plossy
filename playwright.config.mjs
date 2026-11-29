@@ -2,6 +2,8 @@
 import { defineConfig } from '@playwright/test';
 
 const PORT = 4391;
+// chromium (domyślnie) | firefox | webkit — inne przeglądarki uruchamia CI.
+const BROWSER = process.env.PW_BROWSER || 'chromium';
 
 export default defineConfig({
   testDir: 'tests',
@@ -20,7 +22,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     // Systemowy Chrome — bez pobierania osobnej przeglądarki. W CI (PW_CHANNEL=none): Chromium z `npx playwright install chromium`.
-    channel: process.env.PW_CHANNEL === 'none' ? undefined : 'chrome',
+    browserName: BROWSER,
+    channel: BROWSER !== 'chromium' || process.env.PW_CHANNEL === 'none' ? undefined : 'chrome',
     reducedMotion: 'no-preference',
     locale: 'pl-PL',
     timezoneId: 'Europe/Warsaw',

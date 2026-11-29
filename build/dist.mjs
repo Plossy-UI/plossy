@@ -1,4 +1,4 @@
-// Buduje dist/: plossy(.min).css (wszystko), plossy.core(.min).css (sam rdzeń),
+// Buduje dist/: plossy(.min).css (wszystko), plossy.pure(.min).css (bez Bootstrapa), plossy.core(.min).css (sam rdzeń),
 // plossy.bootstrap(.min).css (zgodność z Bootstrapem), presets/{nazwa}(.min).css, plossy.js (IIFE), plossy.min.js, plossy.esm.js, plossy.d.ts (typy), LICENSE-LUCIDE
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +42,7 @@ const writeCss = async (name, css, head) => {
 
 // Pełny arkusz i sam rdzeń (bez presetów data-pl-style).
 await writeCss('plossy', compile('plossy.scss'), banner);
+await writeCss('plossy.pure', compile('plossy.pure.scss'), banner);
 await writeCss('plossy.core', compile('plossy.core.scss'), banner);
 
 // Wspólny początek (tokeny rdzenia) jest odcinany z plików ładowanych po rdzeniu.

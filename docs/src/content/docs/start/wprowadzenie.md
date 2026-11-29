@@ -44,7 +44,19 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 
 ### Tylko to, czego używasz
 
-`plossy.min.css` zawiera wszystko. Jeśli zależy Ci na rozmiarze, załaduj sam rdzeń i dołóż tylko potrzebne części — w tej kolejności:
+`plossy.min.css` zawiera wszystko, także warstwę zgodności z Bootstrapem. Nie używasz klas Bootstrapa? Załaduj zamiast niego `plossy.pure.min.css` — te same komponenty i wszystkie dziesięć stylów, bez tej warstwy:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.pure.min.css" />
+```
+
+| Plik | Zawartość | Po gzip |
+| --- | --- | --- |
+| `plossy.min.css` | rdzeń, wszystkie style, klasy Bootstrapa | 88 kB |
+| `plossy.pure.min.css` | rdzeń, wszystkie style | 74 kB |
+| `plossy.core.min.css` | rdzeń z domyślnym stylem | 67 kB |
+
+Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami — w tej kolejności:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.core.min.css" />
@@ -54,7 +66,7 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.bootstrap.min.css" />
 ```
 
-Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Po kompresji gzip waży ok. 65 kB zamiast 85 kB pełnego pliku; pojedynczy preset to 1–2 kB, a warstwa Bootstrapa ok. 25 kB.
+Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. 25 kB.
 
 ### Wybrane komponenty JavaScript
 
@@ -89,6 +101,7 @@ Paczka zawiera źródła SCSS. Z Sassem 1.71+ (importer `pkg:`) możesz zbudowa�
 | Plik | Do czego |
 | --- | --- |
 | `dist/plossy.min.css` | Wszystko: rdzeń, wszystkie style i zgodność z Bootstrapem. |
+| `dist/plossy.pure.min.css` | Rdzeń i wszystkie style, bez zgodności z Bootstrapem. |
 | `dist/plossy.core.min.css` | Sam rdzeń: komponenty, narzędzia, motywy i akcenty. |
 | `dist/presets/{nazwa}.min.css` | Jeden styl (`flat`, `glass`, `pop`…), ładowany po rdzeniu. |
 | `dist/plossy.bootstrap.min.css` | Klasy Bootstrapa, ładowane po rdzeniu. |
