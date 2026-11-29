@@ -16,6 +16,8 @@ Plossy dostarcza kilkadziesiąt gotowych komponentów — od przycisków i formu
 
 ## Instalacja
 
+Dopiero zaczynasz przygodę z kodowaniem? Spokojnie — [przeprowadzę cię krok po kroku przez całą instalację](/docs/start/instalacja-krok-po-kroku/) na Windowsie, macOS i Linuksie. Nie musisz znać Node.js, npm ani Gita.
+
 ### NPM
 
 ```bash

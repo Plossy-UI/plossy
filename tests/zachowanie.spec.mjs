@@ -116,7 +116,7 @@ test('opcje z atrybutu: tekst ze średnikiem bez znanych opcji zostaje w całoś
   await open(page, '/docs/overlays/tooltip/');
   const parsed = await page.evaluate(() => {
     const parse = (str) => window.Plossy.util.parseOptions(str, { title: '', pos: 'top', delay: 0 }, 'title');
-    return ['Cena: 20 zł; promocja', 'Cena: 20 zł; promocja;', 'Tekst; pos: bottom', 'title: A; delay: 300', 'Sam tekst', 'Sam tekst;', '#menu;'].map(parse);
+    return ['Cena: 20 zł; promocja', 'Cena: 20 zł; promocja;', 'Tekst; pos: bottom', 'title: A; delay: 300', 'Sam tekst', 'Sam tekst;', '#menu;', '#menu; ', 'Uwaga: tekst; pos: top'].map(parse);
   });
   expect(parsed).toEqual([
     { title: 'Cena: 20 zł; promocja' },
@@ -126,6 +126,8 @@ test('opcje z atrybutu: tekst ze średnikiem bez znanych opcji zostaje w całoś
     { title: 'Sam tekst' },
     { title: 'Sam tekst' },
     { title: '#menu' },
+    { title: '#menu' },
+    { title: 'Uwaga: tekst', pos: 'top' },
   ]);
 });
 
@@ -288,7 +290,8 @@ test('zagnieżdżanie: fragment z własnym motywem i stylem nie przejmuje wyglą
 });
 
 test.describe('telefon', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // Firefox w Playwrighcie nie obsługuje isMobile — tam sam ekran dotykowy i wąski widok.
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: process.env.PW_BROWSER !== 'firefox' });
 
   for (const path of ['/', '/docs/elements/button/', '/builder/', '/pl/', '/examples/']) {
     test(`menu mobilne na ${path}: działy, styl i akcent są dostępne`, async ({ page }) => {

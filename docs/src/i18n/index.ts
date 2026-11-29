@@ -51,6 +51,7 @@ export function pick(lang: Lang, prefix: string) {
 /** Strony, których adres różni się między językami. Brak wpisu = adres taki sam jak klucz. */
 export const slugs: Record<string, Partial<Record<Lang, string>>> = {
   'docs/start/wprowadzenie': { en: 'docs/start/introduction' },
+  'docs/start/instalacja-krok-po-kroku': { en: 'docs/start/install-step-by-step' },
   'docs/start/motywy': { en: 'docs/start/theming' },
   'docs/start/jezyki': { en: 'docs/start/localization' },
   kreator: { en: 'builder' },

@@ -15,6 +15,8 @@ Plossy gives you dozens of ready-made components — from buttons and forms, thr
 
 ## Installation
 
+Just starting out with coding? No worries — [I'll walk you through the whole installation, step by step](/docs/start/install-step-by-step/), on Windows, macOS and Linux. You don't need to know Node.js, npm or Git.
+
 ### NPM
 
 ```bash
