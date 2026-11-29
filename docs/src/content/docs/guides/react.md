@@ -95,12 +95,12 @@ export function QuickView() {
 
 ## Opcje, które się zmieniają
 
-Gdy opcja zależy od stanu, przekaż nową wartość przez `update()` — komponent uruchomi się od nowa z nowymi ustawieniami:
+Gdy opcja zależy od stanu, przekaż nową wartość przez `configure()` — komponent uruchomi się od nowa z nowymi ustawieniami:
 
 ```jsx
 const slider = useRef(null);
 useEffect(() => {
-  Plossy.slider(slider.current)?.update({ autoplay: playing });
+  Plossy.slider(slider.current)?.configure({ autoplay: playing });
 }, [playing]);
 
 return <div ref={slider} className="pl-slider" data-pl-slider>…</div>;
@@ -142,7 +142,7 @@ export default function RootLayout({ children }) {
 
 ## Uczciwie o ograniczeniach
 
-- **Opcje same nie są reaktywne** — przekazuj zmiany przez `update()` (albo użyj `key`), jak pokazano wyżej.
+- **Opcje same nie są reaktywne** — przekazuj zmiany przez `configure()` (albo użyj `key`), jak pokazano wyżej.
 - **Używaj pól niekontrolowanych** (`defaultValue`) w komponentach formularzy Plossy i odczytuj wartości z `pl:change`.
 - **Nie renderuj dzieci Reacta w elementach, które Plossy buduje sam** (lista Comboboxa, kalendarz Datepickera, lista plików Uploadu). Przekaż Plossy element i zostaw mu te części.
 - **Nie ma jeszcze oficjalnego pakietu komponentów React** (`<Modal>`, `<Slider>`…) — wrappery takie jak powyższe to kilka linijek każdy.

@@ -666,12 +666,12 @@ test.describe('cykl życia — regresje po code review', () => {
   });
 });
 
-test('update(): nowe opcje na tej samej instancji, stare zasoby zwolnione', async ({ page }) => {
+test('configure(): nowe opcje na tej samej instancji, stare zasoby zwolnione', async ({ page }) => {
   await probe(page);
   const result = await page.evaluate(() => {
     const box = document.getElementById('box');
     const first = window.Plossy.probe(box, { label: 'pierwsza', size: 1 });
-    const same = first.update({ label: 'druga' });
+    const same = first.configure({ label: 'druga' });
     window.ping();
     return {
       same: same === first,
@@ -702,5 +702,5 @@ test('ponowne wywołanie z opcjami na działającym komponencie: ostrzeżenie w 
   expect(result.label).toBe('pierwsza');
   expect(result.version).toMatch(/^\d+\.\d+\.\d+/);
   expect(warnings).toHaveLength(1);
-  expect(warnings[0]).toContain('update(options)');
+  expect(warnings[0]).toContain('configure(options)');
 });

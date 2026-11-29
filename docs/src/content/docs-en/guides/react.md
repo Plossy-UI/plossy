@@ -93,12 +93,12 @@ export function QuickView() {
 
 ## Options that change
 
-When an option depends on state, pass the new value with `update()` — the component restarts with the new settings:
+When an option depends on state, pass the new value with `configure()` — the component restarts with the new settings:
 
 ```jsx
 const slider = useRef(null);
 useEffect(() => {
-  Plossy.slider(slider.current)?.update({ autoplay: playing });
+  Plossy.slider(slider.current)?.configure({ autoplay: playing });
 }, [playing]);
 
 return <div ref={slider} className="pl-slider" data-pl-slider>…</div>;
@@ -140,7 +140,7 @@ export default function RootLayout({ children }) {
 
 ## Honest limits
 
-- **Options aren't reactive by themselves** — pass changes with `update()` (or use `key`), as shown above.
+- **Options aren't reactive by themselves** — pass changes with `configure()` (or use `key`), as shown above.
 - **Use uncontrolled inputs** (`defaultValue`) inside Plossy form components and read values from `pl:change`.
 - **Don't render React children inside elements Plossy builds itself** (the Combobox list, Datepicker calendar, Upload file list). Give Plossy the element and let it own those parts.
 - **No official React component package** (`<Modal>`, `<Slider>`…) yet — wrappers like the ones above are a few lines each.

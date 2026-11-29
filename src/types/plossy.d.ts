@@ -57,7 +57,7 @@ export class Component<O = Record<string, any>> {
    * Zmienia opcje działającego komponentu: scala je z dotychczasowymi i uruchamia komponent od nowa
    * na tej samej instancji. Przydatne w React i Vue, gdy zmieniają się propsy. Zwraca instancję.
    */
-  update(options?: Partial<O>): this;
+  configure(options?: Partial<O>): this;
 }
 
 /** Ustawienia globalne — `Plossy.config`. */

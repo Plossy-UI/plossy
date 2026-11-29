@@ -3,6 +3,18 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.7.2] — 2026-11-30
+
+### Fixed
+
+- **The `update(options)` method added in 0.7.1 is now `configure(options)`.** Ten components (slider, slideshow, navbar, popover, datepicker, range, password strength, autosize, character count, OTP) already had their own `update()` that means something else — recalculating layout or refreshing content — so the new method was hidden behind them: `Plossy.slider('#hero').update({ autoplay: false })` didn't change the option, and with `skipLibCheck: false` TypeScript reported 9 errors (TS2416) on a plain `import Plossy from 'plossy'`. Use `instance.configure(options)`; the components' own `update()` methods work as before. (`setOptions` wasn't an option either — the combobox already uses it for its list.)
+- The console hint for ignored options now points to `.configure(options)`.
+
+### Tests
+
+- Every component class is checked not to override `configure()`, and `configure()` is called on every running component in all documentation examples.
+- CI type-checks a user-style import with `skipLibCheck: false` (`npm run typecheck`).
+
 ## [0.7.1] — 2026-11-30
 
 ### Added

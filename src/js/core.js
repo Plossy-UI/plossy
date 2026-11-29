@@ -251,8 +251,9 @@ export class Component {
    * Zmienia opcje działającego komponentu: scala je z dotychczasowymi i uruchamia komponent
    * od nowa (destroy + init) na tej samej instancji — odwołania do niej pozostają ważne.
    * Przydatne w React i Vue, gdy zmieniają się propsy. Zwraca instancję.
+   * Nazwa configure — nie update ani setOptions: te nazwy mają już komponenty (slider, popover, combobox…) i znaczą co innego.
    */
-  update(options = {}) {
+  configure(options = {}) {
     const state = meta.get(this);
     if (!state || state.destroyed) return this;
     state.options = { ...state.options, ...options };
@@ -337,7 +338,7 @@ function create(el, name, options) {
   if (existing) {
     // Komponent już działa — nowe opcje nie są stosowane po cichu.
     if (options && Object.keys(options).length) {
-      console.warn(`[Plossy] ${name}: already running on this element, options ignored. Use .update(options) to change them.`, el);
+      console.warn(`[Plossy] ${name}: already running on this element, options ignored. Use .configure(options) to change them.`, el);
     }
     return existing;
   }

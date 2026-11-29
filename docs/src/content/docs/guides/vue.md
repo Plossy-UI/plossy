@@ -91,11 +91,11 @@ W TypeScripcie `import Plossy from 'plossy'` daje funkcje z typami zamiast `wind
 
 ## Opcje, które się zmieniają
 
-Gdy opcja zmieni się później, przekaż nową wartość przez `update()` — komponent uruchomi się od nowa z nowymi ustawieniami:
+Gdy opcja zmieni się później, przekaż nową wartość przez `configure()` — komponent uruchomi się od nowa z nowymi ustawieniami:
 
 ```js
 const slider = ref(null);
-watch(playing, (value) => Plossy.slider(slider.value)?.update({ autoplay: value }));
+watch(playing, (value) => Plossy.slider(slider.value)?.configure({ autoplay: value }));
 ```
 
 ```vue
@@ -123,6 +123,6 @@ export default defineNuxtConfig({ css: ['plossy/dist/plossy.min.css'] });
 
 ## Uczciwie o ograniczeniach
 
-- **Opcje same nie są reaktywne** — przekazuj zmiany przez `update()` (albo użyj `:key`), jak pokazano wyżej.
+- **Opcje same nie są reaktywne** — przekazuj zmiany przez `configure()` (albo użyj `:key`), jak pokazano wyżej.
 - **Nie pozwalaj Vue renderować dzieci w elementach, które Plossy buduje sam** (lista Comboboxa, kalendarz Datepickera, lista plików Uploadu). Przekaż Plossy element i zostaw mu te części.
 - **Nie ma jeszcze oficjalnego pakietu komponentów Vue** (`<PlModal>`, `<PlSlider>`…) — wrappery takie jak powyższy to kilka linijek każdy.

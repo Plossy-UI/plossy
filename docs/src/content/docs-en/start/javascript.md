@@ -40,13 +40,13 @@ modal.show();
 Plossy.accordion(document.querySelector('.faq'), { multiple: true });
 ```
 
-**Want to change options of a component that's already running?** Use `update()`. It keeps the same component and just restarts it with the new settings:
+**Want to change options of a component that's already running?** Use `configure()`. It keeps the same component and just restarts it with the new settings:
 
 ```js
-Plossy.slider('#hero').update({ autoplay: false });
+Plossy.slider('#hero').configure({ autoplay: false });
 ```
 
-Good to know: `update()` really restarts the component — an open modal closes, a slider goes back to its first slide. The element and the instance stay the same, and so do event listeners you added yourself.
+Good to know: `configure()` really restarts the component — an open modal closes and the component starts again from its initial state. The element and the instance stay the same, and so do event listeners you added yourself.
 
 Calling `Plossy.slider('#hero', { … })` again won't do that — the component is already running, so you get it back unchanged (and a hint in the browser console).
 

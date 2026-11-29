@@ -89,11 +89,11 @@ With TypeScript, `import Plossy from 'plossy'` gives you typed functions instead
 
 ## Options that change
 
-When an option changes later, pass the new value with `update()` — the component restarts with the new settings:
+When an option changes later, pass the new value with `configure()` — the component restarts with the new settings:
 
 ```js
 const slider = ref(null);
-watch(playing, (value) => Plossy.slider(slider.value)?.update({ autoplay: value }));
+watch(playing, (value) => Plossy.slider(slider.value)?.configure({ autoplay: value }));
 ```
 
 ```vue
@@ -121,6 +121,6 @@ export default defineNuxtConfig({ css: ['plossy/dist/plossy.min.css'] });
 
 ## Honest limits
 
-- **Options aren't reactive by themselves** — pass changes with `update()` (or use `:key`), as shown above.
+- **Options aren't reactive by themselves** — pass changes with `configure()` (or use `:key`), as shown above.
 - **Don't let Vue render children inside elements Plossy builds itself** (the Combobox list, Datepicker calendar, Upload file list). Give Plossy the element and let it own those parts.
 - **No official Vue component package** (`<PlModal>`, `<PlSlider>`…) yet — wrappers like the one above are a few lines each.

@@ -41,13 +41,13 @@ modal.show();
 Plossy.accordion(document.querySelector('.faq'), { multiple: true });
 ```
 
-**Chcesz zmienić opcje komponentu, który już działa?** Użyj `update()`. Komponent zostaje ten sam, tylko uruchamia się od nowa z nowymi ustawieniami:
+**Chcesz zmienić opcje komponentu, który już działa?** Użyj `configure()`. Komponent zostaje ten sam, tylko uruchamia się od nowa z nowymi ustawieniami:
 
 ```js
-Plossy.slider('#hero').update({ autoplay: false });
+Plossy.slider('#hero').configure({ autoplay: false });
 ```
 
-Dobrze wiedzieć: `update()` naprawdę uruchamia komponent od nowa — otwarty modal się zamknie, slider wróci do pierwszego slajdu. Element i instancja zostają te same, tak samo jak zdarzenia dopięte przez ciebie.
+Dobrze wiedzieć: `configure()` naprawdę uruchamia komponent od nowa — otwarty modal się zamknie, a komponent zacznie od stanu początkowego. Element i instancja zostają te same, tak samo jak zdarzenia dopięte przez ciebie.
 
 Ponowne wywołanie `Plossy.slider('#hero', { … })` tego nie zrobi — komponent już działa, więc dostaniesz go bez zmian (i podpowiedź w konsoli przeglądarki).
 
