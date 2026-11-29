@@ -57,6 +57,9 @@ export default {
   'modal.ok': 'OK',
   'modal.cancel': 'Cancel',
   'modal.close': 'Close',
+  'modal.alert': 'Message',
+  'modal.confirm': 'Confirmation',
+  'modal.prompt': 'Question',
 
   // Notification, Offcanvas, To top
   'notification.close': 'Close notification',

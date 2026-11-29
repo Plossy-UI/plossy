@@ -19,8 +19,8 @@ You don't have to rewrite everything at once. Pick the pace that suits the proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- After: Plossy with the Bootstrap compatibility layer -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
 ```
 
 This Bootstrap markup works unchanged — and a Plossy component sits right next to it:
@@ -108,7 +108,7 @@ Use the [theme builder](/kreator/) to get these lines, or switch the whole chara
 Once your templates use `pl-*` classes, load the core instead of the full file — about 25 kB less gzipped:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
 ```
 
 ## Coming from UIkit

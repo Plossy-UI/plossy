@@ -95,11 +95,18 @@ export function QuickView() {
 
 ## Opcje, które się zmieniają
 
-Plossy odczytuje opcje przy starcie komponentu. Jeśli opcja zależy od stanu, umieść tę samą wartość w `key` elementu — React utworzy element od nowa, a Plossy uruchomi go z nowymi opcjami:
+Gdy opcja zależy od stanu, przekaż nową wartość przez `update()` — komponent uruchomi się od nowa z nowymi ustawieniami:
 
 ```jsx
-<div key={String(playing)} className="pl-slider" data-pl-slider={`autoplay: ${playing}`}>…</div>
+const slider = useRef(null);
+useEffect(() => {
+  Plossy.slider(slider.current)?.update({ autoplay: playing });
+}, [playing]);
+
+return <div ref={slider} className="pl-slider" data-pl-slider>…</div>;
 ```
+
+Wolisz mieć wszystko w JSX? Umieść tę wartość także w `key` elementu — React utworzy wtedy element od nowa, a Plossy uruchomi go z nowymi opcjami: `<div key={String(playing)} className="pl-slider" data-pl-slider={`autoplay: ${playing}`}>`.
 
 To, co komponent udostępnia jako metody (pokazanie, ukrycie, wybór slajdu…), po prostu wywołuj metodą.
 
@@ -135,7 +142,7 @@ export default function RootLayout({ children }) {
 
 ## Uczciwie o ograniczeniach
 
-- **Opcje nie są reaktywne** — użyj `key` albo metod komponentu, jak pokazano wyżej.
+- **Opcje same nie są reaktywne** — przekazuj zmiany przez `update()` (albo użyj `key`), jak pokazano wyżej.
 - **Używaj pól niekontrolowanych** (`defaultValue`) w komponentach formularzy Plossy i odczytuj wartości z `pl:change`.
 - **Nie renderuj dzieci Reacta w elementach, które Plossy buduje sam** (lista Comboboxa, kalendarz Datepickera, lista plików Uploadu). Przekaż Plossy element i zostaw mu te części.
 - **Nie ma jeszcze oficjalnego pakietu komponentów React** (`<Modal>`, `<Slider>`…) — wrappery takie jak powyższe to kilka linijek każdy.

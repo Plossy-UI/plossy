@@ -91,11 +91,18 @@ W TypeScripcie `import Plossy from 'plossy'` daje funkcje z typami zamiast `wind
 
 ## Opcje, które się zmieniają
 
-Plossy odczytuje opcje przy starcie komponentu. Jeśli powiązana opcja zmieni się później (np. `:data-pl-slider="`autoplay: ${playing}`"`), nadaj elementowi `:key`, który zmienia się razem z nią — Vue utworzy element od nowa, a Plossy uruchomi go z nowymi opcjami:
+Gdy opcja zmieni się później, przekaż nową wartość przez `update()` — komponent uruchomi się od nowa z nowymi ustawieniami:
+
+```js
+const slider = ref(null);
+watch(playing, (value) => Plossy.slider(slider.value)?.update({ autoplay: value }));
+```
 
 ```vue
-<div :key="playing" class="pl-slider" :data-pl-slider="`autoplay: ${playing}`">…</div>
+<div ref="slider" class="pl-slider" data-pl-slider>…</div>
 ```
+
+Wolisz mieć to w szablonie? Nadaj elementowi `:key`, który zmienia się razem z opcją — Vue utworzy wtedy element od nowa, a Plossy uruchomi go z nowymi opcjami: `<div :key="playing" class="pl-slider" :data-pl-slider="`autoplay: ${playing}`">`.
 
 To, co komponent udostępnia jako metody (pokazanie, ukrycie, wybór slajdu…), po prostu wywołuj metodą.
 
@@ -116,6 +123,6 @@ export default defineNuxtConfig({ css: ['plossy/dist/plossy.min.css'] });
 
 ## Uczciwie o ograniczeniach
 
-- **Opcje nie są reaktywne** — użyj `:key` albo metod komponentu, jak pokazano wyżej.
+- **Opcje same nie są reaktywne** — przekazuj zmiany przez `update()` (albo użyj `:key`), jak pokazano wyżej.
 - **Nie pozwalaj Vue renderować dzieci w elementach, które Plossy buduje sam** (lista Comboboxa, kalendarz Datepickera, lista plików Uploadu). Przekaż Plossy element i zostaw mu te części.
 - **Nie ma jeszcze oficjalnego pakietu komponentów Vue** (`<PlModal>`, `<PlSlider>`…) — wrappery takie jak powyższy to kilka linijek każdy.

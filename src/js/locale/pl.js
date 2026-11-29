@@ -49,6 +49,9 @@ export default {
   'modal.ok': 'OK',
   'modal.cancel': 'Anuluj',
   'modal.close': 'Zamknij',
+  'modal.alert': 'Komunikat',
+  'modal.confirm': 'Potwierdzenie',
+  'modal.prompt': 'Pytanie',
 
   'notification.close': 'Zamknij powiadomienie',
   'offcanvas.label': 'Panel boczny',

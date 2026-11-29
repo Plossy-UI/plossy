@@ -41,6 +41,18 @@ modal.show();
 Plossy.accordion(document.querySelector('.faq'), { multiple: true });
 ```
 
+**Chcesz zmienić opcje komponentu, który już działa?** Użyj `update()`. Komponent zostaje ten sam, tylko uruchamia się od nowa z nowymi ustawieniami:
+
+```js
+Plossy.slider('#hero').update({ autoplay: false });
+```
+
+Dobrze wiedzieć: `update()` naprawdę uruchamia komponent od nowa — otwarty modal się zamknie, slider wróci do pierwszego slajdu. Element i instancja zostają te same, tak samo jak zdarzenia dopięte przez ciebie.
+
+Ponowne wywołanie `Plossy.slider('#hero', { … })` tego nie zrobi — komponent już działa, więc dostaniesz go bez zmian (i podpowiedź w konsoli przeglądarki).
+
+Nie wiesz, którą wersję masz? Sprawdzi to `Plossy.version` — warto ją podać, zgłaszając błąd.
+
 ## Cykl życia
 
 Gdy element komponentu zostanie usunięty z dokumentu (podmiana treści z AJAX-a, przejście w aplikacji SPA, `remove()`), Plossy sam wywoła `destroy()` — dla wszystkich instancji w usuniętym fragmencie, także tych utworzonych z kodu. Odpinane są nasłuchy, zatrzymywane obserwatory i liczniki, usuwane elementy pływające (np. dymki).
@@ -150,6 +162,18 @@ function onChange(event: PlossyEvent<{ value: number; previous: number }>) {
 ```
 
 Funkcje `Plossy.nazwa()` zwracają `null`, gdy element nie istnieje — stąd `?.` w przykładzie. Typy opcji są dostępne pod nazwami `{Komponent}Options` (np. `ModalOptions`, `SliderOptions`).
+
+Masz [własny komponent](#własny-komponent)? Przedstaw go TypeScriptowi raz, a `Plossy.mojWidget()` dostanie takie same podpowiedzi jak wbudowane:
+
+```ts
+import { type Factory } from 'plossy';
+
+declare module 'plossy' {
+  interface PlossyCustomComponents {
+    mojWidget: Factory<MojWidget, { rozmiar: number }>;
+  }
+}
+```
 
 ## Narzędzia
 

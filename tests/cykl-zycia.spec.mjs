@@ -665,3 +665,42 @@ test.describe('cykl życia — regresje po code review', () => {
     expect(result.hidden).toBe(false);
   });
 });
+
+test('update(): nowe opcje na tej samej instancji, stare zasoby zwolnione', async ({ page }) => {
+  await probe(page);
+  const result = await page.evaluate(() => {
+    const box = document.getElementById('box');
+    const first = window.Plossy.probe(box, { label: 'pierwsza', size: 1 });
+    const same = first.update({ label: 'druga' });
+    window.ping();
+    return {
+      same: same === first,
+      stillRegistered: window.Plossy.getInstance(box, 'probe') === first,
+      label: first.options.label,
+      size: first.options.size,
+      signalFresh: !first.signal.aborted,
+    };
+  });
+  // Ta sama instancja, opcje scalone (size zostało), jedno ponowne uruchomienie.
+  expect(result).toEqual({ same: true, stillRegistered: true, label: 'druga', size: 1, signalFresh: true });
+  // init ×2 (start + update), destroy ×1 (przed restartem), nasłuch na window tylko jeden (ping = 1).
+  expect(await log(page)).toMatchObject({ init: 2, destroy: 1, ping: 1 });
+});
+
+test('ponowne wywołanie z opcjami na działającym komponencie: ostrzeżenie w konsoli, instancja bez zmian', async ({ page }) => {
+  await probe(page);
+  const warnings = [];
+  page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));
+  const result = await page.evaluate(() => {
+    const box = document.getElementById('box');
+    const first = window.Plossy.probe(box, { label: 'pierwsza' });
+    const again = window.Plossy.probe(box, { label: 'zignorowana' });
+    window.Plossy.probe(box); // bez opcji — bez ostrzeżenia
+    return { same: again === first, label: first.options.label, version: window.Plossy.version };
+  });
+  expect(result.same).toBe(true);
+  expect(result.label).toBe('pierwsza');
+  expect(result.version).toMatch(/^\d+\.\d+\.\d+/);
+  expect(warnings).toHaveLength(1);
+  expect(warnings[0]).toContain('update(options)');
+});

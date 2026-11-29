@@ -89,11 +89,18 @@ With TypeScript, `import Plossy from 'plossy'` gives you typed functions instead
 
 ## Options that change
 
-Plossy reads options when a component starts. If a bound option changes later (e.g. `:data-pl-slider="`autoplay: ${playing}`"`), give the element a `:key` that changes with it — Vue re-creates the element and Plossy starts it with the new options:
+When an option changes later, pass the new value with `update()` — the component restarts with the new settings:
+
+```js
+const slider = ref(null);
+watch(playing, (value) => Plossy.slider(slider.value)?.update({ autoplay: value }));
+```
 
 ```vue
-<div :key="playing" class="pl-slider" :data-pl-slider="`autoplay: ${playing}`">…</div>
+<div ref="slider" class="pl-slider" data-pl-slider>…</div>
 ```
+
+Prefer to keep it in the template? Give the element a `:key` that changes with the option — Vue then creates the element anew and Plossy starts it with the new options: `<div :key="playing" class="pl-slider" :data-pl-slider="`autoplay: ${playing}`">`.
 
 For things a component exposes as methods (show, hide, select a slide…), call the method instead.
 
@@ -114,6 +121,6 @@ export default defineNuxtConfig({ css: ['plossy/dist/plossy.min.css'] });
 
 ## Honest limits
 
-- **Options aren't reactive** — use `:key` or the component's methods, as shown above.
+- **Options aren't reactive by themselves** — pass changes with `update()` (or use `:key`), as shown above.
 - **Don't let Vue render children inside elements Plossy builds itself** (the Combobox list, Datepicker calendar, Upload file list). Give Plossy the element and let it own those parts.
 - **No official Vue component package** (`<PlModal>`, `<PlSlider>`…) yet — wrappers like the one above are a few lines each.

@@ -1,6 +1,7 @@
 // Rozmiary plików z dist/ (zminifikowany, gzip, brotli) — liczone po każdym `npm run dist`
 // i wpisywane do tabel w README.md i we wprowadzeniu dokumentacji (EN i PL), między znacznikami
 // <!-- sizes --> … <!-- /sizes -->. Dzięki temu liczby w dokumentacji nigdy nie zostają w tyle.
+// W README podmienia też numer wersji w adresach CDN (plossy@X.Y).
 // Samodzielnie: `node build/sizes.mjs` (wymaga zbudowanego dist/).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const minor = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version.split('.').slice(0, 2).join('.');
 const dist = join(root, 'dist');
 
 const kB = (bytes) => `${Math.round(bytes / 1000)} kB`;
@@ -69,7 +71,9 @@ for (const [path, lang] of TARGETS) {
     console.warn(`sizes: brak znaczników <!-- sizes --> w ${path}`);
     continue;
   }
-  const next = text.replace(MARKERS, (_, open, close) => `${open}\n${table(lang)}\n${close}`);
+  let next = text.replace(MARKERS, (_, open, close) => `${open}\n${table(lang)}\n${close}`);
+  // README: adresy CDN (plossy@X.Y) zawsze na bieżące wydanie — w dokumentacji robi to remark-version.
+  if (path === 'README.md') next = next.replace(/plossy@\d+\.\d+(?:\.\d+)?/g, `plossy@${minor}`);
   if (next !== text) writeFileSync(full, next);
 }
 

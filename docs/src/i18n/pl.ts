@@ -3,7 +3,7 @@
 export default {
   // ── Cała strona ──
   'site.title': 'Plossy — jeden framework, wiele osobowości',
-  'site.description': 'Plossy — jeden framework, wiele osobowości. Kompletny design system dla nowoczesnej sieci: 96 komponentów, dziesięć pełnych stylów, silnik tokenów OKLCH i JavaScript bez wycieków pamięci.',
+  'site.description': 'Plossy — jeden framework, wiele osobowości. Modułowy framework UI z motywami zmienianymi w locie: 96 komponentów, dziesięć pełnych stylów, silnik tokenów OKLCH i JavaScript z automatycznym zarządzaniem cyklem życia.',
   'site.skip': 'Przejdź do treści',
 
   // ── Nagłówek i menu ──
@@ -126,6 +126,7 @@ export default {
   'home.check1Html': 'Opcje w czytelnej składni <code>klucz: wartość</code>',
   'home.check2Html': 'Zdarzenia <code>pl:show</code>, <code>pl:hidden</code>, które można anulować',
   'home.check3Html': 'Własne komponenty na tej samej bazie',
+  'home.check4Html': '<strong>Typy TypeScript w zestawie</strong> — podpowiedzi dla każdej opcji, metody i zdarzenia',
   'home.api': 'Poznaj API',
   'home.codeQuestion': 'Pytanie',
   'home.codeAnswer': 'Odpowiedź',

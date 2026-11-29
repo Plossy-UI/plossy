@@ -53,6 +53,11 @@ export class Component<O = Record<string, any>> {
    * Wywoływane automatycznie, gdy element zostanie usunięty z dokumentu (zob. `PlossyConfig.autoDestroy`).
    */
   destroy(): void;
+  /**
+   * Zmienia opcje działającego komponentu: scala je z dotychczasowymi i uruchamia komponent od nowa
+   * na tej samej instancji. Przydatne w React i Vue, gdy zmieniają się propsy. Zwraca instancję.
+   */
+  update(options?: Partial<O>): this;
 }
 
 /** Ustawienia globalne — `Plossy.config`. */
@@ -1074,7 +1079,23 @@ export interface PlossyUtil {
   isRtl(el: Element): boolean;
 }
 
-export interface PlossyApi {
+/**
+ * Własne komponenty zarejestrowane przez `Plossy.register()` — dopisz je, żeby TypeScript je znał:
+ *
+ * ```ts
+ * declare module 'plossy' {
+ *   interface PlossyCustomComponents {
+ *     myWidget: Factory<MyWidget, MyWidgetOptions>;
+ *   }
+ * }
+ * ```
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
+export interface PlossyCustomComponents {}
+
+export interface PlossyApi extends PlossyCustomComponents {
+  /** Wersja biblioteki, np. `'0.7.1'` — przydatna w zgłoszeniach błędów. */
+  readonly version: string;
   accordion: Factory<Accordion, AccordionOptions>;
   alert: Factory<Alert, AlertOptions>;
   autosize: Factory<Autosize, AutosizeOptions>;
@@ -1143,8 +1164,6 @@ export interface PlossyApi {
   Component: typeof Component;
   util: PlossyUtil;
 
-  /** Komponenty zarejestrowane przez `register()`. */
-  [name: string]: any;
 }
 
 declare const Plossy: PlossyApi;

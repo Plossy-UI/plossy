@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
   }
   const text = `# Plossy
 
-> Plossy (v${pkg.version}) is a complete, runtime-themable design system for the modern web platform: 96 components and utilities, a parametric OKLCH token engine with ten complete visual styles, scoped light/dark themes and brand accents, and a dependency-free JavaScript layer with managed, leak-free component lifecycle. MIT license.
+> Plossy (v${pkg.version}) is a modular, runtime-themable UI framework for building web applications, e-commerce platforms and design systems: 96 components and utilities, a parametric OKLCH design-token engine with ten complete visual styles, scoped light/dark themes and brand accents, and a dependency-free JavaScript layer with automatic lifecycle management. Framework-agnostic, built on native web APIs. MIT license.
 
 What defines Plossy:
 
@@ -20,7 +20,7 @@ What defines Plossy:
 - Native web platform: <dialog>, the Popover API, :has(), @property, container queries, inert, CSS logical properties (one stylesheet for LTR and RTL), Intl for plurals, dates, numbers and sorting.
 - Managed lifecycle: components start from data-pl-* attributes whenever HTML appears (AJAX, routers, CMS, micro-frontends) and release everything when it is removed — each instance owns an AbortController for listeners, observers, timers, floating layers and requests. Moved elements keep state; data-pl-persist keeps cached views alive. Custom components extend the public Component base class and get the same lifecycle.
 - Modular and typed: tree-shakable ES modules per component sharing one core, SCSS sources, TypeScript declarations for every component.
-- Verified: about 400 Playwright tests in CI — behavior, lifecycle and leaks, axe-core (WCAG 2.1 AA), color contrast in all styles and themes, responsive layout.
+- Verified: over 450 Playwright tests in CI — behavior, lifecycle and resource cleanup, automated axe-core checks (WCAG 2.1 A/AA rules; not a full conformance audit), color contrast in all styles and themes, responsive layout.
 
 Key facts:
 
@@ -36,7 +36,7 @@ Key facts:
 - Right-to-left languages: \`dir="rtl"\` on \`<html>\` or any container; one stylesheet for both directions (CSS logical properties), keyboard and swipe follow the direction.
 - TypeScript types ship with the package (\`dist/plossy.d.ts\`).
 - Built-in UI texts (labels, validation messages, screen reader announcements) follow the page language: \`<html lang>\` or the nearest \`[lang]\`; English and Polish are built in, English is the fallback. Force one with \`Plossy.config.locale = 'pl'\`, add languages with \`Plossy.addLocale('de', {...})\`, override single texts with component options or \`data-pl-message-*\` attributes.
-- Needs current Chrome, Edge, Firefox or Safari (uses oklch, color-mix, :has, the Popover API).
+- Browser support: Chrome/Edge 114+, Safari 17+, Firefox 128+ (uses oklch, color-mix, :has, the Popover API, @property). Tested in Chromium, Firefox and WebKit.
 
 Every documentation page is available as Markdown by replacing the trailing slash with \`.md\`. The whole English documentation in one file: ${SITE}/llms-full.txt. Polish documentation: ${SITE}/pl/ (Markdown: /pl/docs/….md).
 

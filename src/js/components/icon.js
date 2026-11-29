@@ -26,7 +26,10 @@ class Icon extends Component {
     }
     this.options.name = name;
     if (!this.el.hasAttribute('aria-label')) this.el.setAttribute('aria-hidden', 'true');
-    this.el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${this.options.stroke}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    // Grubość linii zawsze jako liczba — wartość z atrybutu nie może dopisać nic do znacznika SVG.
+    const stroke = Number.parseFloat(this.options.stroke);
+    const strokeWidth = Number.isFinite(stroke) && stroke > 0 ? stroke : Icon.defaults.stroke;
+    this.el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   }
 }
 

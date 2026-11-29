@@ -18,7 +18,7 @@ Plossy to kompletny zestaw do budowania stron i aplikacji: 96 gotowych komponent
 
 ## Instalacja
 
-Dopiero zaczynasz przygodę z kodowaniem? Spokojnie — [przeprowadzę cię krok po kroku przez całą instalację](/docs/start/instalacja-krok-po-kroku/) na Windowsie, macOS i Linuksie. Nie musisz znać Node.js, npm ani Gita.
+Pierwszy raz z Plossy? Skorzystaj z [instalacji krok po kroku](/docs/start/instalacja-krok-po-kroku/) dla Windowsa, macOS i Linuksa. Nie musisz wcześniej znać Node.js, npm ani Gita.
 
 ### NPM
 
@@ -40,8 +40,8 @@ Import JavaScriptu uruchamia automatyczną inicjalizację komponentów z atrybut
 Bez instalacji — dołącz pliki prosto ze strony:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
 ```
 
 Skrypt udostępnia globalny obiekt `window.Plossy`.
@@ -51,7 +51,7 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 `plossy.min.css` zawiera wszystko, także warstwę zgodności z Bootstrapem. Nie używasz klas Bootstrapa? Załaduj zamiast niego `plossy.pure.min.css` — te same komponenty i wszystkie dziesięć stylów, bez tej warstwy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.pure.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.pure.min.css" />
 ```
 
 <!-- sizes -->
@@ -63,7 +63,7 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 | `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 509 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~18 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Klasy narzędziowe i siatka Bootstrapa | 193 kB | 25 kB | 18 kB |
-| `plossy.min.js` | Wszystkie komponenty z ikonami | 266 kB | 79 kB | 67 kB |
+| `plossy.min.js` | Wszystkie komponenty z ikonami | 267 kB | 79 kB | 67 kB |
 | `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 29 kB | 11 kB | 9 kB |
 <!-- /sizes -->
 
@@ -72,11 +72,11 @@ Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on 
 Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami — w tej kolejności:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css" />
 <!-- opcjonalnie: wybrany styl (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/presets/flat.min.css" />
 <!-- opcjonalnie: klasy Bootstrapa (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.bootstrap.min.css" />
 ```
 
 Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. 25 kB.
@@ -165,4 +165,28 @@ W nagłówku możesz przełączyć **motyw** (jasny / ciemny) i **akcent** — w
 
 ## Obsługa przeglądarek
 
-Plossy korzysta z nowoczesnych możliwości CSS (`oklch`, `color-mix`, `:has`, zagnieżdżone `<dialog>`, Popover API), dlatego wymaga aktualnych wersji Chrome, Edge, Firefoksa i Safari.
+Plossy korzysta z tego, co nowoczesne przeglądarki potrafią same, więc potrzebuje w miarę aktualnej przeglądarki. Oto najstarsze wersje, w których działa wszystko:
+
+| Przeglądarka | Od wersji | Wydana |
+| --- | --- | --- |
+| Chrome, Edge i inne przeglądarki na Chromium | 114 | 2023 |
+| Safari (macOS oraz iPhone/iPad) | 17 | 2023 |
+| Firefox | 128 | 2024 |
+
+Minimum wyznacza najnowsza funkcja z listy: Popover API (podpowiedzi, menu rozwijane) w Chrome i Safari oraz `@property` (płynne animacje paska postępu) w Firefoksie. Starsze przeglądarki nie są blokowane, ale niektóre komponenty mogą w nich wyglądać lub działać gorzej. Każda zmiana jest testowana automatycznie w Chromium, Firefoksie i WebKicie (silniku Safari).
+
+## Pod maską
+
+To samo, tylko słowami, których używają programiści, porównując frameworki:
+
+| Po ludzku | Technicznie |
+| --- | --- |
+| Dziesięć stylów, ten sam kod | Przełączane w locie presety wizualne na jednym HTML-u (`data-pl-style`) |
+| Twój kolor marki w trzy sekundy | Parametryczny silnik kolorów OKLCH — stany pochodne liczone przez `color-mix()` |
+| Wszystko wygląda spójnie | Spójny system wizualny oparty na współdzielonych tokenach (zmienne CSS `--pl-*`) |
+| Różny wygląd w różnych miejscach | Motywy o zasięgu lokalnym: styl, motyw i akcent na dowolnym fragmencie drzewa DOM |
+| Działa samo i sprząta po sobie | Deklaratywne komponenty z automatycznym zarządzaniem cyklem życia — start przez `MutationObserver`, zwalnianie zasobów przez `AbortController` |
+| Lekki i nowoczesny | Oparty na natywnych API przeglądarki: `<dialog>`, Popover API, `:has()`, `@layer`, właściwości logiczne, `Intl` |
+| Tylko to, czego używasz | Moduły ES z tree-shakingiem i wspólnym rdzeniem, źródła SCSS, deklaracje TypeScript |
+| Dla wszystkich | Dostępność (klawiatura, zarządzanie fokusem, ARIA, ograniczanie ruchu) i internacjonalizacja (odmiana liczebników, RTL) |
+| Pasuje do istniejącej strony | Niezależny od frameworka, zero zależności w runtime; wersja w warstwach kaskady dla istniejących motywów |

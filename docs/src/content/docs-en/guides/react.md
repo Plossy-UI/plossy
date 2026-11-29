@@ -93,11 +93,18 @@ export function QuickView() {
 
 ## Options that change
 
-Plossy reads options when a component starts. If an option depends on state, put the same value in the element's `key` — React re-creates the element and Plossy starts it with the new options:
+When an option depends on state, pass the new value with `update()` — the component restarts with the new settings:
 
 ```jsx
-<div key={String(playing)} className="pl-slider" data-pl-slider={`autoplay: ${playing}`}>…</div>
+const slider = useRef(null);
+useEffect(() => {
+  Plossy.slider(slider.current)?.update({ autoplay: playing });
+}, [playing]);
+
+return <div ref={slider} className="pl-slider" data-pl-slider>…</div>;
 ```
+
+Prefer to keep it all in JSX? Put the value in the element's `key` too — React then creates the element anew and Plossy starts it with the new options: `<div key={String(playing)} className="pl-slider" data-pl-slider={`autoplay: ${playing}`}>`.
 
 For things a component exposes as methods (show, hide, select a slide…), call the method instead.
 
@@ -133,7 +140,7 @@ export default function RootLayout({ children }) {
 
 ## Honest limits
 
-- **Options aren't reactive** — use `key` or the component's methods, as shown above.
+- **Options aren't reactive by themselves** — pass changes with `update()` (or use `key`), as shown above.
 - **Use uncontrolled inputs** (`defaultValue`) inside Plossy form components and read values from `pl:change`.
 - **Don't render React children inside elements Plossy builds itself** (the Combobox list, Datepicker calendar, Upload file list). Give Plossy the element and let it own those parts.
 - **No official React component package** (`<Modal>`, `<Slider>`…) yet — wrappers like the ones above are a few lines each.

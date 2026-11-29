@@ -247,6 +247,20 @@ export class Component {
     return !event.defaultPrevented;
   }
 
+  /**
+   * Zmienia opcje działającego komponentu: scala je z dotychczasowymi i uruchamia komponent
+   * od nowa (destroy + init) na tej samej instancji — odwołania do niej pozostają ważne.
+   * Przydatne w React i Vue, gdy zmieniają się propsy. Zwraca instancję.
+   */
+  update(options = {}) {
+    const state = meta.get(this);
+    if (!state || state.destroyed) return this;
+    state.options = { ...state.options, ...options };
+    this.destroy();
+    mount(this);
+    return this;
+  }
+
   destroy() {
     const state = meta.get(this);
     if (state) state.destroyed = true;
@@ -319,7 +333,15 @@ export function getInstance(el, name) {
 }
 
 function create(el, name, options) {
-  return getInstance(el, name) || wake(el, name) || new (registry.get(name))(el, options);
+  const existing = getInstance(el, name);
+  if (existing) {
+    // Komponent już działa — nowe opcje nie są stosowane po cichu.
+    if (options && Object.keys(options).length) {
+      console.warn(`[Plossy] ${name}: already running on this element, options ignored. Use .update(options) to change them.`, el);
+    }
+    return existing;
+  }
+  return wake(el, name) || new (registry.get(name))(el, options);
 }
 
 // ── Cykl życia ────────────────────────────────────────────────────────────
@@ -669,7 +691,12 @@ export function debounce(fn, wait = 150) {
   };
 }
 
+// Numer wersji wstawia build (build/dist.mjs, docs/astro.config.mjs); z gołych źródeł: 'dev'.
+/* global __PLOSSY_VERSION__ */
+export const version = typeof __PLOSSY_VERSION__ === 'string' ? __PLOSSY_VERSION__ : 'dev';
+
 Object.assign(api, {
+  version,
   register,
   scan,
   getInstance,

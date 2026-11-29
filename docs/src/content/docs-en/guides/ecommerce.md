@@ -55,8 +55,8 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
 1. **Load the files** in the shop's layout — CDN or your own server:
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css">
-   <script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
    ```
 
    Use `plossy.core.min.css` (without the Bootstrap layer) when the shop theme already uses Bootstrap — Plossy's `pl-` prefix then never collides with the theme's classes. `plossy.pure.min.css` works the same way and adds all ten styles.

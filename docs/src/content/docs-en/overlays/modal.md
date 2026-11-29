@@ -351,6 +351,8 @@ By default, opening a modal closes the one that's already visible. With the `sta
 
 The `alert()`, `confirm()` and `prompt()` replacements return Promises; their button labels follow the page language. `Plossy.modal.dialog(html)` creates a modal from any content, shows it, and removes it from the document after closing.
 
+> **Careful with `dialog()`:** it inserts the HTML as it is. Never pass text typed by users or loaded from outside without escaping it — that's how scripts could get into your page. For plain messages use `alert()`, `confirm()` or `prompt()`: they always treat the message as text.
+
 ```html example center
 <button class="pl-button" id="demo-modal-alert" type="button">Alert</button>
 <button class="pl-button" id="demo-modal-confirm" type="button">Confirm</button>

@@ -57,8 +57,8 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 1. **Załaduj pliki** w layoucie sklepu — z CDN-u albo własnego serwera:
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css">
-   <script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
    ```
 
    Użyj `plossy.core.min.css` (bez warstwy zgodności z Bootstrapem), gdy motyw sklepu już korzysta z Bootstrapa — prefiks `pl-` sprawi wtedy, że klasy Plossy nigdy nie zderzą się z klasami motywu. `plossy.pure.min.css` działa tak samo i dokłada wszystkie dziesięć stylów.

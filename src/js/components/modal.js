@@ -309,7 +309,7 @@ function ask(kind, message, options = {}, value = '') {
     const el = instance.el;
     const input = el.querySelector('input');
     el.setAttribute('role', kind === 'prompt' ? 'dialog' : 'alertdialog');
-    if (!title) el.setAttribute('aria-label', kind === 'alert' ? 'Komunikat' : kind === 'confirm' ? 'Potwierdzenie' : 'Pytanie');
+    if (!title) el.setAttribute('aria-label', t(`modal.${kind}`, {}, el));
     if (input) {
       input.value = value ?? '';
       input.select();

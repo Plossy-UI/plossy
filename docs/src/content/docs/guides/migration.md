@@ -21,8 +21,8 @@ Nie musisz przepisywać wszystkiego naraz. Wybierz tempo, które pasuje do proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- Po: Plossy z warstwą zgodności z Bootstrapem -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
 ```
 
 Ten kod z Bootstrapa działa bez zmian — a tuż obok stoi komponent Plossy:
@@ -110,7 +110,7 @@ Te linijki wygeneruje [kreator motywu](/kreator/), a cały charakter strony zmie
 Gdy szablony używają już klas `pl-*`, ładuj sam rdzeń zamiast pełnego pliku — to około 25 kB mniej po kompresji gzip:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
 ```
 
 ## Przejście z UIkita

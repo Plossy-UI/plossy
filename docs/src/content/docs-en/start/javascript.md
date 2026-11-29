@@ -40,6 +40,18 @@ modal.show();
 Plossy.accordion(document.querySelector('.faq'), { multiple: true });
 ```
 
+**Want to change options of a component that's already running?** Use `update()`. It keeps the same component and just restarts it with the new settings:
+
+```js
+Plossy.slider('#hero').update({ autoplay: false });
+```
+
+Good to know: `update()` really restarts the component — an open modal closes, a slider goes back to its first slide. The element and the instance stay the same, and so do event listeners you added yourself.
+
+Calling `Plossy.slider('#hero', { … })` again won't do that — the component is already running, so you get it back unchanged (and a hint in the browser console).
+
+Not sure which version you have? `Plossy.version` tells you — handy to include when reporting a bug.
+
 ## Lifecycle
 
 When a component's element is removed from the document (content swapped via AJAX, a route change in an SPA, `remove()`), Plossy calls `destroy()` for you — for every instance in the removed fragment, including ones created from code. Listeners are detached, observers and timers stopped, and floating elements (e.g. tooltips) removed.
@@ -149,6 +161,18 @@ function onChange(event: PlossyEvent<{ value: number; previous: number }>) {
 ```
 
 Component functions like `Plossy.modal()` return `null` when the element doesn't exist — hence the `?.` in the example. Option types are available as `{Component}Options` (e.g. `ModalOptions`, `SliderOptions`).
+
+Registered [your own component](#your-own-component)? Tell TypeScript about it once, and `Plossy.myWidget()` gets the same hints as the built-in ones:
+
+```ts
+import { type Factory } from 'plossy';
+
+declare module 'plossy' {
+  interface PlossyCustomComponents {
+    myWidget: Factory<MyWidget, { size: number }>;
+  }
+}
+```
 
 ## Utilities
 

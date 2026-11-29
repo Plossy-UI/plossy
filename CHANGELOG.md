@@ -3,9 +3,33 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.7.1] — 2026-11-30
+
+### Added
+
+- **`instance.update(options)`** — changes the options of a running component: they are merged with the current ones and the component restarts on the same instance, so references to it stay valid. Handy in React and Vue when props change.
+- `Plossy.version` — the library version, e.g. `'0.7.1'`. Useful in bug reports.
+
+### Changed
+
+- Calling a factory on an element where the component is already running — e.g. `Plossy.modal('#x', { stack: true })` twice — still returns the running instance, but now **warns in the console** that the options were ignored, instead of dropping them silently. Use `.update(options)` to change them.
+- TypeScript: `PlossyApi` no longer accepts any property name, so a typo like `Plossy.modall()` is now an error. Components registered with `Plossy.register()` are typed by extending `PlossyCustomComponents` (see the JavaScript docs).
+- `plossy.layered.css`: the header comment now says it's the counterpart of `plossy.pure.css` — without the Bootstrap compatibility classes.
+
+### Fixed
+
+- **Security:** the icon `stroke` option is now always treated as a number. Before, a text value in `data-pl-icon` could add extra attributes to the generated SVG.
+- `Plossy.modal.alert()`, `confirm()` and `prompt()` without a title had a Polish screen reader label ("Komunikat"…) on every page. It now follows the page language (`modal.alert`, `modal.confirm`, `modal.prompt` texts).
+
+### Documentation
+
+- Supported browsers listed precisely: Chrome/Edge 114+, Safari 17+, Firefox 128+.
+- A warning that `Plossy.modal.dialog(html)` inserts HTML as is — never pass untrusted text.
+- What `update()` resets, more precise accessibility and Bootstrap-compatibility wording, and an "Under the hood" overview for developers.
+
 ## [0.7.0] — 2026-11-29
 
-Fully backward compatible: every existing file (`plossy.css`, `plossy.pure.css`, `plossy.core.css`, presets, the Bootstrap layer, JS) produces byte-for-byte the same output as in 0.6.2.
+Fully backward compatible: every existing file (`plossy.css`, `plossy.pure.css`, `plossy.core.css`, presets, the Bootstrap layer, JS) has the same content as in 0.6.2 — only the version number in the header comment differs.
 
 ### Added
 

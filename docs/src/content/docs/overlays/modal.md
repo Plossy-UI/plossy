@@ -352,6 +352,8 @@ Otwarcie modala domyślnie zamyka ten, który jest już widoczny. Z opcją `stac
 
 Zamienniki `alert()`, `confirm()` i `prompt()` zwracają obietnice (Promise); etykiety przycisków są w języku strony. `Plossy.modal.dialog(html)` tworzy modal z dowolnej treści, pokazuje go i usuwa z dokumentu po zamknięciu.
 
+> **Uwaga przy `dialog()`:** wstawia HTML dokładnie tak, jak go podasz. Nigdy nie przekazuj tekstu wpisanego przez użytkowników ani pobranego z zewnątrz bez zabezpieczenia (escapowania) — tak do strony mógłby trafić obcy skrypt. Do zwykłych komunikatów używaj `alert()`, `confirm()` albo `prompt()`: zawsze traktują wiadomość jako tekst.
+
 ```html example center
 <button class="pl-button" id="demo-modal-alert" type="button">Alert</button>
 <button class="pl-button" id="demo-modal-confirm" type="button">Confirm</button>

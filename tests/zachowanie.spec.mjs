@@ -438,3 +438,27 @@ test('tooltip na dotyku: stuknięcie w element bez akcji, przytrzymanie przycisk
   expect(await page.evaluate(() => window.__clicks), 'przytrzymanie nie wykonuje akcji').toBe(1);
   await expect(tip).not.toHaveClass(/pl-open/, { timeout: 3000 });
 });
+
+test('bezpieczeństwo ikon: tekst w opcji stroke nie dopisuje atrybutów do SVG', async ({ page }) => {
+  await open(page, '/docs/elements/icon/');
+  const svg = await page.evaluate(async () => {
+    const span = document.createElement('span');
+    span.setAttribute('data-pl-icon', 'name: heart; stroke: 2" onload="window.__xss=1');
+    document.body.append(span);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const el = span.querySelector('svg');
+    return { attrs: el ? [...el.attributes].map((a) => a.name) : null, stroke: el?.getAttribute('stroke-width'), xss: window.__xss };
+  });
+  expect(svg.attrs).not.toContain('onload');
+  expect(svg.stroke).toBe('2');
+  expect(svg.xss).toBeUndefined();
+});
+
+test('modal.alert bez tytułu: etykieta dla czytnika w języku strony', async ({ page }) => {
+  await open(page, '/docs/overlays/modal/');
+  const label = await page.evaluate(() => {
+    window.Plossy.modal.alert('Hi');
+    return document.querySelector('dialog[role="alertdialog"]')?.getAttribute('aria-label');
+  });
+  expect(label).toBe('Message');
+});

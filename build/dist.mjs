@@ -130,7 +130,11 @@ const layeredCore = [
 await writeCss(
   'plossy.layered',
   `@charset "UTF-8";\n@layer plossy.core, plossy.utilities;\n\n@layer plossy.core {\n${layeredCore}\n}\n\n@layer plossy.utilities {\n${utilitiesImportant}\n}\n`,
-  banner,
+  // Jasno w nagłówku: to odpowiednik plossy.pure.css — bez klas Bootstrapa (d-flex, col-md-6…).
+  banner.replace(
+    ' | MIT License',
+    ' | MIT License\n * plossy.layered.css: core + all 10 styles inside CSS cascade layers (plossy.core, plossy.utilities).\n * Same as plossy.pure.css — WITHOUT the Bootstrap compatibility layer (no d-flex, col-md-6…).',
+  ),
 );
 
 // Wspólny początek (tokeny rdzenia) jest odcinany z plików ładowanych po rdzeniu.
@@ -158,7 +162,8 @@ for (const name of presets) {
   await writeCss(`presets/${name}`, withoutTokens(compiled), head);
 }
 
-const common = { entryPoints: [join(root, 'src/js/index.js')], bundle: true, banner: { js: banner }, target: 'es2020' };
+const define = { __PLOSSY_VERSION__: JSON.stringify(version) };
+const common = { entryPoints: [join(root, 'src/js/index.js')], bundle: true, banner: { js: banner }, target: 'es2020', define };
 await build({ ...common, format: 'iife', outfile: join(dist, 'plossy.js') });
 await build({ ...common, format: 'iife', minify: true, outfile: join(dist, 'plossy.min.js') });
 await build({ ...common, format: 'esm', outfile: join(dist, 'plossy.esm.js') });
@@ -209,6 +214,7 @@ await build({
   ],
   bundle: true,
   splitting: true,
+  define,
   format: 'esm',
   target: 'es2020',
   outdir: esmDir,

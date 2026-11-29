@@ -2,7 +2,9 @@
 
 **One framework. Many personalities.**
 
-Plossy is a complete, runtime-themable design system for the modern web platform: 96 components and utilities, a parametric OKLCH token engine with ten complete visual styles, and a JavaScript layer with managed component lifecycle — built on native `<dialog>`, the Popover API, `:has()`, CSS logical properties and `Intl`. Zero dependencies, no build step required, and it works with any stack that produces HTML.
+A modular, runtime-themable UI framework for building web applications, e-commerce platforms and design systems: 96 components and utilities, ten complete visual styles and a parametric OKLCH token engine.
+
+Powered by native web APIs (`<dialog>`, the Popover API, `:has()`, CSS logical properties, `Intl`), declarative components and automatic lifecycle management. Zero runtime dependencies, framework-agnostic, no build step required.
 
 [![Tests](https://github.com/plossy-ui/plossy/actions/workflows/test.yml/badge.svg)](https://github.com/plossy-ui/plossy/actions/workflows/test.yml)
 [![npm](https://img.shields.io/npm/v/plossy?color=5b4fd9)](https://www.npmjs.com/package/plossy)
@@ -30,20 +32,20 @@ Plossy is a complete, runtime-themable design system for the modern web platform
 ### A JavaScript layer with managed lifecycle
 
 - **Declarative and reactive to the DOM.** Add `data-pl-modal`, `data-pl-combobox` or `data-pl-datepicker` and the component starts on its own — also for HTML inserted later by AJAX, a router, a CMS or a micro-frontend.
-- **Leak-free by design.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive.
+- **Automatic resource management.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically — covered by lifecycle tests that check for leftover listeners, timers and requests. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive.
 - **One consistent API.** Options from attributes or JSON, `Plossy.{component}(el)` in code, bubbling `pl:*` events (with cancelable `pl:before*` events), and a public `Component` base class for your own components with the same lifecycle.
 - **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~11 kB gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
 
 ### Accessible, international, verified
 
-- **Accessibility built in:** keyboard support, focus management, ARIA roles, live-region announcements and `prefers-reduced-motion` — audited with axe-core (WCAG 2.1 AA) on every documentation page, plus key pages in all 10 styles × 2 themes.
+- **Accessibility built in:** keyboard support, focus management, ARIA roles, live-region announcements and `prefers-reduced-motion`. Automated axe-core checks (WCAG 2.1 A/AA rules) run on every documentation page, plus key pages in all 10 styles × 2 themes, with no known violations. Automated checks catch a large share of issues, but they are not a full WCAG conformance audit — test your own pages with a keyboard and a screen reader too.
 - **International from day one:** UI texts follow the page language with proper plural rules; dates, numbers and sorting use the browser's `Intl`. Right-to-left languages work from the same stylesheet with `dir="rtl"`.
-- **417 automated tests** in real browsers on every push — behavior, lifecycle and leaks, contrast, accessibility and layout on phone, tablet and desktop.
+- **Hundreds of automated tests** in real browsers on every push — behavior, lifecycle and resource cleanup, contrast, accessibility and layout on phone, tablet and desktop.
 
 ### Fits into what you already have
 
 - **Any stack:** plain HTML, PHP/Laravel, PrestaShop and other CMS themes, React, Vue, SPAs and micro-frontends. Plossy never owns your data or routing.
-- **Bootstrap utility classes and grid** (`d-flex`, `my-2`, `col-md-6`…) work out of the box, so existing markup keeps working while you adopt Plossy.
+- **Bootstrap-compatible classes:** Bootstrap's utility classes, grid and a few component classes (`d-flex`, `my-2`, `col-md-6`, `.btn`…) work out of the box, so existing markup keeps working while you adopt Plossy. This is class compatibility, not a drop-in replacement for Bootstrap's JavaScript.
 - **Drop-in for existing themes:** `plossy.layered.css` puts Plossy inside CSS cascade layers, so the theme's own CSS always wins — no `!important`, no selector wars.
 - **AI-ready documentation:** `llms.txt`, the full docs in one file and a Markdown version of every page.
 
@@ -72,8 +74,8 @@ SCSS sources are included too: `@use 'pkg:plossy/scss/components/modal';` (Sass 
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.6/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.6/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -120,7 +122,7 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~18 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
-| `plossy.min.js` | All components, icons included | 266 kB | 79 kB | 67 kB |
+| `plossy.min.js` | All components, icons included | 267 kB | 79 kB | 67 kB |
 | `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 29 kB | 11 kB | 9 kB |
 <!-- /sizes -->
 
@@ -130,11 +132,11 @@ Need less? Load the core, add only the style you use, and skip the Bootstrap lay
 
 ## Browser support
 
-Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>`), so it targets current versions of **Chrome, Edge, Firefox and Safari**.
+Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>`), so it needs **Chrome/Edge 114+, Safari 17+ or Firefox 128+** (all released in 2023–2024). Older browsers aren't blocked, but some components may look or behave worse.
 
 ## Quality
 
-The documentation site doubles as the test bed: **417 automated Playwright tests** run against every page of the built docs.
+The documentation site doubles as the test bed: **over 450 automated Playwright tests** run against every page of the built docs.
 
 | Suite | What it checks |
 | --- | --- |
@@ -154,9 +156,9 @@ They run on every push and pull request in [GitHub Actions](https://github.com/p
 Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
-- **patch** releases (`0.4.0 → 0.4.1`) contain only fixes.
+- **patch** releases (`0.4.0 → 0.4.1`) contain fixes and backward-compatible additions — existing code keeps working. TypeScript types may get stricter when that catches real mistakes (like a typo in a component name); such changes are listed in the changelog.
 
-The CDN links above use `plossy@0.6`, so you get fixes automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.7`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
 The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events and the `Plossy` JavaScript API.
 
