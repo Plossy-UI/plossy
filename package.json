@@ -1,7 +1,7 @@
 {
   "name": "plossy",
-  "version": "0.6.0",
-  "description": "Plossy — jeden framework, wiele osobowości. Biblioteka komponentów UI (CSS + vanilla JS) z przełączanymi stylami, motywami i akcentami.",
+  "version": "0.6.1",
+  "description": "One framework, many personalities. UI components in clean CSS and tiny vanilla JS — 10 styles, dark mode, zero dependencies.",
   "keywords": [
     "ui",
     "ui-components",

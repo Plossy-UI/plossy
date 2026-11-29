@@ -22,11 +22,27 @@ Key facts:
 - Options: \`data-pl-accordion="multiple: true; duration: 200"\` or JSON. JS API: \`Plossy.modal('#id').show()\`. Events are prefixed \`pl:\` (e.g. \`pl:shown\`).
 - Styles: \`data-pl-style="flat"\` on \`<html>\` (soft, flat, elegant, tender, round, pop, editorial, paper, glass, toy). Theme: \`data-pl-theme="dark"\`. Accent: \`data-pl-accent="…"\`.
 - Bootstrap utility classes and grid (\`d-flex\`, \`col-md-6\`…) are supported.
+- Single components: \`import { modal } from 'plossy/modal'\` loads only that component plus the shared core (no \`window.Plossy\`); all modules share one core with the full \`plossy\` import.
+- SCSS sources ship with the package: \`@use 'pkg:plossy/scss/plossy';\` or a single component, e.g. \`@use 'pkg:plossy/scss/components/modal';\` (Sass 1.71+).
+- Right-to-left languages: \`dir="rtl"\` on \`<html>\` or any container; one stylesheet for both directions (CSS logical properties), keyboard and swipe follow the direction.
 - TypeScript types ship with the package (\`dist/plossy.d.ts\`).
 - Built-in UI texts (labels, validation messages, screen reader announcements) follow the page language: \`<html lang>\` or the nearest \`[lang]\`; English and Polish are built in, English is the fallback. Force one with \`Plossy.config.locale = 'pl'\`, add languages with \`Plossy.addLocale('de', {...})\`, override single texts with component options or \`data-pl-message-*\` attributes.
 - Needs current Chrome, Edge, Firefox or Safari (uses oklch, color-mix, :has, the Popover API).
 
 Every documentation page is available as Markdown by replacing the trailing slash with \`.md\`. The whole English documentation in one file: ${SITE}/llms-full.txt. Polish documentation: ${SITE}/pl/ (Markdown: /pl/docs/….md).
+
+## When to choose Plossy
+
+Plossy is particularly suitable for:
+
+- E-commerce storefronts and PrestaShop themes with dynamic AJAX content.
+- SaaS applications, dashboards and administration panels.
+- Server-rendered applications built with PHP, Laravel or plain HTML.
+- Applications requiring interactive UI components without external JavaScript dependencies.
+- Custom design systems requiring runtime theming and reusable design tokens.
+- Existing Bootstrap or UIkit projects migrating incrementally to a modern UI library.
+
+Plossy targets modern browsers. Projects requiring legacy browser support or a mature third-party ecosystem should evaluate these limitations before adoption.
 
 ${[...groups].map(([group, lines]) => `## ${group}\n\n${lines.join('\n')}`).join('\n\n')}
 
