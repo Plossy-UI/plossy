@@ -3,6 +3,22 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.7.0] — 2026-11-29
+
+Fully backward compatible: every existing file (`plossy.css`, `plossy.pure.css`, `plossy.core.css`, presets, the Bootstrap layer, JS) produces byte-for-byte the same output as in 0.6.2.
+
+### Added
+
+- **`plossy.layered.css` / `plossy.layered.min.css`** — the core with all ten styles (no Bootstrap layer) inside CSS cascade layers, for adding Plossy to an existing theme, CMS or shop:
+  - any CSS outside layers — e.g. a PrestaShop or WordPress theme — wins over Plossy without `!important` or stronger selectors;
+  - two layers, `plossy.core` and `plossy.utilities`; utility classes win over the rest of Plossy by layer order, **without `!important`**, so a theme can override them with a plain rule;
+  - looks identical to `plossy.pure.css` (checked by automated tests comparing the computed styles of every documentation example).
+- SCSS: `@use 'pkg:plossy/scss/components'` and `@use 'pkg:plossy/scss/utilities'` load all components or all utilities.
+
+### Changed
+
+- SCSS internals: the token mixins (`derived`, `on-primary`, `light`, `dark`) moved to `_tokens-mixins.scss`; `@use 'pkg:plossy/scss/tokens'` still provides them, so existing Sass code keeps working.
+
 ## [0.6.2] — 2026-11-29
 
 ### Added

@@ -46,7 +46,8 @@ const canonical = new URL(page !== null && !translated ? pathFor(sourceLang, pag
 const alternates = page !== null && translated ? langs.map((code) => [code, new URL(pathFor(code, page), Astro.site)] as const) : [];
 const client = pick(lang, 'client.');
 const locales: Record<Lang, string> = { en: 'en_US', pl: 'pl_PL' };
-const image = new URL('/og.png', Astro.site);
+// ?v= — podbij przy zmianie grafiki (build/og.mjs), żeby serwisy społecznościowe pobrały nową.
+const image = new URL('/og.png?v=3', Astro.site);
 ---
 
 <!doctype html>

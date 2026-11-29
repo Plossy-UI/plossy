@@ -41,7 +41,7 @@ const html = `<!doctype html><html lang="en" data-pl-theme="light"><head><meta c
 <div class="aura aura-1"></div><div class="aura aura-2"></div>
 <div class="logo">plossy<span>.</span></div>
 <h1>One framework.<br><mark>Many personalities.</mark></h1>
-<p>UI components in clean CSS and tiny vanilla JS.<br>Zero dependencies.</p>
+<p>A complete design system for the modern web.<br>96 components · 10 styles · OKLCH tokens · zero dependencies.</p>
 <div class="actions"><span class="cta">Get started</span><span class="url">PLOSSYUI.COM</span></div>
 </body></html>`;
 

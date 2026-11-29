@@ -1,7 +1,7 @@
 // Styl „elegant" — wytworny: zero cieni, ostre rogi, cienkie kroje, szeryfowe nagłówki,
 // przyciski rozstrzelonymi wersalikami, krem i złoto, spokojny ruch bez sprężyn.
 // Włączenie: <html data-pl-style="elegant"> (działa też lokalnie, na fragmencie strony).
-@use '../tokens' as tokens;
+@use '../tokens-mixins' as tokens;
 
 [data-pl-style='elegant'] {
   // Kształt i głębia

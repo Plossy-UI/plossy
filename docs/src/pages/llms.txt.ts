@@ -30,6 +30,7 @@ Key facts:
 - Options: \`data-pl-accordion="multiple: true; duration: 200"\` or JSON. JS API: \`Plossy.modal('#id').show()\`. Events are prefixed \`pl:\` (e.g. \`pl:shown\`).
 - Styles: \`data-pl-style="flat"\` on \`<html>\` or any element (soft, flat, elegant, tender, round, pop, editorial, paper, glass, toy). Theme: \`data-pl-theme="dark"\`. Accent: \`data-pl-accent="…"\`. Defaults with no attributes: style soft, theme light, accent iris; \`plossy.core.min.css\` contains only the soft style.
 - Bootstrap utility classes and grid (\`d-flex\`, \`col-md-6\`…) are supported by \`plossy.min.css\`. Without that layer: \`plossy.pure.min.css\` (core and all styles) or \`plossy.core.min.css\` (core with the default style).
+- Adding Plossy to an existing theme (PrestaShop, WordPress, any CMS): \`plossy.layered.min.css\` — the same as \`plossy.pure.min.css\` inside CSS cascade layers (\`plossy.core\`, \`plossy.utilities\`), so any unlayered theme CSS wins without \`!important\`; utility classes have no \`!important\` in this file.
 - Single components: \`import { modal } from 'plossy/modal'\` loads only that component plus the shared core (no \`window.Plossy\`); all modules share one core with the full \`plossy\` import.
 - SCSS sources ship with the package: \`@use 'pkg:plossy/scss/plossy';\` or a single component, e.g. \`@use 'pkg:plossy/scss/components/modal';\` (Sass 1.71+).
 - Right-to-left languages: \`dir="rtl"\` on \`<html>\` or any container; one stylesheet for both directions (CSS logical properties), keyboard and swipe follow the direction.

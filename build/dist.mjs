@@ -32,6 +32,74 @@ const banner = `/*!
 ${notice}
  */`;
 
+/**
+ * Dzieli CSS na dwie kopie: tylko zwykłe deklaracje i tylko deklaracje z !important (bez flagi).
+ * Zachowuje @media/@supports/@container; reguły bez deklaracji danego rodzaju są pomijane.
+ * @keyframes i @font-face trafiają w całości do części zwykłej. Wystarcza dla CSS-a z Sassa (bez zagnieżdżeń).
+ */
+function splitImportant(css) {
+  const normal = [];
+  const important = [];
+  let i = 0;
+  // Koniec bloku: pozycja pasującej klamry zamykającej (z pominięciem napisów i nawiasów).
+  const blockEnd = (from) => {
+    let depth = 0;
+    for (let j = from; j < css.length; j++) {
+      const c = css[j];
+      if (c === '"' || c === "'") j = css.indexOf(c, j + 1);
+      else if (c === '/' && css[j + 1] === '*') j = css.indexOf('*/', j) + 1;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) return j;
+    }
+    throw new Error('splitImportant: niedomknięty blok');
+  };
+  const declarations = (body) => {
+    const out = [];
+    let depth = 0;
+    let start = 0;
+    for (let j = 0; j < body.length; j++) {
+      const c = body[j];
+      if (c === '"' || c === "'") j = body.indexOf(c, j + 1);
+      else if (c === '(') depth++;
+      else if (c === ')') depth--;
+      else if (c === ';' && depth === 0) {
+        out.push(body.slice(start, j).trim());
+        start = j + 1;
+      }
+    }
+    if (body.slice(start).trim()) out.push(body.slice(start).trim());
+    return out.filter(Boolean);
+  };
+  while (i < css.length) {
+    const open = css.indexOf('{', i);
+    const semi = css.indexOf(';', i);
+    if (open === -1) break;
+    // Instrukcja bez bloku (@charset, @import) — pomijamy, nie występuje w narzędziach.
+    if (semi !== -1 && semi < open && css.slice(i, semi).trim().startsWith('@')) {
+      i = semi + 1;
+      continue;
+    }
+    const prelude = css.slice(i, open).replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    const end = blockEnd(open);
+    const body = css.slice(open + 1, end);
+    if (/^@(media|supports|container|layer)\b/.test(prelude)) {
+      const inner = splitImportant(body);
+      if (inner.normal.trim()) normal.push(`${prelude} {\n${inner.normal}\n}`);
+      if (inner.important.trim()) important.push(`${prelude} {\n${inner.important}\n}`);
+    } else if (prelude.startsWith('@')) {
+      normal.push(`${prelude} {${body}}`);
+    } else {
+      const decls = declarations(body.replace(/\/\*[\s\S]*?\*\//g, ''));
+      const imp = decls.filter((d) => /!\s*important$/i.test(d)).map((d) => d.replace(/\s*!\s*important$/i, ''));
+      const reg = decls.filter((d) => !/!\s*important$/i.test(d));
+      if (reg.length) normal.push(`${prelude} {\n  ${reg.join(';\n  ')};\n}`);
+      if (imp.length) important.push(`${prelude} {\n  ${imp.join(';\n  ')};\n}`);
+    }
+    i = end + 1;
+  }
+  return { normal: normal.join('\n'), important: important.join('\n') };
+}
+
 const scss = join(root, 'src/scss');
 const compile = (file) => sass.compile(join(scss, file), { style: 'expanded' }).css;
 const writeCss = async (name, css, head) => {
@@ -44,6 +112,26 @@ const writeCss = async (name, css, head) => {
 await writeCss('plossy', compile('plossy.scss'), banner);
 await writeCss('plossy.pure', compile('plossy.pure.scss'), banner);
 await writeCss('plossy.core', compile('plossy.core.scss'), banner);
+
+// Wersja w warstwach kaskady — do wpinania w istniejący motyw lub CMS. Dwie warstwy:
+//   plossy.core       wszystko w tej samej kolejności co plossy.pure.css: tokeny, baza, komponenty,
+//                     zwykłe deklaracje narzędzi, [hidden], presety — więc wygląd jest identyczny;
+//   plossy.utilities  deklaracje narzędzi, które miały !important — już BEZ flagi: wygrywają z resztą
+//                     Plossy dzięki kolejności warstw, a motyw nadpisze je zwykłą regułą.
+// Każdy CSS spoza warstw (motyw sklepu, CMS-a) wygrywa z całym Plossy.
+const part = (source) => sass.compileString(source, { loadPaths: [scss], style: 'expanded' }).css.replace(/^@charset "UTF-8";\n/, '');
+const { normal: utilitiesNormal, important: utilitiesImportant } = splitImportant(part("@use 'utilities';"));
+const layeredCore = [
+  part("@use 'tokens';\n@use 'base';\n@use 'components';"),
+  utilitiesNormal,
+  "[hidden]:not([hidden='until-found']) {\n  display: none !important;\n}",
+  part("@use 'presets';"),
+].join('\n');
+await writeCss(
+  'plossy.layered',
+  `@charset "UTF-8";\n@layer plossy.core, plossy.utilities;\n\n@layer plossy.core {\n${layeredCore}\n}\n\n@layer plossy.utilities {\n${utilitiesImportant}\n}\n`,
+  banner,
+);
 
 // Wspólny początek (tokeny rdzenia) jest odcinany z plików ładowanych po rdzeniu.
 const tokensCss = compile('_tokens.scss');
@@ -66,7 +154,6 @@ const presets = readdirSync(join(scss, 'styles'))
   .sort();
 for (const name of presets) {
   const compiled = compile(`styles/_${name}.scss`);
-  if (!compiled.startsWith(tokensCss)) throw new Error(`Preset „${name}”: nie udało się oddzielić tokenów rdzenia.`);
   const head = `/*! Plossy v${version} | preset „${name}” (data-pl-style="${name}") | MIT License | wymaga plossy.core.css */`;
   await writeCss(`presets/${name}`, withoutTokens(compiled), head);
 }

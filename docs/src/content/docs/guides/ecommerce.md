@@ -63,16 +63,19 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 
    Użyj `plossy.core.min.css` (bez warstwy zgodności z Bootstrapem), gdy motyw sklepu już korzysta z Bootstrapa — prefiks `pl-` sprawi wtedy, że klasy Plossy nigdy nie zderzą się z klasami motywu. `plossy.pure.min.css` działa tak samo i dokłada wszystkie dziesięć stylów.
 
-   **Walczysz z selektorami motywu?** Wczytaj Plossy do warstwy CSS (cascade layer). Wtedy każdy styl motywu wygrywa ze stylem Plossy, nawet przy słabszym selektorze — bez `!important`:
+   **Plossy nadpisuje style twojego motywu?** Użyj zamiast tego `plossy.layered.min.css`. Wygląda dokładnie tak samo jak `plossy.pure.min.css`, z jedną różnicą: gdy motyw i Plossy „spierają się” o wygląd jakiegoś elementu, **zawsze wygrywa motyw**. Bez `!important` i bez szukania mocniejszych selektorów.
 
-   ```css
-   /* plossy.css w motywie — ładuj go zamiast bezpośredniego linku do Plossy */
-   @import url("https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css") layer(plossy);
+   ```html
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.layered.min.css">
    ```
 
-   Klasy narzędziowe Plossy z `!important` (`pl-margin-remove`, `pl-text-center`…) nadal wygrywają — w warstwie `!important` staje się silniejsze, nie słabsze. Druga strona medalu: wygrywają też zwykłe style elementów z motywu. W motywie na Bootstrapie jego bazowe style dla `a:hover`, `button`, `input` czy nagłówków będą wtedy przebijać przez komponenty Plossy na tych elementach — sprawdź je po przełączeniu.
+   Dobrze wiedzieć:
 
-   Adres może prowadzić do CDN albo do własnej kopii (`@import url("plossy.core.min.css") layer(plossy);`). `@import` musi być pierwszą regułą w pliku, więc jeśli platforma łączy pliki CSS (inteligentna pamięć podręczna PrestaShop, bundler motywu), sprawdź, czy Plossy nadal się wczytuje przy włączonym łączeniu. Plik wczytany w ten sposób zaczyna się też pobierać chwilę później niż przez `<link>`.
+   - **Motyw wygrywa wszędzie** — także ze swoimi ogólnymi stylami linków, przycisków czy nagłówków. Jeśli po przełączeniu coś w komponencie Plossy wygląda inaczej, to zwykle przebija styl motywu; przejrzyj te miejsca raz.
+   - **Klasy pomocnicze łatwo nadpisać.** Klasy takie jak `.pl-margin-remove` czy `.pl-text-center` działają jak zwykle, a motyw zmieni je zwykłą regułą.
+   - **To zwykły `<link>`**, więc działa też wtedy, gdy platforma łączy pliki CSS w jeden (jak inteligentna pamięć podręczna PrestaShop).
+
+   Dla ciekawych: plik korzysta z warstw kaskady CSS (`@layer plossy.core, plossy.utilities`). Chcesz, żeby w jednym konkretnym miejscu wygrał Plossy? Daj tę regułę do własnej warstwy zadeklarowanej po Plossy: `@layer plossy, nadpisania;`.
 
 2. **Zacznij od jednego obszaru** — np. galerii na stronie produktu albo minikoszyka — i tylko tam używaj klas `pl-*`. Reszta sklepu działa jak dotąd.
 

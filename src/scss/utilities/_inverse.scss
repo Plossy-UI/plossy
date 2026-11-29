@@ -3,9 +3,9 @@
 //   .pl-dark   treść stoi na JASNYM tle   → tokeny jasnego motywu
 // Tokeny pochodne (color-mix, cienie) liczą się tam, gdzie są zadeklarowane,
 // dlatego w każdym zakresie dołączamy też mixin `derived`.
-// Moduł tokens jest ładowany przez @use tylko raz — CSS się nie dubluje.
+// Mixiny z tokens-mixins nie emitują CSS — tokeny się nie dublują.
 @use '../abstracts' as *;
-@use '../tokens';
+@use '../tokens-mixins' as tokens;
 
 // „secondary" i „ink" to tony odwrócone względem tła. Na SAMYM elemencie
 // z klasą .pl-light są zawsze ciemne (atrament), więc

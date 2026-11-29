@@ -1,21 +1,20 @@
 ---
 title: Wprowadzenie
-description: Plossy to kompletny design system dla nowoczesnej sieci z motywami zmienianymi w locie — 96 komponentów, dziesięć pełnych stylów, silnik tokenów OKLCH i JavaScript bez zależności z zarządzanym cyklem życia.
+description: Plossy to kompletny zestaw do budowania stron — 96 gotowych komponentów, dziesięć stylów do wyboru jednym atrybutem, jasny i ciemny motyw, własny kolor marki. Bez żadnych zależności.
 order: 1
 ---
 
 ## Czym jest Plossy
 
-Plossy to kompletny design system dla nowoczesnej platformy webowej. Dostajesz 96 komponentów i narzędzi — od przycisków i formularzy, przez modale, comboboksy i kalendarze, po slidery i sortowanie metodą „przeciągnij i upuść" — oparte na silniku tokenów, który temu samemu HTML-owi nadaje dziesięć zupełnie różnych charakterów, oraz na warstwie JavaScriptu, która sama zarządza cyklem życia każdego komponentu.
+Plossy to kompletny zestaw do budowania stron i aplikacji: 96 gotowych komponentów — od przycisków i formularzy, przez okna, kalendarze i podpowiedzi, po slidery i przeciąganie elementów. Wszystko wygląda spójnie i ładnie od pierwszej chwili, a wygląd całej strony zmienisz jednym atrybutem.
 
-- **Dziesięć pełnych stylów, jeden HTML** — `data-pl-style` zmienia typografię, kształty, głębię i ruch całego interfejsu w locie, bez dotykania kodu HTML. Domyślny jest **soft**.
-- **Parametryczny silnik kolorów OKLCH** — akcent marki to trzy liczby; stany hover, miękkie tła, obramowania i obwódki fokusu wyliczają się same w obu motywach, a kontrast jest testowany w każdym stylu i motywie.
-- **Motywy w dowolnym miejscu** — styl, motyw (`light`, `dark`, `auto`) i akcent działają na całej stronie albo na pojedynczym elemencie.
-- **Natywne możliwości przeglądarki** — `<dialog>`, Popover API, `:has()`, `@property`, container queries, właściwości logiczne CSS i `Intl`.
-- **Zarządzany cykl życia bez wycieków** — komponenty startują same z atrybutów `data-pl-*`, gdy tylko pojawi się HTML (AJAX, routery, CMS), a po jego usunięciu zwalniają nasłuchiwacze, obserwatory, liczniki czasu i żądania. Twoje własne komponenty dostają ten sam cykl życia.
-- **Modułowy i typowany** — jeden plik CSS i jeden JS albo osobne moduły ES dla każdego komponentu, źródła SCSS i deklaracje TypeScript. Zero zależności.
-- **Dostępny i wielojęzyczny** — obsługa klawiatury, zarządzanie fokusem, ARIA, `prefers-reduced-motion`, teksty w języku strony z poprawną odmianą liczebników i języki pisane od prawej z tego samego arkusza — wszystko sprawdzane automatycznymi testami.
-- **Zgodność z Bootstrapem** — klasy narzędziowe i siatka (`d-flex`, `my-2`, `col-md-6` …) działają od razu.
+- **Dziesięć stylów, ten sam kod** — dopisz `data-pl-style="flat"` (albo `elegant`, `glass`, `paper`…) i cała strona zmienia charakter: kroje pisma, kształty, cienie i animacje. Twój HTML zostaje bez zmian. Domyślny styl to **soft**.
+- **Twój kolor marki w trzy sekundy** — kolor akcentu ustawisz trzema liczbami, a Plossy sam dobierze do niego odcienie przycisków, tła, ramek i obwódek — w jasnym i ciemnym motywie, z dobrym kontrastem (kolory liczone w nowoczesnej przestrzeni OKLCH).
+- **Różny wygląd w różnych miejscach** — ciemny panel boczny, inny styl w jednej sekcji? Atrybuty stylu, motywu i akcentu działają na całej stronie albo na dowolnym jej fragmencie.
+- **Zarządzany cykl życia: działa samo, także po doładowaniu treści** — komponenty uruchamiają się, gdy tylko pojawią się na stronie, także w treści doczytanej później (koszyk, filtry, kolejna strona produktów). Gdy znikną, Plossy sam po nich sprząta (nasłuchiwacze zdarzeń, liczniki czasu, trwające żądania), więc strona nie zwalnia z czasem i nie gubi pamięci.
+- **Lekki i nowoczesny** — korzysta z tego, co nowe przeglądarki potrafią same (np. natywne okna `<dialog>`), zamiast dokładać ciężkie biblioteki. Zero zależności: jeden plik CSS i jeden JS — albo tylko te komponenty, których używasz.
+- **Dla wszystkich** — obsługa klawiatury, czytników ekranu i ustawienia „ogranicz ruch”, teksty w języku strony, a także języki pisane od prawej, jak arabski. Wszystko sprawdzane automatycznymi testami.
+- **Zgodność z Bootstrapem** — znane klasy, jak `d-flex`, `my-2` czy `col-md-6`, działają od razu.
 
 ## Instalacja
 
@@ -60,6 +59,7 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa | 787 kB | 88 kB | 62 kB |
 | `plossy.pure.min.css` | Rdzeń i wszystkie style, bez warstwy Bootstrapa | 668 kB | 75 kB | 56 kB |
+| `plossy.layered.min.css` | To samo co pure, w warstwach CSS — do istniejących motywów | 661 kB | 75 kB | 56 kB |
 | `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 509 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~18 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Klasy narzędziowe i siatka Bootstrapa | 193 kB | 25 kB | 18 kB |
@@ -117,6 +117,7 @@ Nazwy plików nie zawsze pokrywają się z nazwami komponentów — pola formula
 | --- | --- |
 | `dist/plossy.min.css` | Wszystko: rdzeń, wszystkie style i zgodność z Bootstrapem. |
 | `dist/plossy.pure.min.css` | Rdzeń i wszystkie style, bez zgodności z Bootstrapem. |
+| `dist/plossy.layered.min.css` | To samo co `pure`, w warstwach kaskady CSS — CSS twojego motywu zawsze wygrywa. Zob. [E-commerce → Dodanie do istniejącego sklepu](/docs/guides/ecommerce/#dodanie-do-istniejącego-sklepu). |
 | `dist/plossy.core.min.css` | Sam rdzeń: komponenty, narzędzia, motywy i akcenty. |
 | `dist/presets/{nazwa}.min.css` | Jeden styl (`flat`, `glass`, `pop`…), ładowany po rdzeniu. |
 | `dist/plossy.bootstrap.min.css` | Klasy Bootstrapa, ładowane po rdzeniu. |

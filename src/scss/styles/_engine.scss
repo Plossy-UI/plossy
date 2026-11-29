@@ -8,7 +8,7 @@
 //
 // Każdy blok kończy się przeliczeniem tokenów pochodnych, więc styl działa
 // także lokalnie (na fragmencie strony), nie tylko na <html>.
-@use '../tokens' as tokens;
+@use '../tokens-mixins' as tokens;
 
 // Zagnieżdżanie: fragment z własnym motywem lub stylem nie może dostać palety przodka.
 //   • jasny fragment (data-pl-theme="light") w ciemnej stronie zostaje jasny,

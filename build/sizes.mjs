@@ -36,6 +36,7 @@ function presetAverage() {
 const rows = [
   { file: '`plossy.min.css`', size: file('plossy.min.css'), en: 'Everything: core, all styles, Bootstrap layer', pl: 'Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa' },
   { file: '`plossy.pure.min.css`', size: file('plossy.pure.min.css'), en: 'Core and all styles, without the Bootstrap layer', pl: 'Rdzeń i wszystkie style, bez warstwy Bootstrapa' },
+  { file: '`plossy.layered.min.css`', size: file('plossy.layered.min.css'), en: 'Same as pure, inside CSS layers — for existing themes', pl: 'To samo co pure, w warstwach CSS — do istniejących motywów' },
   { file: '`plossy.core.min.css`', size: file('plossy.core.min.css'), en: 'Core with the default style, both themes, all accents', pl: 'Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty' },
   { file: '`presets/{style}.min.css`', size: presetAverage(), approx: true, en: 'One extra style', pl: 'Jeden dodatkowy styl' },
   { file: '`plossy.bootstrap.min.css`', size: file('plossy.bootstrap.min.css'), en: 'Bootstrap utility classes and grid', pl: 'Klasy narzędziowe i siatka Bootstrapa' },

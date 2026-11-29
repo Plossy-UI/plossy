@@ -1,20 +1,19 @@
 ---
 title: Introduction
-description: Plossy is a complete, runtime-themable design system for the modern web — 96 components, ten complete styles, an OKLCH token engine and dependency-free JavaScript with managed lifecycle.
+description: Plossy is a complete kit for building websites — 96 ready-made components, ten styles you switch with one attribute, light and dark mode, and your own brand color. No dependencies.
 ---
 
 ## What is Plossy
 
-Plossy is a complete design system for the modern web platform. It gives you 96 components and utilities — from buttons and forms, through modals, comboboxes and datepickers, to sliders and drag-and-drop sorting — on top of a token engine that can give the same HTML ten entirely different personalities, and a JavaScript layer that manages each component's lifecycle for you.
+Plossy is a complete kit for building websites and apps: 96 ready-made components — from buttons and forms, through dialogs, date pickers and tooltips, to sliders and drag-and-drop. Everything looks consistent and polished from the start, and one attribute changes the look of the whole page.
 
-- **Ten complete styles, one markup** — `data-pl-style` changes typography, shape, depth and motion of the whole UI at runtime, without touching your HTML. The default is **soft**.
-- **Parametric OKLCH color engine** — your brand accent is three numbers; hover states, soft backgrounds, borders and focus rings are derived automatically in both themes, with contrast tested in every style and theme.
-- **Scoped theming** — style, theme (`light`, `dark`, `auto`) and accent work on the whole page or on any single element.
-- **Built on native platform features** — `<dialog>`, the Popover API, `:has()`, `@property`, container queries, CSS logical properties and `Intl`.
-- **Managed, leak-free lifecycle** — components start on their own from `data-pl-*` attributes whenever HTML appears (AJAX, routers, CMS) and release listeners, observers, timers and requests when it's removed. Your own components get the same lifecycle.
-- **Modular and typed** — one CSS and one JS file, or tree-shakable ES modules per component, SCSS sources and TypeScript declarations. Zero dependencies.
-- **Accessible and international** — keyboard support, focus management, ARIA, `prefers-reduced-motion`, UI texts in the page language with proper plurals, and right-to-left languages from the same stylesheet — all verified by automated tests.
-- **Bootstrap compatibility** — utility classes and the grid (`d-flex`, `my-2`, `col-md-6` …) work out of the box.
+- **Ten styles, the same code** — add `data-pl-style="flat"` (or `elegant`, `glass`, `paper`…) and the whole page changes character: fonts, shapes, shadows and motion. Your HTML stays the same. The default style is **soft**.
+- **Your brand color in seconds** — set the accent with three numbers and Plossy works out matching shades for buttons, backgrounds, borders and focus rings — in light and dark mode, with good contrast (colors are calculated in the modern OKLCH color space).
+- **Different looks in different places** — a dark sidebar, another style in one section? The style, theme and accent attributes work on the whole page or on any part of it.
+- **Managed lifecycle: works on its own, even with content loaded later** — components start as soon as they appear on the page, including content loaded later (a cart, filters, the next page of products). When they're removed, Plossy cleans up after them (event listeners, timers, pending requests), so the page doesn't slow down or leak memory over time.
+- **Light and modern** — it uses what today's browsers can do on their own (like native `<dialog>` windows) instead of adding heavy libraries. Zero dependencies: one CSS and one JS file — or just the components you use.
+- **For everyone** — keyboard and screen reader support, respect for the "reduce motion" setting, texts in the page's language, and right-to-left languages like Arabic. All checked by automated tests.
+- **Bootstrap compatibility** — familiar classes like `d-flex`, `my-2` or `col-md-6` work out of the box.
 
 ## Installation
 
@@ -59,6 +58,7 @@ The script exposes a global `window.Plossy` object.
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB | 62 kB |
 | `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 75 kB | 56 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 661 kB | 75 kB | 56 kB |
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~18 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
@@ -116,6 +116,7 @@ File names don't always match component names — form fields, selects, checkbox
 | --- | --- |
 | `dist/plossy.min.css` | Everything: core, all styles and Bootstrap compatibility. |
 | `dist/plossy.pure.min.css` | Core and all styles, without Bootstrap compatibility. |
+| `dist/plossy.layered.min.css` | The same as `pure`, inside CSS cascade layers — your theme's CSS always wins. See [E-commerce → Adding it to an existing shop](/docs/guides/ecommerce/#adding-it-to-an-existing-shop). |
 | `dist/plossy.core.min.css` | Just the core: components, utilities, themes and accents. |
 | `dist/presets/{name}.min.css` | A single style (`flat`, `glass`, `pop`…), loaded after the core. |
 | `dist/plossy.bootstrap.min.css` | Bootstrap classes, loaded after the core. |

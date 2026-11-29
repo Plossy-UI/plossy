@@ -11,7 +11,7 @@ Plossy is a complete, runtime-themable design system for the modern web platform
 
 **[Documentation](https://plossyui.com/docs/start/introduction/)** · **[Guides](https://plossyui.com/docs/guides/migration/)** · **[Components](https://plossyui.com/docs/elements/button/)** · **[Examples](https://plossyui.com/examples/)** · **[Theme builder](https://plossyui.com/builder/)** · [Dokumentacja po polsku](https://plossyui.com/pl/)
 
-![Plossy — One framework. Many personalities.](https://plossyui.com/og.png?v=2)
+![Plossy — One framework. Many personalities.](https://plossyui.com/og.png?v=3)
 
 ## Why Plossy
 
@@ -44,6 +44,7 @@ Plossy is a complete, runtime-themable design system for the modern web platform
 
 - **Any stack:** plain HTML, PHP/Laravel, PrestaShop and other CMS themes, React, Vue, SPAs and micro-frontends. Plossy never owns your data or routing.
 - **Bootstrap utility classes and grid** (`d-flex`, `my-2`, `col-md-6`…) work out of the box, so existing markup keeps working while you adopt Plossy.
+- **Drop-in for existing themes:** `plossy.layered.css` puts Plossy inside CSS cascade layers, so the theme's own CSS always wins — no `!important`, no selector wars.
 - **AI-ready documentation:** `llms.txt`, the full docs in one file and a Markdown version of every page.
 
 ## Installation
@@ -115,6 +116,7 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB | 62 kB |
 | `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 75 kB | 56 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 661 kB | 75 kB | 56 kB |
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~18 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |

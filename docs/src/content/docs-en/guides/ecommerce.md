@@ -61,16 +61,19 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
 
    Use `plossy.core.min.css` (without the Bootstrap layer) when the shop theme already uses Bootstrap — Plossy's `pl-` prefix then never collides with the theme's classes. `plossy.pure.min.css` works the same way and adds all ten styles.
 
-   **Fighting the theme's selectors?** Load Plossy in a CSS cascade layer. Then every style of the theme wins over Plossy's, however weak its selector — no `!important` needed:
+   **Your theme's styles keep getting overridden?** Use `plossy.layered.min.css` instead. It looks exactly the same as `plossy.pure.min.css`, with one difference: when your theme and Plossy disagree about how something should look, **your theme always wins**. No `!important`, no hunting for stronger selectors.
 
-   ```css
-   /* plossy.css in your theme — load it instead of linking Plossy directly */
-   @import url("https://cdn.jsdelivr.net/npm/plossy@0.4/dist/plossy.core.min.css") layer(plossy);
+   ```html
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.layered.min.css">
    ```
 
-   Plossy's utility classes with `!important` (`pl-margin-remove`, `pl-text-center`…) still win — inside a layer, `!important` gets stronger, not weaker. The flip side: the theme's plain element rules win too. In a Bootstrap theme, its reboot styles for `a:hover`, `button`, `input` or headings will then show through Plossy components on those elements — check them after switching.
+   Good to know:
 
-   The address can be a CDN or your own copy (`@import url("plossy.core.min.css") layer(plossy);`). `@import` must be the first rule in its file, so if the platform merges CSS files (PrestaShop's smart cache, a theme bundler), check that Plossy still loads with merging on. The imported file also starts downloading a moment later than a `<link>`.
+   - **The theme wins everywhere** — also with its general styles for links, buttons or headings. If something on a Plossy component looks off after switching, that's usually the theme's style showing through; check those spots once.
+   - **Helper classes stay easy to override.** Classes like `.pl-margin-remove` or `.pl-text-center` still work as usual, and your theme can change them with an ordinary rule.
+   - **It's a regular `<link>`**, so it also works when the platform merges CSS files into one (like PrestaShop's smart cache).
+
+   For the curious: the file uses CSS cascade layers (`@layer plossy.core, plossy.utilities`). Want Plossy to win in one particular place? Put that rule in your own layer declared after Plossy's: `@layer plossy, overrides;`.
 
 2. **Start with one area** — e.g. the product page gallery or the mini cart — and use `pl-*` classes only there. The rest of the shop keeps working as before.
 

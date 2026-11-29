@@ -1,0 +1,15 @@
+// Wszystkie narzędzia — wspólna lista dla plossy.css (przez _core.scss) i plossy.layered.css.
+@use 'utilities/flex';
+@use 'utilities/width';
+@use 'utilities/height';
+@use 'utilities/margin';
+@use 'utilities/padding';
+@use 'utilities/position';
+@use 'utilities/text';
+@use 'utilities/background';
+@use 'utilities/align';
+@use 'utilities/visibility';
+@use 'utilities/utility';
+@use 'utilities/animation';
+@use 'utilities/transition';
+@use 'utilities/inverse';

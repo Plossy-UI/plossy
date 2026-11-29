@@ -61,7 +61,18 @@ const { title, description = t('example.description') } = Astro.props;
           if (accent) root.dataset.plAccent = accent;
           const style = params.get('style') || localStorage.getItem('plossy-style');
           if (style && style !== 'soft') root.dataset.plStyle = style;
-          if (params.has('embed')) root.classList.add('example-embed');
+          if (params.has('embed')) {
+            root.classList.add('example-embed');
+            // Miniatura w galerii ma stać w miejscu: komponenty Plossy dostają „ogranicz ruch"
+            // (bez autoodtwarzania, liczników i animacji wejścia), zanim wystartują.
+            const matchMedia = window.matchMedia.bind(window);
+            window.matchMedia = (query) => {
+              const reduce = /prefers-reduced-motion\s*:\s*(reduce|no-preference)/.exec(query);
+              if (!reduce) return matchMedia(query);
+              const noop = () => {};
+              return { media: query, matches: reduce[1] === 'reduce', onchange: null, addEventListener: noop, removeEventListener: noop, addListener: noop, removeListener: noop, dispatchEvent: () => false };
+            };
+          }
         } catch {}
       })();
     </script>
@@ -274,6 +285,17 @@ const { title, description = t('example.description') } = Astro.props;
       /* W miniaturach galerii (iframe ?embed) pasek jest ukryty. */
       .example-embed .example-bar {
         display: none;
+      }
+      /* …i bez ruchu: animacje i przejścia kończą się od razu (widać stan końcowy). */
+      .example-embed *,
+      .example-embed *::before,
+      .example-embed *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
       }
     </style>
   </body>
