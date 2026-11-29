@@ -1,7 +1,7 @@
 {
   "name": "plossy",
   "version": "0.6.2",
-  "description": "One framework, many personalities. UI components in clean CSS and tiny vanilla JS — 10 styles, dark mode, zero dependencies.",
+  "description": "One framework, many personalities. A runtime-themable design system for the modern web: 96 components, 10 complete styles, an OKLCH token engine and leak-free vanilla JS with managed lifecycle — zero dependencies.",
   "keywords": [
     "ui",
     "ui-components",

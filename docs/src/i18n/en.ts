@@ -4,7 +4,7 @@ import type pl from './pl';
 const en: Record<keyof typeof pl, string> = {
   // ── Whole site ──
   'site.title': 'Plossy — one framework, many personalities',
-  'site.description': 'Plossy — one framework, many personalities. A UI component library with switchable styles, themes and accents.',
+  'site.description': 'Plossy — one framework, many personalities. A runtime-themable design system for the modern web: 96 components, ten complete styles, an OKLCH token engine and leak-free vanilla JS.',
   'site.skip': 'Skip to content',
 
   // ── Header and menu ──
@@ -75,7 +75,7 @@ const en: Record<keyof typeof pl, string> = {
   // ── Home ──
   'home.pill': 'Version {version} · {count} components',
   'home.titleHtml': 'One framework. <em>Many personalities.</em>',
-  'home.lead': 'Plossy is a component library: clean, token-based CSS, small dependency-free JavaScript modules, and motion that feels good.',
+  'home.lead': 'Plossy is a complete design system for the modern web: ten visual styles on one markup, an OKLCH color engine, components with a managed lifecycle — and motion that feels good. Zero dependencies.',
   'home.start': 'Get started',
   'home.browse': 'Browse components',
   'home.tile.buttons': 'Buttons',

@@ -12,7 +12,7 @@ Add the `data-pl-accordion` attribute to a container with the `.pl-accordion` cl
   <div class="pl-accordion-item pl-open">
     <button class="pl-accordion-title" type="button">What is Plossy?</button>
     <div class="pl-accordion-content">
-      <p>Plossy is a lightweight UI component library: plain CSS and small JavaScript modules with no dependencies.</p>
+      <p>Plossy is a runtime-themable design system: ten complete styles, an OKLCH token engine and dependency-free JavaScript with managed lifecycle.</p>
     </div>
   </div>
   <div class="pl-accordion-item">

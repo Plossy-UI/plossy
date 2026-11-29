@@ -19,6 +19,14 @@ build/.indexnow-state.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Claude Code: ustawienia, pamięć i notatki lokalne
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# Notatki wewnętrzne
+CONVENTIONS.md
 *.log
 
 # Testy: wyniki, raport i lokalne wzorce zrzutów ekranu (43 MB — odtwarza je `npm run test:zrzuty`)

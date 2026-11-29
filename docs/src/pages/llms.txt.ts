@@ -12,7 +12,15 @@ export const GET: APIRoute = async () => {
   }
   const text = `# Plossy
 
-> Plossy (v${pkg.version}) is a UI component library: token-based CSS plus small, dependency-free vanilla JavaScript modules, with switchable styles (presets), light/dark themes and accent colors. MIT license.
+> Plossy (v${pkg.version}) is a complete, runtime-themable design system for the modern web platform: 96 components and utilities, a parametric OKLCH token engine with ten complete visual styles, scoped light/dark themes and brand accents, and a dependency-free JavaScript layer with managed, leak-free component lifecycle. MIT license.
+
+What defines Plossy:
+
+- Design system engine: ten complete visual languages (typography, shape, depth, motion) switch at runtime on the same markup. Colors are computed in OKLCH with color-mix(); a brand accent is three numbers and all derived states follow in both themes, with contrast tested in every style and theme. Style, theme and accent can be scoped to any element, not only the page.
+- Native web platform: <dialog>, the Popover API, :has(), @property, container queries, inert, CSS logical properties (one stylesheet for LTR and RTL), Intl for plurals, dates, numbers and sorting.
+- Managed lifecycle: components start from data-pl-* attributes whenever HTML appears (AJAX, routers, CMS, micro-frontends) and release everything when it is removed — each instance owns an AbortController for listeners, observers, timers, floating layers and requests. Moved elements keep state; data-pl-persist keeps cached views alive. Custom components extend the public Component base class and get the same lifecycle.
+- Modular and typed: tree-shakable ES modules per component sharing one core, SCSS sources, TypeScript declarations for every component.
+- Verified: about 400 Playwright tests in CI — behavior, lifecycle and leaks, axe-core (WCAG 2.1 AA), color contrast in all styles and themes, responsive layout.
 
 Key facts:
 

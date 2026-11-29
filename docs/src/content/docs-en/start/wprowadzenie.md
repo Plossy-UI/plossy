@@ -1,16 +1,19 @@
 ---
 title: Introduction
-description: Plossy is a UI component library — plain, token-based CSS plus small JavaScript modules with zero dependencies.
+description: Plossy is a complete, runtime-themable design system for the modern web — 96 components, ten complete styles, an OKLCH token engine and dependency-free JavaScript with managed lifecycle.
 ---
 
 ## What is Plossy
 
-Plossy gives you dozens of ready-made components — from buttons and forms, through modals and notifications, to sliders and drag-and-drop sorting. All in one consistent, minimal style with light, springy animations.
+Plossy is a complete design system for the modern web platform. It gives you 96 components and utilities — from buttons and forms, through modals, comboboxes and datepickers, to sliders and drag-and-drop sorting — on top of a token engine that can give the same HTML ten entirely different personalities, and a JavaScript layer that manages each component's lifecycle for you.
 
-- **Zero dependencies** — one CSS file and one JS file.
-- **Set up with attributes** — add `data-pl-*` and components start on their own, even for elements inserted later.
-- **Design tokens** — colors, radii, shadows and motion are CSS variables; dark mode and a custom accent take a single attribute.
-- **Accessibility** — keyboard support, ARIA roles, and respect for `prefers-reduced-motion`.
+- **Ten complete styles, one markup** — `data-pl-style` changes typography, shape, depth and motion of the whole UI at runtime, without touching your HTML.
+- **Parametric OKLCH color engine** — your brand accent is three numbers; hover states, soft backgrounds, borders and focus rings are derived automatically in both themes, with contrast tested in every style and theme.
+- **Scoped theming** — style, theme (`light`, `dark`, `auto`) and accent work on the whole page or on any single element.
+- **Built on native platform features** — `<dialog>`, the Popover API, `:has()`, `@property`, container queries, CSS logical properties and `Intl`.
+- **Managed, leak-free lifecycle** — components start on their own from `data-pl-*` attributes whenever HTML appears (AJAX, routers, CMS) and release listeners, observers, timers and requests when it's removed. Your own components get the same lifecycle.
+- **Modular and typed** — one CSS and one JS file, or tree-shakable ES modules per component, SCSS sources and TypeScript declarations. Zero dependencies.
+- **Accessible and international** — keyboard support, focus management, ARIA, `prefers-reduced-motion`, UI texts in the page language with proper plurals, and right-to-left languages from the same stylesheet — all verified by automated tests.
 - **Bootstrap compatibility** — utility classes and the grid (`d-flex`, `my-2`, `col-md-6` …) work out of the box.
 
 ## Installation

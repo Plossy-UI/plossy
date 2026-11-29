@@ -13,7 +13,7 @@ Dodaj atrybut `data-pl-accordion` do kontenera z klasą `.pl-accordion`. Każda 
   <div class="pl-accordion-item pl-open">
     <button class="pl-accordion-title" type="button">Czym jest Plossy?</button>
     <div class="pl-accordion-content">
-      <p>Plossy to lekka biblioteka komponentów interfejsu — czysty CSS i niewielkie moduły JavaScript bez zależności.</p>
+      <p>Plossy to design system z motywami zmienianymi w locie — dziesięć pełnych stylów, silnik tokenów OKLCH i JavaScript bez zależności z zarządzanym cyklem życia.</p>
     </div>
   </div>
   <div class="pl-accordion-item">

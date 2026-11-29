@@ -2,7 +2,7 @@
 
 **One framework. Many personalities.**
 
-Plossy is a UI component library made of clean, token-based CSS and small vanilla JavaScript modules — with ten switchable styles, light and dark themes, and custom accent colors. No dependencies, no build step required.
+Plossy is a complete, runtime-themable design system for the modern web platform: 96 components and utilities, a parametric OKLCH token engine with ten complete visual styles, and a JavaScript layer with managed component lifecycle — built on native `<dialog>`, the Popover API, `:has()`, CSS logical properties and `Intl`. Zero dependencies, no build step required, and it works with any stack that produces HTML.
 
 [![Tests](https://github.com/plossy-ui/plossy/actions/workflows/test.yml/badge.svg)](https://github.com/plossy-ui/plossy/actions/workflows/test.yml)
 [![npm](https://img.shields.io/npm/v/plossy?color=5b4fd9)](https://www.npmjs.com/package/plossy)
@@ -15,15 +15,36 @@ Plossy is a UI component library made of clean, token-based CSS and small vanill
 
 ## Why Plossy
 
-- **Zero dependencies.** One CSS file and one JS file. Works with plain HTML, server-rendered pages, CMS themes and SPAs alike.
-- **One attribute, one behavior.** Add `data-pl-modal`, `data-pl-slider` or `data-pl-combobox` and the component starts on its own — also for elements inserted later with AJAX.
-- **Ten styles, one markup.** `data-pl-style="flat"` (or `elegant`, `tender`, `pop`, `glass`, `paper`…) changes the whole character of the UI without touching your HTML.
-- **Design tokens.** Colors, radii, shadows and motion are CSS variables. Dark mode is one attribute; your own accent is three numbers.
-- **Accessible by default.** Keyboard support, focus management, ARIA roles and `prefers-reduced-motion`, checked with automated axe-core audits.
-- **Lifecycle-safe.** Components removed from the DOM are cleaned up automatically, moved ones keep their state — ready for dynamic e-commerce and SPA navigation.
-- **Bootstrap-friendly.** Bootstrap utility classes and grid (`d-flex`, `my-2`, `col-md-6`…) work out of the box.
-- **Multilingual.** UI texts follow the page language — English and Polish built in, more with one function.
-- **TypeScript types included.**
+### A design system, not a skin
+
+- **Ten complete visual languages, one markup.** `data-pl-style="flat"` (or `elegant`, `tender`, `pop`, `glass`, `paper`, `editorial`…) changes typography, shape, depth and motion of the whole UI — at runtime, without touching your HTML.
+- **Parametric color engine.** All colors are computed in OKLCH with `color-mix()`. Your brand accent is three numbers (lightness, chroma, hue); hover states, soft backgrounds, borders and focus rings are derived from it automatically, in both themes, with contrast verified for every style and theme.
+- **Scoped theming.** Style, theme (`light`, `dark`, `auto`) and accent work on `<html>` or on any element — one page can mix a dark sidebar, a branded section and a different style in a single card.
+- **Design tokens all the way down.** Colors, radii, shadows, fonts and motion are `--pl-*` CSS variables. Build your own style with the SCSS engine or the visual [theme builder](https://plossyui.com/builder/).
+
+### Built on the modern web platform
+
+- **Native primitives instead of re-implementations:** `<dialog>`, the Popover API, `:has()`, `@property`, container queries, `inert`, CSS logical properties, `ResizeObserver`/`IntersectionObserver`, `Intl.PluralRules`, `Intl.DateTimeFormat`, `Intl.NumberFormat` and `Intl.Collator`.
+- **Zero dependencies, no build step.** One CSS file and one JS file from a CDN — or tree-shakable ES modules and SCSS sources (`@use 'pkg:plossy/…'`) when you have a bundler.
+
+### A JavaScript layer with managed lifecycle
+
+- **Declarative and reactive to the DOM.** Add `data-pl-modal`, `data-pl-combobox` or `data-pl-datepicker` and the component starts on its own — also for HTML inserted later by AJAX, a router, a CMS or a micro-frontend.
+- **Leak-free by design.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive.
+- **One consistent API.** Options from attributes or JSON, `Plossy.{component}(el)` in code, bubbling `pl:*` events (with cancelable `pl:before*` events), and a public `Component` base class for your own components with the same lifecycle.
+- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~10 kB gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
+
+### Accessible, international, verified
+
+- **Accessibility built in:** keyboard support, focus management, ARIA roles, live-region announcements and `prefers-reduced-motion` — audited with axe-core (WCAG 2.1 AA) on every documentation page, plus key pages in all 10 styles × 2 themes.
+- **International from day one:** UI texts follow the page language with proper plural rules; dates, numbers and sorting use the browser's `Intl`. Right-to-left languages work from the same stylesheet with `dir="rtl"`.
+- **417 automated tests** in real browsers on every push — behavior, lifecycle and leaks, contrast, accessibility and layout on phone, tablet and desktop.
+
+### Fits into what you already have
+
+- **Any stack:** plain HTML, PHP/Laravel, PrestaShop and other CMS themes, React, Vue, SPAs and micro-frontends. Plossy never owns your data or routing.
+- **Bootstrap utility classes and grid** (`d-flex`, `my-2`, `col-md-6`…) work out of the box, so existing markup keeps working while you adopt Plossy.
+- **AI-ready documentation:** `llms.txt`, the full docs in one file and a Markdown version of every page.
 
 ## Installation
 
@@ -152,7 +173,7 @@ npm run build   # dist/ bundles + static documentation
 npm test        # build the docs and run all tests
 ```
 
-Requires Node.js 22.12 or newer. Coding conventions are described in [CONVENTIONS.md](./CONVENTIONS.md).
+Requires Node.js 22.12 or newer.
 
 ## Author
 

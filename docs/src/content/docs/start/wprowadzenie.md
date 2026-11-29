@@ -1,17 +1,20 @@
 ---
 title: Wprowadzenie
-description: Plossy to biblioteka komponentów interfejsu — czysty CSS oparty na tokenach i małe moduły JavaScript bez żadnych zależności.
+description: Plossy to kompletny design system dla nowoczesnej sieci z motywami zmienianymi w locie — 96 komponentów, dziesięć pełnych stylów, silnik tokenów OKLCH i JavaScript bez zależności z zarządzanym cyklem życia.
 order: 1
 ---
 
 ## Czym jest Plossy
 
-Plossy dostarcza kilkadziesiąt gotowych komponentów — od przycisków i formularzy, przez modale i powiadomienia, po slidery i sortowanie metodą „przeciągnij i upuść". Wszystko w spójnym, minimalistycznym stylu z lekkimi, sprężystymi animacjami.
+Plossy to kompletny design system dla nowoczesnej platformy webowej. Dostajesz 96 komponentów i narzędzi — od przycisków i formularzy, przez modale, comboboksy i kalendarze, po slidery i sortowanie metodą „przeciągnij i upuść" — oparte na silniku tokenów, który temu samemu HTML-owi nadaje dziesięć zupełnie różnych charakterów, oraz na warstwie JavaScriptu, która sama zarządza cyklem życia każdego komponentu.
 
-- **Zero zależności** — jeden plik CSS i jeden plik JS.
-- **Inicjalizacja z atrybutów** — komponenty uruchamiają się same po dodaniu `data-pl-*`, także dla elementów wstawionych później.
-- **Tokeny projektowe** — kolory, promienie, cienie i ruch to zmienne CSS; ciemny motyw i własny akcent ustawisz jednym atrybutem.
-- **Dostępność** — obsługa klawiatury, role ARIA i poszanowanie `prefers-reduced-motion`.
+- **Dziesięć pełnych stylów, jeden HTML** — `data-pl-style` zmienia typografię, kształty, głębię i ruch całego interfejsu w locie, bez dotykania kodu HTML.
+- **Parametryczny silnik kolorów OKLCH** — akcent marki to trzy liczby; stany hover, miękkie tła, obramowania i obwódki fokusu wyliczają się same w obu motywach, a kontrast jest testowany w każdym stylu i motywie.
+- **Motywy w dowolnym miejscu** — styl, motyw (`light`, `dark`, `auto`) i akcent działają na całej stronie albo na pojedynczym elemencie.
+- **Natywne możliwości przeglądarki** — `<dialog>`, Popover API, `:has()`, `@property`, container queries, właściwości logiczne CSS i `Intl`.
+- **Zarządzany cykl życia bez wycieków** — komponenty startują same z atrybutów `data-pl-*`, gdy tylko pojawi się HTML (AJAX, routery, CMS), a po jego usunięciu zwalniają nasłuchiwacze, obserwatory, liczniki czasu i żądania. Twoje własne komponenty dostają ten sam cykl życia.
+- **Modułowy i typowany** — jeden plik CSS i jeden JS albo osobne moduły ES dla każdego komponentu, źródła SCSS i deklaracje TypeScript. Zero zależności.
+- **Dostępny i wielojęzyczny** — obsługa klawiatury, zarządzanie fokusem, ARIA, `prefers-reduced-motion`, teksty w języku strony z poprawną odmianą liczebników i języki pisane od prawej z tego samego arkusza — wszystko sprawdzane automatycznymi testami.
 - **Zgodność z Bootstrapem** — klasy narzędziowe i siatka (`d-flex`, `my-2`, `col-md-6` …) działają od razu.
 
 ## Instalacja

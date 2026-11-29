@@ -3,7 +3,7 @@
 export default {
   // ── Cała strona ──
   'site.title': 'Plossy — jeden framework, wiele osobowości',
-  'site.description': 'Plossy — jeden framework, wiele osobowości. Biblioteka komponentów UI z przełączanymi stylami, motywami i akcentami.',
+  'site.description': 'Plossy — jeden framework, wiele osobowości. Kompletny design system dla nowoczesnej sieci: 96 komponentów, dziesięć pełnych stylów, silnik tokenów OKLCH i JavaScript bez wycieków pamięci.',
   'site.skip': 'Przejdź do treści',
 
   // ── Nagłówek i menu ──
@@ -74,7 +74,7 @@ export default {
   // ── Strona główna ──
   'home.pill': 'Wersja {version} · {count} komponentów',
   'home.titleHtml': 'Jeden framework. <em>Wiele osobowości.</em>',
-  'home.lead': 'Plossy to biblioteka komponentów: czysty CSS oparty na tokenach, małe moduły JavaScript bez zależności i ruch, który sprawia przyjemność.',
+  'home.lead': 'Plossy to kompletny design system dla nowoczesnej sieci: dziesięć stylów na jednym HTML-u, silnik kolorów OKLCH, komponenty z zarządzanym cyklem życia — i ruch, który sprawia przyjemność. Zero zależności.',
   'home.start': 'Zacznij',
   'home.browse': 'Przeglądaj komponenty',
   'home.tile.buttons': 'Przyciski',
