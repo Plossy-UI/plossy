@@ -8,7 +8,7 @@ order: 1
 
 Plossy to kompletny design system dla nowoczesnej platformy webowej. Dostajesz 96 komponentów i narzędzi — od przycisków i formularzy, przez modale, comboboksy i kalendarze, po slidery i sortowanie metodą „przeciągnij i upuść" — oparte na silniku tokenów, który temu samemu HTML-owi nadaje dziesięć zupełnie różnych charakterów, oraz na warstwie JavaScriptu, która sama zarządza cyklem życia każdego komponentu.
 
-- **Dziesięć pełnych stylów, jeden HTML** — `data-pl-style` zmienia typografię, kształty, głębię i ruch całego interfejsu w locie, bez dotykania kodu HTML.
+- **Dziesięć pełnych stylów, jeden HTML** — `data-pl-style` zmienia typografię, kształty, głębię i ruch całego interfejsu w locie, bez dotykania kodu HTML. Domyślny jest **soft**.
 - **Parametryczny silnik kolorów OKLCH** — akcent marki to trzy liczby; stany hover, miękkie tła, obramowania i obwódki fokusu wyliczają się same w obu motywach, a kontrast jest testowany w każdym stylu i motywie.
 - **Motywy w dowolnym miejscu** — styl, motyw (`light`, `dark`, `auto`) i akcent działają na całej stronie albo na pojedynczym elemencie.
 - **Natywne możliwości przeglądarki** — `<dialog>`, Popover API, `:has()`, `@property`, container queries, właściwości logiczne CSS i `Intl`.
@@ -55,11 +55,19 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.pure.min.css" />
 ```
 
-| Plik | Zawartość | Po gzip |
-| --- | --- | --- |
-| `plossy.min.css` | rdzeń, wszystkie style, klasy Bootstrapa | 88 kB |
-| `plossy.pure.min.css` | rdzeń, wszystkie style | 74 kB |
-| `plossy.core.min.css` | rdzeń z domyślnym stylem | 67 kB |
+<!-- sizes -->
+| Plik | Co to jest | Zminifikowany | gzip | Brotli |
+| --- | --- | --- | --- | --- |
+| `plossy.min.css` | Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa | 787 kB | 88 kB | 62 kB |
+| `plossy.pure.min.css` | Rdzeń i wszystkie style, bez warstwy Bootstrapa | 668 kB | 75 kB | 56 kB |
+| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 509 kB | 67 kB | 52 kB |
+| `presets/{style}.min.css` | Jeden dodatkowy styl | ~18 kB | ~2 kB | ~1 kB |
+| `plossy.bootstrap.min.css` | Klasy narzędziowe i siatka Bootstrapa | 193 kB | 25 kB | 18 kB |
+| `plossy.min.js` | Wszystkie komponenty z ikonami | 266 kB | 79 kB | 67 kB |
+| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 29 kB | 11 kB | 9 kB |
+<!-- /sizes -->
+
+Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on faktycznie idzie przez sieć.
 
 Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami — w tej kolejności:
 
@@ -83,7 +91,7 @@ import { Drop } from 'plossy/drop';          // klasa — np. do instanceof albo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. 10 kB po gzip, a cała biblioteka ok. 78 kB.
+Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. 11 kB po gzip, a cała biblioteka ok. 79 kB.
 
 Wszystkie importy korzystają z jednego wspólnego rdzenia, więc można je mieszać z `import Plossy from 'plossy'` — żaden element nie uruchomi się dwa razy. `plossy/core` daje sam rdzeń: `register`, `Component`, `config`, `api` — do [własnych komponentów](/docs/start/javascript/#własny-komponent). Import pojedynczych komponentów nie tworzy globalnego `window.Plossy`.
 
@@ -98,6 +106,8 @@ Paczka zawiera źródła SCSS. Z Sassem 1.71+ (importer `pkg:`) możesz zbudowa�
 @use 'pkg:plossy/scss/components/close';
 @use 'pkg:plossy/scss/components/modal';
 ```
+
+Nazwy plików nie zawsze pokrywają się z nazwami komponentów — pola formularzy, selecty, checkboksy i przełączniki są w `components/form`, pole kodu OTP w `components/otp`. Każda strona komponentu podaje swój plik na początku sekcji **API**.
 
 `@use 'pkg:plossy'` wczytuje całość (to samo co `plossy.css`). Kompilator potrzebuje importera paczek — w Sassie z Node: `sass.compile(plik, { importers: [new sass.NodePackageImporter()] })`, z wiersza poleceń: `sass --pkg-importer=node`. Wygląd zmieniasz zmiennymi CSS (`--pl-…`, zob. [Motywy i tokeny](/docs/start/motywy/)), nie zmiennymi Sassa — w kolejnych wersjach nazwy plików SCSS mogą się zmieniać, stabilne są klasy i zmienne CSS.
 

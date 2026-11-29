@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { createCssVariablesTheme } from 'shiki';
 import remarkExample from './src/plugins/remark-example.mjs';
 import remarkVersion from './src/plugins/remark-version.mjs';
+import remarkScss from './src/plugins/remark-scss.mjs';
 
 const theme = createCssVariablesTheme({ name: 'plossy', variablePrefix: '--shiki-', fontStyle: true });
 
@@ -12,7 +13,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   markdown: {
     // remarkVersion przed remarkExample: numer wersji trafia też do kodu przykładów.
-    remarkPlugins: [remarkVersion, remarkExample],
+    remarkPlugins: [remarkVersion, remarkExample, remarkScss],
     shikiConfig: { theme, wrap: false },
   },
   vite: {

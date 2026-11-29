@@ -2,6 +2,7 @@
 import pkg from '../../../package.json';
 import { getNav, type Page } from '../nav';
 import { localize, pathFor, type Lang } from '.';
+import { scssNoteMarkdown } from '../scss-map.mjs';
 
 export const SITE = 'https://plossyui.com';
 const version = `plossy@${pkg.version.split('.').slice(0, 2).join('.')}`;
@@ -11,7 +12,9 @@ export const markdownPath = (lang: Lang, id: string) => pathFor(lang, `docs/${id
 
 /** Treść strony jako samodzielny Markdown: tytuł, opis, treść; odnośniki pełne i w języku strony. */
 export function pageMarkdown(page: Page, lang: Lang) {
+  const note = scssNoteMarkdown(page.id, lang);
   const body = (page.entry.body ?? '')
+    .replace(/^## API[ \t]*$/m, (heading) => (note ? `${heading}\n\n${note}` : heading))
     .replace(/plossy@\d+\.\d+(?:\.\d+)?/g, version)
     .replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${SITE}${localize(href, lang)})`)
     .trim();

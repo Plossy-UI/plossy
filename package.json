@@ -60,6 +60,7 @@
     "build": "npm run dist && npm run docs",
     "test": "npm run docs && playwright test",
     "test:zrzuty": "npm run docs && playwright test wyglad --update-snapshots",
+    "test:wydajnosc": "WYDAJNOSC=1 playwright test wydajnosc",
     "test:a11y-spis": "npm run docs && A11Y_SPIS=1 playwright test dostepnosc"
   },
   "devDependencies": {

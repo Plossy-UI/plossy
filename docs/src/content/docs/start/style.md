@@ -17,6 +17,8 @@ Wygląd Plossy ma trzy niezależne osie, każda sterowana atrybutem — zwykle n
 | `data-pl-theme` | Jasność. | `light`, `dark`, `auto` |
 | `data-pl-accent` | Kolor akcentu. | `iris`, `moss`, `coral`, `ocean`, `plum`, `ink` |
 
+**Domyślnie:** bez żadnych atrybutów Plossy używa stylu **soft**, **jasnego** motywu i akcentu **iris**. `data-pl-style="soft"` przywraca styl domyślny we fragmencie strony, który ma inny styl. Soft jest wbudowany w każdy plik CSS, także w `plossy.core.min.css`; pozostałe dziewięć jest w `plossy.min.css` i `plossy.pure.min.css` albo osobno jako `presets/{nazwa}.min.css`.
+
 ```html
 <html data-pl-style="flat" data-pl-theme="light">
 ```

@@ -15,6 +15,8 @@ Plossy's look has three independent axes, each controlled by an attribute — us
 | `data-pl-theme` | Lightness. | `light`, `dark`, `auto` |
 | `data-pl-accent` | Accent color. | `iris`, `moss`, `coral`, `ocean`, `plum`, `ink` |
 
+**Defaults:** with no attributes, Plossy uses the **soft** style, the **light** theme and the **iris** accent. `data-pl-style="soft"` brings the default style back inside a part of the page that has another style. Soft is built into every CSS file, including `plossy.core.min.css`; the other nine come with `plossy.min.css` and `plossy.pure.min.css`, or one by one as `presets/{name}.min.css`.
+
 ```html
 <html data-pl-style="flat" data-pl-theme="light">
 ```

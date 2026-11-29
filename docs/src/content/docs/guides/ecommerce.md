@@ -86,6 +86,8 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
    }
    ```
 
+   Chcesz innego wyglądu tylko w jednym miejscu — ciemnego mini koszyka, bloku promocji w innym stylu? Zamiast pisać CSS nadpisujący, daj `data-pl-theme`, `data-pl-style` albo `data-pl-accent` na jego kontener: `<aside data-pl-theme="dark" data-pl-style="glass">`. Wszystko w środku się dostosuje, a reszta sklepu zostanie bez zmian. Przy `plossy.core.min.css` styl inny niż domyślny wymaga też swojego pliku, np. `presets/glass.min.css`.
+
 4. **Ustaw język** — `<html lang="…">` decyduje o języku tekstów komponentów („Dodaj”, „Brak wyników”, komunikaty walidacji). Patrz [Języki](/docs/start/jezyki/).
 
 5. **Podepnij się pod zdarzenia** tam, gdzie platforma musi wiedzieć o zmianach: `pl:change` z quantity, `pl:valid` z walidacji, `pl:shown` z modali.

@@ -84,6 +84,8 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
    }
    ```
 
+   Need a different look in just one area — a dark mini cart, a promo block in another style? Put `data-pl-theme`, `data-pl-style` or `data-pl-accent` on its container instead of writing override CSS: `<aside data-pl-theme="dark" data-pl-style="glass">`. Everything inside follows, and the rest of the shop stays untouched. With `plossy.core.min.css`, a style other than the default also needs its file, e.g. `presets/glass.min.css`.
+
 4. **Set the language** — `<html lang="…">` decides the language of component texts ("Add", "No results", validation messages). See [Localization](/docs/start/jezyki/).
 
 5. **Hook into events** where the platform needs to know about changes: `pl:change` from quantity, `pl:valid` from validation, `pl:shown` from modals.

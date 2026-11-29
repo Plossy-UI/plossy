@@ -7,7 +7,7 @@ description: Plossy is a complete, runtime-themable design system for the modern
 
 Plossy is a complete design system for the modern web platform. It gives you 96 components and utilities — from buttons and forms, through modals, comboboxes and datepickers, to sliders and drag-and-drop sorting — on top of a token engine that can give the same HTML ten entirely different personalities, and a JavaScript layer that manages each component's lifecycle for you.
 
-- **Ten complete styles, one markup** — `data-pl-style` changes typography, shape, depth and motion of the whole UI at runtime, without touching your HTML.
+- **Ten complete styles, one markup** — `data-pl-style` changes typography, shape, depth and motion of the whole UI at runtime, without touching your HTML. The default is **soft**.
 - **Parametric OKLCH color engine** — your brand accent is three numbers; hover states, soft backgrounds, borders and focus rings are derived automatically in both themes, with contrast tested in every style and theme.
 - **Scoped theming** — style, theme (`light`, `dark`, `auto`) and accent work on the whole page or on any single element.
 - **Built on native platform features** — `<dialog>`, the Popover API, `:has()`, `@property`, container queries, CSS logical properties and `Intl`.
@@ -54,11 +54,19 @@ The script exposes a global `window.Plossy` object.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.2/dist/plossy.pure.min.css" />
 ```
 
-| File | Contents | Gzipped |
-| --- | --- | --- |
-| `plossy.min.css` | core, all styles, Bootstrap classes | 88 kB |
-| `plossy.pure.min.css` | core, all styles | 74 kB |
-| `plossy.core.min.css` | core with the default style | 67 kB |
+<!-- sizes -->
+| File | What it is | Minified | gzip | Brotli |
+| --- | --- | --- | --- | --- |
+| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB | 62 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 75 kB | 56 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB | 52 kB |
+| `presets/{style}.min.css` | One extra style | ~18 kB | ~2 kB | ~1 kB |
+| `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
+| `plossy.min.js` | All components, icons included | 266 kB | 79 kB | 67 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 29 kB | 11 kB | 9 kB |
+<!-- /sizes -->
+
+Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over the network.
 
 For the smallest result, load just the core and add only the parts you need — in this order:
 
@@ -82,7 +90,7 @@ import { Drop } from 'plossy/drop';          // the class — e.g. for instanceo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about 10 kB gzipped, while the whole library is about 78 kB.
+The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about 11 kB gzipped, while the whole library is about 79 kB.
 
 All imports share one core, so you can mix them with `import Plossy from 'plossy'` — no element starts twice. `plossy/core` gives you just the core: `register`, `Component`, `config`, `api` — for [your own components](/docs/start/javascript/#your-own-component). Importing single components doesn't create the global `window.Plossy`.
 
@@ -97,6 +105,8 @@ The package includes the SCSS sources. With Sass 1.71+ (the `pkg:` importer) you
 @use 'pkg:plossy/scss/components/close';
 @use 'pkg:plossy/scss/components/modal';
 ```
+
+File names don't always match component names — form fields, selects, checkboxes and switches all live in `components/form`, the OTP input in `components/otp`. Every component page names its file at the top of the **API** section.
 
 `@use 'pkg:plossy'` loads everything (same as `plossy.css`). The compiler needs the package importer — in Sass for Node: `sass.compile(file, { importers: [new sass.NodePackageImporter()] })`, on the command line: `sass --pkg-importer=node`. Change the look with CSS variables (`--pl-…`, see [Themes and tokens](/docs/start/motywy/)), not Sass variables — SCSS file names may change between versions; classes and CSS variables are the stable part.
 

@@ -141,3 +141,6 @@ writeFileSync(join(esmDir, 'core.d.ts'), "export * from '../plossy';\n");
 for (const [name, dts] of Object.entries(types)) writeFileSync(join(esmDir, `${name}.d.ts`), `${dts}\n`);
 
 console.log('dist/ gotowe');
+
+// Rozmiary plików → tabele w README i we wprowadzeniu dokumentacji.
+await import('./sizes.mjs');

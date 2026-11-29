@@ -32,7 +32,7 @@ Plossy is a complete, runtime-themable design system for the modern web platform
 - **Declarative and reactive to the DOM.** Add `data-pl-modal`, `data-pl-combobox` or `data-pl-datepicker` and the component starts on its own — also for HTML inserted later by AJAX, a router, a CMS or a micro-frontend.
 - **Leak-free by design.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive.
 - **One consistent API.** Options from attributes or JSON, `Plossy.{component}(el)` in code, bubbling `pl:*` events (with cancelable `pl:before*` events), and a public `Component` base class for your own components with the same lifecycle.
-- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~10 kB gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
+- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~11 kB gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
 
 ### Accessible, international, verified
 
@@ -62,7 +62,7 @@ import Plossy from 'plossy';
 Or import only the components you use — they share one core:
 
 ```js
-import { modal } from 'plossy/modal';     // ~10 kB gzipped with the core
+import { modal } from 'plossy/modal';     // ~11 kB gzipped with the core
 import { tooltip } from 'plossy/tooltip';
 ```
 
@@ -106,19 +106,23 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 
 **96 documented components and utilities** in seven groups: layout, elements, navigation, forms, overlays, interactive and utilities — from buttons, cards and tables to combobox, datepicker, modal, offcanvas, slider, sortable and validation. Browse them all at [plossyui.com](https://plossyui.com/).
 
-**Ten styles (presets):** soft (default), flat, elegant, tender, round, pop, editorial, paper, glass and toy — each available as a separate small file, too.
+**Ten styles (presets):** **soft — the default**, used when `data-pl-style` is not set — plus flat, elegant, tender, round, pop, editorial, paper, glass and toy — each available as a separate small file, too.
 
 ### Files and sizes
 
-| File | What it is | Minified | Gzipped |
-| --- | --- | --- | --- |
-| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB |
-| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 74 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB |
-| `presets/{style}.min.css` | One extra style | ~20 kB | ~2 kB |
-| `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB |
-| `plossy.min.js` | All components, icons included | 266 kB | 79 kB |
-| `plossy.esm.js` / `plossy.d.ts` | ES module build and TypeScript types | | |
+<!-- sizes -->
+| File | What it is | Minified | gzip | Brotli |
+| --- | --- | --- | --- | --- |
+| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB | 62 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 75 kB | 56 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB | 52 kB |
+| `presets/{style}.min.css` | One extra style | ~18 kB | ~2 kB | ~1 kB |
+| `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
+| `plossy.min.js` | All components, icons included | 266 kB | 79 kB | 67 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 29 kB | 11 kB | 9 kB |
+<!-- /sizes -->
+
+Most CDNs, jsDelivr included, serve Brotli — that is what actually travels over the network.
 
 Need less? Load the core, add only the style you use, and skip the Bootstrap layer.
 
