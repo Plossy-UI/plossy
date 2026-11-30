@@ -245,10 +245,10 @@
   "homepage": "https://plossyui.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/plossy-ui/plossy.git"
+    "url": "git+https://github.com/Plossy-UI/plossy.git"
   },
   "bugs": {
-    "url": "https://github.com/plossy-ui/plossy/issues",
+    "url": "https://github.com/Plossy-UI/plossy/issues",
     "email": "contact@plossyui.com"
   }
 }
