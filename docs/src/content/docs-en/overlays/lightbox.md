@@ -151,6 +151,16 @@ Pass options in the attribute: `data-pl-lightbox="animation: fade; thumbs: true"
 | `loop` | boolean | `true` | After the last item, goes back to the first. |
 | `thumbs` | boolean | `false` | Thumbnail strip at the bottom. |
 | `counter` | boolean | `true` | Item counter, "3 / 8". |
+| `sandbox` | boolean \| string | `true` | Runs embedded pages (`iframe`) in a sandbox. `true` picks a profile: YouTube and Vimeo players keep what they need, any other page is fully isolated from yours. You can also pass your own list, e.g. `allow-scripts allow-forms`, or `false` to turn the sandbox off. |
+
+
+### Safe addresses
+
+The lightbox opens only safe addresses: `http`, `https` and relative links (images and video also accept `blob:` and `data:` with an image or video). Addresses like `javascript:` are blocked — the gallery shows an error message instead, and the console explains why. This matters when links come from users, for example in reviews or comments.
+
+Embedded pages run in a sandbox by default. Such a page can still run its scripts, but it can't read your page, its cookies or storage — even if it's on the same domain. A page that needs its own cookies or storage (for example one with a login) may not work this way: for pages you trust, set `sandbox: false` or pass your own token list.
+
+A safe address doesn't mean safe content: `https://` only rules out `javascript:` links. If links come from users, keep the default sandbox or allow only domains you know. Your own token list with both `allow-scripts` and `allow-same-origin` gives a same-domain page full access to yours — the console warns you about it.
 
 ### Link attributes
 

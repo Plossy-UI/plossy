@@ -1,10 +1,8 @@
 import { Component, register, $, $$, clamp, uid, getInstance, prefersReducedMotion, t, isRtl } from '../core.js';
 
-// ── Fizyka ────────────────────────────────────────────────────────────────
 
 /**
- * Sprężyna liczona w rAF (tłumiony oscylator, stały krok całkowania).
- * Zwraca uchwyt { stop(), velocity }.
+ * rAF spring (damped oscillator, fixed integration step). Returns { stop(), velocity }.
  */
 export function spring({ from, to, velocity = 0, stiffness = 170, damping = 20, precision = 0.35, update, done }) {
   if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function') {
@@ -50,13 +48,13 @@ export function spring({ from, to, velocity = 0, stiffness = 170, damping = 20, 
   return handle;
 }
 
-/** Opór „gumki" po wyjściu poza zakres: im dalej, tym ciężej. */
+/** Rubber-band resistance past the edges: the further, the heavier. */
 export function rubber(distance, dimension, factor = 0.55) {
   const d = Math.abs(distance);
   return Math.sign(distance) * (1 - 1 / ((d * factor) / dimension + 1)) * dimension;
 }
 
-/** Śledzi prędkość wskaźnika z ostatnich ~100 ms (px/s). */
+/** Pointer velocity over the last ~100 ms (px/s). */
 export function velocityTracker() {
   let samples = [];
   return {
@@ -68,7 +66,7 @@ export function velocityTracker() {
       if (samples.length < 2) return 0;
       const first = samples[0];
       const last = samples[samples.length - 1];
-      if (now - last.t > 80 || last.t === first.t) return 0; // wskaźnik stał w miejscu
+      if (now - last.t > 80 || last.t === first.t) return 0; // pointer stood still
       return ((last.x - first.x) / (last.t - first.t)) * 1000;
     },
   };
@@ -76,16 +74,15 @@ export function velocityTracker() {
 
 const NO_DRAG = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), .pl-drag-ignore';
 
-// ── Wspólna baza: nawigacja, klawiatura, autoodtwarzanie, ARIA ────────────
 
 /**
- * Baza karuzel (slider, slideshow). Klasa potomna ustawia `static prefix`
- * i implementuje `show()`, `navIndexes()` oraz `navOf()`.
+ * Base for carousels (slider, slideshow). Subclasses set `static prefix`
+ * and implement `show()`, `navIndexes()` and `navOf()`.
  */
 export class Carousel extends Component {
   static prefix = 'slider';
 
-  /** Wspólna konfiguracja. Zwraca false, gdy brakuje listy slajdów. */
+  /** Returns false when there is no slide list. */
   setup() {
     const p = this.constructor.prefix;
     const { el } = this;
@@ -97,7 +94,7 @@ export class Carousel extends Component {
     this.pauses = new Set();
     this.autoplayOn = Boolean(this.options.autoplay);
     this.generatedNavs = new Set();
-    // Wygenerowane kropki znikają w destroy() — ponowne init() zbuduje je od nowa.
+    // Generated dots are removed in destroy(); init() builds them again.
     this.onDestroy(() => this.generatedNavs.forEach((nav) => nav.replaceChildren()));
     this._timer = 0;
     this._remaining = 0;
@@ -134,7 +131,7 @@ export class Carousel extends Component {
       this.show(target);
     });
 
-    // Pauzy autoodtwarzania: hover, fokus z klawiatury, karta w tle, poza ekranem.
+    // Autoplay pauses: hover, keyboard focus, hidden tab, off-screen.
     this.on(el, 'pointerenter', (event) => {
       if (this.options.pauseOnHover && event.pointerType === 'mouse') this.pause('hover');
     });
@@ -164,7 +161,7 @@ export class Carousel extends Component {
     return this.list ? [...this.list.children] : [];
   }
 
-  /** Czy `node` należy do tej karuzeli (a nie do zagnieżdżonej)? */
+  /** Belongs to this carousel, not a nested one. */
   owns(node) {
     const name = this.constructor.componentName;
     for (let n = node; n && n !== this.el; n = n.parentElement) {
@@ -173,20 +170,19 @@ export class Carousel extends Component {
     return true;
   }
 
-  /** Opisuje slajdy dla czytników ekranu. */
   labelSlides() {
     const slides = this.slides;
     const role = t('slider.slide', {}, this.el);
     slides.forEach((slide, i) => {
       if (!slide.matches('li')) slide.setAttribute('role', 'group');
       slide.setAttribute('aria-roledescription', role);
-      if (slide.hasAttribute('aria-label') && !slide.dataset.plAuto) return; // własna etykieta autora
+      if (slide.hasAttribute('aria-label') && !slide.dataset.plAuto) return; // author's own label
       slide.dataset.plAuto = '1';
       slide.setAttribute('aria-label', t('slider.position', { n: i + 1, count: slides.length }, this.el));
     });
   }
 
-  /** Buduje kropki w pustych `.pl-{p}-nav` i numeruje pozycje własnych nawigacji. */
+  /** Builds dots in empty `.pl-{p}-nav` and numbers items of custom navs. */
   buildNav() {
     const p = this.constructor.prefix;
     const indexes = this.navIndexes();
@@ -213,12 +209,11 @@ export class Carousel extends Component {
       if (!button) continue;
       button.setAttribute('aria-controls', this.list.id);
       if ((value === 'previous' || value === 'next') && !button.hasAttribute('aria-label') && !button.textContent.trim()) {
-        button.setAttribute('aria-label', L[value]);
+        button.setAttribute('aria-label', t(`slider.${value}`, {}, this.el));
       }
     }
   }
 
-  /** Odświeża stan nawigacji (aktywna kropka, zablokowane strzałki). */
   updateNav() {
     const active = this.navOf(this.index);
     const [canPrev, canNext] = this.canMove();
@@ -240,7 +235,7 @@ export class Carousel extends Component {
     }
   }
 
-  // Do nadpisania w klasach potomnych.
+  // Overridden in subclasses.
   navIndexes() {
     return this.slides.map((_, i) => i);
   }
@@ -253,7 +248,6 @@ export class Carousel extends Component {
   update() {}
   show() {}
 
-  // ── Autoodtwarzanie ─────────────────────────────────────────────────────
 
   startAutoplay() {
     this.autoplayOn = true;
@@ -276,7 +270,7 @@ export class Carousel extends Component {
     this.tick(false);
   }
 
-  /** (Re)startuje licznik; `reset` zaczyna pełny interwał od nowa. */
+  /** `reset` starts a full interval again. */
   tick(reset = true) {
     const p = this.constructor.prefix;
     const now = performance.now();
@@ -307,32 +301,24 @@ export class Carousel extends Component {
   }
 }
 
-// ── Slider ────────────────────────────────────────────────────────────────
 
 /**
- * Slider — karuzela wielu elementów.
- * <div class="pl-slider" data-pl-slider>
- *   <div class="pl-slider-container">
- *     <ul class="pl-slider-items pl-slider-cols-3@m"><li>…</li></ul>
- *   </div>
- *   <button class="pl-slidenav-previous" data-pl-slider-item="previous"></button>
- *   <button class="pl-slidenav-next" data-pl-slider-item="next"></button>
- *   <ul class="pl-slider-nav pl-dotnav"></ul>
- * </div>
+ * Slider: a carousel of several items. Markup: see the docs (interactive/slider).
  */
 class Slider extends Carousel {
   static prefix = 'slider';
   static defaults = {
-    center: false, // wyśrodkowuje aktywny element
-    finite: false, // bez zapętlenia
-    sets: false, // przewija o cały zestaw widocznych elementów
+    center: false, // center the active item
+    finite: false, // no looping
+    sets: false, // move by a whole set of visible items
     autoplay: false,
     autoplayInterval: 5000,
     pauseOnHover: true,
     draggable: true,
     index: 0,
-    velocity: 1, // mnożnik szybkości animacji
+    velocity: 1, // animation speed multiplier
   };
+  static schema = { autoplayInterval: { type: 'number', min: 100, max: 600000 }, index: { type: 'number', min: 0, integer: true }, velocity: { type: 'number', min: 0.1, max: 10 } };
 
   init() {
     if (!this.setup()) return;
@@ -361,6 +347,12 @@ class Slider extends Carousel {
     this.onDestroy(() => {
       this.anim?.stop();
       clearTimeout(this.wheelTimer);
+      this.el.classList.remove('pl-slider-dragging');
+      this.list.style.transform = '';
+      for (const slide of this.slides) {
+        slide.style.transform = '';
+        slide.inert = false;
+      }
     });
     this.tick(true);
   }
@@ -372,7 +364,6 @@ class Slider extends Carousel {
     this.slides.forEach((slide) => this.ro.observe(slide));
   }
 
-  /** Przelicza wszystko po zmianie liczby slajdów. */
   update() {
     if (!this.list) return;
     this.labelSlides();
@@ -380,7 +371,7 @@ class Slider extends Carousel {
     this.refresh();
   }
 
-  /** Mierzy układ i ustawia tor bez animacji. */
+  /** Measures the layout and places the track without animation. */
   refresh() {
     if (!this.list || this.drag?.active) return;
     this.measure();
@@ -400,10 +391,10 @@ class Slider extends Carousel {
     const { options } = this;
     const box = getComputedStyle(this.container);
     const track = getComputedStyle(this.list);
-    // Tor od prawej do lewej: położenia liczone od prawej krawędzi, przesunięcia z odwrotnym znakiem.
+    // RTL track: positions measured from the right edge, offsets inverted.
     const sign = (this.sign = track.direction === 'rtl' ? -1 : 1);
     this.viewW = this.container.clientWidth - (parseFloat(box.paddingLeft) || 0) - (parseFloat(box.paddingRight) || 0);
-    // Siatka z rynnami (.pl-grid) cofa tor ujemnym marginesem — uwzględnij to przesunięcie.
+    // A gutter grid (.pl-grid) pulls the track back with a negative margin — account for it.
     const lead = (this.lead = Math.min(0, parseFloat(sign < 0 ? track.marginRight : track.marginLeft) || 0));
     const gap = parseFloat(track.columnGap) || 0;
     const first = slides[0];
@@ -425,7 +416,7 @@ class Slider extends Carousel {
     this.max = options.center ? raw[n - 1] : Math.max(0, content + lead - this.viewW);
     this.stops = this.loop ? raw : raw.map((stop) => clamp(stop, this.min, this.max));
 
-    // Indeksy, na których tor może się zatrzymać (kropki nawigacji).
+    // Indexes where the track can stop (nav dots).
     let stopIdx = [0];
     if (options.sets && !options.center) {
       let start = 0;
@@ -439,7 +430,7 @@ class Slider extends Carousel {
       stopIdx = m.map((_, i) => i);
     }
     if (!this.loop) {
-      // Pomija pozycje, które po przycięciu do końca toru dają to samo położenie.
+      // Skip stops that resolve to the same position once clamped to the end.
       let lastStop = -Infinity;
       stopIdx = stopIdx.filter((i) => {
         if (this.stops[i] <= lastStop + 1) return false;
@@ -459,7 +450,7 @@ class Slider extends Carousel {
     return this.stopIdx || [];
   }
 
-  /** Pozycja nawigacji odpowiadająca indeksowi (ostatni przystanek ≤ index). */
+  /** Nav position for an index (last stop ≤ index). */
   navOf(index) {
     let found = this.stopIdx?.[0] ?? 0;
     for (const i of this.stopIdx || []) if (i <= index) found = i;
@@ -476,7 +467,7 @@ class Slider extends Carousel {
     const { pos } = this;
     this.list.style.transform = `translate3d(${-pos * this.sign}px, 0, 0)`;
     if (!this.loop) return;
-    // Zapętlenie bez klonów: każdy element przeskakuje o wielokrotność długości toru.
+    // Looping without clones: each item jumps by a multiple of the track length.
     for (const item of this.metrics) {
       const k = Math.round((pos + this.viewW / 2 - (item.left + item.width / 2)) / this.total);
       if (k !== item.k) {
@@ -486,7 +477,7 @@ class Slider extends Carousel {
     }
   }
 
-  /** `.pl-active` dla w pełni widocznych, `inert` dla całkiem niewidocznych. */
+  /** `.pl-active` for fully visible items, `inert` for fully hidden ones. */
   updateActive(pos) {
     for (const item of this.metrics) {
       let x = item.left - pos;
@@ -500,7 +491,6 @@ class Slider extends Carousel {
     }
   }
 
-  /** Najbliższy przystanek dla położenia `pos`. */
   nearest(pos) {
     let best = null;
     for (const index of this.stopIdx) {
@@ -512,7 +502,7 @@ class Slider extends Carousel {
     return best;
   }
 
-  /** Pokazuje element: indeks, 'next' lub 'previous'. */
+  /** Index, 'next' or 'previous'. */
   show(target, { velocity } = {}) {
     const n = this.metrics?.length;
     if (!n) return;
@@ -524,7 +514,7 @@ class Slider extends Carousel {
       let to = list.indexOf(this.navOf(this.index)) + dir;
       if (to < 0 || to >= list.length) {
         if (!this.loop && this.options.finite) {
-          // Koniec toru — sprężyste „odbicie".
+          // End of the track — elastic bounce.
           this.animate(this.target, velocity ?? dir * 900);
           return;
         }
@@ -586,7 +576,7 @@ class Slider extends Carousel {
       done: () => {
         this.anim = null;
         if (this.loop) {
-          // Normalizacja, żeby położenie nie rosło w nieskończoność.
+          // Normalize so the position doesn't grow forever.
           const shift = Math.floor(this.pos / this.total) * this.total;
           this.pos -= shift;
           this.target -= shift;
@@ -597,7 +587,6 @@ class Slider extends Carousel {
     });
   }
 
-  // ── Przeciąganie ────────────────────────────────────────────────────────
 
   bounded(pos) {
     if (this.loop) return pos;
@@ -619,7 +608,7 @@ class Slider extends Carousel {
         y0: event.clientY,
         pos0: this.pos,
         active: false,
-        caught: Boolean(this.anim), // „złapanie" toru w ruchu
+        caught: Boolean(this.anim), // catching a moving track
         tracker: velocityTracker(),
       };
       if (this.anim) {
@@ -645,7 +634,7 @@ class Slider extends Carousel {
         try {
           c.setPointerCapture(d.id);
         } catch {
-          /* wskaźnik już zwolniony */
+          /* pointer already released */
         }
         this.el.classList.add('pl-slider-dragging');
         this.pause('drag');
@@ -663,7 +652,7 @@ class Slider extends Carousel {
     this.on(window, 'pointerup', release);
     this.on(window, 'pointercancel', release);
 
-    // Po przeciągnięciu nie uruchamiaj kliknięcia w link / kartę.
+    // Don't trigger a link / card click after dragging.
     this.on(
       c,
       'click',
@@ -677,7 +666,7 @@ class Slider extends Carousel {
     );
     this.on(c, 'dragstart', (event) => event.preventDefault());
 
-    // Poziomy gest na gładziku przesuwa tor, po chwili bezruchu — dociągnięcie.
+    // Horizontal trackpad gesture moves the track; snaps after a short pause.
     this.on(
       c,
       'wheel',
@@ -718,11 +707,11 @@ class Slider extends Carousel {
     this.el.classList.remove('pl-slider-dragging');
     this.suppressClick = performance.now() + 250;
 
-    const v = cancelled ? 0 : -d.tracker.get(now); // prędkość toru (px/s)
+    const v = cancelled ? 0 : -d.tracker.get(now); // track velocity (px/s)
     const start = this.target;
     const { index, dest } = this.nearest(this.pos + v * 0.22);
     this.resume('drag');
-    // Krótkie, szybkie machnięcie zawsze przesuwa co najmniej o jeden przystanek.
+    // A short, fast flick always moves at least one stop.
     if (Math.abs(v) > 280 && Math.abs(dest - start) < 1) {
       const at = this.stopIdx.indexOf(this.navOf(this.index));
       if (this.loop || (v > 0 ? at < this.stopIdx.length - 1 : at > 0)) {

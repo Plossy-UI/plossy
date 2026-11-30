@@ -1,24 +1,24 @@
-// Plossy — tokeny projektowe (CSS custom properties).
-// Motyw: ciepłe, piaskowe neutralne + akcent „iris" + limonkowa „iskra".
+// Plossy — design tokens (CSS custom properties).
+// Default look: warm sandy neutrals + "iris" accent + lime "spark".
 @use 'sass:list';
 @use 'abstracts' as *;
-// Mixiny (on-primary, derived, light, dark) — dostępne też jako tokens.derived itd.
+// Mixins (on-primary, derived, light, dark) are also available as tokens.derived etc.
 @forward 'tokens-mixins';
 @use 'tokens-mixins' as *;
 
 
 :root {
-  // ── Akcent (parametryczny: jasność / chroma / odcień) ────────────────
+  // ── Accent (parametric: lightness / chroma / hue)
   --pl-accent-l: 0.52;
   --pl-accent-c: 0.21;
   --pl-accent-h: 282;
 }
 
-// Styl domyślny. data-pl-style="soft" przywraca go na fragmencie strony, która ma inny styl
-// (akcent zostaje ten, który obowiązuje wokół).
+// Default style. data-pl-style="soft" restores it on a fragment of a page with another style
+// (the surrounding accent stays).
 :root,
 [data-pl-style='soft'] {
-  // ── Typografia ────────────────────────────────────────────────────────
+  // ── Typography
   --pl-font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --pl-font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', var(--pl-font-sans);
   --pl-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -35,7 +35,7 @@
   --pl-leading: 1.6;
   --pl-leading-tight: 1.15;
 
-  // ── Odstępy ───────────────────────────────────────────────────────────
+  // ── Spacing
   --pl-space-1: 0.25rem;
   --pl-space-2: 0.5rem;
   --pl-space-3: 0.75rem;
@@ -47,7 +47,7 @@
   --pl-space-9: 6rem;
   --pl-gutter: 1.5rem;
 
-  // ── Kształt ───────────────────────────────────────────────────────────
+  // ── Shape
   --pl-radius-xs: 6px;
   --pl-radius-sm: 8px;
   --pl-radius-md: 12px;
@@ -55,12 +55,12 @@
   --pl-radius-xl: 28px;
   --pl-radius-pill: 999px;
 
-  // ── Kontrolki ─────────────────────────────────────────────────────────
+  // ── Controls
   --pl-control-h: 2.5rem;
   --pl-control-h-sm: 2rem;
   --pl-control-h-lg: 3rem;
 
-  // ── Ruch ──────────────────────────────────────────────────────────────
+  // ── Motion
   --pl-dur-1: 140ms;
   --pl-dur-2: 220ms;
   --pl-dur-3: 380ms;
@@ -68,10 +68,10 @@
   --pl-ease: cubic-bezier(0.33, 0.5, 0.2, 1);
   --pl-ease-in: cubic-bezier(0.4, 0, 0.8, 0.5);
   --pl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  // Łagodne dojście bez przestrzelenia. Nazwa tokenu została dla zgodności — styl może tu wstawić własną krzywą.
+  // Smooth settle without overshoot. Name kept for compatibility — a style may set its own curve.
   --pl-ease-spring: cubic-bezier(0.33, 0.5, 0.2, 1);
 
-  // ── Warstwy ───────────────────────────────────────────────────────────
+  // ── Layers
   --pl-z-sticky: 980;
   --pl-z-navbar: 990;
   --pl-z-drop: 1020;
@@ -80,14 +80,14 @@
 
   --pl-container: 1200px;
 
-  // ── Pokrętła stylu (patrz styles/) ───────────────────────────────────
-  // Presety stylu (data-pl-style) nadpisują je razem z promieniami, krojami i ruchem.
-  --pl-shadow-scale: 1; // 0 = bez cieni
-  --pl-shadow-size: 1; // mnożnik odległości i rozmycia cieni
-  --pl-gloss: 1; // połysk i poświata przycisków (0 = płasko)
-  --pl-lift: 1; // unoszenie przy hoverze (0 = brak)
-  --pl-press: 0.965; // skala przy kliknięciu (1 = brak)
-  --pl-border-w: 1px; // grubość ramek kontrolek i kart
+  // ── Style knobs (see styles/)
+  // Style presets (data-pl-style) override them together with radii, fonts and motion.
+  --pl-shadow-scale: 1; // 0 = no shadows
+  --pl-shadow-size: 1; // shadow distance and blur multiplier
+  --pl-gloss: 1; // button gloss and glow (0 = flat)
+  --pl-lift: 1; // hover lift (0 = none)
+  --pl-press: 0.965; // scale on press (1 = none)
+  --pl-border-w: 1px; // control and card border width
   --pl-heading-weight: 620;
   --pl-heading-tracking: -0.022em;
   --pl-heading-case: none;
@@ -110,7 +110,7 @@
   @include derived;
 }
 
-// Fragment w stylu domyślnym wewnątrz ciemnej strony zostaje ciemny (chyba że sam jest jasny).
+// A default-style fragment inside a dark page stays dark (unless it is light itself).
 [data-pl-theme='dark'] [data-pl-style='soft']:not([data-pl-theme='light']) {
   @include dark;
   @include derived;
@@ -123,13 +123,13 @@
   }
 }
 
-// Lokalny motyw / styl ustawia też kolor tekstu (inaczej dziedziczyłby kolor strony).
+// A local theme / style also sets the text color (otherwise it would inherit the page's).
 [data-pl-theme],
 [data-pl-style] {
   color: var(--pl-text);
 }
 
-// ── Presety akcentu ─────────────────────────────────────────────────────
+// ── Accent presets
 $accents: (
   'iris': (0.52, 0.21, 282),
   'moss': (0.5, 0.115, 165),
@@ -149,7 +149,7 @@ $accents: (
   }
 }
 
-// W ciemnym motywie akcent „ink" odwraca się w jasny.
+// In the dark theme the "ink" accent flips to light.
 [data-pl-theme='dark'][data-pl-accent='ink'],
 [data-pl-theme='dark'] [data-pl-accent='ink'] {
   --pl-accent-l: 0.84;

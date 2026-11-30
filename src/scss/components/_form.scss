@@ -1,11 +1,11 @@
-// Form — pola tekstowe, select, checkbox, radio, switch, grupy, walidacja, układy
+// Form: text fields, select, checkbox, radio, switch, groups, validation, layouts.
 @use '../abstracts' as *;
 
-// Maski znaczników (kolor maski nie ma znaczenia — liczy się tylko alfa).
+// Mark masks (mask color doesn't matter — only alpha counts).
 $check-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.6 8.4 2.9 2.9 5.9-6.4'/%3E%3C/svg%3E");
 $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
 
-// ── Pola tekstowe ───────────────────────────────────────────────────────
+// ── Text fields
 .pl-input,
 .pl-textarea,
 .pl-select,
@@ -80,7 +80,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   resize: vertical;
 }
 
-// Select — własna strzałka rysowana gradientami (bierze kolor z tokenu).
+// Select: custom arrow drawn with gradients (takes its color from a token).
 .pl-select {
   --pl-select-chevron: var(--pl-text-muted);
   padding-inline-end: calc(var(--pl-form-px) + 1.5rem);
@@ -129,7 +129,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// ── Typy natywne ────────────────────────────────────────────────────────
+// ── Native types
 .pl-input {
   &[type='search']::-webkit-search-cancel-button,
   &[type='search']::-webkit-search-decoration {
@@ -162,7 +162,6 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     font-variant-numeric: tabular-nums;
   }
 
-  // Plik
   &[type='file'] {
     padding-block: 0;
     padding-inline: 0 var(--pl-form-px);
@@ -191,7 +190,6 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     background: var(--pl-muted-strong);
   }
 
-  // Kolor
   &[type='color'] {
     width: calc(var(--pl-form-h) * 1.5);
     padding: 4px;
@@ -213,7 +211,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// ── Checkbox i radio ────────────────────────────────────────────────────
+// ── Checkbox and radio
 .pl-checkbox,
 .pl-radio {
   --pl-check-size: 1.125rem;
@@ -284,7 +282,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 .pl-checkbox {
   border-radius: calc(var(--pl-check-size) * 0.3);
 
-  // Znacznik „rysuje się" od lewej i lekko się powiększa.
+  // The check "draws" from the left and grows slightly.
   &::after {
     inset: -1px;
     mask: $check-mask center / 100% 100% no-repeat;
@@ -309,8 +307,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 .pl-radio {
   border-radius: 50%;
 
-  // Kropka malowana gradientem ze środka — zawsze idealnie wyśrodkowana,
-  // także gdy rozmiar pola daje ułamkowe piksele.
+  // Dot painted with a radial gradient — always centred,
+  // even when the field size gives fractional pixels.
   &::after {
     inset: 0;
     border-radius: 50%;
@@ -327,13 +325,13 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     transform: scale(1);
   }
 
-  // Bez połysku u góry i cienia pod spodem — na kole wyglądały jak krzywy pierścień.
+  // No top gloss or bottom shadow — on a circle they looked like a crooked ring.
   &:checked:not(:focus-visible) {
     box-shadow: none;
   }
 }
 
-// ── Switch ──────────────────────────────────────────────────────────────
+// ── Switch
 .pl-switch {
   --pl-switch-h: 1.375rem;
   --pl-switch-w: calc(var(--pl-switch-h) * 1.75);
@@ -381,7 +379,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     background: color-mix(in oklab, var(--pl-border-strong), var(--pl-text) 14%);
   }
 
-  // Kciuk „rozciąga się" przy wciśnięciu.
+  // The thumb stretches while pressed.
   &:active {
     --pl-switch-stretch: calc(var(--pl-switch-h) * 0.22);
   }
@@ -412,7 +410,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// ── Etykiety kontrolek wyboru ───────────────────────────────────────────
+// ── Choice control labels
 .pl-form-check {
   display: inline-flex;
   align-items: flex-start;
@@ -439,7 +437,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// Kontrolka po prawej, tekst po lewej (np. lista ustawień).
+// Control on the right, text on the left (e.g. a settings list).
 .pl-form-check-reverse {
   display: flex;
   flex-direction: row-reverse;
@@ -474,7 +472,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   gap: 0.6rem 1.5rem;
 }
 
-// ── Opcje-karty (radio / checkbox) ──────────────────────────────────────
+// ── Option cards (radio / checkbox)
 .pl-form-card {
   --pl-form-accent: var(--pl-primary);
 
@@ -565,12 +563,12 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   white-space: nowrap;
 }
 
-// Kontrolka ukryta wizualnie — zaznaczenie pokazuje sama karta.
+// Control visually hidden — the card itself shows the selection.
 .pl-form-card-plain > :is(.pl-checkbox, .pl-radio) {
   @include visually-hidden;
 }
 
-// ── Tony, stany i rozmiary (na kontrolce) ───────────────────────────────
+// ── Tones, states and sizes (on the control)
 @each $tone in $tones {
   .pl-form-#{$tone} {
     --pl-form-accent: var(--pl-#{$tone});
@@ -605,7 +603,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// Pole „gołe" — bez ramki, do edycji w miejscu.
+// Bare field — no border, for in-place editing.
 .pl-form-blank {
   --pl-form-border: transparent;
   --pl-form-border-hover: transparent;
@@ -626,7 +624,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 .pl-form-width-medium { width: 14rem; }
 .pl-form-width-large { width: 26rem; }
 
-// ── Ikona w polu ────────────────────────────────────────────────────────
+// ── Icon in a field
 .pl-form-icon {
   --pl-form-icon-w: var(--pl-control-h);
 
@@ -665,7 +663,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     padding: calc((var(--pl-form-icon-w) - 1.125rem) / 2);
   }
 
-  // Klikalna ikona (np. pokaż hasło, wyczyść).
+  // Clickable icon (e.g. show password, clear).
   > :is(button, a) {
     @include button-reset;
     position: absolute;
@@ -710,7 +708,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// ── Prefiks / sufiks / przyciski wewnątrz pola ──────────────────────────
+// ── Prefix / suffix / buttons inside a field
 .pl-form-affix {
   display: flex;
   align-items: center;
@@ -757,7 +755,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   user-select: none;
 }
 
-// Mały przycisk-ikona w polu (wyczyść, pokaż hasło).
+// Small icon button in a field (clear, show password).
 .pl-form-action,
 .pl-form-clear {
   @include button-reset;
@@ -794,7 +792,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// „X" rysowany w CSS; przycisk znika, gdy pole jest puste (wymaga placeholdera).
+// "X" drawn in CSS; the button hides when the field is empty (needs a placeholder).
 .pl-form-clear {
   position: relative;
   border-radius: 50%;
@@ -821,7 +819,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// ── Grupa pól ───────────────────────────────────────────────────────────
+// ── Field group
 .pl-input-group-text {
   display: inline-flex;
   flex: none;
@@ -852,7 +850,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     min-width: 0;
   }
 
-  // Dodatek o szerokości treści (select) lub klasy .pl-form-width-* (input).
+  // Add-on sized to content (select) or by .pl-form-width-* (input).
   > .pl-input-group-addon {
     flex: 0 0 auto;
   }
@@ -877,7 +875,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     margin-inline-start: -1px;
   }
 
-  // Wspólne zaokrąglenie: tylko skrajne rogi.
+  // Shared rounding: outer corners only.
   > :not(:first-child),
   > :is(.pl-form-icon, .pl-form-floating):not(:first-child) > :is(.pl-input, .pl-select, .pl-textarea) {
     border-start-start-radius: 0;
@@ -911,7 +909,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   font-size: 1rem;
 }
 
-// ── Pływające etykiety ──────────────────────────────────────────────────
+// ── Floating labels
 .pl-form-floating {
   --pl-floating-h: 3.5rem;
   --pl-floating-px: 0.9rem;
@@ -962,7 +960,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
       color var(--pl-dur-2) var(--pl-ease);
   }
 
-  // Etykieta w górze: fokus, wypełnione pole, select.
+  // Label raised: focus, filled field, select.
   > :is(.pl-input, .pl-textarea):focus ~ label,
   > :is(.pl-input, .pl-textarea):not(:placeholder-shown) ~ label,
   > .pl-select ~ label {
@@ -990,7 +988,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// ── Etykiety, podpowiedzi, komunikaty ───────────────────────────────────
+// ── Labels, hints, messages
 .pl-form-label {
   display: block;
   margin-bottom: 0.4rem;
@@ -1001,7 +999,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   letter-spacing: -0.003em;
 }
 
-// Gwiazdka pola wymaganego i dopisek „opcjonalne".
+// Required asterisk and "optional" note.
 .pl-form-required::after {
   content: '*';
   margin-inline-start: 0.2em;
@@ -1037,7 +1035,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// Podpowiedź + licznik w jednym wierszu.
+// Hint + counter on one row.
 .pl-form-help-split {
   display: flex;
   align-items: baseline;
@@ -1065,8 +1063,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   font-weight: 600;
 }
 
-// ── Walidacja ───────────────────────────────────────────────────────────
-// Komunikat widoczny tylko przy błędnym polu (CSS, bez JS).
+// ── Validation
+// Message shown only for an invalid field (CSS, no JS).
 .pl-form-feedback {
   display: none;
   margin: 0.4rem 0 0;
@@ -1082,7 +1080,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   display: block;
 }
 
-// Natywna walidacja — włączana klasą na formularzu.
+// Native validation — enabled with a class on the form.
 .pl-form-validate {
   :is(.pl-input, .pl-textarea, .pl-select, .pl-checkbox, .pl-radio):user-invalid {
     --pl-form-accent: var(--pl-danger);
@@ -1124,7 +1122,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   88% { translate: -1px; }
 }
 
-// ── Układy ──────────────────────────────────────────────────────────────
+// ── Layouts
 .pl-form-field {
   min-width: 0;
 
@@ -1151,7 +1149,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   margin-top: var(--pl-space-5);
 }
 
-// Etykieta w kolumnie obok kontrolek (od breakpointu m).
+// Label in a column next to the controls (from breakpoint m).
 .pl-form-horizontal {
   --pl-form-label-w: 12rem;
 
@@ -1192,7 +1190,6 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   }
 }
 
-// Siatka pól.
 .pl-form-grid {
   --pl-form-cols: 2;
 
@@ -1218,7 +1215,6 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 .pl-form-grid-4 { --pl-form-cols: 4; }
 .pl-form-grid-6 { --pl-form-cols: 6; }
 
-// Fieldset i legenda.
 .pl-fieldset {
   min-width: 0;
   margin: 0;

@@ -1,4 +1,4 @@
-// Range — suwak (natywny <input type="range">), dymek wartości, podziałka, zakres min–max
+// Range: native <input type="range"> slider, value bubble, ticks, min–max range.
 @use '../abstracts' as *;
 
 @mixin range-track {
@@ -49,7 +49,7 @@
   --pl-range-accent: var(--pl-form-accent, var(--pl-primary));
   --pl-range-rail: var(--pl-muted-strong);
   --pl-range-ratio: 0;
-  // Środek kciuka przy danym postępie (kciuk nie wychodzi poza tor).
+  // Thumb centre at a given progress (the thumb never leaves the track).
   --pl-range-fill: calc(var(--pl-range-thumb) / 2 + var(--pl-range-ratio) * (100% - var(--pl-range-thumb)));
 
   display: block;
@@ -95,7 +95,7 @@
     @include range-thumb-focus;
   }
 
-  // Firefox (wypełnienie natywne — działa bez JS)
+  // Firefox (native fill — works without JS)
   &::-moz-range-track {
     @include range-track;
     background: var(--pl-range-rail);
@@ -139,7 +139,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-range:is(.pl-form-small, .pl-range-small) {
   --pl-range-thumb: 0.875rem;
   --pl-range-track: 4px;
@@ -160,14 +160,14 @@
   --pl-range-track: 10px;
 }
 
-// ── Opakowanie (dymek, podziałka) ───────────────────────────────────────
+// ── Wrapper (bubble, ticks)
 .pl-range-wrap {
   position: relative;
   display: block;
   width: 100%;
 }
 
-// Dymek z wartością nad kciukiem.
+// Value bubble above the thumb.
 .pl-range-bubble {
   --pl-range-ratio: 0;
   --pl-range-thumb: 1.125rem;
@@ -228,13 +228,13 @@
   --pl-range-thumb: 1.5rem;
 }
 
-// Miejsce na stale widoczny dymek.
+// Room for an always-visible bubble.
 .pl-range-wrap:has(> .pl-range-bubble-always),
 .pl-range-dual:has(> .pl-range-bubble-always) {
   margin-top: 2rem;
 }
 
-// Podziałka pod suwakiem.
+// Ticks under the slider.
 .pl-range-ticks {
   --pl-range-thumb: 1.125rem;
 
@@ -272,7 +272,7 @@
   }
 }
 
-// ── Zakres min–max (dwa suwaki na jednym torze) ─────────────────────────
+// ── Min–max range (two sliders on one track)
 .pl-range-dual {
   --pl-range-thumb: 1.125rem;
   --pl-range-track: 6px;

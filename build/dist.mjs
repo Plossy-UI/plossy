@@ -1,28 +1,29 @@
-// Buduje dist/: plossy(.min).css (wszystko), plossy.pure(.min).css (bez Bootstrapa), plossy.core(.min).css (sam rdzeń),
-// plossy.bootstrap(.min).css (zgodność z Bootstrapem), presets/{nazwa}(.min).css, plossy.js (IIFE), plossy.min.js, plossy.esm.js, plossy.d.ts (typy), LICENSE-LUCIDE
+// Builds dist/: plossy(.min).css (everything), plossy.pure (no Bootstrap), plossy.core (core only), plossy.layered,
+// plossy.bootstrap (compatibility), presets/{name}, plossy.js (IIFE), plossy.min.js, plossy.esm.js, esm/, plossy.d.ts, LICENSE-LUCIDE.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as sass from 'sass';
 import { build, transform } from 'esbuild';
+import { dedupeDerived } from './dedupe-tokens.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 mkdirSync(dist, { recursive: true });
 
-// Licencja ikon (Lucide — ISC, część pochodząca z Feather — MIT): kopiowana do dist/ przy każdym
-// buildzie i wklejana w całości do nagłówków, żeby pliki pobrane osobno (CDN) niosły pełne noty.
+// Icon license (Lucide — ISC, parts derived from Feather — MIT): copied to dist/ on every build
+// and pasted in full into headers, so files downloaded separately (CDN) carry the full notices.
 const lucideLicense = readFileSync(join(root, 'node_modules/lucide-static/LICENSE'), 'utf8');
 writeFileSync(join(dist, 'LICENSE-LUCIDE'), lucideLicense);
 
 const version = process.env.npm_package_version || JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 const notice = lucideLicense
   .trim()
-  .replaceAll('*/', '* /') // tekst nie może zamknąć komentarza
+  .replaceAll('*/', '* /') // the text must not close the comment
   .split(/\r?\n/)
   .map((line) => (` * ${line}`).trimEnd())
   .join('\n');
-// „/*!" — komentarz prawny: minifikatory i CDN-y go zachowują.
+// "/*!" — legal comment: minifiers and CDNs keep it.
 const banner = `/*!
  * Plossy v${version} | MIT License
  *
@@ -33,15 +34,15 @@ ${notice}
  */`;
 
 /**
- * Dzieli CSS na dwie kopie: tylko zwykłe deklaracje i tylko deklaracje z !important (bez flagi).
- * Zachowuje @media/@supports/@container; reguły bez deklaracji danego rodzaju są pomijane.
- * @keyframes i @font-face trafiają w całości do części zwykłej. Wystarcza dla CSS-a z Sassa (bez zagnieżdżeń).
+ * Splits CSS into two copies: only normal declarations, and only !important ones (without the flag).
+ * Keeps @media/@supports/@container; rules without declarations of a kind are dropped.
+ * @keyframes and @font-face go to the normal part whole. Enough for Sass output (no nesting).
  */
 function splitImportant(css) {
   const normal = [];
   const important = [];
   let i = 0;
-  // Koniec bloku: pozycja pasującej klamry zamykającej (z pominięciem napisów i nawiasów).
+  // End of block: position of the matching closing brace (skipping strings and parentheses).
   const blockEnd = (from) => {
     let depth = 0;
     for (let j = from; j < css.length; j++) {
@@ -51,7 +52,7 @@ function splitImportant(css) {
       else if (c === '{') depth++;
       else if (c === '}' && --depth === 0) return j;
     }
-    throw new Error('splitImportant: niedomknięty blok');
+    throw new Error('splitImportant: unclosed block');
   };
   const declarations = (body) => {
     const out = [];
@@ -74,7 +75,7 @@ function splitImportant(css) {
     const open = css.indexOf('{', i);
     const semi = css.indexOf(';', i);
     if (open === -1) break;
-    // Instrukcja bez bloku (@charset, @import) — pomijamy, nie występuje w narzędziach.
+    // Statement without a block (@charset, @import) — skipped, doesn't occur in utilities.
     if (semi !== -1 && semi < open && css.slice(i, semi).trim().startsWith('@')) {
       i = semi + 1;
       continue;
@@ -103,22 +104,23 @@ function splitImportant(css) {
 const scss = join(root, 'src/scss');
 const compile = (file) => sass.compile(join(scss, file), { style: 'expanded' }).css;
 const writeCss = async (name, css, head) => {
+  css = dedupeDerived(css, scss);
   writeFileSync(join(dist, `${name}.css`), `${head}\n${css}`);
   const min = await transform(css, { loader: 'css', minify: true });
   writeFileSync(join(dist, `${name}.min.css`), `${head}\n${min.code}`);
 };
 
-// Pełny arkusz i sam rdzeń (bez presetów data-pl-style).
+// Full stylesheet and core only (without data-pl-style presets).
 await writeCss('plossy', compile('plossy.scss'), banner);
 await writeCss('plossy.pure', compile('plossy.pure.scss'), banner);
 await writeCss('plossy.core', compile('plossy.core.scss'), banner);
 
-// Wersja w warstwach kaskady — do wpinania w istniejący motyw lub CMS. Dwie warstwy:
-//   plossy.core       wszystko w tej samej kolejności co plossy.pure.css: tokeny, baza, komponenty,
-//                     zwykłe deklaracje narzędzi, [hidden], presety — więc wygląd jest identyczny;
-//   plossy.utilities  deklaracje narzędzi, które miały !important — już BEZ flagi: wygrywają z resztą
-//                     Plossy dzięki kolejności warstw, a motyw nadpisze je zwykłą regułą.
-// Każdy CSS spoza warstw (motyw sklepu, CMS-a) wygrywa z całym Plossy.
+// Cascade-layer version — for plugging into an existing theme or CMS. Two layers:
+//   plossy.core       everything in the same order as plossy.pure.css: tokens, base, components,
+//                     normal utility declarations, [hidden], presets — so it looks identical;
+//   plossy.utilities  utility declarations that had !important — WITHOUT the flag: they beat the rest
+//                     of Plossy by layer order, and a theme overrides them with a normal rule.
+// Any CSS outside layers (shop theme, CMS) wins over all of Plossy.
 const part = (source) => sass.compileString(source, { loadPaths: [scss], style: 'expanded' }).css.replace(/^@charset "UTF-8";\n/, '');
 const { normal: utilitiesNormal, important: utilitiesImportant } = splitImportant(part("@use 'utilities';"));
 const layeredCore = [
@@ -130,25 +132,25 @@ const layeredCore = [
 await writeCss(
   'plossy.layered',
   `@charset "UTF-8";\n@layer plossy.core, plossy.utilities;\n\n@layer plossy.core {\n${layeredCore}\n}\n\n@layer plossy.utilities {\n${utilitiesImportant}\n}\n`,
-  // Jasno w nagłówku: to odpowiednik plossy.pure.css — bez klas Bootstrapa (d-flex, col-md-6…).
+  // Clear header: the equivalent of plossy.pure.css — without Bootstrap classes (d-flex, col-md-6…).
   banner.replace(
     ' | MIT License',
     ' | MIT License\n * plossy.layered.css: core + all 10 styles inside CSS cascade layers (plossy.core, plossy.utilities).\n * Same as plossy.pure.css — WITHOUT the Bootstrap compatibility layer (no d-flex, col-md-6…).',
   ),
 );
 
-// Wspólny początek (tokeny rdzenia) jest odcinany z plików ładowanych po rdzeniu.
+// The shared start (core tokens) is cut from files loaded after the core.
 const tokensCss = compile('_tokens.scss');
 const withoutTokens = (css) => (css.startsWith(tokensCss) ? css.slice(tokensCss.length).trimStart() : css);
 
-// Warstwa zgodności z Bootstrapem — osobno, do ładowania po rdzeniu.
+// Bootstrap compatibility layer — separate, loaded after the core.
 await writeCss(
   'plossy.bootstrap',
   withoutTokens(compile('plossy.bootstrap.scss')),
-  `/*! Plossy v${version} | zgodność z klasami Bootstrapa | MIT License | wymaga plossy.core.css */`,
+  `/*! Plossy v${version} | Bootstrap class compatibility | MIT License | requires plossy.core.css */`,
 );
 
-// Presety osobno — do ładowania po rdzeniu.
+// Presets separately — loaded after the core.
 const presetsDir = join(dist, 'presets');
 rmSync(presetsDir, { recursive: true, force: true });
 mkdirSync(presetsDir);
@@ -158,20 +160,20 @@ const presets = readdirSync(join(scss, 'styles'))
   .sort();
 for (const name of presets) {
   const compiled = compile(`styles/_${name}.scss`);
-  const head = `/*! Plossy v${version} | preset „${name}” (data-pl-style="${name}") | MIT License | wymaga plossy.core.css */`;
+  const head = `/*! Plossy v${version} | preset "${name}" (data-pl-style="${name}") | MIT License | requires plossy.core.css */`;
   await writeCss(`presets/${name}`, withoutTokens(compiled), head);
 }
 
 const define = { __PLOSSY_VERSION__: JSON.stringify(version) };
 const common = { entryPoints: [join(root, 'src/js/index.js')], bundle: true, banner: { js: banner }, target: 'es2020', define };
 await build({ ...common, format: 'iife', outfile: join(dist, 'plossy.js') });
-await build({ ...common, format: 'iife', minify: true, outfile: join(dist, 'plossy.min.js') });
+await build({ ...common, format: 'iife', minify: true, sourcemap: true, outfile: join(dist, 'plossy.min.js') });
 await build({ ...common, format: 'esm', outfile: join(dist, 'plossy.esm.js') });
 
-// Deklaracje typów (utrzymywane ręcznie w src/types/).
+// Type declarations (hand-maintained in src/types/).
 writeFileSync(join(dist, 'plossy.d.ts'), readFileSync(join(root, 'src/types/plossy.d.ts'), 'utf8'));
 
-// ESM z podziałem na moduły: `plossy`, `plossy/core` i `plossy/<komponent>` dzielą jeden rdzeń (dist/esm/).
+// Split ESM: `plossy`, `plossy/core` and `plossy/<component>` share one core (dist/esm/).
 const jsDir = join(root, 'src/js');
 const esmDir = join(dist, 'esm');
 rmSync(esmDir, { recursive: true, force: true });
@@ -191,7 +193,7 @@ for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWi
   const imports = [main && `default as ${main}`, ...classes.filter((c) => c !== main && named.has(c))].filter(Boolean);
   const exported = new Set([main, ...imports.map((i) => i.split(' as ').pop())]);
   const missing = classes.filter((c) => !exported.has(c));
-  if (missing.length) throw new Error(`${file}: brak eksportu klas ${missing.join(', ')}`);
+  if (missing.length) throw new Error(`${file}: missing class exports ${missing.join(', ')}`);
   entries[name] = [
     `import { api, start } from ${JSON.stringify(join(jsDir, 'core.js'))};`,
     `import { ${imports.join(', ')} } from ${JSON.stringify(join(jsDir, 'components', file))};`,
@@ -206,6 +208,17 @@ for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWi
     ...factories.map((f) => `export declare const ${f}: PlossyApi['${f}'];`),
   ].join('\n');
 }
+// Languages other than English: `import 'plossy/locale/pl'`.
+const locales = readdirSync(join(jsDir, 'locale')).filter((f) => f.endsWith('.js') && f !== 'en.js').map((f) => f.slice(0, -3));
+for (const code of locales) {
+  entries[`locale/${code}`] = [
+    `import { addLocale } from ${JSON.stringify(join(jsDir, 'core.js'))};`,
+    `import messages from ${JSON.stringify(join(jsDir, 'locale', `${code}.js`))};`,
+    `addLocale(${JSON.stringify(code)}, messages);`,
+    'export default messages;',
+  ].join('\n');
+  types[`locale/${code}`] = 'declare const messages: Record<string, string | Record<string, string>>;\nexport default messages;';
+}
 await build({
   entryPoints: [
     { in: join(jsDir, 'index.js'), out: 'index' },
@@ -214,6 +227,7 @@ await build({
   ],
   bundle: true,
   splitting: true,
+  sourcemap: true,
   define,
   format: 'esm',
   target: 'es2020',
@@ -230,10 +244,30 @@ await build({
     },
   ],
 });
-writeFileSync(join(esmDir, 'core.d.ts'), "export * from '../plossy';\n");
+// plossy/core declares only what core.js really exports; everything else (option interfaces,
+// component classes) is available as types only, so `import { Modal } from 'plossy/core'` is an error.
+{
+  const ts = (await import('typescript')).default;
+  const { pathToFileURL } = await import('node:url');
+  const runtime = new Set(Object.keys(await import(pathToFileURL(join(esmDir, 'core.js')).href)));
+  const dtsFile = join(dist, 'plossy.d.ts');
+  const program = ts.createProgram([dtsFile], { skipLibCheck: true });
+  const checker = program.getTypeChecker();
+  const all = checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(dtsFile))).map((s) => s.name);
+  const values = all.filter((name) => runtime.has(name)).sort();
+  const types = all.filter((name) => !runtime.has(name) && name !== 'default').sort();
+  const missing = [...runtime].filter((name) => !all.includes(name));
+  if (missing.length) throw new Error(`plossy.d.ts doesn't declare core exports: ${missing.join(', ')}`);
+  writeFileSync(join(esmDir, 'core.d.ts'), `export { ${values.join(', ')} } from '../plossy';\nexport type { ${types.join(', ')} } from '../plossy';\n`);
+}
+mkdirSync(join(esmDir, 'locale'), { recursive: true });
 for (const [name, dts] of Object.entries(types)) writeFileSync(join(esmDir, `${name}.d.ts`), `${dts}\n`);
 
-console.log('dist/ gotowe');
+// Editor hints for data-pl-* (VS Code, JetBrains).
+const { editorData } = await import('./editor-data.mjs');
+console.log(`editor hints: ${await editorData()} attributes`);
 
-// Rozmiary plików → tabele w README i we wprowadzeniu dokumentacji.
+console.log('dist/ ready');
+
+// File sizes → tables in the README and the docs introduction.
 await import('./sizes.mjs');

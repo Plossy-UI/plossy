@@ -6,7 +6,7 @@ const svg = (name) =>
 
 const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** Sprowadza tekst do porównań: małe litery, bez znaków diakrytycznych (długość bez zmian). */
+/** Normalizes for matching: lowercase, no diacritics (same length). */
 const fold = (text) =>
   String(text)
     .split('')
@@ -22,29 +22,28 @@ function normalize(list) {
 }
 
 /**
- * Combobox — pole wyboru z wyszukiwaniem.
- * <select class="pl-select" data-pl-combobox>…</select>                (także `multiple`)
- * <input class="pl-input" data-pl-combobox list="id-datalist">         (dowolny tekst + podpowiedzi)
- * Plossy.combobox(el, { source: async (q) => [...] })                    (źródło asynchroniczne)
+ * Combobox: select with search. On <select> (also multiple), <input list="…"> or with an async `source`.
  */
 class Combobox extends Component {
   static defaults = {
     placeholder: '',
-    clearable: false, // przycisk czyszczenia
-    creatable: false, // pozwala dodać własną pozycję
-    search: true, // filtrowanie przez wpisywanie
-    highlight: true, // wyróżnia dopasowany fragment
-    closeOnSelect: null, // domyślnie: true dla pojedynczego wyboru
-    options: null, // lista pozycji (JS)
-    source: null, // funkcja async (q, { signal }) => [...] lub adres URL (doklejane ?q)
-    minLength: 0, // minimalna długość zapytania dla `source`
-    delay: 220, // opóźnienie zapytań `source` (ms)
+    clearable: false,
+    creatable: false, // allow adding a custom item
+    search: true, // filter by typing
+    highlight: true, // highlight the matched part
+    closeOnSelect: null, // default: true for single selection
+    options: null, // items (JS)
+    source: null, // async (q, { signal }) => [...] or a URL (?q is appended)
+    minLength: 0, // minimum query length for `source`
+    delay: 220, // debounce for `source` requests (ms)
     placement: 'bottom-start',
     offset: 6,
-    emptyText: null, // domyślnie z tekstów języka strony
+    emptyText: null, // default: page language
     loadingText: null,
     createText: null,
   };
+  static sameOrigin = ['source'];
+  static schema = { minLength: { type: 'number', min: 0, max: 100, integer: true }, delay: { type: 'number', min: 0, max: 600000 }, offset: { type: 'number', min: -1000, max: 1000 } };
 
   init() {
     const { el, options } = this;
@@ -69,7 +68,6 @@ class Combobox extends Component {
     this.bind();
   }
 
-  // ── Budowa ──────────────────────────────────────────────────────────────
 
   build() {
     const { el, options } = this;
@@ -172,7 +170,7 @@ class Combobox extends Component {
     });
   }
 
-  /** Wczytuje pozycje z <select>, <datalist> lub opcji `options`. */
+  /** Loads items from <select>, <datalist> or the `options` option. */
   readItems() {
     const { el, options } = this;
     if (this.isSelect) {
@@ -244,7 +242,7 @@ class Combobox extends Component {
       }
     });
 
-    // Lista nie zabiera fokusu polu.
+    // The list doesn't take focus from the field.
     this.on(list, 'pointerdown', (event) => event.preventDefault());
     this.on(list, 'click', (event) => {
       const option = event.target.closest('.pl-combobox-option');
@@ -270,7 +268,7 @@ class Combobox extends Component {
     });
 
     if (this.isSelect) {
-      // Fokus na ukrytym <select> (np. klik w <label>) przechodzi na pole.
+      // Focus on the hidden <select> (e.g. a <label> click) moves to the field.
       this.on(this.el, 'focus', () => input.focus());
       this.on(this.el.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.refresh()));
     } else {
@@ -279,19 +277,21 @@ class Combobox extends Component {
       });
     }
 
-    // Odroczone zapytanie z poprzedniego „życia" instancji nie może już wystartować.
+    // A deferred request from the instance's previous life, a closed list or an older query must not start.
     const { signal } = this;
-    this.load = debounce((query) => !signal.aborted && this.fetch(query), options.delay);
-    this.onDestroy(() => clearTimeout(this.typedTimer));
+    this.load = debounce((query) => !signal.aborted && this.isOpen && query === this.query && this.fetch(query), options.delay);
+    this.onDestroy(() => {
+      this.load.cancel();
+      clearTimeout(this.typedTimer);
+    });
   }
 
-  // ── Wartość ─────────────────────────────────────────────────────────────
 
   get hasValue() {
     return this.isSelect ? this.selected.length > 0 : !!this.input.value;
   }
 
-  /** Wartość: string (pojedynczy wybór / tekst) lub tablica (multiple). */
+  /** String (single / text) or an array (multiple). */
   get value() {
     if (!this.isSelect) return this.input.value;
     return this.multiple ? this.selected.map((item) => item.value) : (this.selected[0]?.value ?? '');
@@ -325,7 +325,7 @@ class Combobox extends Component {
     this.wrapper.classList.toggle('pl-combobox-has-value', this.hasValue);
   }
 
-  /** Zapisuje wybór do <select> / pola i wysyła zdarzenia. */
+  /** Writes the selection to the <select> / field and dispatches events. */
   commit(item = null) {
     const { el } = this;
     if (this.isSelect) {
@@ -385,7 +385,7 @@ class Combobox extends Component {
     if (this.isOpen) this.refreshList();
   }
 
-  /** Ustawia wartość (string lub tablica wartości). */
+  /** String or an array of values. */
   setValue(value, silent = false) {
     const values = (Array.isArray(value) ? value : value === null || value === undefined || value === '' ? [] : [value]).map(String);
     if (this.isSelect) {
@@ -404,7 +404,6 @@ class Combobox extends Component {
     if (this.isOpen) this.refreshList();
   }
 
-  /** Czyści wybór. */
   clear() {
     this.selected = [];
     this.query = '';
@@ -414,7 +413,7 @@ class Combobox extends Component {
     if (this.isOpen) this.refreshList();
   }
 
-  /** Podmienia listę pozycji. */
+  /** Replaces the item list. */
   setOptions(list, silent = false) {
     const items = normalize(list);
     if (this.isSelect) {
@@ -439,20 +438,20 @@ class Combobox extends Component {
     if (!silent && this.isOpen) this.refreshList();
   }
 
-  /** Ponownie wczytuje pozycje i wybór z elementu źródłowego. */
+  /** Reloads items and selection from the source element. */
   refresh() {
     this.readItems();
     this.renderValue();
     if (this.isOpen) this.refreshList();
   }
 
-  // ── Lista ───────────────────────────────────────────────────────────────
 
   refreshList(keepValue) {
     const { options } = this;
     if (options.source) {
+      // The query changed: any earlier request is stale from now on, even before the debounce ends.
+      this.cancelRequest();
       if (this.query.length < options.minLength) {
-        this.request++;
         this.setLoading(false);
         this.items = this.isSelect ? [...this.selected] : [];
         this.renderList(options.minLength > 0 ? t('combobox.minLength', { n: options.minLength }, this.el) : options.emptyText);
@@ -466,11 +465,23 @@ class Combobox extends Component {
     this.renderList(null, keepValue);
   }
 
+  /** Invalidates and aborts the pending request (a newer query, closing, destroy()). */
+  cancelRequest() {
+    this.load?.cancel();
+    this.request++;
+    this.pending?.abort();
+    this.pending = null;
+  }
+
   async fetch(query) {
     const { options } = this;
-    const token = ++this.request;
-    // destroy() przerywa zapytanie, a odpowiedź spóźniona względem destroy() / ponownego init() jest odrzucana.
-    const { signal } = this;
+    this.cancelRequest();
+    const token = this.request;
+    // Own controller per request, also aborted by destroy() through the lifecycle signal.
+    const controller = new AbortController();
+    this.pending = controller;
+    this.signal.addEventListener('abort', () => controller.abort(), { once: true, signal: controller.signal });
+    const { signal } = controller;
     try {
       const source = options.source;
       const result =
@@ -478,8 +489,9 @@ class Combobox extends Component {
           ? await source(query, { signal })
           : await fetch(`${source}${encodeURIComponent(query)}`, { signal }).then((response) => response.json());
       if (signal.aborted || token !== this.request) return;
+      this.pending = null;
       const items = normalize(result);
-      // Zachowaj obiekty już wybranych pozycji.
+      // Keep objects of already selected items.
       this.items = items.map((item) => this.selected.find((other) => other.value === item.value) || item);
       this.setLoading(false);
       if (this.isOpen) this.renderList(null, undefined, true);
@@ -546,7 +558,7 @@ class Combobox extends Component {
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
       option.id = uid(`${list.id}-o`);
-      option.innerHTML = `<span class="pl-combobox-option-icon">${svg('plus')}</span><span class="pl-combobox-option-text">${escapeHtml(options.createText)} „<strong>${escapeHtml(query)}</strong>”</span>`;
+      option.innerHTML = `<span class="pl-combobox-option-icon">${svg('plus')}</span><span class="pl-combobox-option-text">${escapeHtml(options.createText)} ${t('quote', { text: `<strong>${escapeHtml(query)}</strong>` }, this.el)}</span>`;
       list.append(option);
       this.visible.push({ item: { value: query, label: query }, el: option, create: true });
     }
@@ -556,7 +568,7 @@ class Combobox extends Component {
       return;
     }
 
-    // Pozycja aktywna: zachowana → wybrana → pierwsza dostępna (gdy trwa wyszukiwanie).
+    // Active item: kept → selected → first available (while searching).
     let active = -1;
     if (keepValue !== undefined) active = this.visible.findIndex((entry) => entry.item.value === keepValue);
     if (active < 0 && !query && this.isSelect && !this.multiple) {
@@ -608,7 +620,7 @@ class Combobox extends Component {
     if (scroll && this.isOpen) entry.el.scrollIntoView({ block: 'nearest' });
   }
 
-  /** Przesuwa pozycję aktywną z pominięciem wyłączonych. */
+  /** Moves the active item, skipping disabled ones. */
   move(step, from = this.active) {
     const count = this.visible.length;
     if (!count) return;
@@ -696,7 +708,7 @@ class Combobox extends Component {
         }
         break;
       default:
-        // Bez wyszukiwania: wybór przez wpisanie początku nazwy.
+        // Without search: select by typing the start of a name.
         if (!options.search && key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
           this.typeahead(key);
         }
@@ -717,9 +729,7 @@ class Combobox extends Component {
     if (index !== undefined) this.setActive(index);
   }
 
-  // ── Otwieranie ──────────────────────────────────────────────────────────
 
-  /** Otwiera listę. */
   open(keepQuery = false) {
     const { input, list, options } = this;
     if (this.isOpen || input.disabled) return;
@@ -740,12 +750,11 @@ class Combobox extends Component {
     this.emit('open');
   }
 
-  /** Zamyka listę. */
   async close() {
     const { input, list } = this;
     if (!this.isOpen) return;
     this.isOpen = false;
-    this.request++;
+    this.cancelRequest();
     this.setLoading(false);
     this.query = '';
     this.wrapper.classList.remove('pl-open');

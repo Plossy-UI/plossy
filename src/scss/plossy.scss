@@ -1,14 +1,14 @@
-// Plossy — pełny arkusz: rdzeń + wszystkie presety stylu + zgodność z Bootstrapem.
-// Osobno: plossy.pure.scss (bez Bootstrapa), plossy.core.scss (rdzeń), styles/_{nazwa}.scss (preset), plossy.bootstrap.scss (zgodność).
+// Plossy — full stylesheet: core + all style presets + Bootstrap compatibility.
+// Separately: plossy.pure.scss (no Bootstrap), plossy.core.scss (core), styles/_{name}.scss (preset), plossy.bootstrap.scss.
 @use 'core';
 
 @use 'presets';
 
-// Zgodność z klasami Bootstrapa (d-flex, my-2, row/col-md-6 …).
+// Bootstrap class compatibility (d-flex, my-2, row/col-md-6 …).
 @use 'compat/bootstrap';
 @use 'compat/bootstrap-components';
 
-// Atrybut hidden wygrywa z narzędziami display (.d-flex, .d-block …).
+// The hidden attribute wins over display utilities (.d-flex, .d-block …).
 [hidden]:not([hidden='until-found']) {
   display: none !important;
 }

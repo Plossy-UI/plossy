@@ -1,20 +1,17 @@
 import { Component, register, clamp, rafThrottle, prefersReducedMotion, t } from '../core.js';
 
 /**
- * Totop — płynny powrót na górę strony.
- * <a href="#" class="pl-totop" data-pl-totop></a>
- * <a href="#" class="pl-totop pl-totop-fixed pl-totop-progress" data-pl-totop="offset: 400"></a>
- *
- * Wariant .pl-totop-fixed dostaje klasę .pl-active po przewinięciu poza `offset`.
- * Zmienna --pl-totop-progress (0…1) opisuje postęp przewijania strony.
+ * Totop: smooth return to the top. The .pl-totop-fixed variant gets .pl-active past `offset`;
+ * --pl-totop-progress (0…1) holds the page scroll progress.
  */
 class Totop extends Component {
   static defaults = {
-    offset: 400, // po ilu pikselach przewinięcia przycisk staje się aktywny
-    target: '', // selektor elementu, do którego wracamy (domyślnie: góra strony / cel z href)
-    focus: true, // po przewinięciu przenieś fokus na cel (dostępność)
+    offset: 400, // scroll distance (px) after which the button becomes active
+    target: '', // element to return to (default: top of the page / href target)
+    focus: true, // move focus to the target after scrolling (accessibility)
     cls: 'pl-active',
   };
+  static schema = { offset: { type: 'number', min: 0 } };
   static primary = 'offset';
 
   init() {
@@ -24,7 +21,7 @@ class Totop extends Component {
     if (!el.hasAttribute('aria-label') && !el.textContent.trim()) {
       el.setAttribute('aria-label', t('totop.label', {}, el));
     }
-    // Element inny niż link / przycisk musi być osiągalny z klawiatury.
+    // A non-link / non-button element must be keyboard reachable.
     if (!el.matches('a[href], button')) {
       if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
       if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
@@ -47,7 +44,7 @@ class Totop extends Component {
     this.refresh();
   }
 
-  /** Element docelowy (opcja `target` lub kotwica z href) albo null = góra strony. */
+  /** Target (`target` option or href anchor), or null = top of the page. */
   get target() {
     const { target } = this.options;
     const hash = this.el.getAttribute('href');
@@ -60,7 +57,7 @@ class Totop extends Component {
     }
   }
 
-  /** Aktualizuje widoczność (.pl-active) i postęp przewijania. */
+  /** Updates visibility (.pl-active) and scroll progress. */
   refresh() {
     const root = document.scrollingElement || document.documentElement;
     const top = window.scrollY;
@@ -76,7 +73,7 @@ class Totop extends Component {
     }
   }
 
-  /** Przewija do celu. Zdarzenie `pl:beforescroll` można anulować. */
+  /** `pl:beforescroll` can be cancelled. */
   scroll() {
     if (!this.emit('beforescroll', {}, true)) return;
     const target = this.target;
@@ -86,11 +83,11 @@ class Totop extends Component {
     else window.scrollTo({ top: 0, left: 0, behavior });
 
     if (this.options.focus) {
-      // Fokus wraca na początek dokumentu, żeby Tab ruszał od góry.
+      // Focus goes back to the start of the document so Tab starts from the top.
       const node = target || document.body;
       const had = node.hasAttribute('tabindex');
       if (!had) node.setAttribute('tabindex', '-1');
-      // <body> nie powinien pokazywać pierścienia fokusu wokół całej strony.
+      // <body> shouldn't show a focus ring around the whole page.
       const quiet = node === document.body;
       if (quiet) node.style.outline = 'none';
       node.focus({ preventScroll: true });

@@ -1,4 +1,4 @@
-// Switcher — kontener paneli przełączanych przez nawigację (tab, subnav, nav, przyciski).
+// Switcher: container of panels switched by a nav (tab, subnav, nav, buttons).
 @use '../abstracts' as *;
 
 .pl-switcher {
@@ -6,7 +6,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  // Gest poziomy obsługuje JS, pionowe przewijanie zostaje natywne.
+  // JS handles horizontal gestures; vertical scrolling stays native.
   touch-action: pan-y;
 
   > :not(.pl-active) {
@@ -23,7 +23,7 @@
   margin-top: var(--pl-space-5);
 }
 
-// Domyślne wejście panelu: zanikanie + krótkie przesunięcie zgodne z kierunkiem zmiany.
+// Default panel entrance: fade + a short slide in the direction of change.
 @media (prefers-reduced-motion: no-preference) {
   .pl-switcher-enter {
     animation: pl-switcher-enter var(--pl-dur-3) var(--pl-ease) both;

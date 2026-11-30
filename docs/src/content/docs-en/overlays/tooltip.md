@@ -81,12 +81,21 @@ The `cls` option adds classes to the bubble. `.pl-tooltip-light` gives a light s
 
 ## Longer content and HTML
 
-Long text wraps automatically (max. `17.5rem`). With `html: true` the content is inserted as HTML — use it only for trusted data.
+Long text wraps automatically (max. `17.5rem`). For formatting, pass `html: true` from JavaScript — the content is then inserted as HTML, so use it only for your own, trusted content. For safety, `html` can't be set in the `data-pl-tooltip` attribute.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-tooltip="Your password should be at least 12 characters long, including a digit and a special character.">Longer text</button>
-<button class="pl-button" type="button" data-pl-tooltip='{"title": "Save <kbd>Ctrl S</kbd>", "html": true}'>With a shortcut</button>
-<button class="pl-button" type="button" data-pl-tooltip='{"title": "<strong>Pro plan</strong><br>Unlimited projects", "html": true, "cls": "pl-tooltip-light pl-tooltip-left"}'>With formatting</button>
+<button class="pl-button" id="demo-tooltip-shortcut" type="button">With a shortcut</button>
+<button class="pl-button" id="demo-tooltip-format" type="button">With formatting</button>
+```
+
+```js example-js
+Plossy.tooltip('#demo-tooltip-shortcut', { title: 'Save <kbd>Ctrl S</kbd>', html: true });
+Plossy.tooltip('#demo-tooltip-format', {
+  title: '<strong>Pro plan</strong><br>Unlimited projects',
+  html: true,
+  cls: 'pl-tooltip-light pl-tooltip-left',
+});
 ```
 
 Content that contains a semicolon or quotes is easiest to pass as JSON, as shown above.
@@ -140,7 +149,7 @@ Content only: `data-pl-tooltip="Text"`. With options: `data-pl-tooltip="title: T
 | `offset` | number | `10` | Distance from the element in px. |
 | `delay` | number | `120` | Delay before showing, in ms (skipped when another tooltip was visible a moment ago). |
 | `cls` | string | `''` | Extra classes for the bubble. |
-| `html` | boolean | `false` | Inserts the content as HTML. |
+| `html` | boolean | `false` | Inserts the content as HTML. JavaScript only — ignored in the attribute. |
 
 ### Methods
 

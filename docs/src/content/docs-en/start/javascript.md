@@ -28,6 +28,19 @@ Many components have a primary option — then the value on its own is enough:
 <button data-pl-tooltip="Save changes">…</button>
 ```
 
+Only the component's own options are read from the attribute — unknown keys are ignored. Numbers and choices are checked too: a value out of range (e.g. `length: 999` in the OTP field) is clamped and an invalid one falls back to the default, with a hint in the console. Options that insert HTML (`html` in tooltip and popover) work only from JavaScript, because attributes sometimes come from users.
+
+### Hints in your editor
+
+Plossy ships attribute hints: type `data-pl-` and your editor lists the components, with their options and a link to the docs.
+
+- **JetBrains** (WebStorm, PhpStorm…) — works on its own after `npm install plossy`.
+- **VS Code** — add to `.vscode/settings.json`:
+
+```json
+{ "html.customData": ["./node_modules/plossy/dist/plossy.html-data.json"] }
+```
+
 ## API
 
 The global `Plossy` object has a function for every component. It returns the existing instance or creates a new one.
@@ -129,10 +142,15 @@ class Clicker extends Plossy.Component {
 Plossy.register('clicker', Clicker);
 ```
 
+Names are lowercase words with hyphens (`my-widget` → `Plossy.myWidget()`). A name that's already taken — by another component or by the API itself, like `version` or `util` — throws an error, so nothing gets replaced by accident.
+
 | Member | Description |
 | --- | --- |
 | `static defaults` | Default options; only these keys are read from the attribute. |
 | `static primary` | Name of the option that takes the attribute's bare value. |
+| `static schema` | Optional rules: `{ size: { type: 'number', min: 1, max: 10, integer: true }, mode: { values: ['a', 'b'] } }`. A wrong value falls back to the default, an out-of-range number is clamped — with a console warning. |
+| `static scriptOnly` | Options accepted only from JavaScript, never from the attribute (e.g. ones that insert HTML). |
+| `static sameOrigin` | Address options: the attribute accepts only addresses on the same origin, JavaScript accepts any. |
 | `init()` | Entry point; set up instance state here. |
 | `this.el`, `this.options` | The element and the merged options. |
 | `this.on(target, type, fn)` | A listener cleaned up automatically in `destroy()`. |
@@ -176,7 +194,7 @@ declare module 'plossy' {
 
 ## Utilities
 
-`Plossy.util` holds the helper functions the components use — handy in your own code too.
+`Plossy.util` holds the helper functions the components use — handy in your own code too. The ones below are public: they keep working the same way within a major version. Other helpers you may find there are internal and can change in any release.
 
 | Function | Description |
 | --- | --- |
@@ -188,3 +206,6 @@ declare module 'plossy' {
 | `animateClass(el, className)` | Adds a class, waits for the animation to end, then removes it. |
 | `focusables(el)` | List of focusable elements. |
 | `debounce(fn, ms)`, `rafThrottle(fn)` | Limit how often a function is called. |
+| `animationsDone(el)` | Promise resolved when the element's running CSS animations and transitions finish. |
+| `t(key, vars, el)`, `langOf(el)` | UI text in the element's language and its language tag (see [Localization](/docs/start/jezyki/)). |
+| `prefersReducedMotion()`, `isRtl(el)` | Reduced motion setting; whether the element is in right-to-left text. |

@@ -181,7 +181,7 @@ Opcje przekazujesz w atrybucie: `data-pl-upload="multiple: true; max-size: 5"`.
 | `accept` | string | wg pola | Dozwolone typy: `image/*`, `application/pdf`, `.docx` — rozdzielone przecinkami. |
 | `max-size` | number | `0` | Maksymalny rozmiar jednego pliku w MB (`0` = bez limitu). |
 | `max-files` | number | `0` | Maksymalna liczba plików (`0` = bez limitu). |
-| `url` | string | `''` | Adres wysyłki. Gdy ustawiony, pliki są przesyłane przez XHR. |
+| `url` | string | `''` | Adres wysyłki. Gdy ustawiony, pliki są przesyłane przez XHR. W atrybucie przyjmowany jest tylko adres w tym samym origin (protokół, host i port); inny ustaw z JavaScriptu. |
 | `name` | string | `'file'` | Nazwa pola w `FormData` (oraz tworzonego pola, gdy brak `<input>`). |
 | `method` | string | `'POST'` | Metoda HTTP. |
 | `auto` | boolean | `true` | Wysyła pliki od razu po wybraniu. Przy `false` wywołaj `upload()`. |

@@ -1,4 +1,4 @@
-// Badge — licznik / kropka powiadomienia.
+// Badge: counter / notification dot.
 @use '../abstracts' as *;
 
 .pl-badge {
@@ -66,7 +66,7 @@ a.pl-badge {
   --pl-tone-text: color-mix(in oklab, var(--pl-on-spark) 60%, var(--pl-text));
 }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-badge-soft {
   background: var(--pl-tone-soft);
   color: var(--pl-tone-text);
@@ -78,7 +78,7 @@ a.pl-badge {
   color: var(--pl-tone-text);
 }
 
-// Mniej zaokrąglony (domyślnie pigułka).
+// Less rounded (pill by default).
 .pl-badge-rounded {
   border-radius: var(--pl-radius-xs);
 }
@@ -87,7 +87,7 @@ a.pl-badge {
   border-radius: var(--pl-radius-pill);
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-badge-small {
   --pl-badge-size: 1rem;
   padding: 0 0.3em;
@@ -100,7 +100,7 @@ a.pl-badge {
   font-size: 0.8125rem;
 }
 
-// ── Kropka ──────────────────────────────────────────────────────────────
+// ── Dot
 .pl-badge-dot {
   --pl-badge-size: 0.5rem;
   position: relative;
@@ -113,7 +113,7 @@ a.pl-badge {
   &.pl-badge-large { --pl-badge-size: 0.75rem; }
 }
 
-// Pulsująca obwódka — „coś się dzieje".
+// Pulsing ring — "something is happening".
 .pl-badge-pulse {
   position: relative;
 
@@ -167,7 +167,7 @@ a.pl-badge {
   }
 }
 
-// ── Pozycjonowanie na rodzicu ───────────────────────────────────────────
+// ── Positioning on the parent
 .pl-badge-anchor {
   position: relative;
   display: inline-flex;
@@ -212,7 +212,7 @@ a.pl-badge {
   }
 }
 
-// Dla okrągłych rodziców (awatar) — znaczek siedzi na obwodzie koła.
+// For round parents (avatar) the badge sits on the circle's edge.
 .pl-badge-anchor-circle > .pl-badge {
   top: 14.6%;
   right: 14.6%;
@@ -239,7 +239,7 @@ a.pl-badge {
   }
 }
 
-// Znaczek wewnątrz przycisku / pozycji nawigacji.
+// Badge inside a button / nav item.
 .pl-button > .pl-badge {
   margin-inline: 0.1em -0.25em;
 }

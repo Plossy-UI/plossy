@@ -1,4 +1,4 @@
-// Filter — filtrowanie / sortowanie elementów (animacje FLIP robi JS).
+// Filter: filtering / sorting (FLIP animations are done by JS).
 @use '../abstracts' as *;
 
 [data-pl-filter-control] {
@@ -9,7 +9,7 @@
   }
 }
 
-// Licznik przy kontrolce, np. <span class="pl-filter-count">12</span>.
+// Counter next to a control, e.g. <span class="pl-filter-count">12</span>.
 .pl-filter-count {
   display: inline-grid;
   place-items: center;
@@ -25,7 +25,7 @@
   background: color-mix(in oklab, currentColor 12%, transparent);
 }
 
-// Pasek narzędzi nad listą: grupy kontrolek obok siebie.
+// Toolbar above the list: control groups side by side.
 .pl-filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -42,7 +42,7 @@
   color: var(--pl-text-subtle);
 }
 
-// Komunikat „brak wyników" — pokazywany przez JS, gdy nic nie pasuje.
+// "No results" message — shown by JS when nothing matches.
 .pl-filter-empty {
   padding: var(--pl-space-7) var(--pl-space-5);
   border: 1px dashed var(--pl-border-strong);

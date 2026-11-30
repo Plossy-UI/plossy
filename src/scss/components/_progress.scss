@@ -1,14 +1,14 @@
-// Progress — natywny <progress>, pasek z divów (.pl-progress-bar) i pierścień (.pl-progress-ring).
+// Progress: native <progress>, div bar (.pl-progress-bar) and ring (.pl-progress-ring).
 @use '../abstracts' as *;
 
-// Rejestracja zmiennej jako liczby — dzięki temu zmiana --pl-progress płynnie się animuje.
+// Registered as a number so changes of --pl-progress animate smoothly.
 @property --pl-progress {
   syntax: '<number>';
   inherits: true;
   initial-value: 0;
 }
 
-// ── Natywny <progress> ──────────────────────────────────────────────────
+// ── Native <progress>
 .pl-progress {
   --pl-tone: var(--pl-primary);
   --pl-progress-h: 0.5rem;
@@ -44,7 +44,7 @@
     background: var(--pl-tone);
   }
 
-  // Nieokreślony postęp (bez atrybutu value).
+  // Indeterminate (no value attribute).
   &:indeterminate {
     background-image: linear-gradient(90deg, transparent, var(--pl-tone) 50%, transparent);
     background-repeat: no-repeat;
@@ -71,7 +71,7 @@
   }
 }
 
-// ── Pasek z divów ───────────────────────────────────────────────────────
+// ── Div bar
 .pl-progress-bar {
   --pl-tone: var(--pl-primary);
   --pl-on-tone: var(--pl-on-primary);
@@ -108,7 +108,7 @@
     background-color var(--pl-dur-2) var(--pl-ease);
 }
 
-// Segmenty (kilka wypełnień w jednym pasku) stykają się płasko.
+// Segments (several fills in one bar) meet flat.
 .pl-progress-fill:not(:only-child) {
   border-radius: 0;
 
@@ -123,7 +123,7 @@
   }
 }
 
-// Paski ukośne + animacja.
+// Striped bars + animation.
 .pl-progress-striped .pl-progress-fill,
 .pl-progress-fill.pl-progress-striped {
   background-image: linear-gradient(
@@ -153,7 +153,7 @@
   }
 }
 
-// Nieokreślony postęp.
+// Indeterminate.
 .pl-progress-indeterminate > .pl-progress-fill {
   width: 40%;
   animation: pl-progress-slide 1.3s var(--pl-ease-in-out) infinite;
@@ -176,7 +176,7 @@
   }
 }
 
-// Nagłówek paska: opis po lewej, wartość po prawej.
+// Bar header: description on the left, value on the right.
 .pl-progress-label {
   display: flex;
   align-items: baseline;
@@ -196,7 +196,7 @@
   }
 }
 
-// ── Rozmiary (wspólne dla <progress> i paska) ───────────────────────────
+// ── Sizes (shared by <progress> and the bar)
 .pl-progress-small {
   --pl-progress-h: 0.25rem;
 }
@@ -206,7 +206,7 @@
 }
 
 
-// ── Pierścień ───────────────────────────────────────────────────────────
+// ── Ring
 .pl-progress-ring {
   --pl-tone: var(--pl-primary);
   --pl-progress-size: 4.5rem;
@@ -242,7 +242,7 @@
     pointer-events: none;
   }
 
-  // Tor + wypełnienie (z zaokrąglonym początkiem).
+  // Track + fill (with a rounded start).
   &::before {
     background:
       radial-gradient(
@@ -258,7 +258,7 @@
     );
   }
 
-  // Zaokrąglony koniec — kropka obracana razem z postępem.
+  // Rounded end — a dot rotating with the progress.
   &::after {
     background: radial-gradient(
       circle closest-side at 50% calc(var(--pl-progress-width) / 2),
@@ -296,7 +296,7 @@
   --pl-progress-width: 0.6rem;
 }
 
-// Nieokreślony pierścień — obracający się łuk.
+// Indeterminate ring — a spinning arc.
 .pl-progress-ring.pl-progress-indeterminate {
   --pl-progress: 28;
 
@@ -326,7 +326,7 @@
   }
 }
 
-// ── Tony (na końcu — wspólne dla <progress>, paska i pierścienia) ───────
+// ── Tones (last — shared by <progress>, bar and ring)
 @include tones('pl-progress');
 
 .pl-progress-spark {

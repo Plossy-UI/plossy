@@ -1,4 +1,4 @@
-// Leader — kropkowany łącznik między tekstem a wartością (menu, cenniki, spisy treści).
+// Leader: dotted filler between text and a value (menus, price lists, tables of contents).
 @use '../abstracts' as *;
 
 .pl-leader {
@@ -14,7 +14,7 @@
   color: inherit;
   text-decoration: none;
 
-  // Wypełnienie stoi między pierwszym a ostatnim elementem.
+  // The filler sits between the first and last element.
   &::after {
     content: '';
     order: 1;
@@ -45,7 +45,7 @@
   }
 }
 
-// ── Warianty wypełnienia ────────────────────────────────────────────────
+// ── Filler variants
 .pl-leader-dashed::after {
   height: 1px;
   background-image: linear-gradient(90deg, var(--pl-leader-color) 55%, transparent 0);
@@ -60,7 +60,7 @@
   background: none;
 }
 
-// ── Kolory ──────────────────────────────────────────────────────────────
+// ── Colors
 .pl-leader-muted {
   --pl-leader-color: var(--pl-border);
 }
@@ -74,14 +74,14 @@
   --pl-leader-dot: 1.5px;
 }
 
-// ── Rozmiar ─────────────────────────────────────────────────────────────
+// ── Size
 .pl-leader-large {
   --pl-leader-step: 10px;
   --pl-leader-dot: 1.5px;
   --pl-leader-gap: 0.8em;
 }
 
-// Interaktywny wiersz (np. spis treści): łącznik przyjmuje kolor akcentu.
+// Interactive row (e.g. a table of contents): the filler takes the accent color.
 a.pl-leader {
   @include transition('color', var(--pl-dur-2));
 
@@ -98,7 +98,7 @@ a.pl-leader {
   }
 }
 
-// Lista pozycji z łącznikami.
+// List of items with leaders.
 .pl-leader + .pl-leader {
   margin-top: var(--pl-space-2);
 }

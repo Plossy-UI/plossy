@@ -1,7 +1,7 @@
-// Margin — odstępy zewnętrzne.
+// Margin.
 @use '../abstracts' as *;
 
-// Rozmiary: duże odstępy rosną płynnie razem z szerokością okna.
+// Sizes: large spacing grows fluidly with the viewport width.
 $margin-sizes: (
   '': var(--pl-space-5),
   '-xsmall': var(--pl-space-2),
@@ -12,7 +12,7 @@ $margin-sizes: (
 );
 
 @each $name, $value in $margin-sizes {
-  // Jak w UIkit: margines dolny + górny, gdy element ma poprzednika.
+  // Bottom + top margin when the element has a previous sibling.
   .pl-margin#{$name} {
     margin-bottom: $value;
   }
@@ -29,7 +29,7 @@ $margin-sizes: (
   .pl-margin#{$name}-end { margin-inline-end: $value !important; }
 }
 
-// ── Auto i usuwanie (z wariantami responsywnymi) ────────────────────────
+// ── Auto and removal (with responsive variants)
 @include responsive using ($s) {
   .pl-margin-auto#{$s} {
     margin-left: auto !important;

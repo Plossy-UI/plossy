@@ -1,4 +1,4 @@
-// Combobox — pole wyboru z wyszukiwaniem (pojedyncze, wielokrotne, asynchroniczne)
+// Combobox: select with search (single, multiple, async).
 @use '../abstracts' as *;
 
 .pl-combobox {
@@ -51,7 +51,7 @@
   }
 }
 
-// Ukryty element źródłowy (<select>) — nadal bierze udział w formularzu.
+// Hidden source element (<select>) — still part of the form.
 .pl-combobox-native {
   @include visually-hidden;
 }
@@ -122,7 +122,7 @@
   }
 }
 
-// Strzałka i przycisk czyszczenia — przypięte do prawej krawędzi.
+// Arrow and clear button — pinned to the end edge.
 .pl-combobox-caret,
 .pl-combobox-clear {
   position: absolute;
@@ -185,7 +185,7 @@
   }
 }
 
-// Wskaźnik ładowania zamiast strzałki.
+// Loading indicator instead of the arrow.
 .pl-combobox-loading .pl-combobox-caret {
   transform: none;
 
@@ -204,7 +204,7 @@
   }
 }
 
-// ── Znaczniki (multiple) ────────────────────────────────────────────────
+// ── Tags (multiple)
 .pl-combobox-chip {
   display: inline-flex;
   align-items: center;
@@ -256,7 +256,7 @@
   }
 }
 
-// ── Lista ───────────────────────────────────────────────────────────────
+// ── List
 .pl-combobox-list {
   @include floating-surface;
   --pl-combobox-shift: -6px;

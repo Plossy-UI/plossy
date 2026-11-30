@@ -1,4 +1,4 @@
-// Visibility — ukrywanie i pokazywanie elementów.
+// Visibility: hiding and showing elements.
 @use 'sass:map';
 @use '../abstracts' as *;
 
@@ -10,8 +10,8 @@
   visibility: hidden !important;
 }
 
-// .pl-hidden@m — ukryty od breakpointu w górę.
-// .pl-visible@m — widoczny dopiero od breakpointu.
+// .pl-hidden@m — hidden from the breakpoint up.
+// .pl-visible@m — visible only from the breakpoint.
 @each $name, $value in $breakpoints {
   @media (min-width: $value) {
     .pl-hidden\@#{$name} {
@@ -26,7 +26,7 @@
   }
 }
 
-// ── Urządzenia dotykowe ─────────────────────────────────────────────────
+// ── Touch devices
 @media (hover: none) and (pointer: coarse) {
   .pl-hidden-touch {
     display: none !important;
@@ -39,15 +39,15 @@
   }
 }
 
-// ── Odsłanianie po najechaniu ───────────────────────────────────────────
-// Tylko tam, gdzie hover istnieje — na ekranach dotykowych elementy są
-// zawsze widoczne. Fokus klawiatury wewnątrz kontenera też odsłania.
+// ── Reveal on hover
+// Only where hover exists — on touch screens elements are always visible.
+// Keyboard focus inside the container reveals too.
 .pl-invisible-hover {
   transition: opacity var(--pl-dur-2) var(--pl-ease);
 }
 
 @media (hover: hover) {
-  // Ukrycie „dostępne": element nie zajmuje miejsca, ale przyjmuje fokus.
+  // Accessible hiding: takes no space but can receive focus.
   .pl-visible-toggle:not(:hover):not(:focus-within) .pl-hidden-hover {
     position: absolute !important;
     width: 0 !important;
@@ -63,7 +63,7 @@
   }
 }
 
-// Bez obrysu na samym kontenerze, gdy fokus dostaje tabindex="0".
+// No outline on the container itself when it gets focus via tabindex="0".
 .pl-visible-toggle:focus {
   outline: none;
 }

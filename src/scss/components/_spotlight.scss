@@ -1,4 +1,4 @@
-// Spotlight — poświata podążająca za kursorem (JS ustawia --pl-spot-x / --pl-spot-y).
+// Spotlight: glow following the pointer (JS sets --pl-spot-x / --pl-spot-y).
 @use '../abstracts' as *;
 
 .pl-spotlight {
@@ -30,7 +30,7 @@
   }
 }
 
-// Wariant: podświetlana sama ramka.
+// Variant: only the border lights up.
 .pl-spotlight-border {
   &::after {
     z-index: 0;

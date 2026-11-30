@@ -1,5 +1,4 @@
-// Plossy — narzędzia Sass współdzielone przez wszystkie partiale.
-// Użycie:  @use '../abstracts' as *;
+// Plossy — Sass helpers shared by all partials: @use '../abstracts' as *;
 @use 'sass:map';
 @use 'sass:list';
 
@@ -12,22 +11,21 @@ $breakpoints: (
 
 $tones: primary, secondary, success, warning, danger, info !default;
 
-// Media query „od breakpointu w górę".
+// Media query from a breakpoint up.
 @mixin up($bp) {
   @media (min-width: map.get($breakpoints, $bp)) {
     @content;
   }
 }
 
-// Media query „poniżej breakpointu".
+// Media query below a breakpoint.
 @mixin down($bp) {
   @media (max-width: (map.get($breakpoints, $bp) - 0.02px)) {
     @content;
   }
 }
 
-// Generuje @content w wersji bazowej oraz z sufiksami \@s \@m \@l \@xl.
-// Wewnątrz używaj zmiennej $suffix przez `using ($suffix)`.
+// Emits @content as a base version and with \@s \@m \@l \@xl suffixes, passed as $suffix:
 //   @include responsive using ($s) { .pl-hidden#{$s} { display: none !important; } }
 @mixin responsive {
   @content ('');
@@ -38,12 +36,9 @@ $tones: primary, secondary, success, warning, danger, info !default;
   }
 }
 
-// Klasy tonów: .{prefix}-primary, .{prefix}-success… ustawiają lokalne zmienne,
-// z których korzysta komponent:
-//   --pl-tone       kolor pełny
-//   --pl-on-tone    kolor tekstu na pełnym tle
-//   --pl-tone-soft  delikatne, zabarwione tło
-//   --pl-tone-text  czytelny, zabarwiony tekst (na tle strony / soft)
+// Tone classes .{prefix}-primary, .{prefix}-success… set local variables used by the component:
+//   --pl-tone (solid), --pl-on-tone (text on solid), --pl-tone-soft (tinted background),
+//   --pl-tone-text (readable tinted text on the page / soft background).
 @mixin tones($prefix) {
   @each $tone in $tones {
     .#{$prefix}-#{$tone} {
@@ -55,7 +50,7 @@ $tones: primary, secondary, success, warning, danger, info !default;
   }
 }
 
-// Pierścień fokusu — jeden wygląd w całej bibliotece.
+// Focus ring — one look across the library.
 @mixin focus-ring($offset: 2px) {
   outline: 2px solid var(--pl-focus);
   outline-offset: $offset;
@@ -67,7 +62,7 @@ $tones: primary, secondary, success, warning, danger, info !default;
   }
 }
 
-// Powierzchnia „karta": tło, włosowa ramka, miękki cień.
+// "Card" surface: background, hairline border, soft shadow.
 @mixin surface($radius: var(--pl-radius-lg), $shadow: var(--pl-shadow-sm)) {
   background: var(--pl-surface);
   border: var(--pl-border-w, 1px) solid var(--pl-border);
@@ -75,9 +70,8 @@ $tones: primary, secondary, success, warning, danger, info !default;
   box-shadow: $shadow;
 }
 
-// Powierzchnia pływająca (drop, tooltip, popover, toast).
-// Zawiera reset stylów [popover] — elementy pływające trafiają do top-layer
-// i są pozycjonowane przez JS (position: fixed + left/top).
+// Floating surface (drop, tooltip, popover, toast). Resets [popover] styles: floating elements
+// go to the top layer and are positioned by JS (position: fixed + left/top).
 @mixin floating-surface($radius: var(--pl-radius-md)) {
   position: fixed;
   inset: auto;
@@ -93,14 +87,12 @@ $tones: primary, secondary, success, warning, danger, info !default;
   box-shadow: var(--pl-shadow-lg);
 }
 
-// Przejście z tokenami biblioteki.
 @mixin transition($props: all, $dur: var(--pl-dur-2), $ease: var(--pl-ease)) {
   transition-property: #{$props};
   transition-duration: $dur;
   transition-timing-function: $ease;
 }
 
-// Reset przycisku.
 @mixin button-reset {
   appearance: none;
   margin: 0;
@@ -113,14 +105,13 @@ $tones: primary, secondary, success, warning, danger, info !default;
   cursor: pointer;
 }
 
-// Obcięcie tekstu wielokropkiem.
 @mixin truncate {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-// Ukrycie wizualne z zachowaniem dostępności.
+// Visually hidden, still accessible.
 @mixin visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -133,12 +124,11 @@ $tones: primary, secondary, success, warning, danger, info !default;
   border: 0 !important;
 }
 
-// Miękka poświata: punkty gradientu radialnego z łagodnym, „gaussowskim" zanikiem.
-// Zastępuje plamę rozmytą filtrem blur() — przeglądarka liczy duże rozmycie w niższej rozdzielczości,
-// przez co widać pasy i piksele; gradient jest rysowany w pełnej rozdzielczości.
-// $amount — siła koloru w środku (np. 55%); $factor — opcjonalny mnożnik CSS (np. var(--pl-aurora-strength));
-// $shape — disc: rozmyta tarcza (pełny kolor w środku, miękka krawędź), bell: łagodna „dzwonowa" plama bez szpica.
-// Użycie: background: radial-gradient(closest-side, soft-glow(var(--pl-primary), 55%));
+// Soft glow: radial gradient stops with a gentle, gaussian-like falloff. Replaces a blur()ed blob —
+// browsers compute large blurs at lower resolution (visible banding); gradients render at full resolution.
+// $amount — color strength at the centre (e.g. 55%); $factor — optional CSS multiplier;
+// $shape — disc (solid centre, soft edge) or bell (gentle blob without a peak).
+// Usage: background: radial-gradient(closest-side, soft-glow(var(--pl-primary), 55%));
 @function soft-glow($color, $amount, $factor: null, $shape: disc) {
   $falloff: (0%: 1, 12%: 0.99, 24%: 0.97, 36%: 0.91, 48%: 0.75, 60%: 0.46, 72%: 0.18, 84%: 0.05, 94%: 0.01, 100%: 0);
   @if $shape == bell {

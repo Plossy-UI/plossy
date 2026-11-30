@@ -1,4 +1,3 @@
-// Pagination
 @use '../abstracts' as *;
 
 .pl-pagination {
@@ -61,7 +60,7 @@
     @include focus-visible;
   }
 
-  // Wielokropek i inne nieklikalne elementy.
+  // Ellipsis and other non-clickable items.
   > li > span {
     color: var(--pl-text-subtle);
   }
@@ -96,7 +95,7 @@
   }
 }
 
-// ── Strzałki rysowane w CSS ─────────────────────────────────────────────
+// ── Arrows drawn in CSS
 .pl-pagination-previous,
 .pl-pagination-next {
   display: inline-block;
@@ -119,7 +118,7 @@
   transform: rotate(45deg);
 }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-pagination-pill {
   --pl-pagination-radius: var(--pl-radius-pill);
 }
@@ -152,7 +151,7 @@
   }
 }
 
-// Zwarta grupa we wspólnej ramce.
+// Compact group in a shared border.
 .pl-pagination-group {
   --pl-pagination-gap: 0.125rem;
   display: inline-flex;
@@ -167,7 +166,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-pagination-small {
   --pl-pagination-size: 1.875rem;
   --pl-pagination-radius: var(--pl-radius-xs);
@@ -180,7 +179,7 @@
   font-size: var(--pl-text-md);
 }
 
-// ── Wyrównanie ──────────────────────────────────────────────────────────
+// ── Alignment
 .pl-pagination-center {
   justify-content: center;
 }
@@ -193,12 +192,12 @@
   justify-content: space-between;
 }
 
-// Dosuwa pozycję (i kolejne) do prawej krawędzi.
+// Pushes the item (and the following ones) to the end.
 .pl-pagination > .pl-pagination-push {
   margin-inline-start: auto;
 }
 
-// ── Pager: poprzednia / następna ────────────────────────────────────────
+// ── Pager: previous / next
 .pl-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -237,7 +236,7 @@
       box-shadow var(--pl-dur-3) var(--pl-ease),
       transform var(--pl-dur-3) var(--pl-ease-spring);
 
-    // Strzałka.
+    // Arrow.
     &::before {
       content: '';
       position: absolute;

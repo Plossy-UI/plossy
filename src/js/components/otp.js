@@ -1,30 +1,31 @@
-import { Component, register, $, t } from '../core.js';
+import { clamp, Component, register, $, t } from '../core.js';
 
 /**
- * OTP — kod jednorazowy wpisywany w osobnych polach.
- * <div class="pl-otp" data-pl-otp="length: 6"><input type="text" name="kod"></div>
- * Pole w środku (opcjonalne) trafia do formularza z pełnym kodem; pola-kratki tworzy JS.
+ * OTP: one-time code typed into separate boxes (created by JS).
+ * An optional inner <input> is submitted with the full code.
  */
 class Otp extends Component {
   static defaults = {
     length: 6,
     type: 'numeric', // numeric | alphanumeric
-    separator: 0, // kreska co N znaków (0 = brak)
-    masked: false, // ukrywa znaki jak w polu hasła
-    name: '', // nazwa tworzonego pola ukrytego (gdy brak własnego <input>)
+    separator: 0, // dash every N characters (0 = none)
+    masked: false, // mask like a password
+    name: '', // hidden input name (when there is no own <input>)
     autofocus: false,
-    submit: false, // po wpisaniu całego kodu wysyła formularz
-    label: null, // domyślnie z tekstów języka strony
+    submit: false, // submit the form when complete
+    label: null, // default: page language
   };
+  static schema = { length: { type: 'number', min: 1, max: 32, integer: true }, type: { values: ['numeric', 'alphanumeric'] }, separator: { type: 'number', min: 0, max: 32, integer: true } };
   static primary = 'length';
 
   init() {
     const { el, options } = this;
-    const length = Math.max(1, Number(options.length) || 6);
+    const length = clamp(Math.round(Number(options.length)) || 6, 1, 32);
     options.length = length;
     el.classList.add('pl-otp');
 
-    // Pole źródłowe — istniejące lub utworzone.
+    // Source input — existing or created.
+    this.ownInput = false;
     this.input = $('input:not(.pl-otp-box)', el);
     if (!this.input) {
       this.input = document.createElement('input');
@@ -79,7 +80,7 @@ class Otp extends Component {
       if (event.target.classList?.contains('pl-otp-box')) event.target.select();
     });
 
-    // Kliknięcie w puste pole przenosi do pierwszego niewypełnionego.
+    // Clicking an empty box moves to the first unfilled one.
     this.on(el, 'pointerup', (event) => {
       const box = event.target.closest?.('.pl-otp-box');
       if (!box || box.value) return;
@@ -90,7 +91,7 @@ class Otp extends Component {
     this.on(el, 'beforeinput', (event) => {
       const box = event.target;
       if (!box.classList?.contains('pl-otp-box')) return;
-      // Pojedynczy znak zastępuje zawartość pola.
+      // A single character replaces the box content.
       if (event.inputType === 'insertText' && event.data && event.data.length === 1) {
         event.preventDefault();
         const char = this.sanitize(event.data);
@@ -99,14 +100,14 @@ class Otp extends Component {
       }
     });
 
-    // Autouzupełnianie z SMS, wklejanie na urządzeniach mobilnych, IME.
+    // SMS autofill, mobile paste, IME.
     this.on(el, 'input', (event) => {
       const box = event.target;
       if (!box.classList?.contains('pl-otp-box')) return;
       const index = this.boxes.indexOf(box);
       let chars = this.sanitize(box.value);
       const prev = this.prev?.[index];
-      // Klawiatury ekranowe potrafią dopisać znak zamiast zastąpić poprzedni.
+      // On-screen keyboards may append a character instead of replacing it.
       if (prev && chars.length === 2) chars = chars.replace(prev, '') || prev;
       box.value = '';
       if (chars) this.fill(chars.length >= this.options.length ? 0 : index, chars);
@@ -143,7 +144,7 @@ class Otp extends Component {
           break;
         case 'Delete':
           event.preventDefault();
-          // Usuwa znak i dosuwa kolejne.
+          // Delete and shift the following characters.
           this.write(this.chars().filter((_, i) => i !== index).join(''), true);
           box.select();
           break;
@@ -188,7 +189,6 @@ class Otp extends Component {
     return this.boxes.map((box) => box.value);
   }
 
-  /** Aktualny kod. */
   get value() {
     return this.chars().join('');
   }
@@ -201,7 +201,7 @@ class Otp extends Component {
     return this.boxes.every((box) => box.value);
   }
 
-  /** Wpisuje znaki od pozycji `index` i przenosi fokus dalej. */
+  /** Types characters from `index` and moves focus on. */
   fill(index, chars) {
     index = Math.max(0, index);
     let last = index;
@@ -225,7 +225,7 @@ class Otp extends Component {
     box.classList.add('pl-otp-pop');
   }
 
-  /** Niedozwolony znak — krótkie potrząśnięcie polem. */
+  /** Disallowed character — a short shake. */
   reject(box) {
     box.classList.remove('pl-otp-shake');
     void box.offsetWidth;
@@ -259,12 +259,11 @@ class Otp extends Component {
     }
   }
 
-  /** Ustawia kod programowo. */
   setValue(code) {
     this.write(code ?? '');
   }
 
-  /** Czyści pola (i stan błędu / sukcesu). */
+  /** Clears the boxes (and error / success state). */
   clear(focus = false) {
     this.reset();
     this.lastComplete = null;
@@ -272,12 +271,11 @@ class Otp extends Component {
     if (focus) this.focus();
   }
 
-  /** Fokus na pierwszym pustym polu. */
   focus() {
     (this.boxes.find((box) => !box.value) || this.boxes[this.boxes.length - 1])?.focus();
   }
 
-  /** Stan błędu z potrząśnięciem; `clear: true` czyści kod. */
+  /** Error state with a shake; `clear: true` clears the code. */
   error({ clear = false } = {}) {
     const { el } = this;
     el.classList.remove('pl-otp-success', 'pl-otp-shake');
@@ -296,7 +294,7 @@ class Otp extends Component {
     }
   }
 
-  /** Stan sukcesu (fala po polach). */
+  /** Success state (a wave across the boxes). */
   success() {
     this.el.classList.remove('pl-otp-danger', 'pl-otp-shake');
     this.el.classList.add('pl-otp-success');
@@ -306,13 +304,11 @@ class Otp extends Component {
     });
   }
 
-  /** Usuwa stan błędu / sukcesu. */
   reset() {
     this.el.classList.remove('pl-otp-danger', 'pl-otp-success', 'pl-otp-shake');
     this.boxes.forEach((box) => box.removeAttribute('aria-invalid'));
   }
 
-  /** Włącza / wyłącza pola. */
   disable(state = true) {
     this.boxes.forEach((box) => {
       box.disabled = state;

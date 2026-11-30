@@ -1,4 +1,4 @@
-import { Component, register, $, t } from '../core.js';
+import { clamp, Component, register, $, t } from '../core.js';
 
 const UNITS = [
   ['days', 86400],
@@ -9,34 +9,27 @@ const UNITS = [
 
 
 /**
- * Countdown — odliczanie do daty lub przez zadaną liczbę sekund.
- * <div class="pl-countdown" data-pl-countdown="date: 2027-01-01T00:00:00">
- *   <div class="pl-countdown-item">
- *     <div class="pl-countdown-number pl-countdown-days"></div>
- *     <div class="pl-countdown-label">Dni</div>
- *   </div>
- *   <div class="pl-countdown-separator"></div>
- *   … pl-countdown-hours, pl-countdown-minutes, pl-countdown-seconds
- * </div>
+ * Countdown: to a date or for a number of seconds. Cells: .pl-countdown-days/-hours/-minutes/-seconds.
  */
 class Countdown extends Component {
   static defaults = {
-    date: '', // data docelowa (ISO 8601 lub znacznik czasu w ms)
-    seconds: 0, // alternatywnie: odliczanie względne w sekundach
+    date: '', // target date (ISO 8601 or a timestamp in ms)
+    seconds: 0, // alternatively: relative countdown in seconds
     autostart: true,
-    pad: 2, // minimalna liczba cyfr w komórce
-    reload: false, // po zakończeniu odliczanie względne zaczyna się od nowa
+    pad: 2, // minimum digits per cell
+    reload: false, // relative countdown restarts when finished
   };
+  static schema = { seconds: { type: 'number', min: 0, max: 31536000000 }, pad: { type: 'number', min: 0, max: 10, integer: true } };
   static primary = 'date';
 
   init() {
     this.timer = null;
     this.target = 0;
-    this.remaining = 0; // ms pozostałe przy zatrzymaniu
+    this.remaining = 0; // ms left when stopped
     this.ended = false;
     this.values = {};
 
-    // Komórki obecne w znacznikach; brakująca większa jednostka „spływa" do mniejszej.
+    // Cells present in the markup; a missing larger unit flows into the smaller one.
     this.cells = {};
     for (const [unit] of UNITS) {
       const cell = $(`.pl-countdown-${unit}`, this.el);
@@ -46,7 +39,7 @@ class Countdown extends Component {
     if (!this.el.hasAttribute('role')) this.el.setAttribute('role', 'timer');
     Object.values(this.cells).forEach((cell) => cell.setAttribute('aria-hidden', 'true'));
 
-    // Tekst dla czytników ekranu — aktualizowany co minutę, nie co sekundę.
+    // Screen reader text — updated every minute, not every second.
     this.sr = document.createElement('span');
     this.sr.className = 'pl-countdown-sr';
     this.sr.style.cssText =
@@ -65,7 +58,6 @@ class Countdown extends Component {
     if (this.options.autostart) this.start();
   }
 
-  /** Wyznacza czas docelowy z opcji. */
   resolveTarget() {
     const { date, seconds } = this.options;
     if (date !== '' && date !== null && date !== undefined) {
@@ -80,17 +72,17 @@ class Countdown extends Component {
     return this.timer !== null;
   }
 
-  /** Uruchamia lub wznawia odliczanie. */
+  /** Starts or resumes. */
   start() {
     if (this.running || this.ended) return;
-    // Odliczanie względne wznawiamy od miejsca zatrzymania.
+    // A relative countdown resumes where it stopped.
     if (this.relative) this.target = Date.now() + this.remaining;
     this.el.classList.add('pl-countdown-running');
     this.timer = 0;
     this.tick();
   }
 
-  /** Zatrzymuje odliczanie (dla dat bezwzględnych czas płynie dalej). */
+  /** Stops (for absolute dates time keeps running). */
   stop() {
     if (this.timer === null) return;
     clearTimeout(this.timer);
@@ -99,7 +91,7 @@ class Countdown extends Component {
     this.el.classList.remove('pl-countdown-running');
   }
 
-  /** Ustawia odliczanie od nowa; opcjonalnie z nową datą lub liczbą sekund. */
+  /** Restarts, optionally with a new date or number of seconds. */
   reset(options) {
     const wasRunning = this.running;
     this.stop();
@@ -136,11 +128,11 @@ class Countdown extends Component {
       }
       return;
     }
-    // Następne tyknięcie tuż po przekroczeniu granicy sekundy.
+    // Next tick right after the second boundary.
     this.timer = setTimeout(() => this.tick(), (left % 1000) + 20);
   }
 
-  /** Rozkłada pozostały czas na jednostki obecne w znacznikach. */
+  /** Splits the remaining time into the units present in the markup. */
   split(ms) {
     let rest = Math.ceil(ms / 1000);
     const out = {};
@@ -160,12 +152,12 @@ class Countdown extends Component {
       if (this.values[unit] === value) continue;
       changed = true;
       this.values[unit] = value;
-      this.renderCell(this.cells[unit], String(value).padStart(this.options.pad, '0'), animate);
+      this.renderCell(this.cells[unit], String(value).padStart(clamp(Number(this.options.pad) || 0, 0, 10), '0'), animate);
     }
 
     if (!changed) return;
     this.el.style.setProperty('--pl-countdown-progress', this.total ? String(1 - ms / this.total) : '0');
-    // Czytniki ekranu: odświeżenie tylko przy zmianie minut (lub braku komórki sekund).
+    // Screen readers: refresh only when minutes change (or without a seconds cell).
     const key = Object.entries(values)
       .filter(([unit]) => unit !== 'seconds' || Object.keys(values).length === 1)
       .map(([unit, value]) => `${value} ${t(`countdown.${unit}`, {}, this.el)}`)
@@ -177,7 +169,7 @@ class Countdown extends Component {
     if (animate) this.emit('tick', { ...values, remaining: ms });
   }
 
-  /** Aktualizuje cyfry komórki; zmienione cyfry dostają animację wymiany. */
+  /** Changed digits get a flip animation. */
   renderCell(cell, text, animate) {
     let digits = [...cell.querySelectorAll(':scope > .pl-countdown-digit')];
     if (digits.length !== text.length) {

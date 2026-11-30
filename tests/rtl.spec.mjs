@@ -1,4 +1,4 @@
-// Języki pisane od prawej: układ, strzałki i klawiatura odwracają się przy dir="rtl".
+// Right-to-left languages: layout, arrows and keyboard flip with dir="rtl".
 import { expect, test } from '@playwright/test';
 import { DESKTOP, open } from './helpers.mjs';
 
@@ -15,13 +15,13 @@ async function mount(page, html) {
   }, html);
 }
 
-test('przykład RTL: układ odwrócony, strzałki lustrzane, LTR bez zmian', async ({ page }) => {
+test('RTL example: mirrored layout and arrows, LTR unchanged', async ({ page }) => {
   await open(page, '/docs/start/rtl/');
   const card = page.locator('.docs-preview [dir="rtl"]').first();
   const crumbs = card.locator('.pl-breadcrumb > li');
   const first = await crumbs.first().boundingBox();
   const last = await crumbs.last().boundingBox();
-  expect(first.x, 'pierwsza pozycja okruszków po prawej').toBeGreaterThan(last.x);
+  expect(first.x, 'first breadcrumb item on the right').toBeGreaterThan(last.x);
   expect(await card.locator('.pl-button-arrow').evaluate((el) => getComputedStyle(el).scale)).toBe('-1 1');
   expect(await card.evaluate((el) => getComputedStyle(el).getPropertyValue('--pl-dir').trim())).toBe('-1');
 
@@ -39,7 +39,7 @@ test('przykład RTL: układ odwrócony, strzałki lustrzane, LTR bez zmian', asy
   expect(['none', '1 1', '1']).toContain(ltrArrow);
 });
 
-test('slider w RTL: ← przechodzi dalej, tor przesuwa się w prawo', async ({ page }) => {
+test('slider in RTL: ← goes forward, the track moves right', async ({ page }) => {
   await open(page, '/docs/start/rtl/');
   const items = Array.from({ length: 6 }, (_, i) => `<li><div class="pl-card" style="height:80px">${i + 1}</div></li>`).join('');
   await mount(page, `<div class="pl-slider" id="rtl-slider" data-pl-slider="finite: true"><div class="pl-slider-container"><ul class="pl-slider-items pl-slider-cols-3">${items}</ul></div></div>`);
@@ -47,7 +47,7 @@ test('slider w RTL: ← przechodzi dalej, tor przesuwa się w prawo', async ({ p
   await expect(slider.locator('.pl-slider-items > li').first()).toHaveClass(/pl-active/);
   const firstBox = await slider.locator('.pl-slider-items > li').first().boundingBox();
   const secondBox = await slider.locator('.pl-slider-items > li').nth(1).boundingBox();
-  expect(firstBox.x, 'pierwszy slajd po prawej').toBeGreaterThan(secondBox.x);
+  expect(firstBox.x, 'first slide on the right').toBeGreaterThan(secondBox.x);
 
   await slider.focus();
   await page.keyboard.press('ArrowLeft');
@@ -56,7 +56,7 @@ test('slider w RTL: ← przechodzi dalej, tor przesuwa się w prawo', async ({ p
   await expect.poll(() => slider.locator('.pl-slider-items').evaluate((el) => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41))).toBeLessThan(1);
 });
 
-test('offcanvas side: start w RTL wysuwa się z prawej; drop bottom-start przy prawej krawędzi', async ({ page }) => {
+test('offcanvas side: start in RTL slides in from the right; drop bottom-start at the right edge', async ({ page }) => {
   await open(page, '/docs/start/rtl/');
   await mount(
     page,
@@ -73,17 +73,17 @@ test('offcanvas side: start w RTL wysuwa się z prawej; drop bottom-start przy p
   await page.locator('#rtl-drop-btn').click();
   const drop = page.locator('#rtl-drop');
   await expect(drop).toBeVisible();
-  // Położenie z układu (bez transformacji animacji wejścia).
+  // Position from layout (without entrance animation transforms).
   const edges = await page.evaluate(() => {
     const drop = document.getElementById('rtl-drop');
     const button = document.getElementById('rtl-drop-btn').getBoundingClientRect();
     return { drop: parseFloat(drop.style.left) + drop.offsetWidth, button: button.right, placement: drop.dataset.plPlacement };
   });
   expect(edges.placement).toBe('bottom-start');
-  expect(Math.abs(edges.drop - edges.button), 'prawe krawędzie wyrównane').toBeLessThan(2);
+  expect(Math.abs(edges.drop - edges.button), 'right edges aligned').toBeLessThan(2);
 });
 
-test('datepicker w RTL: ← to następny dzień', async ({ page }) => {
+test('datepicker in RTL: ← is the next day', async ({ page }) => {
   await open(page, '/docs/start/rtl/');
   await mount(page, '<input class="pl-input" id="rtl-date" data-pl-datepicker="value: 2026-03-10" aria-label="تاريخ">');
   await page.locator('#rtl-date').click();

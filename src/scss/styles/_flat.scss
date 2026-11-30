@@ -1,5 +1,5 @@
-// Styl „flat" — czysty, płaski minimalizm sklepu modowego: biel i czerń, jeden krój
-// bezszeryfowy, proste rogi, włosowe szare linie, zero cieni, przyciski wersalikami.
+// "Flat" style: clean, flat fashion-store minimalism — black and white, one sans-serif,
+// square corners, hairline grey rules, no shadows, uppercase buttons.
 @use 'engine' as *;
 
 @include preset('flat') {
@@ -31,7 +31,7 @@
   --pl-control-h: 2.75rem;
   --pl-control-h-sm: 2.125rem;
   --pl-control-h-lg: 3.25rem;
-  // Spokojniejsza skala nagłówków — typografia nie krzyczy.
+  // Calmer heading scale — typography doesn't shout.
   --pl-text-2xl: 1.6rem;
   --pl-text-3xl: 2rem;
   --pl-text-4xl: clamp(2.2rem, 1.8rem + 1.6vw, 3rem);
@@ -95,7 +95,7 @@
     --pl-button-px: 0;
   }
 
-  // Znaczki jak metki: prostokątne, wersalikami.
+  // Badges like tags: rectangular, uppercase.
   .pl-label,
   .pl-badge:not(.pl-badge-dot),
   .pl-chip {
@@ -112,7 +112,7 @@
     border-radius: 0;
   }
 
-  // Przełącznik zostaje obły — kwadratowy czyta się jak pole wyboru.
+  // The switch stays round — a square one reads like a checkbox.
   .pl-switch,
   .pl-switch::before,
   .pl-switch::after {
@@ -120,8 +120,8 @@
   }
 }
 
-// Baloo Tamma 2 ma bardzo wysokie pole znaku (ok. 1,75 em) z linią bazową w ~65% wysokości,
-// więc podkreślenia rysowane gradientem w tle trzeba przesunąć do góry.
+// Baloo Tamma 2 has a very tall glyph box (~1.75em) with the baseline at ~65%,
+// so background-gradient underlines must be moved up.
 [data-pl-style='flat'] :is(.pl-heading-mark, .pl-text-highlight) {
   background-image: linear-gradient(transparent 40%, var(--pl-text-highlight-color, var(--pl-spark)) 40%, var(--pl-text-highlight-color, var(--pl-spark)) 67%, transparent 67%);
 }

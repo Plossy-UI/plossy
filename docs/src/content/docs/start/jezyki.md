@@ -32,6 +32,15 @@ Działa to także fragmentami — np. sekcja w innym języku na tej samej stroni
 
 Przyciski − i + mają etykiety „Mniej” / „Więcej” w polskim fragmencie i „Decrease” / „Increase” w angielskim (sprawdź czytnikiem ekranu albo w narzędziach przeglądarki).
 
+### Import pojedynczych komponentów
+
+Pełna paczka (`plossy.min.js` albo `import 'plossy'`) zawiera angielski i polski. Jeśli importujesz tylko wybrane komponenty (`import 'plossy/modal'`), wbudowany jest angielski — polski dodasz jedną linijką:
+
+```js
+import 'plossy/modal';
+import 'plossy/locale/pl';
+```
+
 ## Język z kodu
 
 ```js

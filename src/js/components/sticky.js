@@ -11,7 +11,7 @@ function toMedia(value) {
 
 const classList = (value) => String(value || '').split(/[\s,]+/).filter(Boolean);
 
-/** Długość: liczba px, '50vh', '100%' (wysokości elementu). */
+/** Length: px number, '50vh', '100%' (of the element's height). */
 function toPx(value, height) {
   if (typeof value === 'number') return value;
   const number = parseFloat(value);
@@ -22,20 +22,19 @@ function toPx(value, height) {
 }
 
 /**
- * Sticky
- * <div data-pl-sticky="offset: 16; end: parent; cls-active: pl-active">…</div>
+ * Sticky: sticks the element while scrolling, optionally until a boundary (`end`).
  */
 class Sticky extends Component {
   static defaults = {
-    offset: 0, // odstęp od górnej krawędzi okna po przyklejeniu (px, vh)
-    top: 0, // dodatkowy dystans przewijania, po którym element się przykleja (px, vh, % lub selektor)
-    bottom: false, // alias `end` (true → rodzic)
-    end: false, // granica: 'parent' / true, '!.selektor' (najbliższy przodek) albo selektor
+    offset: 0, // offset from the viewport top when stuck (px, vh)
+    top: 0, // extra scroll distance before sticking (px, vh, % or selector)
+    bottom: false, // alias of `end` (true → parent)
+    end: false, // boundary: 'parent' / true, '!.selector' (closest ancestor) or a selector
     clsActive: 'pl-active',
     clsInactive: '',
-    animation: false, // klasa animacji przy przyklejeniu (i odwrócona przy odklejeniu)
-    showOnUp: false, // chowaj przy przewijaniu w dół, pokazuj przy przewijaniu w górę
-    media: false, // aktywny od podanej szerokości (px, '@m', zapytanie media)
+    animation: false, // animation class on sticking (reversed on unsticking)
+    showOnUp: false, // hide while scrolling down, show while scrolling up
+    media: false, // active from this width (px, '@m', media query)
     zIndex: null,
   };
 
@@ -72,7 +71,7 @@ class Sticky extends Component {
     document.fonts?.ready.then(() => !signal.aborted && remeasure()).catch(() => {});
 
     if (typeof ResizeObserver === 'function') {
-      // Zmiana wysokości treści przyklejonego elementu → dopasuj placeholder.
+      // Content of the stuck element changed height → resize the placeholder.
       const observer = new ResizeObserver(() => {
         if (this.fixed && this.metrics && Math.abs(el.offsetHeight - this.metrics.height) > 0.5) {
           this.metrics.height = el.offsetHeight;
@@ -98,7 +97,7 @@ class Sticky extends Component {
     return (!this.media || this.media.matches) && this.el.isConnected && (this.fixed || this.el.getClientRects().length > 0);
   }
 
-  /** Element wyznaczający dolną granicę przyklejenia. */
+  /** Element marking the lower sticking boundary. */
   get boundary() {
     let end = this.options.end || this.options.bottom;
     if (!end) return null;
@@ -108,7 +107,7 @@ class Sticky extends Component {
     return $(end);
   }
 
-  /** Mierzy element w naturalnym położeniu (na chwilę go odkleja — bez odmalowania). */
+  /** Measures the element in its natural place (briefly unsticks it, without a repaint). */
   measure() {
     const { el } = this;
     const wasFixed = this.fixed;
@@ -143,9 +142,9 @@ class Sticky extends Component {
     const reference = this.fixed ? this.placeholder : el;
     const rect = reference.getBoundingClientRect();
     const offset = toPx(options.offset, height);
-    const naturalTop = rect.top + scrollY; // położenie w dokumencie
+    const naturalTop = rect.top + scrollY; // position in the document
 
-    // Początek: przewinięcie, od którego element jest przyklejony.
+    // Start: scroll position from which the element is stuck.
     let start = naturalTop - offset;
     const { top } = options;
     if (typeof top === 'string' && top && Number.isNaN(parseFloat(top))) {
@@ -155,7 +154,7 @@ class Sticky extends Component {
       start += toPx(top, height);
     }
 
-    // Koniec: przewinięcie, od którego element odjeżdża razem z granicą.
+    // End: scroll position from which it moves away with the boundary.
     let end = Infinity;
     const boundary = this.boundary;
     if (boundary) {
@@ -165,11 +164,11 @@ class Sticky extends Component {
     }
 
     const below = scrollY > naturalTop + height;
-    const seamless = start <= naturalTop - offset + 1; // przyklejenie „w miejscu", bez przeskoku
+    const seamless = start <= naturalTop - offset + 1; // sticks in place, no jump
     let shouldFix = scrollY > start && end > start;
 
     if (options.showOnUp) {
-      // Pokazuj dopiero, gdy element całkiem zniknął, i tylko przy ruchu w górę.
+      // Show only once fully hidden, and only when scrolling up.
       const hiddenStart = Math.max(start, naturalTop + height);
       if (this.fixed) shouldFix = scrollY > naturalTop - offset && (this.direction === 'up' || scrollY <= hiddenStart);
       else shouldFix = scrollY > hiddenStart && this.direction === 'up';
@@ -181,7 +180,7 @@ class Sticky extends Component {
       if ((options.animation || options.showOnUp) && !(seamless && !options.showOnUp)) this.animate(false);
       this.setState(true);
     } else if (shouldFix && this.leaving) {
-      // Zmiana kierunku w trakcie chowania — wróć do stanu przyklejonego.
+      // Direction changed while hiding — return to stuck.
       this.cancelLeave();
       this.setState(true);
     } else if (!shouldFix && this.fixed) {
@@ -223,7 +222,7 @@ class Sticky extends Component {
     });
     el.after(placeholder);
     placeholder.hidden = false;
-    // Elementy blokowe mają podążać za szerokością rodzica.
+    // Block elements follow the parent's width.
     const parentWidth = placeholder.parentElement?.clientWidth;
     if (parentWidth && getComputedStyle(placeholder.parentElement).display === 'block') {
       placeholder.style.width = '';
@@ -252,7 +251,7 @@ class Sticky extends Component {
     this.fixed = false;
   }
 
-  /** Animacja wejścia (lub odwrócona — wyjścia). */
+  /** Entrance animation (or reversed — exit). */
   async animate(reverse) {
     const { el, options } = this;
     if (prefersReducedMotion()) return;
@@ -264,7 +263,7 @@ class Sticky extends Component {
     el.classList.remove(...classes);
   }
 
-  /** Odklejenie z animacją wyjścia. */
+  /** Unstick with an exit animation. */
   async leave() {
     const token = (this.leaving = Math.random() + 1);
     const { signal } = this;

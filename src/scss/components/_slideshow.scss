@@ -1,4 +1,4 @@
-// Slideshow — jeden slajd naraz, przejścia sterowane przez JS.
+// Slideshow: one slide at a time, transitions driven by JS.
 @use '../abstracts' as *;
 
 .pl-slideshow {
@@ -27,7 +27,7 @@
   border-radius: var(--pl-slideshow-radius);
   background: var(--pl-muted);
   touch-action: pan-y;
-  // Izolacja, żeby zaokrąglenie przycinało także transformowane slajdy.
+  // Isolation, so the radius also clips transformed slides.
   isolation: isolate;
 
   > * {
@@ -44,7 +44,7 @@
     }
   }
 
-  // Media wypełniają cały slajd.
+  // Media fill the whole slide.
   > * > img,
   > * > video,
   > * > picture > img,
@@ -59,7 +59,7 @@
   }
 }
 
-// Zanim wystartuje JS — widoczny pierwszy slajd.
+// Before JS starts — the first slide is visible.
 .pl-slideshow:not(.pl-slideshow-ready) .pl-slideshow-items > :first-child {
   visibility: visible;
 }
@@ -78,7 +78,7 @@
   cursor: grabbing;
 }
 
-// ── Podpis ──────────────────────────────────────────────────────────────
+// ── Caption
 .pl-slideshow-caption {
   position: absolute;
   inset: auto 0 0 0;
@@ -127,7 +127,7 @@
   background: oklch(0 0 0 / 0.38);
 }
 
-// Mała etykieta nad tytułem.
+// Small label above the title.
 .pl-slideshow-eyebrow {
   font-family: var(--pl-font-mono);
   font-size: var(--pl-text-xs);
@@ -136,7 +136,7 @@
   color: var(--pl-spark);
 }
 
-// Podpis jako karta na szkle.
+// Caption as a glass card.
 .pl-slideshow-caption-card {
   inset: auto auto clamp(0.75rem, 3%, 1.5rem) clamp(0.75rem, 3%, 1.5rem);
   max-width: min(26rem, calc(100% - 1.5rem));
@@ -147,7 +147,7 @@
   backdrop-filter: blur(14px) saturate(1.4);
 }
 
-// Treść podpisu wjeżdża kaskadowo, gdy slajd staje się aktywny.
+// Caption content cascades in when the slide becomes active.
 .pl-slideshow-items > :not(.pl-active) .pl-slideshow-caption > *,
 .pl-slideshow-items > :not(.pl-active) [data-pl-slideshow-in] {
   opacity: 0;
@@ -174,7 +174,7 @@
   }
 }
 
-// ── Ken Burns ───────────────────────────────────────────────────────────
+// ── Ken Burns
 @media (prefers-reduced-motion: no-preference) {
   .pl-slideshow-kenburns .pl-slideshow-items > :is(.pl-active, .pl-transition-active) {
     > img,
@@ -205,7 +205,7 @@
   }
 }
 
-// ── Strzałki ────────────────────────────────────────────────────────────
+// ── Arrows
 .pl-slideshow > .pl-slidenav-previous,
 .pl-slideshow > .pl-slidenav-next,
 .pl-slideshow > [data-pl-slideshow-item='previous'],
@@ -247,7 +247,7 @@
   }
 }
 
-// Pasek sterowania pod slajdami.
+// Control bar under the slides.
 .pl-slideshow-arrows {
   display: flex;
   align-items: center;
@@ -267,13 +267,13 @@
   pointer-events: none;
 }
 
-// ── Nawigacja ───────────────────────────────────────────────────────────
+// ── Navigation
 .pl-slideshow-nav {
   justify-content: center;
   margin-top: var(--pl-space-4);
 }
 
-// Kropki / miniatury na slajdzie.
+// Dots / thumbnails on the slide.
 .pl-slideshow > .pl-slideshow-nav-inside {
   grid-area: 1 / 1;
   align-self: end;
@@ -282,7 +282,7 @@
   margin: 0 0 var(--pl-space-4);
 }
 
-// ── Pasek postępu autoodtwarzania (segment na slajd) ────────────────────
+// ── Autoplay progress bar (a segment per slide)
 .pl-slideshow-progress {
   grid-area: 1 / 1;
   align-self: start;

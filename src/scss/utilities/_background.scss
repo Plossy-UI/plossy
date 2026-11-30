@@ -1,7 +1,7 @@
-// Background — kolory tła, obrazy i dekoracyjne tła Plossy.
+// Background: colors, images and Plossy's decorative backgrounds.
 @use '../abstracts' as *;
 
-// ── Kolory ──────────────────────────────────────────────────────────────
+// ── Colors
 .pl-background-default { background-color: var(--pl-bg) !important; }
 .pl-background-surface { background-color: var(--pl-surface) !important; }
 .pl-background-muted { background-color: var(--pl-muted) !important; }
@@ -14,7 +14,7 @@
     color: var(--pl-on-#{$tone});
   }
 
-  // Nagłówki bezpośrednio na kolorowym tle biorą jego kolor tekstu (własny kolor nagłówka nie miałby kontrastu).
+  // Headings directly on a colored background take its text color (their own color would lack contrast).
   .pl-background-#{$tone} > :where(h1, h2, h3, h4, h5, h6) {
     color: inherit;
   }
@@ -33,7 +33,7 @@
   background-color: color-mix(in oklab, var(--pl-spark) 22%, var(--pl-surface)) !important;
 }
 
-// Miękki gradient akcentu — do banerów i sekcji „hero".
+// Soft accent gradient — for banners and hero sections.
 .pl-background-gradient {
   background-image: linear-gradient(
     135deg,
@@ -43,7 +43,7 @@
   color: var(--pl-on-primary);
 }
 
-// ── Obrazy ──────────────────────────────────────────────────────────────
+// ── Images
 .pl-background-cover,
 .pl-background-contain {
   background-position: 50% 50%;
@@ -57,7 +57,7 @@
 .pl-background-norepeat { background-repeat: no-repeat !important; }
 .pl-background-fixed { background-attachment: fixed !important; }
 
-// Na urządzeniach dotykowych „fixed" bywa kosztowne i zawodne.
+// On touch devices "fixed" is often costly and unreliable.
 @media (pointer: coarse) {
   .pl-background-fixed { background-attachment: scroll !important; }
 }
@@ -78,14 +78,14 @@ $positions: (
   .pl-background-#{$name} { background-position: $value !important; }
 }
 
-// ── Mieszanie ───────────────────────────────────────────────────────────
+// ── Blending
 @each $mode in multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity {
   .pl-background-blend-#{$mode} { background-blend-mode: $mode !important; }
 }
 
-// ── Dekoracje — podpis Plossy ─────────────────────────────────────────────
-// Kropki i siatka ustawiają tylko background-image, więc łączą się
-// z klasami koloru tła.
+// ── Decorations
+// Dots and grid set only background-image, so they combine
+// with background color classes.
 .pl-background-dots {
   --pl-pattern-size: 20px;
   --pl-pattern-color: color-mix(in oklab, var(--pl-text) 16%, transparent);
@@ -113,7 +113,7 @@ $positions: (
   --pl-pattern-color: color-mix(in oklab, var(--pl-on-primary) 22%, transparent);
 }
 
-// Wzór wygasający ku krawędziom (maska na pseudoelemencie, treść zostaje ostra).
+// Pattern fading towards the edges (mask on a pseudo-element, content stays sharp).
 .pl-background-fade {
   position: relative;
   isolation: isolate;
@@ -144,10 +144,10 @@ $positions: (
   }
 }
 
-// Zorza: rozmyte plamy akcentu i iskry, które powoli dryfują.
+// Aurora: blurred accent and spark blobs drifting slowly.
 .pl-background-aurora {
   --pl-aurora-strength: 1;
-  // Dodatkowe rozmycie — domyślnie zbędne: plamy to szerokie, miękkie gradienty (duże blur() daje pasy i piksele).
+  // Extra blur — unnecessary by default: blobs are wide, soft gradients (large blur() causes banding).
   --pl-aurora-blur: 0px;
   --pl-aurora-speed: 24s;
 
@@ -194,7 +194,7 @@ $positions: (
   }
 }
 
-// Ziarno: szum z filtra SVG (feTurbulence) w pseudoelemencie.
+// Grain: SVG filter noise (feTurbulence) in a pseudo-element.
 .pl-background-noise {
   --pl-noise-opacity: 0.32;
 

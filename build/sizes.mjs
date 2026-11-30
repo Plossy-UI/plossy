@@ -1,8 +1,8 @@
-// Rozmiary plików z dist/ (zminifikowany, gzip, brotli) — liczone po każdym `npm run dist`
-// i wpisywane do tabel w README.md i we wprowadzeniu dokumentacji (EN i PL), między znacznikami
-// <!-- sizes --> … <!-- /sizes -->. Dzięki temu liczby w dokumentacji nigdy nie zostają w tyle.
-// W README podmienia też numer wersji w adresach CDN (plossy@X.Y).
-// Samodzielnie: `node build/sizes.mjs` (wymaga zbudowanego dist/).
+// File sizes from dist/ (minified, gzip, brotli) — computed after every `npm run dist`
+// and written into the tables in README.md and the docs introduction (EN and PL), between
+// <!-- sizes --> … <!-- /sizes --> markers, so the numbers never fall behind.
+// In the README it also updates the version in CDN URLs (plossy@X.Y).
+// Standalone: `node build/sizes.mjs` (needs a built dist/).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
@@ -21,13 +21,13 @@ const measure = (buf) => ({
 });
 const file = (name) => measure(readFileSync(join(dist, name)));
 
-// Pojedynczy komponent z rdzeniem — tak, jak spakuje go bundler użytkownika.
+// A single component with the core — as a user's bundler would pack it.
 async function bundled(entry) {
   const result = await build({ entryPoints: [join(dist, 'esm', entry)], bundle: true, minify: true, write: false, format: 'esm', logLevel: 'silent' });
   return measure(Buffer.from(result.outputFiles[0].contents));
 }
 
-// Średnia z presetów (wszystkie mają zbliżony rozmiar).
+// Average of the presets (they are all of similar size).
 function presetAverage() {
   const names = ['editorial', 'elegant', 'flat', 'glass', 'paper', 'pop', 'round', 'tender', 'toy'];
   const all = names.map((n) => file(`presets/${n}.min.css`));
@@ -72,7 +72,7 @@ for (const [path, lang] of TARGETS) {
     continue;
   }
   let next = text.replace(MARKERS, (_, open, close) => `${open}\n${table(lang)}\n${close}`);
-  // README: adresy CDN (plossy@X.Y) zawsze na bieżące wydanie — w dokumentacji robi to remark-version.
+  // README: CDN URLs (plossy@X.Y) always on the current release — remark-version does it in the docs.
   if (path === 'README.md') next = next.replace(/plossy@\d+\.\d+(?:\.\d+)?/g, `plossy@${minor}`);
   if (next !== text) writeFileSync(full, next);
 }

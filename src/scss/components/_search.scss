@@ -1,4 +1,4 @@
-// Search — formularz wyszukiwania (ikona + pole + wyczyść + skrót klawiszowy)
+// Search: search form (icon + field + clear + keyboard shortcut).
 @use '../abstracts' as *;
 
 .pl-search {
@@ -72,7 +72,7 @@
   }
 }
 
-// Ikona jako przycisk wysyłający formularz.
+// Icon as the submit button.
 button.pl-search-icon {
   @include button-reset;
   display: inline-flex;
@@ -88,7 +88,7 @@ button.pl-search-icon {
   }
 }
 
-// Skrót klawiszowy — znika, gdy pole ma fokus lub treść.
+// Keyboard shortcut — hidden when the field has focus or content.
 .pl-search-kbd {
   flex: none;
   padding: 0.12rem 0.4rem;
@@ -109,7 +109,7 @@ button.pl-search-icon {
   }
 }
 
-// Wyczyść (<button type="reset">) — widoczny tylko, gdy pole ma treść.
+// Clear (<button type="reset">) — shown only when the field has content.
 .pl-search-clear {
   @include button-reset;
   position: relative;
@@ -159,7 +159,7 @@ button.pl-search-icon {
   }
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
+// ── Variants
 .pl-search-default {
   border-color: var(--pl-border);
   background: var(--pl-surface);
@@ -175,7 +175,7 @@ button.pl-search-icon {
   }
 }
 
-// Subtelne pole do paska nawigacji — rozszerza się przy fokusie.
+// Subtle field for a navbar — expands on focus.
 .pl-search-navbar {
   --pl-search-w: 13rem;
   --pl-search-w-focus: 20rem;
@@ -201,7 +201,7 @@ button.pl-search-icon {
   }
 }
 
-// Duże wyszukiwanie („hero").
+// Large "hero" search.
 .pl-search-large {
   --pl-search-h: 3.75rem;
   --pl-search-px: 1.25rem;
@@ -240,7 +240,7 @@ button.pl-search-icon {
     height: 1.5rem;
   }
 
-  // Przycisk „Szukaj" dosunięty do krawędzi.
+  // "Search" button pushed to the edge.
   > .pl-button {
     flex: none;
     margin-inline-end: calc(0.5rem - var(--pl-search-px));

@@ -1,5 +1,5 @@
-// Styl „glass" — głębia: półprzezroczyste, rozmyte powierzchnie na świetlistym tle,
-// duże zaokrąglenia i miękka poświata.
+// "Glass" style: depth — translucent, blurred surfaces on a luminous background,
+// large radii and a soft glow.
 @use 'engine' as *;
 
 @include preset('glass') {
@@ -16,7 +16,7 @@
   --pl-bg: oklch(0.93 0.045 285);
   --pl-surface: oklch(1 0 0 / 0.36);
   --pl-surface-raised: oklch(1 0 0 / 0.72);
-  // Krawędź i połysk szkła (jaśniejsze niż zwykła ramka).
+  // Glass edge and gloss (lighter than a regular border).
   --pl-glass-edge: oklch(1 0 0 / 0.75);
   --pl-glass-shine: oklch(1 0 0 / 0.55);
   --pl-glass-glow: 1;
@@ -48,8 +48,8 @@
   --pl-overlay: oklch(0.08 0.03 285 / 0.6);
 }
 
-// Świetliste tło strony: kolorowe plamy rozłożone po całym oknie (nie tylko w rogach),
-// żeby szkło miało co rozmywać także w połowie przewijanej strony.
+// Luminous page background: colored blobs spread across the viewport (not only corners),
+// so the glass has something to blur halfway down a long page too.
 [data-pl-style='glass'] body {
   background-image:
     radial-gradient(52rem 38rem at 8% -6%, color-mix(in oklab, var(--pl-primary) calc(62% * var(--pl-glass-glow)), transparent), transparent 66%),
@@ -69,12 +69,12 @@
     backdrop-filter: blur(22px) saturate(1.9);
   }
 
-  // Szklana krawędź — jaśniejsza u góry.
+  // Glass edge — lighter at the top.
   :is(.pl-card, .pl-modal-dialog, .pl-drop, .pl-popover, .pl-notification) {
     background-image: linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%);
   }
 
-  // Jasna krawędź tafli zamiast zwykłej ramki.
+  // Light pane edge instead of a regular border.
   :is(
       .pl-card:not(.pl-card-primary, .pl-card-secondary, .pl-card-ghost),
       .pl-tile-default, .pl-modal-dialog, .pl-drop, .pl-popover, .pl-notification, .pl-navbar-container, .pl-list-group, .pl-offcanvas-bar

@@ -180,7 +180,7 @@ Pass options in the attribute: `data-pl-upload="multiple: true; max-size: 5"`.
 | `accept` | string | from input | Allowed types: `image/*`, `application/pdf`, `.docx`, comma-separated. |
 | `max-size` | number | `0` | Maximum size of a single file in MB (`0` = no limit). |
 | `max-files` | number | `0` | Maximum number of files (`0` = no limit). |
-| `url` | string | `''` | Upload address. When set, files are sent via XHR. |
+| `url` | string | `''` | Upload address. When set, files are sent via XHR. In the attribute only an address on the same origin is accepted; set another one from JavaScript. |
 | `name` | string | `'file'` | Field name in `FormData` (and of the created input when there's no `<input>`). |
 | `method` | string | `'POST'` | HTTP method. |
 | `auto` | boolean | `true` | Uploads files right after they're picked. With `false`, call `upload()`. |

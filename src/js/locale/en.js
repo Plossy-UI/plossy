@@ -8,6 +8,7 @@ export default {
   previous: 'Previous',
   next: 'Next',
   loading: 'Loading',
+  quote: '“{text}”',
 
   // Combobox
   'combobox.empty': 'No results',
@@ -38,6 +39,7 @@ export default {
   'countdown.seconds': 's',
 
   // Slider, Slideshow
+  'popover.label': 'Popover',
   'slider.carousel': 'carousel',
   'slider.slide': 'slide',
   'slider.position': '{n} of {count}',
@@ -71,6 +73,8 @@ export default {
   'quantity.minus': 'Decrease',
   'quantity.plus': 'Increase',
   'rating.label': 'Rating',
+  'rating.star': { one: '{n} star', other: '{n} stars' },
+  'rating.none': 'No rating',
   'otp.label': 'One-time code',
   'otp.char': 'Character {n} of {count}',
 

@@ -1,58 +1,63 @@
 /**
- * Plossy — rdzeń: rejestr komponentów, auto-inicjalizacja i narzędzia.
- *
- * Komponent = klasa dziedzicząca po `Component`, zarejestrowana przez
- * `register('nazwa', Klasa)`. Inicjalizuje się sam na elementach z atrybutem
- * `data-pl-nazwa`, także dodanych do DOM później.
- *
- * Cykl życia: instancja elementu usuniętego z dokumentu jest niszczona automatycznie
- * (destroy()), a po ponownym wstawieniu elementu wraca do życia ta sama instancja
- * (ponowne init()). Przeniesienie elementu w obrębie DOM niczego nie niszczy.
- *
- * Teksty interfejsu (etykiety, komunikaty) pochodzą z plików locale/*.js — patrz `t()`.
- * W komponentach nie wpisujemy napisów na sztywno.
+ * Plossy core: component registry, auto-initialization, lifecycle and helpers.
+ * Components are `Component` subclasses registered with `register(name, Class)`; they start on
+ * `data-pl-{name}` elements, including ones added later. A detached element's instance is destroyed
+ * and comes back (same instance, init() again) if the element is re-inserted; moving it within
+ * the DOM destroys nothing. UI strings come from locale/*.js through `t()` — never hard-coded.
  */
 import en from './locale/en.js';
-import pl from './locale/pl.js';
 
 const registry = new Map();
-/** element → Map(nazwa → instancja) — instancje żywe. */
+/** element → Map(name → live instance) */
 const store = new WeakMap();
-/** instancja → { options, declarative, destroyed } — dane potrzebne do ponownego montowania. */
+/** instance → { options, declarative, destroyed }, needed to remount */
 const meta = new WeakMap();
-/** element → Map(nazwa → instancja) — instancje zniszczone po odłączeniu, czekające na powrót elementu. */
+/** element → Map(name → instance destroyed on detach, waiting for the element to return) */
 const dormant = new WeakMap();
 let dormantCount = 0;
 let liveCount = 0;
-// Uśpiony element, który nigdy nie wróci, znika z pamięci — wtedy zmniejszamy licznik.
+// A dormant element that never returns is garbage-collected; keep the counter in sync.
 const dormantGone = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(() => dormantCount--) : null;
 let started = false;
 let selector = '';
 
-/** Atrybut wyłączający automatyczne niszczenie: na odłączanym elemencie albo na kontenerze, z którego wyjmuje się dzieci. */
+/** Opts out of auto-destroy: on the detached element or on the container its children are taken from. */
 const PERSIST = 'data-pl-persist';
 
-/** Ustawienia globalne (Plossy.config). */
 export const config = {
-  /** Niszczy instancje elementów usuniętych z dokumentu. `false` — dawne zachowanie (instancje żyją dalej). */
+  /** Destroy instances of elements removed from the document. */
   autoDestroy: true,
-  /** Język tekstów interfejsu (np. 'pl'). `null` — według atrybutu `lang` elementu lub strony, domyślnie angielski. */
+  /** UI language, e.g. 'pl'; null = from the closest [lang]. */
   locale: null,
 };
 
-// ── Języki ────────────────────────────────────────────────────────────────
 
-/** Wbudowane teksty interfejsu: { kod: { klucz: tekst } }. Kolejne języki: Plossy.addLocale(). */
-export const locales = { en, pl };
+export const locales = { en };
 
-/** Znacznik języka dla elementu: Plossy.config.locale, najbliższy [lang], <html lang>, 'en'. */
-export function langOf(el) {
-  if (config.locale) return String(config.locale);
-  const owner = el?.closest?.('[lang]') || document.documentElement;
-  return owner.getAttribute('lang') || 'en';
+const languageTags = new Map();
+
+/** A tag `Intl` accepts ('pl_PL' → 'pl-PL'); an invalid one becomes 'en' instead of a RangeError later. */
+function languageTag(tag) {
+  let valid = languageTags.get(tag);
+  if (valid === undefined) {
+    try {
+      valid = Intl.getCanonicalLocales(tag.trim().replace(/_/g, '-'))[0] || 'en';
+    } catch {
+      valid = 'en';
+    }
+    languageTags.set(tag, valid);
+  }
+  return valid;
 }
 
-/** Kod języka tekstów dla elementu — dokładny ('pt-br'), potem ogólny ('pt'), w ostateczności 'en'. */
+/** Language tag: config.locale, closest [lang], <html lang>, 'en'. */
+export function langOf(el) {
+  if (config.locale) return languageTag(String(config.locale));
+  const owner = el?.closest?.('[lang]') || document.documentElement;
+  return languageTag(owner.getAttribute('lang') || 'en');
+}
+
+/** Exact match ('pt-br'), then base language ('pt'), then 'en'. */
 export function localeOf(el) {
   const tag = langOf(el).toLowerCase();
   if (locales[tag]) return tag;
@@ -61,9 +66,8 @@ export function localeOf(el) {
 }
 
 /**
- * Tekst interfejsu w języku elementu: t('combobox.empty', {}, el).
- * {nazwa} zastępuje wartością z `vars`; dla obiektu z formami liczby mnogiej wybiera formę według `vars.n`.
- * Brakujący klucz → tekst angielski.
+ * UI string: t('combobox.empty', {}, el). Fills {name} from `vars`; plural objects pick a form by `vars.n`.
+ * Missing keys fall back to English.
  */
 export function t(key, vars = {}, el = null) {
   const lang = localeOf(el);
@@ -75,16 +79,14 @@ export function t(key, vars = {}, el = null) {
   return String(text).replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
 }
 
-/** Dodaje lub uzupełnia język: Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse', … }). Brakujące klucze — po angielsku. */
 export function addLocale(code, messages) {
-  const key = String(code).toLowerCase();
+  const key = String(code).toLowerCase().replace(/_/g, '-');
   locales[key] = { ...(locales[key] || {}), ...messages };
 }
 
-/** Publiczne API (window.Plossy). Moduły mogą dopisywać własne funkcje. */
+/** Public API (window.Plossy). */
 export const api = {};
 
-// ── DOM ───────────────────────────────────────────────────────────────────
 
 export const $ = (sel, ctx = document) => (typeof sel === 'string' ? ctx.querySelector(sel) : sel || null);
 
@@ -100,12 +102,10 @@ export const camel = (str) => str.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCas
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Element w tekście od prawej do lewej (dir="rtl"). */
 export const isRtl = (el) => getComputedStyle(el).direction === 'rtl';
 
 /**
- * Znajduje elementy docelowe względem `el`.
- * Obsługuje: 'next', 'prev', 'parent', '> .dziecko' (względem el) oraz zwykły selektor CSS.
+ * Resolves targets relative to `el`: 'next', 'prev', 'parent', '> .child' or a plain selector.
  */
 export function queryTargets(el, target) {
   if (!target) return [];
@@ -114,15 +114,14 @@ export function queryTargets(el, target) {
   if (target === 'next') return el.nextElementSibling ? [el.nextElementSibling] : [];
   if (target === 'prev') return el.previousElementSibling ? [el.previousElementSibling] : [];
   if (target === 'parent') return el.parentElement ? [el.parentElement] : [];
-  if (target.startsWith('>')) return [...el.querySelectorAll(`:scope ${target}`)];
   try {
+    if (target.startsWith('>')) return [...el.querySelectorAll(`:scope ${target}`)];
     return [...document.querySelectorAll(target)];
   } catch {
     return [];
   }
 }
 
-/** Elementy możliwe do sfokusowania wewnątrz `el`. */
 export function focusables(el) {
   return $$(
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -130,7 +129,6 @@ export function focusables(el) {
   ).filter((node) => node.offsetParent !== null || node.getClientRects().length);
 }
 
-// ── Opcje ─────────────────────────────────────────────────────────────────
 
 function coerce(value) {
   value = value.trim();
@@ -142,18 +140,23 @@ function coerce(value) {
 }
 
 /**
- * Parsuje wartość atrybutu: "klucz: wartość; inny-klucz: 2" albo JSON.
- * Gdy wartość nie zawiera znanego klucza, trafia do opcji `primary`.
+ * Parses "key: value; other-key: 2" or JSON. Without any known key, the value goes to `primary`.
  */
 export function parseOptions(str, defaults = {}, primary = null) {
   const out = {};
   if (!str || !(str = str.trim())) return out;
   if (str.startsWith('{')) {
+    let parsed;
     try {
-      return JSON.parse(str);
+      parsed = JSON.parse(str);
     } catch {
       return out;
     }
+    // Same rule as "key: value": only known options.
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      for (const key of Object.keys(parsed)) if (Object.hasOwn(defaults, key)) out[key] = parsed[key];
+    }
+    return out;
   }
   const parts = str.split(';');
   let known = false;
@@ -161,32 +164,43 @@ export function parseOptions(str, defaults = {}, primary = null) {
     const part = parts[i];
     const idx = part.indexOf(':');
     const key = idx > 0 ? camel(part.slice(0, idx).trim()) : null;
-    if (key && key in defaults) {
+    if (key && Object.hasOwn(defaults, key)) {
       out[key] = coerce(part.slice(idx + 1));
       known = true;
     } else if (i === 0 && primary) {
       out[primary] = coerce(part);
     }
   }
-  // Bez żadnej znanej opcji cała wartość (także ze średnikami) jest opcją główną.
+  // No known key: the whole value (semicolons included) is the primary option.
   const whole = str.replace(/[;\s]+$/, '');
   if (!known && primary && whole.includes(';')) out[primary] = coerce(whole);
   return out;
 }
 
-// ── Komponent bazowy ──────────────────────────────────────────────────────
 
 export class Component {
-  /** Domyślne opcje — nadpisywane w klasach potomnych. */
   static defaults = {};
-  /** Nazwa opcji, do której trafia „goła" wartość atrybutu (np. data-pl-toggle="#cel"). */
+  /** Option that receives a bare attribute value (data-pl-toggle="#target"). */
   static primary = null;
+  /** Options accepted only from JavaScript, never from data-pl-* (attributes may hold user content). */
+  static scriptOnly = [];
+  /** Address options: from data-pl-* only same-origin addresses are accepted, any address from JavaScript. */
+  static sameOrigin = [];
+  /**
+   * Rules for options that must be a number or one of a few values:
+   * { key: { type: 'number', min, max, integer, nullable } } or { key: { values: [...] } }.
+   * Invalid values fall back to the default and out-of-range numbers are clamped — with a console warning.
+   */
+  static schema = {};
 
   constructor(el, options = {}) {
     const name = this.constructor.componentName;
+    if (!name || registry.get(name) !== this.constructor) throw new TypeError(`[Plossy] ${this.constructor.name}: register the class first — Plossy.register('my-name', ${this.constructor.name}).`);
+    if (!(el instanceof Element)) throw new TypeError(`[Plossy] ${name}: the first argument must be an element.`);
+    if (store.get(el)?.has(name)) throw new Error(`[Plossy] ${name}: already running on this element — use Plossy.getInstance(el, '${name}').`);
     this.el = el;
     meta.set(this, { options, declarative: el.hasAttribute(`data-pl-${name}`), destroyed: false });
-    // destroy() działa tylko raz — także gdy klasa potomna je nadpisuje.
+    // destroy() runs once, even when a subclass overrides it.
     const destroy = this.destroy;
     Object.defineProperty(this, 'destroy', {
       configurable: true,
@@ -199,7 +213,7 @@ export class Component {
         try {
           destroy.call(this);
         } finally {
-          // Bazowe sprzątanie zawsze, także gdy klasa potomna rzuci przed super.destroy().
+          // Base cleanup always runs, even if a subclass throws before super.destroy().
           Component.prototype.destroy.call(this);
         }
       },
@@ -207,18 +221,17 @@ export class Component {
     mount(this);
   }
 
-  /** Punkt wejścia komponentu. Stan instancji ustawiaj tutaj (nie w polach klasy). */
+  /** Set instance state here, not in class fields (init() runs again on remount). */
   init() {}
 
   /**
-   * AbortSignal bieżącego „życia" instancji — przerywany w destroy(), nowy po ponownym init().
-   * Przekazuj go do fetch() i sprawdzaj po każdym await (`if (signal.aborted) return`).
+   * Aborted in destroy(), renewed on remount. Pass it to fetch() and check it after every await.
    */
   get signal() {
     return this._life.signal;
   }
 
-  /** addEventListener z automatycznym sprzątaniem w destroy(). Zwraca funkcję odpinającą. */
+  /** addEventListener removed in destroy(). Returns a remover. */
   on(target, type, handler, options) {
     if (!target || meta.get(this)?.destroyed) return () => {};
     target.addEventListener(type, handler, options);
@@ -227,15 +240,14 @@ export class Component {
     return off;
   }
 
-  /** Rejestruje dowolną funkcję sprzątającą. Po destroy() wywołuje ją od razu. */
+  /** Cleanup run in destroy() (immediately if already destroyed). */
   onDestroy(fn) {
     if (meta.get(this)?.destroyed) fn();
     else this._cleanup.push(fn);
   }
 
   /**
-   * Wysyła zdarzenie `pl:{type}` na elemencie komponentu (bąbelkuje).
-   * Zwraca false, jeśli zdarzenie anulowano przez preventDefault().
+   * Dispatches a bubbling `pl:{type}`. Returns false if cancelled.
    */
   emit(type, detail = {}, cancelable = false) {
     const event = new CustomEvent(`pl:${type}`, {
@@ -248,10 +260,8 @@ export class Component {
   }
 
   /**
-   * Zmienia opcje działającego komponentu: scala je z dotychczasowymi i uruchamia komponent
-   * od nowa (destroy + init) na tej samej instancji — odwołania do niej pozostają ważne.
-   * Przydatne w React i Vue, gdy zmieniają się propsy. Zwraca instancję.
-   * Nazwa configure — nie update ani setOptions: te nazwy mają już komponenty (slider, popover, combobox…) i znaczą co innego.
+   * Merges options and restarts the component (destroy + init) on the same instance.
+   * Not named update/setOptions: several components already have methods with those names.
    */
   configure(options = {}) {
     const state = meta.get(this);
@@ -265,11 +275,11 @@ export class Component {
   destroy() {
     const state = meta.get(this);
     if (state) state.destroyed = true;
-    // Najpierw sygnał — spóźnione kontynuacje (zapytania, animacje) wiedzą już, że instancja nie żyje.
+    // Signal first, so late continuations (requests, animations) see the instance is dead.
     this._life?.abort();
     const name = this.constructor.componentName;
     for (const fn of this._cleanup.splice(0)) {
-      // Błąd jednej funkcji sprzątającej nie może zablokować pozostałych.
+      // One failing cleanup must not block the others.
       try {
         fn();
       } catch (error) {
@@ -277,7 +287,7 @@ export class Component {
       }
     }
     const map = store.get(this.el);
-    // Usuwamy wpis tylko wtedy, gdy wskazuje tę instancję (na elemencie mogła już powstać nowa).
+    // Only if it still points at this instance (a new one may already exist).
     if (map?.get(name) === this) {
       map.delete(name);
       liveCount--;
@@ -285,16 +295,82 @@ export class Component {
   }
 }
 
-/** (Ponownie) montuje instancję: scala opcje, zapisuje ją na elemencie i wywołuje init(). */
+/** Applies `static schema` to merged options (see Component.schema). */
+function validateOptions(C, options, el) {
+  const warn = (message) => console.warn(`[Plossy] ${C.componentName}: ${message}`, el);
+  const show = (value) => {
+    try {
+      return typeof value === 'string' ? JSON.stringify(value) : Array.isArray(value) ? `[${value}]` : String(value);
+    } catch {
+      return typeof value;
+    }
+  };
+  for (const [key, rule] of Object.entries(C.schema)) {
+    const value = options[key];
+    const fallback = C.defaults[key];
+    if (value === fallback || (value == null && (rule.nullable || fallback == null))) continue;
+    if (value == null) {
+      options[key] = fallback;
+      continue;
+    }
+    if (value === '' && rule.nullable) {
+      options[key] = null;
+      continue;
+    }
+    if (rule.values) {
+      if (!rule.values.includes(value)) {
+        warn(`"${key}" must be one of ${rule.values.map(show).join(', ')} — got ${show(value)}, using ${show(fallback)}.`);
+        options[key] = fallback;
+      }
+      continue;
+    }
+    if (rule.type === 'number') {
+      // Only a number or numeric text: Number() would also turn [], [5], true or a Date into a "number".
+      const text = typeof value === 'string' ? value.trim() : '';
+      let number = typeof value === 'number' ? value : text ? Number(text) : NaN;
+      if (!Number.isFinite(number)) {
+        warn(`"${key}" must be a number — got ${show(value)}, using ${show(fallback)}.`);
+        options[key] = fallback;
+        continue;
+      }
+      if (rule.integer) number = Math.round(number);
+      const min = rule.min ?? -Infinity;
+      const max = rule.max ?? Infinity;
+      if (number < min || number > max) {
+        const bounded = Math.min(max, Math.max(min, number));
+        warn(`"${key}" must be between ${min} and ${max} — got ${value}, using ${bounded}.`);
+        number = bounded;
+      }
+      options[key] = number;
+    }
+  }
+  return options;
+}
+
+function sameOrigin(address) {
+  try {
+    return new URL(String(address), document.baseURI).origin === location.origin;
+  } catch {
+    return false;
+  }
+}
+
 function mount(instance) {
   const C = instance.constructor;
   const el = instance.el;
   const state = meta.get(instance);
-  instance.options = {
-    ...C.defaults,
-    ...parseOptions(el.getAttribute(`data-pl-${C.componentName}`), C.defaults, C.primary),
-    ...state.options,
-  };
+  const fromAttribute = parseOptions(el.getAttribute(`data-pl-${C.componentName}`), C.defaults, C.primary);
+  for (const key of C.scriptOnly) {
+    if (!Object.hasOwn(fromAttribute, key)) continue;
+    delete fromAttribute[key];
+    console.warn(`[Plossy] ${C.componentName}: "${key}" can only be set from JavaScript, ignored in data-pl-${C.componentName}.`, el);
+  }
+  for (const key of C.sameOrigin) {
+    if (!Object.hasOwn(fromAttribute, key) || sameOrigin(fromAttribute[key])) continue;
+    delete fromAttribute[key];
+    console.warn(`[Plossy] ${C.componentName}: "${key}" in data-pl-${C.componentName} must point to this site — set other addresses from JavaScript.`, el);
+  }
+  instance.options = validateOptions(C, { ...C.defaults, ...fromAttribute, ...state.options }, el);
   instance._cleanup = [];
   instance._life = new AbortController();
   state.destroyed = false;
@@ -318,7 +394,6 @@ function mount(instance) {
   }
 }
 
-/** Wycofuje nieudaną inicjalizację. */
 function rollback(instance) {
   try {
     instance.destroy();
@@ -327,7 +402,6 @@ function rollback(instance) {
   }
 }
 
-// ── Rejestr ───────────────────────────────────────────────────────────────
 
 export function getInstance(el, name) {
   return store.get(el)?.get(name) || null;
@@ -336,18 +410,23 @@ export function getInstance(el, name) {
 function create(el, name, options) {
   const existing = getInstance(el, name);
   if (existing) {
-    // Komponent już działa — nowe opcje nie są stosowane po cichu.
     if (options && Object.keys(options).length) {
       console.warn(`[Plossy] ${name}: already running on this element, options ignored. Use .configure(options) to change them.`, el);
     }
     return existing;
   }
-  return wake(el, name) || new (registry.get(name))(el, options);
+  const woken = wake(el, name);
+  if (woken) {
+    if (options && Object.keys(options).length) {
+      console.warn(`[Plossy] ${name}: revived with its previous options, the new ones were ignored. Use .configure(options) to change them.`, el);
+    }
+    return woken;
+  }
+  return new (registry.get(name))(el, options);
 }
 
-// ── Cykl życia ────────────────────────────────────────────────────────────
 
-/** Odkłada instancję zniszczoną po odłączeniu elementu — wróci, gdy element wróci do dokumentu. */
+/** Keeps an instance destroyed on detach, to bring it back if the element returns. */
 function keep(instance) {
   const el = instance.el;
   let map = dormant.get(el);
@@ -359,7 +438,6 @@ function keep(instance) {
   map.set(instance.constructor.componentName, instance);
 }
 
-/** Rezygnuje z przywrócenia instancji (np. po jawnym destroy()). */
 function forget(instance) {
   const map = dormant.get(instance.el);
   const name = instance.constructor.componentName;
@@ -373,8 +451,7 @@ function forget(instance) {
 }
 
 /**
- * Przywraca uśpione instancje elementu (wszystkie albo jedną, o podanej nazwie).
- * Zwraca ostatnią przywróconą instancję albo null.
+ * Revives dormant instances of the element (all, or the named one). Returns the last one or null.
  */
 function wake(el, only) {
   const map = dormant.get(el);
@@ -383,7 +460,7 @@ function wake(el, only) {
   for (const [name, instance] of [...map]) {
     if (only && name !== only) continue;
     forget(instance);
-    // Komponent z atrybutu, któremu w międzyczasie zdjęto atrybut — nie wraca.
+    // A declarative component whose attribute was removed meanwhile doesn't come back.
     if (getInstance(el, name) || (meta.get(instance).declarative && !el.hasAttribute(`data-pl-${name}`))) continue;
     try {
       mount(instance);
@@ -395,10 +472,9 @@ function wake(el, only) {
   return woken;
 }
 
-/** Element i jego potomkowie (elementy). */
 const subtree = (root) => (root instanceof Element ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')]);
 
-/** Niszczy instancje w poddrzewie odłączonym od dokumentu — od najgłębszych elementów. */
+/** Destroys instances in a detached subtree, deepest first. */
 function release(root) {
   if (!liveCount || root.isConnected) return;
   for (const el of subtree(root).reverse()) {
@@ -416,7 +492,7 @@ function release(root) {
   }
 }
 
-/** Poddrzewa usunięte z DOM — sprawdzane po zakończeniu bieżącego zadania. */
+/** Removed subtrees, checked after the current task. */
 const removed = new Set();
 let releaseTimer = 0;
 
@@ -424,29 +500,39 @@ function flushRemoved() {
   releaseTimer = 0;
   const roots = [...removed];
   removed.clear();
-  // Element przeniesiony (albo wstawiony z powrotem w tym samym zadaniu) jest już w dokumencie — zostaje.
+  // Moved (or re-inserted in the same task) — already back in the document.
   if (config.autoDestroy) roots.forEach(release);
 }
 
-/** Rejestruje komponent i udostępnia go jako Plossy.nazwa(element, opcje). */
 export function register(name, Class) {
+  if (typeof name !== 'string' || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) {
+    throw new TypeError(`[Plossy] register: invalid name "${name}" — use lowercase words with hyphens, e.g. "my-widget".`);
+  }
+  if (typeof Class !== 'function' || !(Class.prototype instanceof Component)) {
+    throw new TypeError(`[Plossy] register: "${name}" must be a class extending Plossy.Component.`);
+  }
+  // Registering the same class again is harmless (e.g. a module imported twice).
+  if (registry.get(name) === Class) return Class;
+  if (registry.has(name)) throw new Error(`[Plossy] register: "${name}" is already registered by another class.`);
+  if (Object.hasOwn(Class, 'componentName') && registry.get(Class.componentName) === Class) {
+    throw new Error(`[Plossy] register: this class is already registered as "${Class.componentName}" — to use it as "${name}" too, register a subclass: class Other extends ${Class.name || 'Original'} {}.`);
+  }
+  const key = camel(name);
+  // Plossy.version, Plossy.util, Plossy.config… are reserved.
+  if (key in api) throw new Error(`[Plossy] register: "${name}" would replace Plossy.${key} — choose another name.`);
   Class.componentName = name;
   registry.set(name, Class);
   selector = [...registry.keys()].map((n) => `[data-pl-${n}]`).join(',');
-  const key = camel(name);
-  if (!api[key]) {
-    api[key] = (target, options) => {
-      const el = $(target);
-      return el ? create(el, name, options) : null;
-    };
-  }
+  api[key] = (target, options) => {
+    const el = $(target);
+    return el ? create(el, name, options) : null;
+  };
   if (started) scan(document);
   return Class;
 }
 
 /**
- * Inicjalizuje komponenty w `root` (wywoływane automatycznie). Najpierw przywraca
- * instancje zniszczone po odłączeniu elementów (z ich pierwotnymi opcjami).
+ * Initializes components in `root`, reviving instances destroyed on detach first.
  */
 export function scan(root = document) {
   if (dormantCount) subtree(root).forEach((el) => wake(el));
@@ -473,20 +559,20 @@ export function start() {
     scan(document);
     new MutationObserver((records) => {
       for (const record of records) {
-        // Dzieci usunięte z kontenera data-pl-persist też są chronione.
+        // Children removed from a data-pl-persist container are protected too.
         if (config.autoDestroy && !record.target.closest?.(`[${PERSIST}]`)) {
           for (const node of record.removedNodes) {
             if (node.nodeType === 1) removed.add(node);
           }
         }
         for (const node of record.addedNodes) {
-          // Węzeł dodany i od razu usunięty nie jest inicjalizowany.
+          // Added and removed again — never initialized.
           if (node.nodeType === 1 && node.isConnected) scan(node);
         }
       }
-      // Niszczenie po zakończeniu zadania: element przeniesiony albo wstawiony z powrotem w tym samym
-      // zadaniu (także po await na rozwiązanej obietnicy) zachowuje instancję. Odłączenie na czas
-      // sieci / timera / zdarzenia kończy się destroy() i przywróceniem — chyba że jest data-pl-persist.
+      // Destroy after the task ends: an element moved or re-inserted in the same task (even after awaiting
+      // a resolved promise) keeps its instance. Detached across network / timers / events → destroy and
+      // revive later, unless data-pl-persist.
       if (removed.size && !releaseTimer) releaseTimer = setTimeout(flushRemoved);
     }).observe(document.documentElement, { childList: true, subtree: true });
   };
@@ -497,14 +583,13 @@ export function start() {
   }
 }
 
-// ── Animacje ──────────────────────────────────────────────────────────────
 
-/** Czeka na zakończenie wszystkich animacji / przejść CSS elementu. */
 export function animationsDone(el) {
-  return Promise.allSettled(el.getAnimations().map((a) => a.finished));
+  // Endless animations (a spinner, a shimmer) never finish — waiting for them would block closing forever.
+  const finite = el.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime ?? 0));
+  return Promise.allSettled(finite.map((a) => a.finished));
 }
 
-/** Dodaje klasę, czeka na animacje uruchomione przez nią i ją zdejmuje. */
 export async function animateClass(el, className) {
   el.classList.add(className);
   await animationsDone(el);
@@ -512,10 +597,16 @@ export async function animateClass(el, className) {
 }
 
 const heightAnimations = new WeakMap();
+/** element → its own inline overflow, restored when the height animation ends. */
+const savedOverflow = new WeakMap();
+const restoreOverflow = (el) => {
+  if (!savedOverflow.has(el)) return;
+  el.style.overflow = savedOverflow.get(el);
+  savedOverflow.delete(el);
+};
 
 /**
- * Płynnie rozwija / zwija element (wysokość + padding + przezroczystość).
- * Po zwinięciu ustawia `hidden`. Zwraca Promise.
+ * Smoothly expands / collapses (height, padding, opacity); sets `hidden` when collapsed.
  */
 export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(0.33, 0.5, 0.2, 1)' } = {}) {
   const running = heightAnimations.get(el);
@@ -539,10 +630,13 @@ export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(
   if (prefersReducedMotion() || !duration) {
     el.hidden = !show;
     heightAnimations.delete(el);
+    restoreOverflow(el);
     return Promise.resolve();
   }
 
   const frames = show ? [startFrame || collapsed, expanded] : [startFrame || expanded, collapsed];
+  // Keep the element's own overflow (an interrupted animation already replaced it).
+  if (!savedOverflow.has(el)) savedOverflow.set(el, el.style.overflow);
   el.style.overflow = 'hidden';
   const animation = el.animate(frames, { duration, easing });
   heightAnimations.set(el, animation);
@@ -550,15 +644,14 @@ export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(
   return animation.finished
     .then(() => {
       if (!show) el.hidden = true;
-      el.style.overflow = '';
+      restoreOverflow(el);
       heightAnimations.delete(el);
     })
     .catch(() => {});
 }
 
-// ── Warstwa wierzchnia (Popover API) ──────────────────────────────────────
 
-/** Pokazuje element w top-layer (ponad modalami, bez problemów z overflow / z-index). */
+/** Top layer: above modals, immune to overflow / z-index. */
 export function showLayer(el) {
   el.hidden = false;
   if (typeof el.showPopover === 'function') {
@@ -566,7 +659,7 @@ export function showLayer(el) {
     try {
       if (!el.matches(':popover-open')) el.showPopover();
     } catch {
-      /* element odłączony od DOM */
+      /* detached element */
     }
   }
 }
@@ -580,15 +673,12 @@ export function hideLayer(el) {
   el.hidden = true;
 }
 
-// ── Pozycjonowanie elementów pływających ──────────────────────────────────
 
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 /**
- * Ustawia `floating` (position: fixed) względem `reference`.
- * placement: 'top|bottom|left|right' + opcjonalnie '-start|-end' (np. 'bottom-start').
- * Zapisuje faktyczne położenie w atrybucie data-pl-placement oraz zmienne
- * --pl-arrow-x / --pl-arrow-y (środek elementu odniesienia względem floating).
+ * Positions `floating` (position: fixed) next to `reference`. placement: side + optional -start/-end.
+ * Writes the final placement to data-pl-placement and --pl-arrow-x / --pl-arrow-y.
  */
 export function place(floating, reference, options = {}) {
   const { placement = 'bottom', offset = 8, flip = true, shift = true, padding = 8, matchWidth = false } = options;
@@ -614,7 +704,7 @@ export function place(floating, reference, options = {}) {
   let y;
   if (vertical) {
     y = side === 'top' ? ref.top - fh - offset : ref.bottom + offset;
-    // -start / -end według kierunku tekstu: w RTL „start" to prawa krawędź.
+    // -start / -end follow text direction: in RTL "start" is the right edge.
     const edge = align !== 'center' && isRtl(floating) ? { start: 'end', end: 'start' }[align] : align;
     x = edge === 'start' ? ref.left : edge === 'end' ? ref.right - fw : ref.left + (ref.width - fw) / 2;
     if (shift) x = clamp(x, padding, Math.max(padding, vw - fw - padding));
@@ -632,7 +722,6 @@ export function place(floating, reference, options = {}) {
   return side;
 }
 
-/** Jak place(), ale aktualizuje pozycję przy przewijaniu i zmianie rozmiaru. Zwraca funkcję stop(). */
 export function autoPlace(floating, reference, options = {}) {
   let frame = 0;
   const update = () => {
@@ -644,6 +733,7 @@ export function autoPlace(floating, reference, options = {}) {
   window.addEventListener('resize', update, { passive: true });
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
   observer?.observe(floating);
+  if (reference instanceof Element) observer?.observe(reference);
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener('scroll', update, { capture: true });
@@ -652,7 +742,6 @@ export function autoPlace(floating, reference, options = {}) {
   };
 }
 
-// ── Blokada przewijania ───────────────────────────────────────────────────
 
 let scrollLocks = 0;
 
@@ -670,9 +759,7 @@ export function unlockScroll() {
   root.style.removeProperty('--pl-scrollbar-w');
 }
 
-// ── Różne ─────────────────────────────────────────────────────────────────
 
-/** Ogranicza wywołania do jednego na klatkę animacji. */
 export function rafThrottle(fn) {
   let frame = 0;
   return (...args) => {
@@ -686,13 +773,15 @@ export function rafThrottle(fn) {
 
 export function debounce(fn, wait = 150) {
   let timer;
-  return (...args) => {
+  const debounced = (...args) => {
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), wait);
   };
+  debounced.cancel = () => clearTimeout(timer);
+  return debounced;
 }
 
-// Numer wersji wstawia build (build/dist.mjs, docs/astro.config.mjs); z gołych źródeł: 'dev'.
+// Set by the build (build/dist.mjs, docs/astro.config.mjs); 'dev' from raw sources.
 /* global __PLOSSY_VERSION__ */
 export const version = typeof __PLOSSY_VERSION__ === 'string' ? __PLOSSY_VERSION__ : 'dev';
 

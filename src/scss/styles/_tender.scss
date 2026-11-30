@@ -1,5 +1,5 @@
-// Styl „tender" — czuły i ciepły: kremowo-różowa paleta, pastelowe plamy w tle,
-// szeryfowe nagłówki, zaokrąglenia, przyciski-pastylki z różową poświatą.
+// "Tender" style: warm and gentle — cream-pink palette, pastel blobs in the background,
+// serif headings, rounded corners, pill buttons with a pink glow.
 @use 'engine' as *;
 
 @include preset('tender') {
@@ -74,12 +74,12 @@
 }
 
 @include preset-accent('tender', 0.62, 0.1, 33) {
-  // Pastelowy akcent jest za jasny na tekst na własnym jasnym tle.
+  // The pastel accent is too light for text on its own light background.
   --pl-primary-text: oklch(0.46 0.1 33);
 }
 @include preset-accent-dark('tender', 0.62, 0.1, 33);
 
-// Pastelowe plamy w tle strony.
+// Pastel blobs in the page background.
 [data-pl-style='tender'] body {
   background-image:
     radial-gradient(44rem 34rem at 4% 0%, color-mix(in oklab, oklch(0.88 0.08 60) 55%, transparent), transparent 62%),
@@ -106,11 +106,11 @@
     --pl-button-px: 0;
   }
 
-  // Główny przycisk: przejście akcent → fiolet z miękką poświatą. Drugi kolor ma zbliżoną jasność,
-  // żeby napis (ciemny na jasnym akcencie) był czytelny na całej szerokości przycisku.
+  // Primary button: accent → violet gradient with a soft glow. The second color has similar
+  // lightness so the label (dark on a light accent) stays readable across the button.
   .pl-button.pl-button-primary:not(.pl-button-soft, .pl-button-outline, .pl-button-ghost) {
     background-image: linear-gradient(100deg, var(--pl-primary), color-mix(in oklch, var(--pl-primary) 40%, oklch(0.66 0.13 300)));
-    // Gradient sięga pod ramkę — inaczej na prawym końcu zostaje pasek w kolorze ramki.
+    // The gradient reaches under the border — otherwise a border-colored strip remains at the end.
     background-origin: border-box;
     border-color: transparent;
     box-shadow: 0 8px 28px -6px color-mix(in oklab, var(--pl-primary) 65%, transparent);
@@ -125,7 +125,7 @@
     padding-inline: 1.15em;
   }
 
-  // Wyróżnienia kursywą szeryfową.
+  // Serif italic emphasis.
   h1 em,
   h2 em,
   blockquote {

@@ -147,7 +147,7 @@ for (const value of [0, 50, 100]) {
 | --- | --- | --- | --- |
 | `dual` | boolean | `false` | Dwa kciuki — element to opakowanie `.pl-range-dual` z dwoma polami. |
 | `tooltip` | boolean \| `always` | `false` | Dymek z wartością nad kciukiem. |
-| `ticks` | number | `0` | Liczba generowanych znaczników podziałki (min. 2). |
+| `ticks` | number | `0` | Liczba generowanych znaczników podziałki (od 2 do 101). |
 | `gap` | number | `0` | Minimalny odstęp między kciukami w trybie `dual`. |
 | `prefix` / `suffix` | string | `''` | Tekst przed / za wartością (dymek, podziałka, `output`). |
 | `output` | string | `''` | Selektor elementu, do którego trafia sformatowana wartość. |

@@ -1,24 +1,13 @@
 import { Component, register, api, $, uid, getInstance, scan, lockScroll, unlockScroll, animateClass, t } from '../core.js';
 
 /**
- * Modal
- * <dialog class="pl-modal" id="m" data-pl-modal>
- *   <div class="pl-modal-dialog">
- *     <div class="pl-modal-header">
- *       <h2 class="pl-modal-title">…</h2>
- *       <button class="pl-close" type="button" aria-label="Zamknij" data-pl-modal-close></button>
- *     </div>
- *     <div class="pl-modal-body">…</div>
- *     <div class="pl-modal-footer">…</div>
- *   </div>
- * </dialog>
- * Otwieranie: <button data-pl-modal-open="#m"> lub <button data-pl-toggle="#m">.
+ * Modal on a native <dialog>. Open with <button data-pl-modal-open="#id"> or data-pl-toggle.
  */
 
-/** Aktualnie otwarte nakładki (modal, offcanvas) — w kolejności otwierania. */
+/** Open overlays (modal, offcanvas) in opening order. */
 const opened = new Set();
 
-/** Czeka na animacje wskazanych elementów (z bezpiecznikiem czasowym). */
+/** Waits for the elements' animations, with a time limit. */
 export function settle(nodes, limit = 1500) {
   const animations = nodes.filter(Boolean).flatMap((node) => node.getAnimations());
   if (!animations.length) return Promise.resolve();
@@ -29,20 +18,20 @@ export function settle(nodes, limit = 1500) {
 }
 
 /**
- * Wspólna baza nakładek na natywnym <dialog>: showModal(), animowane zamykanie,
- * Esc, kliknięcie tła, blokada przewijania i powrót fokusu.
+ * Base for overlays on a native <dialog>: showModal(), animated closing,
+ * Esc, backdrop click, scroll lock and focus return.
  */
 export class Overlay extends Component {
   static defaults = {
-    backdropClose: true, // kliknięcie tła zamyka
-    escClose: true, // klawisz Esc zamyka
-    static: false, // kliknięcie tła nie zamyka — okno „potrząsa głową"
-    stack: false, // pozwala otworzyć nakładkę nad inną
+    backdropClose: true,
+    escClose: true,
+    static: false, // backdrop click shakes the dialog instead of closing
+    stack: false, // allow opening on top of another overlay
   };
 
-  /** Selektor widocznego panelu wewnątrz <dialog>. */
+  /** Visible panel inside the <dialog>. */
   static panel = '.pl-modal-dialog';
-  /** Selektor tytułu (aria-labelledby). */
+  /** Title selector (aria-labelledby). */
   static title = '.pl-modal-title';
 
   init() {
@@ -54,7 +43,7 @@ export class Overlay extends Component {
     this.pressed = null;
 
     if (!(el instanceof HTMLDialogElement) || typeof el.showModal !== 'function') {
-      console.warn(`[Plossy] ${name}: wymagany element <dialog>.`);
+      console.warn(`[Plossy] ${name}: requires a <dialog> element.`, el);
     }
 
     const title = el.querySelector(this.constructor.title);
@@ -66,7 +55,7 @@ export class Overlay extends Component {
     this.setup();
 
     this.on(el, 'pointerdown', (event) => {
-      // Naciśnięcie na pasku przewijania warstwy nie liczy się jako kliknięcie tła.
+      // Pressing on the layer's scrollbar is not a backdrop click.
       const onScrollbar = event.target === el && (event.offsetX >= el.clientWidth || event.offsetY >= el.clientHeight);
       this.pressed = onScrollbar ? false : event.target;
     });
@@ -78,8 +67,8 @@ export class Overlay extends Component {
         this.hide();
         return;
       }
-      // Tło = sam <dialog>; wymagamy, by także naciśnięcie zaczęło się na tle
-      // (przeciągnięcie zaznaczenia poza panel nie zamyka okna).
+      // The backdrop is the <dialog> itself; the press must also start there
+      // (dragging a text selection out of the panel doesn't close it).
       if (event.target === el && (this.pressed === el || this.pressed === null)) this.dismiss('backdrop');
       this.pressed = null;
     });
@@ -90,7 +79,7 @@ export class Overlay extends Component {
       this.dismiss('esc');
     });
 
-    // Zamknięcie zainicjowane przez przeglądarkę (np. gest „wstecz").
+    // Closed by the browser (e.g. the back gesture).
     this.on(el, 'cancel', (event) => {
       if (event.target !== el) return;
       event.preventDefault();
@@ -104,7 +93,7 @@ export class Overlay extends Component {
     this.onDestroy(() => this.finish(true));
   }
 
-  /** Hak dla klas potomnych. */
+  /** Hook for subclasses. */
   setup() {}
 
   get panel() {
@@ -115,7 +104,7 @@ export class Overlay extends Component {
     return this.state === 'open';
   }
 
-  /** Próba zamknięcia przez użytkownika (tło / Esc). */
+  /** Close attempt by the user (backdrop / Esc). */
   dismiss(reason) {
     if (this.state !== 'open') return;
     const { backdropClose, escClose, static: isStatic } = this.options;
@@ -124,7 +113,6 @@ export class Overlay extends Component {
     if (isStatic) this.nope();
   }
 
-  /** Krótkie potrząśnięcie panelem. */
   nope() {
     const panel = this.panel;
     if (!panel || panel.classList.contains('pl-modal-shake')) return;
@@ -140,7 +128,7 @@ export class Overlay extends Component {
     if (this.state === 'closing') await this.closing;
     if (this.state !== 'closed' || typeof el.showModal !== 'function') return;
 
-    // Instancja zniszczona po odłączeniu okna wraca do życia, zanim ustawimy jej stan.
+    // An instance destroyed on detach is revived before its state is set.
     if (!alive(this)) scan(el);
     if (!alive(this)) return;
     if (!el.isConnected) document.body.append(el);
@@ -152,13 +140,13 @@ export class Overlay extends Component {
 
     this.opener = opener instanceof Element ? opener : document.activeElement;
     el.classList.remove('pl-closing');
-    if (el.open) el.close(); // otwarty atrybutem `open` — przełączamy w tryb modalny
+    if (el.open) el.close(); // opened with the `open` attribute — switch to modal mode
     this.state = 'open';
     opened.add(this);
     lockScroll();
     try {
       el.showModal();
-      // Natywny fokus potrafi przewinąć okno do panelu, który dopiero wjeżdża — animacja wtedy „skacze”.
+      // Native focus can scroll the dialog to a panel still sliding in, making the animation jump.
       el.scrollTop = 0;
       el.scrollLeft = 0;
     } catch (error) {
@@ -170,9 +158,10 @@ export class Overlay extends Component {
     }
     el.classList.add('pl-open');
     el.scrollTop = 0;
+    const opening = (this.opening = {});
     this.emit('show');
     await settle([el, this.panel]);
-    if (this.state === 'open') this.emit('shown');
+    if (this.opening === opening && this.state === 'open') this.emit('shown');
   }
 
   hide() {
@@ -184,14 +173,14 @@ export class Overlay extends Component {
     this.el.classList.add('pl-closing');
     this.emit('hide');
     const { signal } = this;
-    // Po destroy() okno domknęło się już w finish(true) — spóźnione domknięcie nie może zamknąć nowego otwarcia.
+    // After destroy() the dialog was finished in finish(true); a late close must not close a new opening.
     this.closing = settle([this.el, this.panel]).then(() => {
       if (!signal.aborted) this.finish();
     });
     return this.closing;
   }
 
-  /** Domyka okno po animacji (lub natychmiast, gdy zamknęła je przeglądarka). */
+  /** Finishes after the animation (or immediately when the browser closed it). */
   finish(silent = false) {
     if (this.state === 'closed') return;
     const el = this.el;
@@ -210,7 +199,7 @@ export class Overlay extends Component {
 
 const alive = (instance) => !instance.signal.aborted && getInstance(instance.el, instance.constructor.componentName) === instance;
 
-/** Delegowane otwieranie: <button data-pl-{name}-open="#cel">. */
+/** Delegated opening: <button data-pl-{name}-open="#target">. */
 export function delegateOpen(name) {
   if (typeof document === 'undefined') return;
   const attr = `data-pl-${name}-open`;
@@ -222,7 +211,7 @@ export function delegateOpen(name) {
     try {
       target = selector ? document.querySelector(selector) : null;
     } catch {
-      /* błędny selektor */
+      /* invalid selector */
     }
     if (!target) return;
     event.preventDefault();
@@ -237,17 +226,16 @@ class Modal extends Overlay {
 register('modal', Modal);
 delegateOpen('modal');
 
-// ── Okna programowe ───────────────────────────────────────────────────────
 
-// Globalne nadpisania etykiet (Plossy.modal.labels.cancel = 'Wróć'); bez nich — teksty języka strony.
+// Global label overrides (Plossy.modal.labels.cancel = 'Back'); otherwise the page language.
 const labels = {};
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * Tworzy modal z podanej treści (HTML lub element), pokazuje go i usuwa po zamknięciu.
- * Opcje: cls (klasy <dialog>), oraz opcje modala (static, backdropClose, escClose, stack).
+ * Creates a modal from content (HTML or an element), shows it and removes it after closing.
+ * Options: cls (classes of the <dialog>) and modal options (static, backdropClose, escClose, stack).
  */
 function dialog(content, options = {}) {
   const { cls = '', ...rest } = options;
@@ -270,7 +258,7 @@ function dialog(content, options = {}) {
   return instance;
 }
 
-/** Wspólny szkielet alert / confirm / prompt. Zwraca Promise z wynikiem. */
+/** Shared skeleton of alert / confirm / prompt. Returns a Promise with the result. */
 function ask(kind, message, options = {}, value = '') {
   const {
     title = '',
@@ -296,7 +284,7 @@ function ask(kind, message, options = {}, value = '') {
   const markup = `
     <form method="dialog" novalidate>
       ${title ? `<div class="pl-modal-header"><h2 class="pl-modal-title">${escapeHtml(title)}</h2></div>` : ''}
-      <div class="pl-modal-body"${title ? '' : ' style="padding-top: var(--pl-modal-px)"'}>${body}</div>
+      <div class="pl-modal-body">${body}</div>
       <div class="pl-modal-footer pl-modal-footer-plain">
         ${withCancel ? `<button class="pl-button" type="button" data-pl-modal-close>${escapeHtml(cancel)}</button>` : ''}
         <button class="pl-button pl-button-${escapeHtml(tone)}" type="submit"${kind === 'prompt' ? '' : ' autofocus'}>${escapeHtml(ok)}</button>
@@ -322,19 +310,21 @@ function ask(kind, message, options = {}, value = '') {
     el.addEventListener('pl:hidden', (event) => {
       if (event.target === el) resolve(result);
     });
+    // Destroyed from outside (e.g. SPA navigation): the promise must still settle.
+    instance.onDestroy(() => resolve(result));
   });
 }
 
 Object.assign(api.modal, {
-  /** Plossy.modal.dialog(html, opcje) → instancja modala (usuwana po zamknięciu). */
+  /** Plossy.modal.dialog(html, options) → modal instance (removed after closing). */
   dialog,
-  /** Plossy.modal.alert('Tekst', opcje) → Promise<void>. */
+  /** Plossy.modal.alert('Text', options) → Promise<void>. */
   alert: (message, options) => ask('alert', message, options),
-  /** Plossy.modal.confirm('Tekst', opcje) → Promise<boolean>. */
+  /** Plossy.modal.confirm('Text', options) → Promise<boolean>. */
   confirm: (message, options) => ask('confirm', message, options),
-  /** Plossy.modal.prompt('Pytanie', 'wartość', opcje) → Promise<string|null>. */
+  /** Plossy.modal.prompt('Question', 'value', options) → Promise<string|null>. */
   prompt: (message, value = '', options) => ask('prompt', message, options, value),
-  /** Domyślne etykiety przycisków — można nadpisać globalnie. */
+  /** Default button labels — can be overridden globally. */
   labels,
 });
 

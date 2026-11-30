@@ -1,7 +1,7 @@
-// Utility — drobne narzędzia: panele, floaty, obiekty, ramki, cienie, szkło…
+// Utility: panels, floats, objects, borders, shadows, glass…
 @use '../abstracts' as *;
 
-// ── Panel ───────────────────────────────────────────────────────────────
+// ── Panel
 .pl-panel {
   display: flow-root;
   position: relative;
@@ -27,7 +27,7 @@
   }
 }
 
-// ── Floaty ──────────────────────────────────────────────────────────────
+// ── Floats
 .pl-clearfix {
   display: flow-root !important;
 }
@@ -37,7 +37,7 @@
 .pl-float-start { float: inline-start !important; }
 .pl-float-end { float: inline-end !important; }
 
-// Ikona kierunkowa (strzałka, chevron) odwrócona na stronie od prawej do lewej.
+// Directional icon (arrow, chevron) flipped on right-to-left pages.
 .pl-flip-rtl { scale: var(--pl-dir, 1) 1; }
 .pl-float-none { float: none !important; }
 
@@ -45,7 +45,7 @@
   max-width: 100%;
 }
 
-// ── Overflow ────────────────────────────────────────────────────────────
+// ── Overflow
 .pl-overflow-hidden { overflow: hidden !important; }
 .pl-overflow-visible { overflow: visible !important; }
 
@@ -63,7 +63,7 @@
   overflow-y: hidden !important;
 }
 
-// ── Resize ──────────────────────────────────────────────────────────────
+// ── Resize
 .pl-resize,
 .pl-resize-vertical,
 .pl-resize-horizontal {
@@ -74,13 +74,13 @@
 .pl-resize-vertical { resize: vertical !important; }
 .pl-resize-horizontal { resize: horizontal !important; }
 
-// ── Display ─────────────────────────────────────────────────────────────
+// ── Display
 .pl-display-block { display: block !important; }
 .pl-display-inline { display: inline !important; }
 .pl-display-inline-block { display: inline-block !important; }
 .pl-display-contents { display: contents !important; }
 
-// Kontener „inline" — np. do pozycjonowania nakładek na obrazie.
+// Inline container — e.g. for positioning overlays on an image.
 .pl-inline {
   display: inline-block;
   position: relative;
@@ -89,7 +89,7 @@
   -webkit-backface-visibility: hidden;
 }
 
-// ── Media ───────────────────────────────────────────────────────────────
+// ── Media
 .pl-responsive-width {
   box-sizing: border-box;
   max-width: 100% !important;
@@ -123,7 +123,7 @@ $object-positions: (
   .pl-object-position-#{$name} { object-position: $value !important; }
 }
 
-// ── Zaokrąglenia ────────────────────────────────────────────────────────
+// ── Radius
 .pl-border-rounded { border-radius: var(--pl-radius-md) !important; }
 .pl-border-circle { border-radius: 50% !important; }
 .pl-border-pill { border-radius: var(--pl-radius-pill) !important; }
@@ -133,7 +133,7 @@ $object-positions: (
   .pl-radius-#{$size} { border-radius: var(--pl-radius-#{$size}) !important; }
 }
 
-// ── Ramki ───────────────────────────────────────────────────────────────
+// ── Borders
 .pl-border { border: 1px solid var(--pl-border) !important; }
 .pl-border-top { border-top: 1px solid var(--pl-border) !important; }
 .pl-border-bottom { border-bottom: 1px solid var(--pl-border) !important; }
@@ -149,7 +149,7 @@ $object-positions: (
   .pl-border-#{$tone} { border-color: var(--pl-#{$tone}-border) !important; }
 }
 
-// ── Cienie ──────────────────────────────────────────────────────────────
+// ── Shadows
 $shadows: (
   'small': var(--pl-shadow-sm),
   'medium': var(--pl-shadow-md),
@@ -174,7 +174,7 @@ $shadows: (
 
 .pl-box-shadow-remove { box-shadow: none !important; }
 
-// Uniesienie przy hoverze — dobrze łączy się z .pl-box-shadow-hover-*.
+// Hover lift — pairs well with .pl-box-shadow-hover-*.
 .pl-hover-lift {
   transition:
     box-shadow var(--pl-dur-3) var(--pl-ease),
@@ -189,7 +189,7 @@ $shadows: (
   }
 }
 
-// Miękki cień „pod" elementem (rozmyta elipsa).
+// Soft shadow under the element (blurred ellipse).
 .pl-box-shadow-bottom {
   display: inline-block;
   position: relative;
@@ -210,7 +210,7 @@ $shadows: (
   }
 }
 
-// ── Szkło — podpis Plossy ─────────────────────────────────────────────────
+// ── Glass
 .pl-glass {
   --pl-glass-opacity: 58%;
   --pl-glass-blur: 18px;
@@ -227,14 +227,14 @@ $shadows: (
 .pl-glass-subtle { --pl-glass-opacity: 34%; --pl-glass-blur: 12px; }
 .pl-glass-strong { --pl-glass-opacity: 78%; --pl-glass-blur: 28px; }
 
-// Bez backdrop-filter szkło musi pozostać czytelne.
+// Without backdrop-filter the glass must stay readable.
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .pl-glass {
     background-color: color-mix(in oklab, var(--pl-surface) 94%, transparent);
   }
 }
 
-// ── Typografia ──────────────────────────────────────────────────────────
+// ── Typography
 .pl-dropcap::first-letter,
 .pl-dropcap > p:first-of-type::first-letter {
   float: inline-start;
@@ -274,7 +274,7 @@ $shadows: (
   }
 }
 
-// Znaczek-iskra przy logo: <span class="pl-logo-mark"></span>
+// Spark mark next to a logo: <span class="pl-logo-mark"></span>
 .pl-logo-mark {
   flex: none;
   width: 0.62em;
@@ -284,7 +284,7 @@ $shadows: (
   box-shadow: 0 0 0 0.2em color-mix(in oklab, var(--pl-spark) 30%, transparent);
 }
 
-// ── Stany i interakcje ──────────────────────────────────────────────────
+// ── States and interaction
 .pl-disabled {
   opacity: 0.5;
   pointer-events: none !important;
@@ -316,12 +316,12 @@ $shadows: (
 .pl-user-select-all { user-select: all !important; }
 .pl-pointer-events-none { pointer-events: none !important; }
 
-// ── Mieszanie ───────────────────────────────────────────────────────────
+// ── Blending
 @each $mode in multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity {
   .pl-blend-#{$mode} { mix-blend-mode: $mode !important; }
 }
 
-// ── Transformacje ───────────────────────────────────────────────────────
+// ── Transforms
 .pl-transform-center {
   transform: translate(-50%, -50%);
 }
@@ -341,7 +341,7 @@ $origins: (
   .pl-transform-origin-#{$name} { transform-origin: $value !important; }
 }
 
-// ── Dostępność ──────────────────────────────────────────────────────────
+// ── Accessibility
 .pl-visually-hidden,
 .pl-visually-hidden-focusable:not(:focus):not(:focus-within) {
   @include visually-hidden;

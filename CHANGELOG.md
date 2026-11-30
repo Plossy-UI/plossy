@@ -3,6 +3,80 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.7.3] — 2026-11-30
+
+### Security
+
+- **`html` in tooltip and popover is accepted only from JavaScript.** `data-pl-tooltip="…; html: true"` (or the JSON form) is now ignored with a console warning, because in shops and CMSs `data-*` attributes can come from users — the same kind of issue as CVE-2019-8331 in Bootstrap. `Plossy.tooltip(el, { html: true })` works as before; for rich popover content in HTML use `target`. **If you used `html: true` in an attribute, move it to JavaScript.**
+- Options written as JSON in an attribute (`data-pl-x='{"…"}'`) now accept only the component's known options, like the `key: value` form.
+- **Lightbox opens only safe addresses:** `http(s)`, relative, and for images / video also `blob:` and media `data:` URLs. `javascript:`, `data:text/html` and similar are blocked (the gallery shows an error and the console explains why).
+- **Upload `url` and combobox `source` in an attribute must point to the same origin.** **This changes behavior:** `data-pl-upload="url: https://other.example/…"` is ignored with a console warning — set addresses on other origins from JavaScript (`Plossy.upload(el, { url })`). A same-origin address that redirects elsewhere is not detected. Your own components can declare such options with `static sameOrigin`.
+- **Lightbox embeds pages in a sandbox by default** (`sandbox: true`). **This changes behavior:** an embedded page other than a YouTube / Vimeo player can no longer use its own cookies or storage — for pages you trust that need them, set `sandbox: false` or your own token list.
+- The lightbox `sandbox` option has two profiles: YouTube / Vimeo players keep what they need, any other page runs fully isolated (no `allow-same-origin`) — even on the same domain. A custom token list that combines `allow-scripts` with `allow-same-origin` for a same-origin page triggers a console warning.
+- Video: the YouTube / Vimeo player is recognized by its real host (not a substring of the URL), and commands are sent with `postMessage` to that origin only.
+- Generated markup no longer contains inline `style` attributes (system dialogs), so it works under a strict Content Security Policy.
+- New `SECURITY.md` with how to report a vulnerability.
+
+### Added
+
+- **Option validation (`static schema`):** numbers and choices are checked for 33 components — e.g. OTP `length` 1–32, rating `max` 1–20, slideshow `animation` one of six values. An invalid value falls back to the default and an out-of-range number is clamped, with a console hint saying what was expected. Your own components can declare rules the same way; the editor hints show them.
+- **Source maps** for `plossy.min.js` and the ES modules.
+- **Component classes are exported from `plossy`:** `import { Modal } from 'plossy'` now works at runtime, as the types always claimed.
+- **Editor hints for `data-pl-*`:** `dist/web-types.json` (JetBrains, picked up automatically) and `dist/plossy.html-data.json` (VS Code, `html.customData`) list every component with its options and a docs link.
+- `import 'plossy/locale/pl'` — Polish for projects importing single components.
+
+### Changed
+
+- **`package.json` exports list every entry point explicitly** (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/dist/…`, `plossy/scss/…`) instead of a `./*` wildcard, so internal chunk files are no longer importable by accident.
+- **Public API defined:** the documented `Plossy.util` helpers are public and stable; `$`, `$$`, `uid`, `clamp`, `parseOptions` and `queryTargets` are marked `@internal` (still available, but they may change in any release). The README's "Versioning and compatibility" section lists the whole public surface.
+- **CSS is smaller:** repeated blocks of derived tokens are merged in the build. `plossy.min.css` 787 → 624 kB, `plossy.core.min.css` 509 → 457 kB, each style preset about 20 → 9 kB (minified). The result is the same — verified by comparing computed styles of every documentation example in all themes, styles and accents.
+- The core no longer contains Polish. The full bundle (`plossy.min.js`, `import 'plossy'`) still includes it; single-component imports (`plossy/modal`…) add it with `import 'plossy/locale/pl'`.
+- English comments and type descriptions throughout the code, English console messages, and English headers in `dist/` files.
+
+### Fixed
+
+- **TypeScript:** `plossy/core` declared every component class, so `import { Modal } from 'plossy/core'` type-checked but failed at runtime. It now declares exactly what the module exports (classes and option interfaces remain available as types). `localeOf` and `version` are now declared.
+- **Combobox:** a slow response for an older query could show up after the user had typed further. The previous request is now invalidated and aborted as soon as the query changes, and every request has its own `AbortController`.
+- **Counter:** `destroy()` now restores the original content, so a remount (e.g. after an AJAX swap) reads the right number instead of `100100`. Invalid `decimals` no longer throws; a negative `duration` or `delay` no longer makes an animation that never ends.
+- **Range:** `destroy()` removes the wrapper it created, and a remount starts with fresh state (language, wrapper). `ticks` is capped at 101.
+- **Video:** `pl:play` is sent only once playback really starts (not when the browser refuses it); `destroy()` stops playback; the `threshold` option is respected; with reduced motion the `hover` mode no longer starts playback either.
+- **Slider and slideshow:** an icon-only previous / next button without `aria-label` stopped the whole component from starting (a `ReferenceError`). It now gets a label in the page language. `destroy()` no longer leaves slides shifted or `inert`.
+- **An invalid `lang` attribute** (`pl_PL`, a typo) made range, upload and filter sorting throw a `RangeError`. `langOf()` now always returns a tag `Intl` accepts (`pl_PL` → `pl-PL`, anything else invalid → `en`).
+- **Switcher with `followHash`, scrollspy-nav and scroll:** a malformed address hash (`#100%`) no longer throws.
+- **Combobox:** a request still waiting for the debounce could start after the list was closed or the query got shorter than `minLength`. `debounce()` has a new `.cancel()`.
+- **Upload:** a single-file field with `maxFiles: 1` rejected the replacement file; `destroy()` left file items in a custom `list` and could remove that list after a remount. After a remount or `configure()` the chosen files return to the list — checked against the current limits, and already sent ones stay sent. An exception from `XMLHttpRequest` (e.g. an invalid `method`) is reported as a failed upload.
+- **Modal:** `Plossy.modal.alert()` / `confirm()` / `prompt()` now settle (as cancelled) also when the dialog is destroyed from outside, e.g. by SPA navigation — the promise used to stay pending forever.
+- Datepicker: an invalid `locale` option (`pl_PL`) no longer throws; ISO dates with trailing text (`2026-11-30abc`) are rejected, date-time values (`2026-11-30T10:00`) still work. Scrollspy with `target` releases elements removed from the page. A floating element follows its trigger when the trigger changes size. A malformed relative selector (`> [`) in `target` options no longer throws. Modal: `pl:shown` of an interrupted opening is no longer sent for the next one.
+- **Popover:** content taken from the `title` attribute was lost after `configure()` or a remount.
+- **Scrollspy:** `destroy()` left elements that hadn't entered the viewport invisible.
+- **Range:** `configure({ dual: false })` now leaves dual mode (the class added by the component is removed in `destroy()`).
+- **Option validation:** numeric options accept only numbers and numeric text (not `[5]`, `true` or objects); `null` / `undefined` mean the default; warnings can no longer throw for `BigInt` or cyclic values. Counter `to` is validated (also in `start()`).
+- Datepicker `labels` are inserted as text, also when they come from a JSON attribute.
+- Video: a background tab pauses playback in `autoplay: true` mode too, not only `inview`.
+- Closing animations no longer wait for endless CSS animations (`animationsDone()`).
+- OTP and quantity: an input added by the author between mounts is no longer removed in `destroy()`.
+- **`Plossy.register()`** throws on an invalid name, a class not extending `Component`, a name taken by another component, or one that would replace the API (`version`, `util`…). Registering the same class again is a no-op. One class can't be registered under two names (register a subclass instead), and `new Class(el)` throws for an unregistered class (also an unregistered subclass of a registered one) or an element that already runs that component.
+- Calling a factory with new options on a dormant (detached) instance now warns that they were ignored, like for a running one.
+- `toggleHeight()` keeps the element's own inline `overflow`, also after an interrupted animation.
+- Scrollspy: a non-numeric `offset-top` / `offset-left` no longer throws. OTP `length` (1–32), rating `max` (1–20), countdown `pad` (0–10) and alert `duration` are bounded.
+- Rating: star labels for screen readers ("3 stars", "No rating") were Polish on every page; they now follow the page language.
+- Combobox: the "Add …" option used Polish quotation marks in every language.
+- TypeScript: `FormClearOptions` was missing `target`.
+
+### Tests
+
+- New security tests (attribute HTML, JSON options, lightbox addresses and sandbox profiles, CSP).
+- Type contract tests: every component's `defaults` match its options interface, and every ESM module exports exactly the values its `.d.ts` declares.
+- Option fuzzing: every running component in the docs examples gets extreme and invalid values for each numeric option — nothing may throw or build huge DOM trees.
+- Lifecycle regressions for counter, range, `register()`, dormant instances, `toggleHeight()`, and a combobox test reproducing the stale-response race.
+- Firefox and WebKit are now required in CI.
+
+### Project
+
+- `prepublishOnly` builds and type-checks before every `npm publish`; a release workflow can publish from a GitHub Release with npm provenance.
+- Contact form: new address and a per-IP limit on messages (with the real client address behind Cloudflare, trusted only from Cloudflare's ranges); old limit files are cleaned up.
+- `engines` in `package.json`.
+
 ## [0.7.2] — 2026-11-30
 
 ### Fixed

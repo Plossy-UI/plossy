@@ -1,4 +1,4 @@
-// Sticky — element przyklejany do górnej krawędzi okna (pozycję ustawia JS).
+// Sticky: element stuck to the top of the viewport (position set by JS).
 @use '../abstracts' as *;
 
 .pl-sticky {
@@ -11,20 +11,20 @@
   z-index: var(--pl-sticky-z);
   box-sizing: border-box;
   margin: 0 !important;
-  // Animacje wejścia nie mogą zostawić elementu poza ekranem.
+  // Entrance animations must not leave the element off-screen.
   animation-fill-mode: both;
   backface-visibility: hidden;
 }
 
-// Zajmuje miejsce przyklejonego elementu, żeby układ strony nie skakał.
+// Takes the stuck element's place so the page layout doesn't jump.
 .pl-sticky-placeholder {
   box-sizing: border-box;
   visibility: hidden;
   pointer-events: none;
 }
 
-// Gotowy wygląd „uniesionego" paska: półprzezroczyste tło, rozmycie i miękki cień.
-// Użycie: <div class="pl-sticky-raised" data-pl-sticky> — styl włącza się po przyklejeniu.
+// Ready-made "raised" bar look: translucent background, blur and soft shadow,
+// applied once stuck: <div class="pl-sticky-raised" data-pl-sticky>
 .pl-sticky-raised.pl-sticky-fixed {
   background-color: color-mix(in oklab, var(--pl-surface) 82%, transparent);
   box-shadow:

@@ -6,7 +6,7 @@ const svg = (name) =>
 
 const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** Rozmiar pliku w czytelnej postaci (1,4 MB). */
+/** Human-readable size (1.4 MB). */
 export function formatSize(bytes, lang = 'en') {
   const units = ['B', 'KB', 'MB', 'GB'];
   let i = 0;
@@ -46,32 +46,31 @@ function matchesAccept(file, accept) {
 }
 
 /**
- * Upload
- * <div class="pl-upload" data-pl-upload="multiple: true; max-size: 5">
- *   <span class="pl-upload-icon" data-pl-icon="cloud-upload"></span>
- *   <p class="pl-upload-text">Przeciągnij pliki lub <label class="pl-upload-link">wybierz plik<input type="file"></label></p>
- * </div>
- * Lista plików (.pl-upload-list) powstaje automatycznie tuż za strefą.
+ * Upload: drop zone with a file list (.pl-upload-list is created right after the zone).
  */
 class Upload extends Component {
   static defaults = {
-    multiple: null, // domyślnie wg atrybutu `multiple` pola
-    accept: '', // np. "image/*, .pdf" (domyślnie wg atrybutu `accept` pola)
-    maxSize: 0, // MB, 0 = bez limitu
-    maxFiles: 0, // 0 = bez limitu
-    url: '', // adres, pod który wysyłane są pliki (XHR)
-    name: 'file', // nazwa pola w FormData
+    multiple: null, // default: the input's `multiple` attribute
+    accept: '', // e.g. "image/*, .pdf" (default: the input's `accept` attribute)
+    maxSize: 0, // MB, 0 = no limit
+    maxFiles: 0, // 0 = no limit
+    url: '', // upload URL (XHR)
+    name: 'file', // FormData field name
     method: 'POST',
-    auto: true, // wysyłaj od razu po wybraniu
-    thumbnails: true, // miniatury obrazów
-    list: '', // selektor własnej listy plików
-    messages: true, // pokazuj komunikaty błędów pod strefą
+    auto: true, // upload right after selecting
+    thumbnails: true,
+    list: '', // selector of a custom file list
+    messages: true, // show error messages under the zone
   };
+  static sameOrigin = ['url'];
+  static schema = { maxSize: { type: 'number', min: 0 }, maxFiles: { type: 'number', min: 0, integer: true } };
 
   init() {
     const { el, options } = this;
     this.entries = [];
     this.dragDepth = 0;
+    this.ownList = false;
+    this.errorEl = null;
 
     this.input = $('input[type="file"]', el);
     if (!this.input) {
@@ -80,7 +79,7 @@ class Upload extends Component {
       this.input.tabIndex = -1;
       this.input.name = options.name;
       this.input.setAttribute('aria-label', t('upload.choose', {}, el));
-      this.input.hidden = true; // strefa sama jest przyciskiem — pole nie może być drugim elementem klikalnym
+      this.input.hidden = true; // the zone itself is the button — the input must not be a second clickable element
       el.append(this.input);
       if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
       el.setAttribute('role', 'button');
@@ -106,7 +105,7 @@ class Upload extends Component {
       if (files.length) this.add(files);
     });
 
-    // Kliknięcie w dowolne miejsce strefy otwiera okno wyboru.
+    // Clicking anywhere in the zone opens the picker.
     this.on(el, 'click', (event) => {
       if (event.target.closest('a, button, label, input')) return;
       this.browse();
@@ -149,17 +148,33 @@ class Upload extends Component {
     });
 
     this.onDestroy(() => {
-      this.entries.forEach((entry) => this.release(entry));
+      this.kept = this.entries.map((entry) => ({ file: entry.file, done: entry.status === 'done' }));
+      this.entries.forEach((entry) => {
+        this.release(entry);
+        entry.el.remove();
+      });
       if (this.ownList) this.list.remove();
       this.errorEl?.remove();
+      clearTimeout(this.invalidTimer);
+      el.classList.remove('pl-upload-has-files', 'pl-upload-dragover', 'pl-upload-invalid');
     });
+
+    // After a remount or configure(): files that still pass the (possibly new) limits return, sent ones stay sent.
+    const kept = options.multiple ? this.kept || [] : (this.kept || []).slice(-1);
+    this.kept = null;
+    for (const { file, done } of kept) {
+      if (this.invalid(file, this.entries.length)) continue;
+      const entry = this.createEntry(file, this.entries.length);
+      this.entries.push(entry);
+      if (done) this.markDone(entry);
+    }
+    if (kept.length) this.sync();
   }
 
   get disabled() {
     return this.el.classList.contains('pl-disabled') || this.input.disabled;
   }
 
-  /** Wybrane pliki (tablica obiektów File). */
   get files() {
     return this.entries.map((entry) => entry.file);
   }
@@ -168,12 +183,22 @@ class Upload extends Component {
     return [...(event.dataTransfer?.types || [])].includes('Files');
   }
 
-  /** Otwiera systemowe okno wyboru plików. */
   browse() {
     if (!this.disabled) this.input.click();
   }
 
-  /** Dodaje pliki (z walidacją typu, rozmiaru i liczby). */
+  /** The reason a file can't be added as file number `count` + 1, or null. */
+  invalid(file, count) {
+    const { options } = this;
+    if (!matchesAccept(file, options.accept)) return { type: 'type', message: t('upload.type', { name: file.name }, this.el) };
+    if (options.maxSize && file.size > options.maxSize * 1024 * 1024) {
+      return { type: 'size', message: t('upload.size', { name: file.name, size: formatSize(file.size, langOf(this.el)), max: options.maxSize }, this.el) };
+    }
+    if (options.maxFiles && count >= options.maxFiles) return { type: 'count', message: t('upload.count', { n: options.maxFiles }, this.el) };
+    return null;
+  }
+
+  /** Adds files (validating type, size and count). */
   add(files) {
     const { options } = this;
     const accepted = [];
@@ -182,19 +207,11 @@ class Upload extends Component {
     if (!options.multiple) {
       files = [...files].slice(0, 1);
     }
+    // A single-file field replaces its file, so the one already chosen doesn't count towards the limit.
+    const existing = options.multiple ? this.entries.length : 0;
 
     for (const file of files) {
-      let error = null;
-      if (!matchesAccept(file, options.accept)) {
-        error = { type: 'type', message: t('upload.type', { name: file.name }, this.el) };
-      } else if (options.maxSize && file.size > options.maxSize * 1024 * 1024) {
-        error = {
-          type: 'size',
-          message: t('upload.size', { name: file.name, size: formatSize(file.size, langOf(this.el)), max: options.maxSize }, this.el),
-        };
-      } else if (options.maxFiles && this.entries.length + accepted.length >= options.maxFiles) {
-        error = { type: 'count', message: t('upload.count', { n: options.maxFiles }, this.el) };
-      }
+      const error = this.invalid(file, existing + accepted.length);
       if (error) {
         if (error.type !== 'count' || !errors.some((other) => other.type === 'count')) errors.push({ ...error, file });
       } else {
@@ -238,7 +255,7 @@ class Upload extends Component {
     return entry;
   }
 
-  /** Opis pod nazwą pliku: rozmiar · typ / postęp / błąd. */
+  /** Line under the file name: size · type / progress / error. */
   describe(entry, text) {
     const { file } = entry;
     const ext = file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : '';
@@ -253,7 +270,7 @@ class Upload extends Component {
     return this.entries.find((entry) => entry === target || entry.file === target || entry.id === target || entry.el === target) || null;
   }
 
-  /** Ustawia postęp pliku (0–100) — przydatne przy własnej wysyłce. */
+  /** File progress (0–100) — for custom uploads. */
   setProgress(target, percent, detail = {}) {
     const entry = this.find(target);
     if (!entry || entry.status === 'done') return;
@@ -268,10 +285,15 @@ class Upload extends Component {
     this.emit('progress', { file: entry.file, percent, ...detail });
   }
 
-  /** Oznacza plik jako przesłany. */
   complete(target, response = null, xhr = null) {
     const entry = this.find(target);
     if (!entry || entry.status === 'done') return;
+    this.markDone(entry);
+    this.emit('complete', { file: entry.file, response, xhr });
+    if (this.entries.every((other) => other.status === 'done')) this.emit('completeall', { files: this.files });
+  }
+
+  markDone(entry) {
     entry.status = 'done';
     entry.percent = 100;
     entry.el.style.setProperty('--pl-upload-value', 1);
@@ -279,11 +301,8 @@ class Upload extends Component {
     entry.el.classList.add('pl-upload-item-done');
     this.describe(entry);
     this.describe(entry, `${entry.base} · ${t('upload.done', {}, this.el)}`);
-    this.emit('complete', { file: entry.file, response, xhr });
-    if (this.entries.every((other) => other.status === 'done')) this.emit('completeall', { files: this.files });
   }
 
-  /** Oznacza plik jako nieprzesłany. */
   fail(target, message = t('upload.failed', {}, this.el), xhr = null) {
     const entry = this.find(target);
     if (!entry) return;
@@ -294,7 +313,7 @@ class Upload extends Component {
     this.emit('error', { type: 'upload', message, file: entry.file, xhr });
   }
 
-  /** Wysyła oczekujące pliki pod `url` (gdy `auto: false`). */
+  /** Uploads pending files to `url` (when `auto: false`). */
   upload() {
     if (!this.options.url) return;
     this.entries.filter((entry) => entry.status === 'ready' || entry.status === 'error').forEach((entry) => this.send(entry));
@@ -306,7 +325,13 @@ class Upload extends Component {
     const data = new FormData();
     data.append(options.name, entry.file, entry.file.name);
     entry.xhr = xhr;
-    xhr.open(options.method, options.url);
+    try {
+      xhr.open(options.method, options.url);
+    } catch {
+      entry.xhr = null;
+      this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);
+      return;
+    }
     xhr.upload.addEventListener('progress', (event) => {
       if (event.lengthComputable) {
         this.setProgress(entry, (event.loaded / event.total) * 100, { loaded: event.loaded, total: event.total });
@@ -319,7 +344,7 @@ class Upload extends Component {
         try {
           response = JSON.parse(response);
         } catch {
-          /* odpowiedź tekstowa */
+          /* text response */
         }
         this.complete(entry, response, xhr);
       } else {
@@ -335,7 +360,12 @@ class Upload extends Component {
       return;
     }
     this.setProgress(entry, 0);
-    xhr.send(data);
+    try {
+      xhr.send(data);
+    } catch {
+      entry.xhr = null;
+      this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);
+    }
   }
 
   release(entry) {
@@ -344,7 +374,7 @@ class Upload extends Component {
     if (entry.objectUrl) URL.revokeObjectURL(entry.objectUrl);
   }
 
-  /** Usuwa plik z listy (przerywa trwającą wysyłkę). */
+  /** Removes a file (aborts its upload). */
   remove(target) {
     const entry = this.find(target);
     if (!entry) return;
@@ -358,7 +388,6 @@ class Upload extends Component {
     this.emit('remove', { file: entry.file });
   }
 
-  /** Usuwa wszystkie pliki. */
   clear(silent = false) {
     const removed = this.entries.splice(0);
     removed.forEach((entry) => {
@@ -370,14 +399,14 @@ class Upload extends Component {
     if (!silent) removed.forEach((entry) => this.emit('remove', { file: entry.file }));
   }
 
-  /** Utrzymuje `input.files` w zgodzie z listą — zwykły formularz wyśle to, co widać. */
+  /** Keeps `input.files` in sync with the list, so a plain form submits what is shown. */
   sync() {
     try {
       const transfer = new DataTransfer();
       this.entries.forEach((entry) => transfer.items.add(entry.file));
       this.input.files = transfer.files;
     } catch {
-      /* brak DataTransfer — pole zachowuje ostatni wybór */
+      /* no DataTransfer — the input keeps the last selection */
     }
     this.el.classList.toggle('pl-upload-has-files', this.entries.length > 0);
   }

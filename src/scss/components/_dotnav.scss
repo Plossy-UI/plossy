@@ -1,4 +1,3 @@
-// Dotnav
 @use '../abstracts' as *;
 
 .pl-dotnav {
@@ -29,7 +28,7 @@
     height: var(--pl-dotnav-size);
     border-radius: var(--pl-radius-pill);
     background: var(--pl-dotnav-color);
-    // Tekst zostaje dla czytników ekranu.
+    // Text stays for screen readers.
     overflow: hidden;
     text-indent: 100%;
     white-space: nowrap;
@@ -51,7 +50,7 @@
     @include focus-visible(3px);
   }
 
-  // Aktywna kropka rozciąga się w pigułkę.
+  // The active dot stretches into a pill.
   > li.pl-active > * {
     width: var(--pl-dotnav-active);
     background: var(--pl-dotnav-color-active);
@@ -59,7 +58,7 @@
   }
 }
 
-// Powiększony obszar kliknięcia (poza overflow: hidden — na elemencie li).
+// Larger hit area (outside overflow: hidden — on the li).
 .pl-dotnav > li {
   position: relative;
   padding: 0.35rem 0;
@@ -80,8 +79,8 @@
   }
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
-// Na zdjęciach i ciemnych tłach.
+// ── Variants
+// On photos and dark backgrounds.
 .pl-dotnav-light,
 .pl-slideshow-nav-inside.pl-dotnav {
   --pl-dotnav-color: oklch(1 0 0 / 0.45);

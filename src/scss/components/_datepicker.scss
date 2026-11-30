@@ -1,4 +1,4 @@
-// Datepicker — kalendarz w okienku lub osadzony, z wyborem zakresu
+// Datepicker: popup or inline calendar, with range selection.
 @use '../abstracts' as *;
 
 .pl-datepicker {
@@ -33,7 +33,7 @@
   }
 }
 
-// Kalendarz osadzony w treści strony.
+// Calendar embedded in the page content.
 .pl-datepicker-inline {
   position: relative;
   z-index: auto;
@@ -58,7 +58,7 @@
   box-shadow: none;
 }
 
-// ── Nagłówek ────────────────────────────────────────────────────────────
+// ── Header
 .pl-datepicker-header {
   display: flex;
   align-items: center;
@@ -86,7 +86,7 @@
     text-transform: uppercase;
   }
 
-  // Mały znacznik „rozwiń".
+  // Small "expand" marker.
   &::after {
     content: '';
     width: 0.38rem;
@@ -152,12 +152,12 @@
   @include focus-visible(0);
 }
 
-// ── Siatka dni ──────────────────────────────────────────────────────────
+// ── Day grid
 .pl-datepicker-body {
   position: relative;
   min-height: calc(var(--pl-datepicker-cell) * 7 + var(--pl-datepicker-gap) * 12 - 0.35rem);
   overflow: hidden;
-  // Miejsce na pierścień fokusu skrajnych dni.
+  // Room for the focus ring of edge days.
   margin: -3px;
   padding: 3px;
 }
@@ -225,7 +225,7 @@
     color: var(--pl-text-subtle);
   }
 
-  // Dziś — limonkowa iskra pod liczbą.
+  // Today — a lime spark under the number.
   &.pl-datepicker-today {
     font-weight: 650;
 
@@ -269,7 +269,7 @@
   }
 }
 
-// ── Zakres ──────────────────────────────────────────────────────────────
+// ── Range
 .pl-datepicker-grid td.pl-datepicker-in-range {
   --pl-datepicker-band: color-mix(in oklab, var(--pl-datepicker-accent) 13%, transparent);
   background: linear-gradient(var(--pl-datepicker-band), var(--pl-datepicker-band)) center / 100% var(--pl-datepicker-cell) no-repeat;
@@ -308,14 +308,14 @@
     }
   }
 
-  // Koniec podglądu (dzień pod kursorem).
+  // Preview end (the day under the pointer).
   &.pl-datepicker-preview:is(.pl-datepicker-range-start, .pl-datepicker-range-end) > .pl-datepicker-day:not(.pl-datepicker-selected) {
     background: color-mix(in oklab, var(--pl-datepicker-accent) 20%, var(--pl-surface-raised));
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pl-datepicker-accent) 45%, transparent);
   }
 }
 
-// ── Widok miesięcy / lat ────────────────────────────────────────────────
+// ── Month / year view
 .pl-datepicker-months,
 .pl-datepicker-years {
   display: grid;
@@ -371,7 +371,7 @@
   }
 }
 
-// ── Stopka ──────────────────────────────────────────────────────────────
+// ── Footer
 .pl-datepicker-footer {
   display: flex;
   justify-content: space-between;
@@ -415,7 +415,7 @@
   }
 }
 
-// ── Animacje widoków ────────────────────────────────────────────────────
+// ── View animations
 @media (prefers-reduced-motion: no-preference) {
   .pl-datepicker-anim-next {
     --pl-datepicker-from: 14px;

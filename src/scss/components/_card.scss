@@ -1,4 +1,3 @@
-// Card
 @use '../abstracts' as *;
 
 .pl-card {
@@ -67,7 +66,7 @@
   color: var(--pl-text-muted);
 }
 
-// ── Media ───────────────────────────────────────────────────────────────
+// ── Media
 .pl-card-media {
   position: relative;
   overflow: hidden;
@@ -92,7 +91,7 @@
   }
 }
 
-// Media z wewnętrznym marginesem (zaokrąglone ze wszystkich stron).
+// Inset media (rounded on all sides).
 .pl-card-media-inset {
   margin: 0.5rem 0.5rem 0;
   border-radius: calc(var(--pl-card-radius) - 0.5rem) !important;
@@ -109,8 +108,8 @@
   z-index: 1;
 }
 
-// ── Układ poziomy ───────────────────────────────────────────────────────
-// Poniżej 640px układa się w pion (jak zwykła karta); .pl-card-horizontal-always wyłącza to.
+// ── Horizontal layout
+// Below 640px it stacks vertically (like a regular card); .pl-card-horizontal-always disables that.
 @mixin card-horizontal {
   flex-direction: row;
 
@@ -134,7 +133,7 @@
   }
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
+// ── Variants
 .pl-card-muted {
   border-color: transparent;
   background: var(--pl-muted);
@@ -161,7 +160,7 @@
   --pl-text: var(--pl-on-tone);
   --pl-text-muted: var(--pl-on-tone);
   --pl-text-subtle: color-mix(in oklab, var(--pl-on-tone) 60%, transparent);
-  // Domyślne przyciski, chipy i pola stają się półprzezroczyste na kolorze karty.
+  // Default buttons, chips and fields become translucent on the card's color.
   --pl-surface: color-mix(in oklab, var(--pl-on-tone) 10%, transparent);
   --pl-muted: color-mix(in oklab, var(--pl-on-tone) 16%, transparent);
   --pl-muted-strong: color-mix(in oklab, var(--pl-on-tone) 24%, transparent);
@@ -179,7 +178,7 @@
   --pl-on-tone: var(--pl-on-ink);
 }
 
-// Karta z kolorowym akcentem u góry.
+// Card with a colored accent on top.
 .pl-card-accent {
   &::before {
     content: '';
@@ -192,7 +191,7 @@
   }
 }
 
-// ── Interakcje ──────────────────────────────────────────────────────────
+// ── Interaction
 .pl-card-hover {
   &:hover {
     border-color: var(--pl-border-strong);
@@ -209,8 +208,8 @@ a.pl-card,
   @include focus-visible;
 }
 
-// Rozciąga link na całą kartę: <a class="pl-card-stretch" href>…</a>
-// (::before, bo ::after zajmuje strzałka .pl-link-arrow)
+// Stretches a link over the whole card: <a class="pl-card-stretch" href>…</a>
+// (::before, because ::after is taken by the .pl-link-arrow arrow)
 .pl-card-stretch::before {
   content: '';
   position: absolute;
@@ -219,7 +218,7 @@ a.pl-card,
   border-radius: inherit;
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-card-small {
   --pl-card-p: 1rem;
   --pl-card-radius: var(--pl-radius-md);

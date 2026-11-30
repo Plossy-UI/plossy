@@ -135,7 +135,7 @@ The component also controls embedded players by sending them commands via `postM
 
 ## Reduced motion
 
-If the user has reduced motion turned on in their system, the `inview` and `true` modes don't play anything, and a native video without controls gets the `controls` attribute so it can be started by hand. The `hover` mode stays active, because playback there is a deliberate user action.
+If the user has reduced motion turned on in their system, no mode starts playback on its own — not even `hover`, since a cursor passing over a card while scrolling isn't a deliberate choice. A native video without controls gets the `controls` attribute so it can be started by hand.
 
 ## Controlling from JavaScript
 
@@ -171,5 +171,5 @@ A bare attribute value (`data-pl-video="hover"`) goes to the `autoplay` option.
 
 | Event | Description |
 | --- | --- |
-| `pl:play` | The component started playback. |
+| `pl:play` | The component started playback. For `<video>` / `<audio>` it is sent once the browser really plays; for YouTube and Vimeo embeds — when the play command is sent (the player doesn't confirm it). |
 | `pl:pause` | The component paused playback. |

@@ -3,22 +3,19 @@ import { Component, register, $, uid, t } from '../core.js';
 const RULES = ['length', 'case', 'digit', 'symbol'];
 
 /**
- * Strength — miernik siły hasła.
- * <div class="pl-strength" data-pl-strength="rules: true">
- *   <input class="pl-input" type="password">
- * </div>
- * Miernik, etykietę i listę wymagań tworzy JS (albo używa istniejących
- * .pl-strength-meter / .pl-strength-label / .pl-strength-rules).
+ * Strength: password strength meter. Builds the meter, label and rules list
+ * (or uses existing .pl-strength-meter / .pl-strength-label / .pl-strength-rules).
  */
 class Strength extends Component {
   static defaults = {
     minLength: 8,
-    rules: false, // lista wymagań odhaczanych na żywo
-    label: true, // etykieta słowna
-    labels: null, // cztery poziomy; domyślnie z tekstów języka strony
-    input: '', // selektor pola, gdy leży poza komponentem
+    rules: false, // requirements list checked off live
+    label: true, // text label
+    labels: null, // four levels; default: page language
+    input: '', // field selector when it lies outside the component
     emptyLabel: '',
   };
+  static schema = { minLength: { type: 'number', min: 0, max: 1000, integer: true } };
 
   init() {
     const { el, options } = this;
@@ -29,7 +26,6 @@ class Strength extends Component {
     this.created = [];
     this.score = 0;
 
-    // Miernik.
     this.meter = $('.pl-strength-meter', el);
     let bar = this.meter?.closest('.pl-strength-bar');
     if (!this.meter) {
@@ -47,7 +43,6 @@ class Strength extends Component {
     this.meter.setAttribute('aria-valuemin', '0');
     this.meter.setAttribute('aria-valuemax', '4');
 
-    // Etykieta.
     this.labelEl = $('.pl-strength-label', el);
     if (!this.labelEl && options.label) {
       this.labelEl = this.make('span', 'pl-strength-label');
@@ -56,7 +51,6 @@ class Strength extends Component {
     }
     this.labelEl?.setAttribute('aria-live', 'polite');
 
-    // Lista wymagań.
     this.rulesEl = $('.pl-strength-rules', el);
     if (!this.rulesEl && options.rules) {
       this.rulesEl = this.make('ul', 'pl-strength-rules');
@@ -91,7 +85,7 @@ class Strength extends Component {
     return node;
   }
 
-  /** Ocena hasła: { score: 0–4, rules: { length, case, digit, symbol } }. */
+  /** { score: 0–4, rules: { length, case, digit, symbol } }. */
   check(value = this.input?.value || '') {
     const min = this.options.minLength;
     const rules = {
@@ -103,7 +97,7 @@ class Strength extends Component {
     let score = 0;
     if (value) {
       const variety = [rules.case, rules.digit, rules.symbol].filter(Boolean).length;
-      // Powtórzenia i oczywiste ciągi obniżają ocenę.
+      // Repetitions and obvious sequences lower the score.
       const weak = /^(.)\1+$/.test(value) || /^(?:0?123456789?|abcdef|qwerty|haslo|hasło|password)/i.test(value);
       score = 1;
       if (rules.length) {

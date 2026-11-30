@@ -1,4 +1,3 @@
-// Navbar
 @use '../abstracts' as *;
 
 .pl-navbar-container {
@@ -27,7 +26,7 @@
   transition: min-height var(--pl-dur-3) var(--pl-ease);
 }
 
-// Z sekcją środkową: trzy kolumny, środek zawsze idealnie wyśrodkowany.
+// With a centre section: three columns, the centre always exactly centred.
 .pl-navbar:has(> .pl-navbar-center) {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -64,7 +63,7 @@
   margin-inline: auto;
 }
 
-// ── Logo ────────────────────────────────────────────────────────────────
+// ── Logo
 .pl-navbar-logo {
   display: inline-flex;
   flex: none;
@@ -104,7 +103,7 @@
   @include focus-visible(4px);
 }
 
-// Znak graficzny: kwadrat w kolorze akcentu z limonkową iskrą.
+// Brand mark: accent square with a lime spark.
 .pl-navbar-logo-mark {
   position: relative;
   display: inline-block;
@@ -132,7 +131,7 @@
   }
 }
 
-// ── Nawigacja ───────────────────────────────────────────────────────────
+// ── Navigation
 .pl-navbar-nav {
   display: flex;
   align-items: center;
@@ -166,7 +165,7 @@
     white-space: nowrap;
     transition: color var(--pl-dur-2) var(--pl-ease);
 
-    // Tło hover — pigułka, która wyrasta ze środka.
+    // Hover background — a pill growing from the centre.
     &::before {
       content: '';
       position: absolute;
@@ -181,7 +180,7 @@
         opacity var(--pl-dur-2) var(--pl-ease);
     }
 
-    // Wskaźnik aktywnej pozycji — krótka kreska pod tekstem.
+    // Active item indicator — a short line under the text.
     &::after {
       content: '';
       position: absolute;
@@ -239,7 +238,7 @@
     pointer-events: none;
   }
 
-  // Pozycja z rozwijanym menu — strzałka w dół.
+  // Item with a dropdown — a down arrow.
   > li.pl-parent > a > .pl-navbar-caret,
   > li > a > .pl-navbar-caret {
     flex: none;
@@ -258,7 +257,7 @@
   }
 }
 
-// Wariant: aktywna pozycja jako wypełniona pigułka.
+// Variant: active item as a filled pill.
 .pl-navbar-nav-pill {
   > li > a::after {
     display: none;
@@ -275,7 +274,7 @@
   }
 }
 
-// Wariant: linia na dolnej krawędzi paska.
+// Variant: line on the bar's bottom edge.
 .pl-navbar-nav-line {
   align-self: stretch;
   gap: 0.25rem;
@@ -312,7 +311,7 @@
   }
 }
 
-// ── Dowolna treść ───────────────────────────────────────────────────────
+// ── Any content
 .pl-navbar-item {
   display: inline-flex;
   align-items: center;
@@ -323,7 +322,7 @@
   white-space: nowrap;
 }
 
-// ── Przełącznik (hamburger → X) ─────────────────────────────────────────
+// ── Toggle (hamburger → X)
 .pl-navbar-toggle {
   @include button-reset;
   position: relative;
@@ -334,7 +333,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--pl-radius-md);
-  // Środkowa kreska to gradient tła, górna i dolna — pseudo-elementy.
+  // The middle bar is a background gradient, top and bottom are pseudo-elements.
   background: linear-gradient(currentColor, currentColor) center / 1.125rem 1.5px no-repeat;
   color: var(--pl-text);
   transition:
@@ -396,7 +395,7 @@
   }
 }
 
-// ── Menu rozwijane ──────────────────────────────────────────────────────
+// ── Dropdown menu
 .pl-drop.pl-navbar-dropdown {
   --pl-drop-width: max-content;
   --pl-drop-padding: 0.375rem;
@@ -404,7 +403,7 @@
   min-width: 13.5rem;
 }
 
-// Mega-menu: kolumny tworzą się same — po jednej na każde dziecko.
+// Mega menu: one column per child, automatically.
 .pl-navbar-dropdown-grid {
   display: grid;
   grid-auto-flow: column;
@@ -434,7 +433,7 @@
   }
 }
 
-// Wyróżniony kafel w mega-menu.
+// Featured tile in a mega menu.
 .pl-navbar-dropdown-feature {
   display: flex;
   flex-direction: column;
@@ -467,14 +466,14 @@
   border: 0;
 }
 
-// ── Warianty paska ──────────────────────────────────────────────────────
+// ── Bar variants
 .pl-navbar-transparent {
   --pl-navbar-bg: transparent;
   --pl-navbar-hover: color-mix(in oklab, var(--pl-text) 8%, transparent);
   border-bottom-color: transparent;
 }
 
-// Matowe szkło.
+// Frosted glass.
 .pl-navbar-glass {
   --pl-navbar-bg: color-mix(in oklab, var(--pl-surface) 68%, transparent);
   --pl-navbar-hover: color-mix(in oklab, var(--pl-text) 8%, transparent);
@@ -483,7 +482,7 @@
   backdrop-filter: blur(18px) saturate(1.7);
 }
 
-// Pływająca pigułka — odklejona od krawędzi, zaokrąglona, z cieniem.
+// Floating pill — detached from the edge, rounded, with a shadow.
 .pl-navbar-floating {
   --pl-navbar-h: 3.5rem;
   --pl-navbar-px: 0.625rem;
@@ -511,7 +510,7 @@
   }
 }
 
-// ── Przyklejanie i reakcja na przewijanie ───────────────────────────────
+// ── Sticking and scroll reaction
 .pl-navbar-sticky {
   position: sticky;
   top: 0;
@@ -522,7 +521,7 @@
   }
 }
 
-// Po przewinięciu (navbar.js): cień + niższy pasek.
+// After scrolling (navbar.js): shadow + lower bar.
 .pl-navbar-scrolled {
   --pl-navbar-h: 3.25rem;
   box-shadow: var(--pl-shadow-md);
@@ -542,14 +541,14 @@
   }
 }
 
-// Schowany przy przewijaniu w dół (navbar.js, opcja hide).
+// Hidden while scrolling down (navbar.js, hide option).
 .pl-navbar-hidden {
   transform: translateY(calc(-100% - var(--pl-navbar-offset, 0rem) - 1.5rem));
   box-shadow: none;
   transition-timing-function: var(--pl-ease-in-out);
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-navbar-small {
   --pl-navbar-h: 3.25rem;
 }

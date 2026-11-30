@@ -125,10 +125,21 @@ The `cls` option adds classes to the popover: sizes `.pl-popover-small` / `.pl-p
 
 ## HTML in content
 
-With `html: true` the `title` and `content` values are inserted as HTML (trusted data only). Complex values are easiest to write as JSON.
+For formatted content in HTML, use `target` (see above) — the popover shows an element you wrote yourself.
+
+From JavaScript you can also pass `html: true`: then `title` and `content` are inserted as HTML. Use it only for your own, trusted content. For safety, `html` can't be set in the `data-pl-popover` attribute — attributes sometimes come from users (e.g. in a shop or CMS).
 
 ```html example center
-<button class="pl-button" type="button" data-pl-popover='{"title": "Keyboard shortcuts", "content": "<kbd>Ctrl K</kbd> — command palette<br><kbd>Ctrl /</kbd> — shortcut list", "html": true, "pos": "right"}'>Shortcuts</button>
+<button class="pl-button" id="demo-popover-html" type="button">Shortcuts</button>
+```
+
+```js example-js
+Plossy.popover('#demo-popover-html', {
+  title: 'Keyboard shortcuts',
+  content: '<kbd>Ctrl K</kbd> — command palette<br><kbd>Ctrl /</kbd> — shortcut list',
+  html: true,
+  pos: 'right',
+});
 ```
 
 ## Controlling from JavaScript
@@ -172,7 +183,7 @@ Content only: `data-pl-popover="Text"`. With options: `data-pl-popover="title: T
 | `offset` | number | `12` | Distance from the element in px. |
 | `close` | boolean | `false` | Adds a close button. |
 | `dismiss` | boolean | `true` | Closes on a click outside the popover. |
-| `html` | boolean | `false` | Inserts `title` and `content` as HTML. |
+| `html` | boolean | `false` | Inserts `title` and `content` as HTML. JavaScript only — ignored in the attribute. |
 | `cls` | string | `''` | Extra classes for the popover. |
 | `delay-show` | number | `80` | Opening delay in hover mode (ms). |
 | `delay-hide` | number | `200` | Closing delay in hover mode (ms). |

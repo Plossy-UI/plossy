@@ -1,4 +1,4 @@
-// Import pojedynczych komponentów (dist/esm/): moduł uruchamia tylko swój komponent, a wszystkie moduły dzielą jeden rdzeń.
+// Single-component imports (dist/esm/): a module starts only its component, and all modules share one core.
 import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +8,8 @@ const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
 const PAGE = `<!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><link rel="stylesheet" href="/__dist/plossy.css"></head>
 <body>
-  <button class="pl-button" type="button" id="open" data-pl-modal-open="#okno">Otwórz</button>
-  <dialog class="pl-modal" id="okno" data-pl-modal><div class="pl-modal-dialog"><div class="pl-modal-body">Treść</div></div></dialog>
+  <button class="pl-button" type="button" id="open" data-pl-modal-open="#dialog">Open</button>
+  <dialog class="pl-modal" id="dialog" data-pl-modal><div class="pl-modal-dialog"><div class="pl-modal-body">Content</div></div></dialog>
   <button class="pl-button" type="button">Menu</button>
   <div class="pl-drop" id="menu" data-pl-drop><p>Pozycja</p></div>
   <script type="module">
@@ -19,7 +19,7 @@ const PAGE = `<!doctype html>
   </script>
 </body></html>`;
 
-test('plossy/modal: działa sam, nie uruchamia innych komponentów; z plossy dzieli rdzeń', async ({ page }) => {
+test('plossy/modal: works alone, starts no other components; shares the core with plossy', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/__dist/**', (route) => {
@@ -30,21 +30,21 @@ test('plossy/modal: działa sam, nie uruchamia innych komponentów; z plossy dzi
   await page.goto('/__moduly.html');
   await page.waitForFunction(() => window.__esm);
 
-  expect(await page.evaluate(() => typeof window.Plossy), 'moduł nie tworzy globalnego Plossy').toBe('undefined');
+  expect(await page.evaluate(() => typeof window.Plossy), 'the module does not create a global Plossy').toBe('undefined');
   await page.locator('#open').click();
-  await expect(page.locator('#okno')).toHaveJSProperty('open', true);
+  await expect(page.locator('#dialog')).toHaveJSProperty('open', true);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#okno')).toHaveJSProperty('open', false);
+  await expect(page.locator('#dialog')).toHaveJSProperty('open', false);
   expect(await page.evaluate(() => Boolean(window.__esm.getInstance(document.getElementById('menu'), 'drop'))), 'drop nieuruchomiony').toBe(false);
 
   const shared = await page.evaluate(async () => {
-    const before = window.__esm.getInstance(document.getElementById('okno'), 'modal');
+    const before = window.__esm.getInstance(document.getElementById('dialog'), 'modal');
     const { default: Plossy } = await import('/__dist/esm/index.js');
     await new Promise((resolve) => setTimeout(resolve, 50));
     return {
       global: window.Plossy === Plossy,
       sameFactory: Plossy.modal === window.__esm.modal,
-      sameInstance: Plossy.getInstance(document.getElementById('okno'), 'modal') === before,
+      sameInstance: Plossy.getInstance(document.getElementById('dialog'), 'modal') === before,
       instanceOfClass: before instanceof window.__esm.Modal,
       drop: Boolean(Plossy.getInstance(document.getElementById('menu'), 'drop')),
     };

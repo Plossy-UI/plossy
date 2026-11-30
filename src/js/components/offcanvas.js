@@ -2,14 +2,7 @@ import { register, t, isRtl } from '../core.js';
 import { Overlay, delegateOpen } from './modal.js';
 
 /**
- * Offcanvas
- * <dialog class="pl-offcanvas" id="o" data-pl-offcanvas="side: left">
- *   <div class="pl-offcanvas-bar">
- *     <button class="pl-close pl-offcanvas-close" type="button" aria-label="Zamknij" data-pl-offcanvas-close></button>
- *     …
- *   </div>
- * </dialog>
- * Otwieranie: <button data-pl-offcanvas-open="#o"> lub <button data-pl-toggle="#o">.
+ * Offcanvas: side panel on a native <dialog>. Open with data-pl-offcanvas-open="#id" or data-pl-toggle.
  */
 
 const SIDES = ['left', 'right', 'top', 'bottom'];
@@ -17,11 +10,12 @@ const SIDES = ['left', 'right', 'top', 'bottom'];
 class Offcanvas extends Overlay {
   static defaults = {
     ...Overlay.defaults,
-    side: 'left', // left | right | top | bottom | start | end (start/end — według kierunku tekstu)
-    overlay: true, // false = bez przyciemnienia tła
-    swipe: true, // zamykanie gestem przesunięcia (panele boczne, dotyk)
-    anchorClose: true, // kliknięcie odnośnika do kotwicy (#sekcja) zamyka panel
+    side: 'left', // left | right | top | bottom | start | end (start/end follow text direction)
+    overlay: true, // false = no backdrop dimming
+    swipe: true, // close with a swipe (side panels, touch)
+    anchorClose: true, // clicking an anchor link (#section) closes the panel
   };
+  static schema = { side: { values: ['left', 'right', 'top', 'bottom', 'start', 'end'] } };
 
   static primary = 'side';
   static panel = '.pl-offcanvas-bar';
@@ -45,7 +39,7 @@ class Offcanvas extends Overlay {
     this.bindSwipe();
   }
 
-  /** Zamykanie przeciągnięciem panelu w stronę krawędzi (tylko dotyk, lewy / prawy). */
+  /** Swipe-to-close towards the edge (touch only, left / right). */
   bindSwipe() {
     if (!this.options.swipe || (this.side !== 'left' && this.side !== 'right')) return;
     const sign = this.side === 'left' ? -1 : 1;
@@ -60,7 +54,7 @@ class Offcanvas extends Overlay {
       const far = dx * sign > 0 && (Math.abs(dx) > bar.offsetWidth * 0.35 || (Math.abs(dx) > 24 && velocity > 0.5));
       bar.classList.remove('pl-dragging');
       if (far && event.type !== 'pointercancel') {
-        // Animacja wyjścia startuje z bieżącego przesunięcia.
+        // The exit animation starts from the current offset.
         this.hide();
       } else {
         bar.classList.add('pl-offcanvas-snap');
@@ -86,13 +80,13 @@ class Offcanvas extends Overlay {
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!drag.active) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (drag = null); // przewijanie w pionie
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return void (drag = null); // vertical scrolling
         if (Math.abs(dx) < 10) return;
         drag.active = true;
         drag.bar.classList.remove('pl-offcanvas-snap');
         drag.bar.classList.add('pl-dragging');
       }
-      // W stronę krawędzi — 1:1, w przeciwną — z oporem.
+      // Towards the edge 1:1, away from it with resistance.
       drag.dx = dx * sign > 0 ? dx : dx * 0.15;
       drag.bar.style.translate = `${drag.dx}px 0px`;
     });

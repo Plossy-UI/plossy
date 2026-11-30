@@ -1,26 +1,25 @@
 import { Component, register, $, uid, clamp, t } from '../core.js';
 
 /**
- * Rating — wybór oceny gwiazdkami.
- * <div class="pl-rating" data-pl-rating="value: 3; name: ocena"></div>
- * Gwiazdki to grupa pól radio (strzałki, formularze i czytniki ekranu działają natywnie).
- * Sam odczyt nie wymaga JS: <span class="pl-rating" style="--pl-rating-value: 4.5"></span>
+ * Rating: star rating built from radio inputs (arrows, forms and screen readers work natively).
+ * Display only needs no JS: <span class="pl-rating" style="--pl-rating-value: 4.5"></span>
  */
 class Rating extends Component {
   static defaults = {
     value: 0,
     max: 5,
-    name: '', // nazwa pól radio (wartość trafia do formularza)
+    name: '', // radio inputs' name (submitted with the form)
     readonly: false,
-    clearable: true, // ponowne kliknięcie wybranej gwiazdki zeruje ocenę
-    label: null, // domyślnie z tekstów języka strony
-    star: 'gwiazdka|gwiazdki|gwiazdek', // odmiana do etykiet ARIA
+    clearable: true, // clicking the selected star again clears the rating
+    label: null, // default: page language
+    star: null, // custom ARIA forms "one|few|many"; default: page language
   };
+  static schema = { value: { type: 'number', min: 0, max: 20 }, max: { type: 'number', min: 1, max: 20, integer: true } };
   static primary = 'value';
 
   init() {
     const { el, options } = this;
-    const max = Math.max(1, Math.round(Number(options.max)) || 5);
+    const max = clamp(Math.round(Number(options.max)) || 5, 1, 20);
     options.max = max;
     this.current = 0;
     el.classList.add('pl-rating');
@@ -36,7 +35,7 @@ class Rating extends Component {
       input.name = name;
       input.value = String(value);
       input.className = value ? 'pl-rating-star' : 'pl-rating-zero';
-      input.setAttribute('aria-label', value ? `${value} ${this.plural(value)}` : 'Brak oceny');
+      input.setAttribute('aria-label', value ? this.starLabel(value) : t('rating.none', {}, el));
       if (options.readonly) input.disabled = true;
       return input;
     };
@@ -52,11 +51,11 @@ class Rating extends Component {
       if (!event.target.matches('input[type="radio"]')) return;
       this.set(Number(event.target.value), true);
     });
-    // Ponowne kliknięcie zaznaczonej gwiazdki czyści ocenę.
+    // Clicking the checked star again clears the rating.
     this.on(el, 'click', (event) => {
       const star = event.target.closest('.pl-rating-star');
       if (!star || !options.clearable || options.readonly) return;
-      // click poprzedza change, więc zgodność z bieżącą wartością oznacza ponowne kliknięcie.
+      // click fires before change, so matching the current value means a repeated click.
       if (Number(star.value) === this.current) this.set(0, true);
     });
     this.on(el, 'pointerover', (event) => {
@@ -68,6 +67,10 @@ class Rating extends Component {
     this.set(clamp(Math.round(Number(options.value)) || 0, 0, max));
   }
 
+  starLabel(n) {
+    return this.options.star ? `${n} ${this.plural(n)}` : t('rating.star', { n }, this.el);
+  }
+
   plural(n) {
     const [one, few, many] = String(this.options.star).split('|');
     if (n === 1) return one;
@@ -76,7 +79,7 @@ class Rating extends Component {
     return d >= 2 && d <= 4 && !(h >= 12 && h <= 14) ? few || one : many || few || one;
   }
 
-  /** Koloruje gwiazdki do podanej wartości (preview = podgląd przy najechaniu). */
+  /** Paints stars up to `value` (preview = hover preview). */
   paint(value, preview = false) {
     this.stars.forEach((star, i) => {
       const on = i < value;

@@ -1,5 +1,5 @@
-// Styl „editorial" — układ redakcyjny: monumentalny szeryf, kremowe strony,
-// czarne cienkie linie, zero cieni i zaokrągleń, czerwony akcent.
+// "Editorial" style: monumental serif, cream pages, thin black rules,
+// no shadows or radii, red accent.
 @use 'engine' as *;
 
 @include preset('editorial') {
@@ -27,7 +27,7 @@
   --pl-leading-tight: 1.02;
   --pl-control-weight: 500;
   --pl-control-tracking: 0em;
-  // Typografia jako bohater: wyraźnie większa skala nagłówków.
+  // Typography as the hero: a clearly larger heading scale.
   --pl-text-lg: 1.25rem;
   --pl-text-xl: 1.75rem;
   --pl-text-2xl: 2.4rem;

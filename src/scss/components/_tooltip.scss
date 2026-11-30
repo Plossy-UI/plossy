@@ -1,8 +1,7 @@
-// Tooltip — „atramentowy" dymek ze strzałką, pozycjonowany przez JS.
-// <button data-pl-tooltip="Kopiuj link">…</button>
+// Tooltip: "ink" bubble with an arrow, positioned by JS.
 @use '../abstracts' as *;
 
-// Przytrzymanie palcem pokazuje podpowiedź zamiast menu systemowego (iOS).
+// A long press shows the hint instead of the system menu (iOS).
 [data-pl-tooltip] {
   -webkit-touch-callout: none;
 }
@@ -13,7 +12,7 @@
   --pl-tooltip-border: transparent;
   --pl-tooltip-arrow: 0.5rem;
   --pl-tooltip-max: 17.5rem;
-  // Kierunek wejścia — zależny od data-pl-placement.
+  // Entrance direction — from data-pl-placement.
   --pl-tooltip-tx: 0px;
   --pl-tooltip-ty: 5px;
   --pl-tooltip-rotate: 45deg;
@@ -50,7 +49,7 @@
     animation: pl-tooltip-out var(--pl-dur-1) var(--pl-ease) forwards;
   }
 
-  // Strzałka: obrócony kwadrat z ramką na dwóch krawędziach.
+  // Arrow: rotated square with a border on two edges.
   &::before {
     content: '';
     position: absolute;
@@ -65,7 +64,7 @@
     border-left-color: transparent;
     border-bottom-right-radius: 2px;
     background: var(--pl-tooltip-bg);
-    // Tło tylko pod widoczną połową — nie zasłania treści dymka.
+    // Background only under the visible half — doesn't cover the bubble's content.
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
     transform: rotate(var(--pl-tooltip-rotate));
   }
@@ -134,8 +133,8 @@
   to { opacity: 0; }
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
-// Jasna powierzchnia z włosową ramką.
+// ── Variants
+// Light surface with a hairline border.
 .pl-tooltip-light {
   --pl-tooltip-bg: var(--pl-surface-raised);
   --pl-tooltip-color: var(--pl-text);
@@ -143,7 +142,7 @@
   box-shadow: var(--pl-shadow-lg);
 }
 
-// Tony: .pl-tooltip-primary … .pl-tooltip-info
+// Tones: .pl-tooltip-primary … .pl-tooltip-info
 @include tones('pl-tooltip');
 
 .pl-tooltip-primary,
@@ -156,7 +155,7 @@
   --pl-tooltip-color: var(--pl-on-tone);
 }
 
-// Rozmiary i układ.
+// Sizes and layout.
 .pl-tooltip-small {
   padding: 0.1875rem 0.4375rem;
   border-radius: var(--pl-radius-xs);
@@ -175,7 +174,7 @@
   text-align: start;
 }
 
-// Element, który sam nie jest interaktywny, a ma tooltip (np. skrót, termin).
+// Non-interactive element with a tooltip (e.g. an abbreviation, a term).
 .pl-tooltip-hint {
   text-decoration: underline dotted;
   text-decoration-color: var(--pl-text-subtle);

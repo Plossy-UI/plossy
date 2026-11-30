@@ -1,6 +1,6 @@
-// Usuwa pamięć podręczną treści Astro przed budowaniem dokumentacji.
-// Astro zapamiętuje wyrenderowany Markdown i nie zauważa zmian we wtyczkach ani numeru wersji
-// w package.json — bez czyszczenia strony mogłyby pokazywać stary kod przykładów lub stare adresy CDN.
+// Clears Astro's content cache before building the docs.
+// Astro caches rendered Markdown and misses changes in plugins and the package.json version —
+// without clearing, pages could show stale example code or old CDN URLs.
 import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 

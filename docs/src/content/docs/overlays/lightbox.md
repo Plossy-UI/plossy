@@ -152,6 +152,16 @@ Opcje przekazujesz w atrybucie: `data-pl-lightbox="animation: fade; thumbs: true
 | `loop` | boolean | `true` | Po ostatniej pozycji wraca do pierwszej. |
 | `thumbs` | boolean | `false` | Pasek miniatur na dole. |
 | `counter` | boolean | `true` | Licznik pozycji „3 / 8". |
+| `sandbox` | boolean \| string | `true` | Uruchamia osadzone strony (`iframe`) w piaskownicy. `true` dobiera profil: odtwarzacze YouTube i Vimeo dostają to, czego potrzebują, a każda inna strona jest w pełni odizolowana od Twojej. Możesz też podać własną listę, np. `allow-scripts allow-forms`, albo `false`, żeby wyłączyć piaskownicę. |
+
+
+### Bezpieczne adresy
+
+Lightbox otwiera tylko bezpieczne adresy: `http`, `https` i linki względne (obrazy i wideo także `blob:` oraz `data:` z obrazem lub filmem). Adresy typu `javascript:` są blokowane — zamiast nich galeria pokazuje komunikat błędu, a konsola wyjaśnia powód. To ważne, gdy linki pochodzą od użytkowników, np. w opiniach czy komentarzach.
+
+Osadzone strony domyślnie działają w piaskownicy. Taka strona nadal uruchomi swoje skrypty, ale nie odczyta Twojej strony, jej ciasteczek ani danych — nawet jeśli leży w tej samej domenie. Strona, która potrzebuje własnych ciasteczek lub danych (na przykład z logowaniem), może w ten sposób nie działać: dla stron, którym ufasz, ustaw `sandbox: false` albo podaj własną listę.
+
+Bezpieczny adres to nie to samo co bezpieczna treść: `https://` wyklucza tylko linki typu `javascript:`. Jeśli linki pochodzą od użytkowników, zostaw domyślną piaskownicę albo dopuszczaj tylko znane domeny. Własna lista z `allow-scripts` i `allow-same-origin` naraz daje stronie z tej samej domeny pełny dostęp do Twojej — konsola o tym ostrzeże.
 
 ### Atrybuty odnośnika
 

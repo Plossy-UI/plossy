@@ -1,23 +1,19 @@
 import { Component, register, $$, uid, toggleHeight, rafThrottle } from '../core.js';
 
 /**
- * Navbar — reakcja paska na przewijanie.
- * <header class="pl-navbar-container pl-navbar-sticky" data-pl-navbar="hide: true">
- *   <nav class="pl-navbar">…</nav>
- * </header>
- *
- * Po przekroczeniu `offset` dodaje klasę `pl-navbar-scrolled` (cień + niższy pasek);
- * z opcją `hide` chowa pasek przy przewijaniu w dół i pokazuje przy przewijaniu w górę.
+ * Navbar: reacts to scrolling. Past `offset` it gets `pl-navbar-scrolled`;
+ * with `hide` it hides while scrolling down and shows while scrolling up.
  */
 class Navbar extends Component {
   static defaults = {
-    offset: 16, // po ilu px przewinięcia pasek dostaje klasę `cls`
+    offset: 16, // scroll distance (px) after which the bar gets `cls`
     cls: 'pl-navbar-scrolled',
-    hide: false, // chowaj przy przewijaniu w dół
-    hideOffset: 240, // od ilu px przewinięcia wolno chować
-    tolerance: 6, // minimalny ruch (px), który zmienia stan
-    container: null, // selektor przewijanego kontenera (domyślnie okno)
+    hide: false, // hide while scrolling down
+    hideOffset: 240, // scroll distance (px) after which hiding is allowed
+    tolerance: 6, // minimum movement (px) that changes state
+    container: null, // scroll container selector (default: window)
   };
+  static schema = { offset: { type: 'number', min: 0 }, hideOffset: { type: 'number', min: 0 }, tolerance: { type: 'number', min: 0, max: 1000 } };
 
   init() {
     const { container } = this.options;
@@ -28,7 +24,7 @@ class Navbar extends Component {
 
     const update = rafThrottle(() => this.update());
     this.on(this.scroller || window, 'scroll', update, { passive: true });
-    // Fokus z klawiatury wewnątrz schowanego paska — pokaż go.
+    // Keyboard focus inside the hidden bar — show it.
     this.on(this.el, 'focusin', () => this.show());
     this.onDestroy(() => this.el.classList.remove(this.options.cls, 'pl-navbar-hidden'));
     this.update();
@@ -38,7 +34,7 @@ class Navbar extends Component {
     return Math.max(0, this.scroller ? this.scroller.scrollTop : window.scrollY);
   }
 
-  /** Czy w pasku jest coś otwartego (menu, hamburger) — wtedy go nie chowamy. */
+  /** Something open inside (menu, hamburger) — don't hide. */
   get busy() {
     return Boolean(this.el.querySelector('[aria-expanded="true"], .pl-navbar-toggle.pl-open'));
   }
@@ -80,23 +76,21 @@ class Navbar extends Component {
 }
 
 /**
- * Nav — zwijane podmenu w nawigacji pionowej.
- * <ul class="pl-nav pl-nav-default" data-pl-nav>
- *   <li class="pl-parent pl-open"><a href="#">…</a><ul class="pl-nav-sub">…</ul></li>
- * </ul>
+ * Nav: collapsible submenus in a vertical nav.
  */
 class Nav extends Component {
   static defaults = {
-    multiple: false, // pozwala otworzyć wiele podmenu naraz
-    collapsible: true, // pozwala zamknąć wszystkie
+    multiple: false, // allow several open submenus
+    collapsible: true, // allow closing all
     duration: 340,
   };
+  static schema = { duration: { type: 'number', min: 0, max: 600000 } };
 
   init() {
     this.parents.forEach((item) => {
       const { link, sub } = this.parts(item);
       if (!link || !sub) return;
-      // Podmenu z aktywną pozycją jest otwarte na starcie.
+      // A submenu with the active item starts open.
       const open = item.classList.contains('pl-open') || Boolean(sub.querySelector('.pl-active'));
       item.classList.toggle('pl-open', open);
       sub.hidden = !open;
@@ -136,7 +130,7 @@ class Nav extends Component {
     };
   }
 
-  /** Pozycja nadrzędna, której link kliknięto (albo null). */
+  /** Parent item whose link was clicked (or null). */
   parentOf(target) {
     const link = target.closest?.('a, button, [role="button"]');
     const item = link?.parentElement;
@@ -159,7 +153,7 @@ class Nav extends Component {
     if (!item || item.classList.contains('pl-open')) return;
     if (!this.emit('beforeshow', { item }, true)) return;
     if (!this.options.multiple) {
-      // Zamknij rodzeństwo na tym samym poziomie.
+      // Close siblings on the same level.
       this.parents
         .filter((other) => other !== item && other.parentElement === item.parentElement && other.classList.contains('pl-open'))
         .forEach((other) => this.hide(other, true));

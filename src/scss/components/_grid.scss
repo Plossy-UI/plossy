@@ -1,16 +1,15 @@
-// Grid — siatka flex z rynnami + pomocnicze siatki CSS Grid (auto, bento).
+// Grid: flex grid with gutters + CSS Grid helpers (auto, bento).
 @use 'sass:math';
 @use '../abstracts' as *;
 
-// Rynna pozioma: ujemny margines + padding dzieci (procentowe szerokości
-// sumują się wtedy dokładnie do 100%). Rynna pionowa: row-gap — działa dla
-// każdego zawiniętego wiersza bez JS.
+// Horizontal gutter: negative margin + child padding (so percentage widths add up to exactly 100%).
+// Vertical gutter: row-gap — works for every wrapped row without JS.
 .pl-grid {
   --pl-grid-gap: var(--pl-gutter);
   --pl-grid-gap-x: var(--pl-grid-gap);
   --pl-grid-gap-y: var(--pl-grid-gap);
   --pl-grid-scale: 1;
-  // Wartości wynikowe — liczone tutaj, żeby zagnieżdżona siatka miała własne.
+  // Resolved here, so a nested grid gets its own.
   --pl-grid-x: calc(var(--pl-grid-gap-x) * var(--pl-grid-scale));
   --pl-grid-y: calc(var(--pl-grid-gap-y) * var(--pl-grid-scale));
 
@@ -29,20 +28,20 @@
     padding-inline-start: var(--pl-grid-x);
   }
 
-  // Ostatni akapit itp. w komórce nie dokłada marginesu.
+  // The last paragraph etc. in a cell adds no margin.
   > * > :where(:last-child) {
     margin-bottom: 0;
   }
 }
 
-// Kolejne siatki pod sobą zachowują ten sam odstęp co wiersze.
+// Stacked grids keep the same spacing as rows.
 .pl-grid + .pl-grid,
 .pl-grid-auto + .pl-grid-auto,
 .pl-bento + .pl-bento {
   margin-top: var(--pl-grid-y, var(--pl-grid-gap));
 }
 
-// ── Rynny ───────────────────────────────────────────────────────────────
+// ── Gutters
 .pl-grid-auto,
 .pl-bento {
   --pl-grid-gap: var(--pl-gutter);
@@ -71,10 +70,9 @@
 .pl-grid-row-large { --pl-grid-gap-y: var(--pl-space-7); }
 .pl-grid-row-collapse { --pl-grid-gap-y: 0px; }
 
-// ── Linie podziału ──────────────────────────────────────────────────────
-// Rynna rośnie dwukrotnie, a linie rysują pseudo-elementy komórek. Linie
-// pierwszej kolumny i pierwszego wiersza wypadają poza obszar siatki
-// i są przycinane przez clip-path.
+// ── Dividers
+// The gutter doubles and cells' pseudo-elements draw the lines. Lines of the first column
+// and first row fall outside the grid and are clipped by clip-path.
 .pl-grid-divider {
   --pl-grid-scale: 2;
   clip-path: inset(0 -100vmax -100vmax var(--pl-grid-x));
@@ -105,7 +103,7 @@
   }
 }
 
-// ── Równa wysokość zawartości komórek ───────────────────────────────────
+// ── Equal-height cell content
 .pl-grid-match > * {
   display: flex;
   flex-wrap: wrap;
@@ -117,14 +115,14 @@
   }
 }
 
-// Wyrównanie komórek w pionie / poziomie bez klas flex.
+// Cell alignment without flex classes.
 .pl-grid-middle { align-items: center; }
 .pl-grid-bottom { align-items: flex-end; }
 .pl-grid-center { justify-content: center; }
 
-// ── Szerokości dzieci ───────────────────────────────────────────────────
-// Poniżej breakpointu klasy responsywnej (np. samo .pl-child-width-1-3@m)
-// komórki zajmują pełną szerokość zamiast kurczyć się do treści.
+// ── Child widths
+// Below the breakpoint of a responsive class (e.g. only .pl-child-width-1-3@m)
+// cells take the full width instead of shrinking to content.
 [class*='pl-child-width'] > * {
   width: 100%;
 }
@@ -149,8 +147,8 @@
   }
 }
 
-// ── CSS Grid: kolumny dopasowujące się same ─────────────────────────────
-// Kolumny mają co najmniej --pl-grid-min i dzielą wolne miejsce po równo.
+// ── CSS Grid: self-fitting columns
+// Columns are at least --pl-grid-min wide and share free space equally.
 .pl-grid-auto,
 .pl-grid-auto-fill {
   display: grid;
@@ -166,7 +164,7 @@
   }
 }
 
-// auto-fill: puste ścieżki zostają (elementy nie rozciągają się na cały wiersz).
+// auto-fill: empty tracks remain (items don't stretch across the row).
 .pl-grid-auto-fill {
   --pl-grid-gap: var(--pl-gutter);
   --pl-grid-gap-x: var(--pl-grid-gap);
@@ -174,7 +172,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(var(--pl-grid-min, 16rem), 100%), 1fr));
 }
 
-// ── Bento ───────────────────────────────────────────────────────────────
+// ── Bento
 .pl-bento {
   --pl-bento-cols: 4;
   --pl-bento-row: 11rem;
@@ -208,8 +206,8 @@
 .pl-bento-5 { --pl-bento-cols: 5; }
 .pl-bento-6 { --pl-bento-cols: 6; }
 
-// Rozpiętości. Na telefonie siatka ma jedną kolumnę, więc spany działają od
-// `s` (tam najwyżej 2 kolumny), a pełne wartości od `m`.
+// Spans. On phones the grid has one column, so spans apply from `s`
+// (at most 2 columns there) and full values from `m`.
 @include up(s) {
   .pl-span-2,
   .pl-span-3,
@@ -229,7 +227,7 @@
 
 .pl-span-full { grid-column: 1 / -1; }
 
-// Warianty z sufiksem obowiązują dopiero od danego breakpointu.
+// Suffixed variants apply from their breakpoint.
 @each $name, $value in $breakpoints {
   @media (min-width: $value) {
     .pl-span-1\@#{$name} { grid-column: span 1; }

@@ -1,4 +1,4 @@
-// Strength — miernik siły hasła
+// Strength: password strength meter.
 @use '../abstracts' as *;
 
 .pl-strength {
@@ -67,7 +67,7 @@
     transform: scaleX(1);
   }
 
-  // Segmenty wypełniają się kolejno.
+  // Segments fill one after another.
   @for $i from 2 through 4 {
     &:nth-child(#{$i})::after {
       transition-delay: #{($i - 1) * 50}ms, 0ms;
@@ -88,7 +88,7 @@
   @include transition('color', var(--pl-dur-3));
 }
 
-// ── Lista wymagań ───────────────────────────────────────────────────────
+// ── Requirements list
 .pl-strength-rules {
   display: grid;
   gap: 0.4rem;
@@ -111,7 +111,7 @@
   line-height: 1.35;
   @include transition('color', var(--pl-dur-3));
 
-  // Kółko ze „ptaszkiem".
+  // Circle with a check mark.
   &::before {
     content: '';
     flex: none;
@@ -169,8 +169,8 @@
   }
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
-// Etykieta pod miernikiem.
+// ── Variants
+// Label under the meter.
 .pl-strength-stacked .pl-strength-bar {
   flex-direction: column;
   align-items: stretch;

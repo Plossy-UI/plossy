@@ -1,4 +1,3 @@
-// Alert
 @use '../abstracts' as *;
 
 .pl-alert {
@@ -27,7 +26,7 @@
     margin-bottom: 0;
   }
 
-  // Linki dziedziczą zabarwienie alertu.
+  // Links inherit the alert's tint.
   a:not([class]) {
     color: var(--pl-tone-text);
     font-weight: 540;
@@ -43,7 +42,7 @@
   --pl-tone-text: var(--pl-text);
 }
 
-// ── Części ──────────────────────────────────────────────────────────────
+// ── Parts
 .pl-alert-icon {
   display: inline-flex;
   flex: none;
@@ -61,7 +60,7 @@
   }
 }
 
-// Ikona w zabarwionym kółku.
+// Icon in a tinted circle.
 .pl-alert-icon-box {
   width: 2.25rem;
   height: 2.25rem;
@@ -100,7 +99,7 @@
   margin-top: var(--pl-space-3);
 }
 
-// Akcje w jednej linii z treścią (po prawej).
+// Actions inline with the content (at the end).
 .pl-alert > .pl-alert-actions {
   flex: none;
   align-self: center;
@@ -114,7 +113,7 @@
   color: var(--pl-tone-text);
 }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-alert-solid {
   border-color: transparent;
   background: var(--pl-tone);
@@ -140,7 +139,7 @@
   background: transparent;
 }
 
-// Biała karta z kolorowym paskiem akcentu po lewej.
+// White card with a colored accent bar at the start.
 .pl-alert-accent {
   padding-inline-start: calc(var(--pl-alert-px) + 0.5rem);
   border-color: var(--pl-border);
@@ -158,7 +157,7 @@
   }
 }
 
-// „Iskra" — limonkowa kropka w rogu dla nowości i ogłoszeń.
+// "Spark" — a lime dot in the corner for news and announcements.
 .pl-alert-spark::after {
   content: '';
   position: absolute;
@@ -185,7 +184,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-alert-small {
   --pl-alert-px: 0.8rem;
   --pl-alert-py: 0.55rem;
@@ -224,7 +223,7 @@
   }
 }
 
-// Baner na całą szerokość (bez zaokrągleń i bocznych ramek).
+// Full-width banner (no radius or side borders).
 .pl-alert-banner {
   align-items: center;
   justify-content: center;
@@ -238,8 +237,8 @@
   }
 }
 
-// ── Animacje ────────────────────────────────────────────────────────────
-// Zamykanie: zanik + lekkie zsunięcie; wysokość zwija JS.
+// ── Animations
+// Closing: fade + slight slide; JS collapses the height.
 .pl-alert-leave {
   pointer-events: none;
 }

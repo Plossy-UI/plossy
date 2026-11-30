@@ -1,4 +1,4 @@
-// Quantity — licznik ilości z przyciskami − / +
+// Quantity: number field with − / + buttons.
 @use '../abstracts' as *;
 
 .pl-quantity {
@@ -48,7 +48,7 @@
     margin: 0;
   }
 
-  // Liczba wsuwa się od strony zmiany.
+  // The number slides in from the side of the change.
   &.pl-quantity-up {
     animation: pl-quantity-up var(--pl-dur-3) var(--pl-ease-spring);
   }
@@ -72,7 +72,7 @@
     background-color var(--pl-dur-2) var(--pl-ease),
     color var(--pl-dur-2) var(--pl-ease);
 
-  // Znak rysowany kreskami — bez zależności od ikon.
+  // Sign drawn with bars — no icon dependency.
   &::before,
   &::after {
     content: '';
@@ -137,7 +137,7 @@
   }
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
+// ── Variants
 .pl-quantity-small {
   --pl-quantity-h: var(--pl-control-h-sm);
   --pl-quantity-w: 2.25rem;
@@ -154,7 +154,7 @@
   --pl-quantity-radius: var(--pl-radius-pill);
 }
 
-// Przyciski oddzielone liniami od pola.
+// Buttons separated from the field by lines.
 .pl-quantity-divided .pl-quantity-button {
   &.pl-quantity-minus {
     border-inline-end: var(--pl-border-w, 1px) solid var(--pl-border);
@@ -165,7 +165,7 @@
   }
 }
 
-// Bez ramki — do tabel i ciasnych wierszy koszyka.
+// Borderless — for tables and tight cart rows.
 .pl-quantity-ghost {
   border-color: transparent;
   background: var(--pl-muted);

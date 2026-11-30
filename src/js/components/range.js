@@ -2,43 +2,44 @@ import { Component, register, $$, clamp, queryTargets, langOf, isRtl } from '../
 
 
 /**
- * Range — suwak z wypełnieniem, dymkiem wartości i podziałką.
- * <input class="pl-range" type="range" min="0" max="100" value="40" data-pl-range>
- * <input class="pl-range" type="range" data-pl-range="tooltip: true; suffix: ' %'; ticks: 5">
- *
- * Zakres min–max (dwa pola na jednym torze):
- * <div class="pl-range-dual" data-pl-range="dual: true; tooltip: true">
- *   <input class="pl-range" type="range" min="0" max="500" value="120" aria-label="Od">
- *   <input class="pl-range" type="range" min="0" max="500" value="380" aria-label="Do">
- * </div>
+ * Range: slider with fill, value bubble and ticks. `dual: true` on a wrapper with two
+ * inputs gives a min–max range on one track.
  */
 class Range extends Component {
   static defaults = {
-    dual: false, // dwa kciuki (element to opakowanie z dwoma polami)
-    tooltip: false, // dymek z wartością: true (przy hoverze / fokusie) albo 'always'
-    ticks: 0, // liczba znaczników podziałki generowanych pod suwakiem
-    gap: 0, // minimalny odstęp między kciukami (dual)
+    dual: false, // two thumbs (the element wraps two inputs)
+    tooltip: false, // value bubble: true (on hover / focus) or 'always'
+    ticks: 0, // number of tick marks under the slider
+    gap: 0, // minimum gap between thumbs (dual)
     prefix: '',
     suffix: '',
-    output: '', // selektor elementu, do którego trafia sformatowana wartość
+    output: '', // selector of the element receiving the formatted value
   };
+  static schema = { ticks: { type: 'number', min: 0, max: 101, integer: true }, gap: { type: 'number', min: 0 } };
 
   init() {
     const { el, options } = this;
     const single = el.matches('input');
     this.inputs = single ? [el] : $$('input[type="range"]', el).slice(0, 2);
     if (!this.inputs.length) return;
-    this.dual = !single && this.inputs.length === 2 && (options.dual || el.classList.contains('pl-range-dual'));
+    const authored = el.classList.contains('pl-range-dual');
+    this.dual = !single && this.inputs.length === 2 && (Boolean(options.dual) || authored);
     if (!this.dual) this.inputs = [this.inputs[0]];
-    if (this.dual) el.classList.add('pl-range-dual');
+    if (this.dual && !authored) {
+      el.classList.add('pl-range-dual');
+      this.onDestroy(() => el.classList.remove('pl-range-dual'));
+    }
 
     this.outputs = options.output ? queryTargets(el, options.output) : [];
     this.bubbles = [];
     this.ticks = null;
     this.created = [];
+    // Fresh state on every (re)mount: the language or the surrounding DOM may have changed.
+    this._host = null;
+    this.numberFormat = null;
 
     if (options.tooltip) this.buildBubbles();
-    if (options.ticks > 1) this.buildTicks();
+    if (Number.isFinite(Number(options.ticks)) && options.ticks > 1) this.buildTicks();
     this.ticks ||= this.host?.querySelector('.pl-range-ticks') || (this.dual && el.nextElementSibling?.matches('.pl-range-ticks') ? el.nextElementSibling : null);
 
     this.inputs.forEach((input, index) => {
@@ -61,16 +62,28 @@ class Range extends Component {
 
     this.onDestroy(() => {
       this.created.forEach((node) => node.remove());
+      // Unwrap the wrapper we created; if the input was removed on its own, drop just the wrapper.
+      const wrap = this.wrapper;
+      if (wrap) {
+        if (el.parentNode === wrap) wrap.replaceWith(el);
+        else wrap.remove();
+        this.wrapper = null;
+      }
+      this._host = null;
+      this.numberFormat = null;
       for (const input of this.inputs) {
         input.style.removeProperty('--pl-range-ratio');
         input.style.removeProperty('--pl-range-progress');
         input.style.zIndex = '';
+        if (options.prefix || options.suffix) input.removeAttribute('aria-valuetext');
       }
+      el.style.removeProperty('--pl-range-start');
+      el.style.removeProperty('--pl-range-end');
     });
     this.update();
   }
 
-  /** Element, w którym leżą dymki (opakowanie suwaka). Tworzony przy pierwszym użyciu. */
+  /** Bubble container (the slider wrapper), created on first use. */
   get host() {
     if (this._host) return this._host;
     const { el } = this;
@@ -86,6 +99,7 @@ class Range extends Component {
     wrap.className = 'pl-range-wrap';
     el.before(wrap);
     wrap.append(el);
+    this.wrapper = wrap;
     return (this._host = wrap);
   }
 
@@ -106,7 +120,8 @@ class Range extends Component {
   buildTicks() {
     const host = this.ensureHost();
     const { min, max } = this.bounds();
-    const count = Math.round(this.options.ticks);
+    // A sane maximum: a huge value (e.g. from an attribute) must not build thousands of nodes.
+    const count = Math.min(101, Math.round(this.options.ticks));
     const ticks = document.createElement('div');
     ticks.className = 'pl-range-ticks';
     ticks.setAttribute('aria-hidden', 'true');
@@ -147,7 +162,7 @@ class Range extends Component {
     return `${this.options.prefix}${text}${this.options.suffix}`;
   }
 
-  /** Wartość (liczba) albo para [od, do] w trybie dual. */
+  /** A number, or a [from, to] pair in dual mode. */
   get value() {
     const values = this.inputs.map((input) => Number(input.value));
     return this.dual ? values : values[0];
@@ -158,7 +173,7 @@ class Range extends Component {
     return { value: this.dual ? values : values[0], values };
   }
 
-  /** Ustawia wartość: liczba albo [od, do]. */
+  /** A number or [from, to]. */
   set(value) {
     const values = Array.isArray(value) ? value : [value];
     this.inputs.forEach((input, index) => {
@@ -169,14 +184,14 @@ class Range extends Component {
     this.emit('change', this.detail());
   }
 
-  /** Pilnuje, by kciuk „od" nie minął kciuka „do" (z zachowaniem odstępu gap). */
+  /** Keeps "from" from passing "to" (respecting `gap`). */
   constrain(moved) {
     const [low, high] = this.inputs;
     const gap = Math.max(0, Number(this.options.gap) || 0);
     if (Number(low.value) > Number(high.value) - gap) {
       if (moved === 0) low.value = Number(high.value) - gap;
       else high.value = Number(low.value) + gap;
-      // Gdy zabrakło miejsca przy krawędzi, ustąpić musi drugi kciuk.
+      // No room at the edge — the other thumb must give way.
       if (Number(low.value) > Number(high.value) - gap) {
         if (moved === 0) high.value = Number(low.value) + gap;
         else low.value = Number(high.value) - gap;
@@ -185,7 +200,7 @@ class Range extends Component {
     this.raise(moved);
   }
 
-  /** Wysuwa wskazany kciuk na wierzch (ważne, gdy oba się pokrywają). */
+  /** Brings the thumb to the front (matters when both overlap). */
   raise(index) {
     if (!this.dual) return;
     this.inputs.forEach((input, i) => {
@@ -214,7 +229,7 @@ class Range extends Component {
     return Math.abs(ratio - a) <= Math.abs(ratio - b) ? 0 : 1;
   }
 
-  /** Kliknięcie w tor (dual) przesuwa bliższy kciuk. */
+  /** Clicking the track (dual) moves the nearer thumb. */
   jump(event) {
     if (event.target !== this.el || event.button > 0) return;
     const ratio = this.ratioAt(event.clientX);
@@ -229,7 +244,7 @@ class Range extends Component {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  /** Synchronizuje zmienne CSS, dymki, podziałkę i elementy wyjściowe. */
+  /** Syncs CSS variables, bubbles, ticks and output elements. */
   update() {
     if (!this.inputs?.length) return;
     const ratios = this.inputs.map((input) => this.ratio(input));
@@ -261,7 +276,7 @@ class Range extends Component {
 
     const text = this.dual ? `${texts[0]} – ${texts[1]}` : texts[0];
     this.outputs.forEach((node, index) => {
-      // Dwa elementy wyjściowe w trybie dual dostają osobno „od" i „do".
+      // In dual mode two output elements get "from" and "to" separately.
       node.textContent = this.dual && this.outputs.length > 1 ? texts[index] ?? '' : text;
     });
   }

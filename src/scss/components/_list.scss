@@ -1,4 +1,4 @@
-// List — listy bez domyślnego wyglądu, z punktorami, podziałami oraz list-group.
+// List: unstyled lists, bullets, dividers and list-group.
 @use '../abstracts' as *;
 
 $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
@@ -26,14 +26,14 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
     margin-top: var(--pl-list-gap);
   }
 
-  // Zagnieżdżone listy.
+  // Nested lists.
   > * > ul,
   > * > ol {
     margin-bottom: 0;
   }
 }
 
-// ── Punktory ────────────────────────────────────────────────────────────
+// ── Bullets
 .pl-list-disc,
 .pl-list-circle,
 .pl-list-square,
@@ -62,7 +62,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   }
 }
 
-// „Ptaszki" w miękkim kółku.
+// Check marks in a soft circle.
 .pl-list-check {
   --pl-list-marker: var(--pl-success);
 
@@ -92,12 +92,12 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   }
 }
 
-// ── Kolor punktorów ─────────────────────────────────────────────────────
+// ── Bullet color
 .pl-list-muted { --pl-list-marker: var(--pl-text-subtle); }
 .pl-list-primary { --pl-list-marker: var(--pl-primary); }
 .pl-list-spark { --pl-list-marker: color-mix(in oklab, var(--pl-spark) 72%, var(--pl-text)); }
 
-// ── Podział i paski ─────────────────────────────────────────────────────
+// ── Dividers and stripes
 .pl-list-divider > :nth-child(n + 2) {
   margin-top: var(--pl-list-gap);
   padding-top: var(--pl-list-gap);
@@ -131,7 +131,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   }
 }
 
-// ── Odstępy ─────────────────────────────────────────────────────────────
+// ── Spacing
 .pl-list-large {
   --pl-list-gap: 1.1rem;
 }
@@ -140,7 +140,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   --pl-list-gap: 0rem;
 }
 
-// ── List group — obramowane, interaktywne wiersze ───────────────────────
+// ── List group — bordered, interactive rows
 .pl-list-group {
   --pl-list-group-px: 1rem;
   --pl-list-group-py: 0.75rem;
@@ -181,7 +181,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
     border-end-end-radius: calc(var(--pl-list-group-radius) - 1px);
   }
 
-  // Akcent aktywnej pozycji — pionowa kreska wysuwana z lewej.
+  // Active item accent — a vertical bar sliding in from the start.
   &::before {
     content: '';
     position: absolute;
@@ -203,7 +203,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
     @include transition('color, transform', var(--pl-dur-2));
   }
 
-  // Element dosunięty do prawej (znaczek, etykieta, licznik, strzałka).
+  // Element pushed to the end (badge, label, counter, arrow).
   > .pl-badge,
   > .pl-label,
   > .pl-list-group-meta {
@@ -242,7 +242,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   font-variant-numeric: tabular-nums;
 }
 
-// Treść wielowierszowa: tytuł + opis.
+// Multi-line content: title + description.
 .pl-list-group-content {
   flex: 1 1 auto;
   min-width: 0;
@@ -260,7 +260,7 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   font-size: var(--pl-text-sm);
 }
 
-// Interaktywne wiersze.
+// Interactive rows.
 a.pl-list-group-item,
 button.pl-list-group-item,
 label.pl-list-group-item {
@@ -284,7 +284,7 @@ label.pl-list-group-item {
   @include focus-visible(-2px);
 }
 
-// ── Warianty list-group ─────────────────────────────────────────────────
+// ── List group variants
 .pl-list-group-flush {
   border: 0;
   border-radius: 0;
@@ -309,7 +309,7 @@ label.pl-list-group-item {
   --pl-list-group-radius: var(--pl-radius-lg);
 }
 
-// Numerowana.
+// Numbered.
 .pl-list-group-numbered {
   counter-reset: pl-list-group;
 
@@ -327,7 +327,7 @@ label.pl-list-group-item {
   }
 }
 
-// Pozioma (od breakpointu s).
+// Horizontal (from breakpoint s).
 .pl-list-group-horizontal {
   @include up(s) {
     flex-direction: row;

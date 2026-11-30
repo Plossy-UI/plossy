@@ -1,16 +1,16 @@
-// Cykl życia komponentów: automatyczne destroy() po usunięciu z DOM, przenoszenie,
-// ponowne montowanie, zabezpieczenie przed podwójnym destroy() i zwalnianie zasobów.
+// Component lifecycle: automatic destroy() on removal from the DOM, moving,
+// remounting, protection against double destroy() and releasing resources.
 import { expect, test } from '@playwright/test';
 import { DESKTOP, open, watchErrors } from './helpers.mjs';
 
 test.use({ viewport: DESKTOP });
 
-/** Czeka, aż Plossy przetworzy usunięcia (obserwator + koniec bieżącego zadania). */
+/** Waits until Plossy processes removals (observer + end of the current task). */
 const settle = (page) => page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 40)));
 
 /**
- * Rejestruje komponent-sondę `probe`: liczy init/destroy i nasłuchuje zdarzenia
- * `probe-ping` na window (sprawdza, czy nasłuch globalny został odpięty).
+ * Registers a `probe` component: counts init/destroy and listens to `probe-ping`
+ * on window (checks that the global listener was removed).
  */
 async function probe(page) {
   await open(page, '/docs/start/javascript/');
@@ -38,8 +38,8 @@ async function probe(page) {
 
 const log = (page) => page.evaluate(() => ({ ...window.__log }));
 
-test.describe('cykl życia', () => {
-  test('usunięcie elementu wywołuje destroy() i odpina nasłuchy globalne', async ({ page }) => {
+test.describe('lifecycle', () => {
+  test('removing an element calls destroy() and removes global listeners', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
       document.getElementById('box').innerHTML = '<div id="a" data-pl-probe></div>';
@@ -56,7 +56,7 @@ test.describe('cykl życia', () => {
     expect(await page.evaluate(() => window.Plossy.getInstance(window.__a, 'probe'))).toBeNull();
   });
 
-  test('usunięcie przodka niszczy instancje w całym poddrzewie, także utworzone z kodu', async ({ page }) => {
+  test('removing an ancestor destroys instances in the whole subtree, including ones created from code', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
       document.getElementById('box').innerHTML =
@@ -72,7 +72,7 @@ test.describe('cykl życia', () => {
     expect(await log(page)).toMatchObject({ init: 3, destroy: 3, ping: 0 });
   });
 
-  test('przeniesienie elementu w obrębie DOM nie niszczy instancji', async ({ page }) => {
+  test('moving an element within the DOM does not destroy the instance', async ({ page }) => {
     await probe(page);
     const result = await page.evaluate(async () => {
       const box = document.getElementById('box');
@@ -80,7 +80,7 @@ test.describe('cykl życia', () => {
       await new Promise((resolve) => setTimeout(resolve));
       const el = document.getElementById('x');
       const before = window.Plossy.getInstance(el, 'probe');
-      // 1) zwykłe przeniesienie, 2) zmiana kolejności (sortowanie), 3) odłączenie na czas await
+      // 1) plain move, 2) reordering (sorting), 3) detaching across an await
       document.getElementById('cel').append(el);
       document.getElementById('lista').prepend(el);
       el.remove();
@@ -94,17 +94,17 @@ test.describe('cykl życia', () => {
     expect(await log(page)).toMatchObject({ init: 1, destroy: 0 });
   });
 
-  test('odłączenie na dłużej i powrót: ta sama instancja z pierwotnymi opcjami', async ({ page }) => {
+  test('longer detach and return: the same instance with its original options', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
-      document.getElementById('box').innerHTML = '<div id="decl" data-pl-probe="label: z-atrybutu"></div><div id="prog"></div>';
+      document.getElementById('box').innerHTML = '<div id="decl" data-pl-probe="label: from-attribute"></div><div id="prog"></div>';
       window.__view = document.getElementById('box');
     });
     await expect.poll(() => log(page)).toMatchObject({ init: 1 });
     await page.evaluate(() => {
       window.__decl = window.Plossy.getInstance(document.getElementById('decl'), 'probe');
-      window.__prog = window.Plossy.probe('#prog', { label: 'z-kodu' });
-      window.__view.remove(); // widok SPA odłożony do pamięci
+      window.__prog = window.Plossy.probe('#prog', { label: 'from-code' });
+      window.__view.remove(); // SPA view kept in memory
     });
     await settle(page);
     expect(await log(page)).toMatchObject({ init: 2, destroy: 2 });
@@ -123,26 +123,26 @@ test.describe('cykl życia', () => {
         progLabel: prog?.options.label,
       };
     });
-    expect(after).toEqual({ declSame: true, progSame: true, declLabel: 'z-atrybutu', progLabel: 'z-kodu' });
-    // Po ponownym montowaniu każdy nasłuch jest podpięty dokładnie raz.
+    expect(after).toEqual({ declSame: true, progSame: true, declLabel: 'from-attribute', progLabel: 'from-code' });
+    // After remounting every listener is attached exactly once.
     expect(await log(page)).toMatchObject({ init: 4, destroy: 2, ping: 2 });
   });
 
-  test('Plossy.nazwa() na odłączonym elemencie zwraca przywróconą, tę samą instancję', async ({ page }) => {
+  test('Plossy.name() on a detached element returns the same, revived instance', async ({ page }) => {
     await probe(page);
     const same = await page.evaluate(async () => {
       const el = document.createElement('div');
       document.getElementById('box').append(el);
-      const first = window.Plossy.probe(el, { label: 'z-kodu' });
+      const first = window.Plossy.probe(el, { label: 'from-code' });
       el.remove();
       await new Promise((resolve) => setTimeout(resolve, 40));
       const again = window.Plossy.probe(el);
-      return again === first && again.options.label === 'z-kodu';
+      return again === first && again.options.label === 'from-code';
     });
     expect(same).toBe(true);
   });
 
-  test('destroy() działa tylko raz — jawnie, wielokrotnie i razem z automatycznym', async ({ page }) => {
+  test('destroy() runs once — explicitly, repeatedly and together with the automatic one', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
       document.getElementById('box').innerHTML = '<div id="d" data-pl-probe></div><div id="p"></div>';
@@ -156,10 +156,10 @@ test.describe('cykl życia', () => {
       decl.destroy();
       decl.destroy();
       prog.destroy();
-      d.remove(); // jak alert.close() / Plossy.dialog(): destroy(), a potem remove()
+      d.remove(); // like alert.close() / Plossy.dialog(): destroy(), then remove()
       p.remove();
       await new Promise((resolve) => setTimeout(resolve, 40));
-      // Po jawnym destroy() element z kodu nie odzyskuje instancji, a z atrybutu startuje od nowa.
+      // After an explicit destroy() a code-created element gets no instance back; an attribute one starts again.
       document.getElementById('box').append(d, p);
       await new Promise((resolve) => setTimeout(resolve, 40));
       const fresh = window.Plossy.getInstance(d, 'probe');
@@ -169,11 +169,11 @@ test.describe('cykl życia', () => {
       };
     });
     expect(result).toEqual({ progBack: null, declNew: true });
-    // init: decl + prog + nowa instancja z atrybutu; destroy i nadpisane destroy() — po jednym razie na instancję.
+    // init: decl + prog + new attribute instance; destroy and the overridden destroy() — once per instance.
     expect(await log(page)).toMatchObject({ init: 3, destroy: 2, override: 2 });
   });
 
-  test('granica: await na rozwiązanej obietnicy zachowuje instancję, czekanie na timer/sieć — tylko z data-pl-persist', async ({ page }) => {
+  test('boundary: awaiting a resolved promise keeps the instance, waiting for a timer/network only with data-pl-persist', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
       document.getElementById('box').innerHTML = '<div id="v"><div data-pl-probe></div></div>';
@@ -184,14 +184,14 @@ test.describe('cykl życia', () => {
       const box = document.getElementById('box');
       const instance = () => window.Plossy.getInstance(v.firstElementChild, 'probe');
       const first = instance();
-      const later = () => new Promise((resolve) => setTimeout(resolve, 20)); // jak odpowiedź z sieci
-      // 1) Czekanie dłuższe niż bieżące zadanie: destroy(), potem przywrócenie tej samej instancji.
+      const later = () => new Promise((resolve) => setTimeout(resolve, 20)); // like a network response
+      // 1) Waiting longer than the current task: destroy(), then reviving the same instance.
       v.remove();
       await later();
       box.append(v);
       await later();
       const revived = instance() === first;
-      // 2) To samo z atrybutem ustawionym na czas operacji: bez destroy().
+      // 2) The same with the attribute set during the operation: no destroy().
       v.setAttribute('data-pl-persist', '');
       v.remove();
       await later();
@@ -201,11 +201,11 @@ test.describe('cykl życia', () => {
       return { revived, kept: instance() === first };
     });
     expect(result).toEqual({ revived: true, kept: true });
-    // init: start + przywrócenie po (1); w (2) bez destroy() i bez ponownego init().
+    // init: start + revival after (1); in (2) no destroy() and no second init().
     expect(await log(page)).toMatchObject({ init: 2, destroy: 1 });
   });
 
-  test('nie inicjalizuje elementu dodanego i od razu usuniętego', async ({ page }) => {
+  test('does not initialize an element added and removed right away', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
       const el = document.createElement('div');
@@ -217,18 +217,18 @@ test.describe('cykl życia', () => {
     expect(await log(page)).toMatchObject({ init: 0, destroy: 0 });
   });
 
-  test('zgodność wstecz: data-pl-persist i Plossy.config.autoDestroy = false', async ({ page }) => {
+  test('backward compatibility: data-pl-persist and Plossy.config.autoDestroy = false', async ({ page }) => {
     await probe(page);
     await page.evaluate(() => {
       document.getElementById('box').innerHTML =
-        '<section id="trwaly" data-pl-persist><div data-pl-probe></div></section>' +
-        '<main id="widoki" data-pl-persist><div id="widok"><div data-pl-probe></div></div></main>' +
+        '<section id="kept" data-pl-persist><div data-pl-probe></div></section>' +
+        '<main id="views" data-pl-persist><div id="view"><div data-pl-probe></div></div></main>' +
         '<div id="zwykly"><div data-pl-probe></div></div>';
     });
     await expect.poll(() => log(page)).toMatchObject({ init: 3 });
     await page.evaluate(() => {
-      document.getElementById('trwaly').remove(); // odłożony sam element z atrybutem
-      document.getElementById('widok').remove(); // dziecko wyjęte z kontenera, który zostaje w DOM
+      document.getElementById('kept').remove(); // the element with the attribute itself, set aside
+      document.getElementById('view').remove(); // a child taken out of a container that stays in the DOM
       window.Plossy.config.autoDestroy = false;
       document.getElementById('zwykly').remove();
     });
@@ -238,9 +238,10 @@ test.describe('cykl życia', () => {
   });
 });
 
-test.describe('cykl życia — prawdziwe komponenty', () => {
-  /** Liczba nasłuchów na window i document (CDP). */
+test.describe('lifecycle — real components', () => {
+  /** Number of listeners on window and document (CDP — Chromium only; elsewhere null, check skipped). */
   async function listeners(page) {
+    if (page.context().browser()?.browserType().name() !== 'chromium') return null;
     const client = await page.context().newCDPSession(page);
     let total = 0;
     for (const expression of ['window', 'document']) {
@@ -252,23 +253,23 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     return total;
   }
 
-  test('AJAX: wielokrotna podmiana listy produktów nie zostawia nasłuchów ani elementów pływających', async ({ page }) => {
+  test('AJAX: repeatedly replacing a product list leaves no listeners or floating elements', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, '/docs/start/javascript/');
     const card = (i) => `
       <article class="pl-card">
-        <button class="pl-button" type="button" data-pl-tooltip="Dodaj do ulubionych">♥</button>
-        <button class="pl-button" type="button" id="pop-${i}" data-pl-popover="content: Darmowa dostawa od 200 zł; mode: click">Dostawa</button>
-        <div class="pl-quantity" data-pl-quantity="min: 1; max: 9"><input class="pl-input" type="number" value="1" aria-label="Ilość"></div>
-        <div data-pl-sticky="offset: 20"><span>Cena</span></div>
+        <button class="pl-button" type="button" data-pl-tooltip="Add to wishlist">♥</button>
+        <button class="pl-button" type="button" id="pop-${i}" data-pl-popover="content: Free shipping over $50; mode: click">Shipping</button>
+        <div class="pl-quantity" data-pl-quantity="min: 1; max: 9"><input class="pl-input" type="number" value="1" aria-label="Quantity"></div>
+        <div data-pl-sticky="offset: 20"><span>Price</span></div>
       </article>`;
     const render = async (i) => {
       await page.evaluate(
         ([html, i]) => {
-          let list = document.getElementById('produkty');
+          let list = document.getElementById('products');
           if (!list) {
             list = document.createElement('div');
-            list.id = 'produkty';
+            list.id = 'products';
             document.querySelector('.docs-content').prepend(list);
           }
           list.innerHTML = html;
@@ -277,9 +278,10 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
         [card(i).repeat(3), i],
       );
       await settle(page);
-      // Otwarty popover i pokazany tooltip tworzą elementy poza listą (w body).
-      await page.locator(`#pop-${i}`).first().click();
+      // A shown tooltip and an open popover create elements outside the list (in body).
+      // Hover first: the open popover could cover the tooltip button.
       await page.locator('[data-pl-tooltip]').first().hover();
+      await page.locator(`#pop-${i}`).first().click();
       await expect(page.locator('.pl-popover:popover-open')).toHaveCount(1);
     };
 
@@ -287,29 +289,29 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     const baseline = await listeners(page);
     const floating = await page.evaluate(() => document.querySelectorAll('.pl-popover, .pl-tooltip').length);
     for (let i = 1; i <= 5; i++) await render(i);
-    expect(await listeners(page), 'nasłuchy na window/document nie mogą przyrastać').toBe(baseline);
+    expect(await listeners(page), 'listeners on window/document must not grow').toBe(baseline);
     expect(await page.evaluate(() => document.querySelectorAll('.pl-popover, .pl-tooltip').length)).toBe(floating);
-    // Plusy i minusy quantity powstają tylko w bieżącej liście.
-    expect(await page.locator('#produkty .pl-quantity button').count()).toBe(6);
+    // Quantity plus/minus buttons exist only in the current list.
+    expect(await page.locator('#products .pl-quantity button').count()).toBe(6);
 
-    await page.evaluate(() => document.getElementById('produkty').remove());
+    await page.evaluate(() => document.getElementById('products').remove());
     await settle(page);
     expect(await page.locator('.pl-popover:popover-open').count()).toBe(0);
     expect(errors).toEqual([]);
   });
 
-  test('quantity: wartość wpisana w pole autora przetrwa odłączenie na czas zapytania', async ({ page }) => {
+  test('quantity: a value typed into the author\'s input survives detaching during a request', async ({ page }) => {
     await open(page, '/docs/forms/quantity/');
     const result = await page.evaluate(async () => {
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const cart = document.createElement('div');
-      cart.innerHTML = '<div class="pl-quantity" data-pl-quantity="min: 1; max: 9"><input class="pl-input" type="number" value="1" aria-label="Ilość"></div>';
+      cart.innerHTML = '<div class="pl-quantity" data-pl-quantity="min: 1; max: 9"><input class="pl-input" type="number" value="1" aria-label="Quantity"></div>';
       document.querySelector('.docs-content').prepend(cart);
       await wait(40);
       const box = cart.firstElementChild;
       const before = window.Plossy.getInstance(box, 'quantity');
       box.querySelector('input').value = '4';
-      cart.remove(); // np. koszyk odświeżany AJAX-em
+      cart.remove(); // e.g. a cart refreshed with AJAX
       await wait(200);
       const destroyed = window.Plossy.getInstance(box, 'quantity') === null;
       document.querySelector('.docs-content').prepend(cart);
@@ -324,7 +326,7 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     expect(result).toEqual({ destroyed: true, same: true, value: '4', buttons: 2 });
   });
 
-  test('combobox: zapytanie w toku jest przerywane, a spóźniona odpowiedź nie trafia do przywróconej instancji', async ({ page }) => {
+  test('combobox: a pending request is aborted and a late response never reaches the revived instance', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, '/docs/forms/combobox/');
     const result = await page.evaluate(async () => {
@@ -337,11 +339,11 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
       const input = holder.querySelector('input');
       const combo = window.Plossy.combobox(input, {
         delay: 0,
-        // Serwer, który ignoruje przerwanie: odpowiada po 300 ms tak czy inaczej.
+        // A server that ignores the abort: it answers after 300 ms anyway.
         source: (query, { signal }) => {
           const call = { query, signal };
           calls.push(call);
-          return new Promise((resolve) => setTimeout(() => resolve([`${query} — wynik`]), 300));
+          return new Promise((resolve) => setTimeout(() => resolve([`${query} — result`]), 300));
         },
       });
       ['pl:error', 'pl:change'].forEach((type) => holder.addEventListener(type, () => events.push(type)));
@@ -350,8 +352,8 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
         input.dispatchEvent(new Event('input', { bubbles: true }));
       };
       input.focus();
-      type('stary');
-      await wait(30); // zapytanie „stary" w toku
+      type('old');
+      await wait(30); // the "old" query in progress
       holder.remove(); // np. podmiana fragmentu AJAX-em
       await wait(40);
       const abortedOnRemove = calls[0]?.signal.aborted;
@@ -359,9 +361,9 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
       await wait(40);
       const same = window.Plossy.getInstance(input, 'combobox') === combo;
       input.focus();
-      type('nowy');
+      type('new');
       const shown = () => [...holder.querySelectorAll('.pl-combobox-option')].map((o) => o.textContent.trim());
-      await wait(240); // spóźniona odpowiedź „stary" już przyszła, „nowy" jeszcze nie
+      await wait(240); // the late "old" response has arrived, "new" hasn't yet
       const meanwhile = shown();
       await wait(460);
       const options = shown();
@@ -369,16 +371,16 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     });
     expect(result.abortedOnRemove, 'destroy() przerywa zapytanie').toBe(true);
     expect(result.same).toBe(true);
-    expect(result.queries).toEqual(['stary', 'nowy']);
+    expect(result.queries).toEqual(['old', 'new']);
     expect(result.lastAborted).toBe(false);
-    expect(result.options.join(' | ')).toContain('nowy — wynik');
-    expect(result.meanwhile, 'spóźniona odpowiedź z poprzedniego życia instancji').toEqual([]);
-    expect(result.options.join(' | ')).not.toContain('stary');
+    expect(result.options.join(' | ')).toContain('new — result');
+    expect(result.meanwhile, 'late response from the instance\'s previous life').toEqual([]);
+    expect(result.options.join(' | ')).not.toContain('old');
     expect(result.events).toEqual([]);
     expect(errors).toEqual([]);
   });
 
-  test('modal: otwarty i usunięty zwalnia blokadę przewijania; odłożony wraca po show()', async ({ page }) => {
+  test('modal: open and removed releases the scroll lock; a detached one returns on show()', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, '/docs/overlays/modal/');
     await page.evaluate(() => {
@@ -389,7 +391,7 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
       document.body.append(holder);
     });
     await settle(page);
-    // 1) Usunięcie otwartego okna (np. podmiana fragmentu AJAX-em) zdejmuje blokadę przewijania.
+    // 1) Removing an open dialog (e.g. an AJAX fragment swap) releases the scroll lock.
     await page.evaluate(() => window.Plossy.modal('#t-m').show());
     await expect(page.locator('html')).toHaveClass(/pl-scroll-lock/);
     await page.evaluate(() => {
@@ -400,7 +402,7 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     await expect(page.locator('html')).not.toHaveClass(/pl-scroll-lock/);
     expect(await page.evaluate(() => window.__m.isOpen)).toBe(false);
 
-    // 2) Referencja trzymana w kodzie: show() na odłożonym oknie przywraca tę samą instancję.
+    // 2) A reference kept in code: show() on a detached dialog revives the same instance.
     await page.evaluate(() => window.__m.show());
     const modal = page.locator('#t-m');
     await expect(modal).toBeVisible();
@@ -411,7 +413,7 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     expect(errors).toEqual([]);
   });
 
-  test('SPA: przejście między stronami niszczy instancje poprzedniej strony bez błędów', async ({ page }) => {
+  test('SPA: navigating destroys the previous page\'s instances without errors', async ({ page }) => {
     const errors = watchErrors(page);
     await open(page, '/docs/interactive/slider/');
     await page.evaluate(() => {
@@ -428,12 +430,12 @@ test.describe('cykl życia — prawdziwe komponenty', () => {
     const leftovers = await page.evaluate(() =>
       window.__old.filter((instance) => instance._cleanup.length || window.Plossy.getInstance(instance.el, instance.constructor.componentName)).length,
     );
-    expect(leftovers, 'instancje poprzedniej strony powinny być zniszczone').toBe(0);
+    expect(leftovers, 'instances of the previous page should be destroyed').toBe(0);
     expect(errors).toEqual([]);
   });
 });
 
-/** Strony komponentów z JS: odłożenie treści i ponowne wstawienie nie dubluje DOM-u ani nie wyrzuca błędów. */
+/** Component pages with JS: detaching and re-inserting content neither duplicates DOM nor throws. */
 const JS_PAGES = [
   'elements/alert', 'elements/countdown', 'elements/icon', 'elements/totop',
   'forms/combobox', 'forms/datepicker', 'forms/form', 'forms/otp-input', 'forms/password-strength', 'forms/quantity',
@@ -445,16 +447,16 @@ const JS_PAGES = [
   'overlays/drop', 'overlays/lightbox', 'overlays/modal', 'overlays/notification', 'overlays/offcanvas', 'overlays/popover', 'overlays/tooltip',
 ];
 
-test.describe('ponowne montowanie na stronach komponentów', () => {
+test.describe('remounting on component pages', () => {
   test.use({ reducedMotion: 'reduce' });
   for (const path of JS_PAGES) {
-    test(`/docs/${path}/: treść odłączona i wstawiona z powrotem wygląda tak samo`, async ({ page }) => {
+    test(`/docs/${path}/: content detached and re-inserted looks the same`, async ({ page }) => {
       const errors = watchErrors(page);
       await open(page, `/docs/${path}/`);
       const result = await page.evaluate(async () => {
         const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
         const content = document.querySelector('.docs-content');
-        // Odliczanie zmienia cyfry z upływem czasu — jego wnętrze pomijamy.
+        // The countdown changes digits over time — skip its inside.
         const shape = () =>
           [...content.querySelectorAll('*')]
             .filter((el) => !el.parentElement.closest('[data-pl-countdown]'))
@@ -470,16 +472,16 @@ test.describe('ponowne montowanie na stronach komponentów', () => {
         await wait(300);
         return { before, after: shape() };
       });
-      expect(result.after.split(' ').length, 'liczba elementów po ponownym montowaniu').toBe(result.before.split(' ').length);
+      expect(result.after.split(' ').length, 'element count after remounting').toBe(result.before.split(' ').length);
       expect(result.after).toBe(result.before);
       expect(errors).toEqual([]);
     });
   }
 });
 
-// Regresje z niezależnego code review 0.5.0 — każdy przypadek był odtworzony w Chromium przed poprawką.
-test.describe('cykl życia — regresje po code review', () => {
-  /** Rejestruje komponent `faulty`: nasłuch na window, potem opcjonalny wyjątek w init() / destroy(). */
+// Regressions from an independent 0.5.0 code review — each case was reproduced in Chromium before the fix.
+test.describe('lifecycle — code review regressions', () => {
+  /** Registers a `faulty` component: a window listener, then an optional exception in init() / destroy(). */
   async function faulty(page) {
     await open(page, '/docs/start/javascript/');
     await page.evaluate(() => {
@@ -492,7 +494,7 @@ test.describe('cykl życia — regresje po code review', () => {
           if (state.failAsync) return Promise.reject(new Error('async init failed'));
         }
         destroy() {
-          if (state.failDestroy) throw new Error('destroy failed'); // przed super.destroy()
+          if (state.failDestroy) throw new Error('destroy failed'); // before super.destroy()
           super.destroy();
         }
       }
@@ -502,34 +504,34 @@ test.describe('cykl życia — regresje po code review', () => {
   }
   const pings = (page) => page.evaluate(() => (window.fping(), window.__faulty.ping));
 
-  test('core: wyjątek w init() wycofuje instancję — bez wpisu w rejestrze i bez aktywnych nasłuchów', async ({ page }) => {
+  test('core: an exception in init() rolls back the instance — no registry entry and no active listeners', async ({ page }) => {
     await faulty(page);
     const result = await page.evaluate(async () => {
       window.__faulty.failInit = true;
       const el = document.createElement('div');
       el.setAttribute('data-pl-faulty', '');
-      document.body.append(el); // auto-inicjalizacja → wyjątek zgłoszony w konsoli
+      document.body.append(el); // auto-init → the exception is reported in the console
       await new Promise((resolve) => setTimeout(resolve, 50));
       let thrown = false;
       try {
-        window.Plossy.faulty(document.createElement('div')); // z kodu → wyjątek trafia do wywołującego
+        window.Plossy.faulty(document.createElement('div')); // from code → the exception reaches the caller
       } catch {
         thrown = true;
       }
       return { registered: window.Plossy.getInstance(el, 'faulty'), aborted: window.__faulty.instance.signal.aborted, thrown };
     });
     expect(result).toEqual({ registered: null, aborted: true, thrown: true });
-    expect(await pings(page), 'nasłuchy podpięte przed wyjątkiem są odpięte').toBe(0);
+    expect(await pings(page), 'listeners attached before the exception are removed').toBe(0);
   });
 
-  test('core: wyjątek w init() podczas ponownego montowania (wake) też jest wycofany', async ({ page }) => {
+  test('core: an exception in init() during remount (wake) is rolled back too', async ({ page }) => {
     await faulty(page);
     await page.evaluate(async () => {
       const el = (window.__el = document.createElement('div'));
       el.setAttribute('data-pl-faulty', '');
       document.body.append(el);
       await new Promise((resolve) => setTimeout(resolve, 50));
-      el.remove(); // automatyczne destroy(), instancja czeka na powrót
+      el.remove(); // automatic destroy(), the instance waits for the return
       await new Promise((resolve) => setTimeout(resolve, 50));
       window.__faulty.failInit = true;
       document.body.append(el); // wake() → init() rzuca
@@ -539,7 +541,7 @@ test.describe('cykl życia — regresje po code review', () => {
     expect(await pings(page)).toBe(0);
   });
 
-  test('core: odrzucona obietnica z asynchronicznego init() wycofuje instancję', async ({ page }) => {
+  test('core: a rejected promise from an async init() rolls back the instance', async ({ page }) => {
     await faulty(page);
     await page.evaluate(async () => {
       window.__faulty.failAsync = true;
@@ -552,7 +554,7 @@ test.describe('cykl życia — regresje po code review', () => {
     expect(await pings(page)).toBe(0);
   });
 
-  test('core: wyjątek w nadpisanym destroy() przed super.destroy() nie blokuje bazowego sprzątania', async ({ page }) => {
+  test('core: an exception in an overridden destroy() before super.destroy() does not block base cleanup', async ({ page }) => {
     await faulty(page);
     const result = await page.evaluate(async () => {
       const el = document.createElement('div');
@@ -568,10 +570,10 @@ test.describe('cykl życia — regresje po code review', () => {
       return { thrown, registered: window.Plossy.getInstance(el, 'faulty'), aborted: instance.signal.aborted };
     });
     expect(result).toEqual({ thrown: true, registered: null, aborted: true });
-    expect(await pings(page), 'nasłuch na window odpięty').toBe(0);
+    expect(await pings(page), 'window listener removed').toBe(0);
   });
 
-  test('alert: zamykanie przerwane odłączeniem nie usuwa przywróconego alertu', async ({ page }) => {
+  test('alert: closing interrupted by detaching does not remove the revived alert', async ({ page }) => {
     await open(page, '/docs/elements/alert/');
     const result = await page.evaluate(async () => {
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -583,10 +585,10 @@ test.describe('cykl życia — regresje po code review', () => {
       const instance = window.Plossy.alert(el);
       instance.close(); // animacja zamykania trwa 400 ms
       await wait(60);
-      el.remove(); // automatyczne destroy() w trakcie animacji
+      el.remove(); // automatic destroy() during the animation
       await wait(60);
-      box.append(el); // powrót — ta sama instancja, od czysta
-      await wait(600); // dawna animacja i jej kontynuacja dawno się skończyły
+      box.append(el); // return — the same instance, clean
+      await wait(600); // the old animation and its continuation are long finished
       return {
         connected: el.isConnected,
         hidden: el.hidden,
@@ -597,7 +599,7 @@ test.describe('cykl życia — regresje po code review', () => {
     expect(result).toEqual({ connected: true, hidden: false, leaving: false, same: true });
   });
 
-  test('modal: show() i hide() na jawnie zniszczonej instancji nic nie robią; uśpiona instancja dalej wraca', async ({ page }) => {
+  test('modal: show() and hide() on an explicitly destroyed instance do nothing; a dormant instance still returns', async ({ page }) => {
     await open(page, '/docs/overlays/modal/');
     const result = await page.evaluate(async () => {
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -608,7 +610,7 @@ test.describe('cykl życia — regresje po code review', () => {
         document.body.append(dialog);
         return dialog;
       };
-      // Jawnie zniszczona.
+      // Explicitly destroyed.
       const dead = make();
       const instance = window.Plossy.modal(dead);
       instance.destroy();
@@ -617,14 +619,14 @@ test.describe('cykl życia — regresje po code review', () => {
       await wait(400);
       const explicit = { open: dead.open, closing: dead.classList.contains('pl-closing'), state: instance.state };
       dead.remove();
-      // Jawnie zniszczona i odłączona — show() nie dokleja jej z powrotem do dokumentu.
+      // Explicitly destroyed and detached — show() doesn't put it back into the document.
       const detached = make();
       const gone = window.Plossy.modal(detached);
       detached.remove();
       gone.destroy();
       await gone.show();
       const detachedResult = { connected: detached.isConnected, open: detached.open };
-      // Uśpiona automatycznie (odłączona) — show() przywraca tę samą instancję.
+      // Dormant automatically (detached) — show() revives the same instance.
       const sleeping = make();
       const revived = window.Plossy.modal(sleeping);
       sleeping.remove();
@@ -640,7 +642,7 @@ test.describe('cykl życia — regresje po code review', () => {
     expect(result.closedAfter).toBe(true);
   });
 
-  test('toggle: ukrywanie przerwane odłączeniem nie chowa celu pokazanego po powrocie', async ({ page }) => {
+  test('toggle: hiding interrupted by detaching does not hide a target shown after return', async ({ page }) => {
     await open(page, '/docs/interactive/toggle/');
     const result = await page.evaluate(async () => {
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -654,11 +656,11 @@ test.describe('cykl życia — regresje po code review', () => {
       const target = document.getElementById('t-target');
       button.click(); // start ukrywania (animacja)
       await wait(60);
-      button.remove(); // destroy() przełącznika w trakcie
+      button.remove(); // destroy() of the toggle midway
       await wait(60);
-      box.prepend(button); // powrót
+      box.prepend(button); // return
       await wait(30);
-      target.hidden = false; // cel pokazany na nowo
+      target.hidden = false; // target shown again
       await wait(600);
       return { hidden: target.hidden };
     });
@@ -666,7 +668,7 @@ test.describe('cykl życia — regresje po code review', () => {
   });
 });
 
-test('configure(): nowe opcje na tej samej instancji, stare zasoby zwolnione', async ({ page }) => {
+test('configure(): new options on the same instance, old resources released', async ({ page }) => {
   await probe(page);
   const result = await page.evaluate(() => {
     const box = document.getElementById('box');
@@ -681,13 +683,13 @@ test('configure(): nowe opcje na tej samej instancji, stare zasoby zwolnione', a
       signalFresh: !first.signal.aborted,
     };
   });
-  // Ta sama instancja, opcje scalone (size zostało), jedno ponowne uruchomienie.
+  // Same instance, options merged (size kept), one restart.
   expect(result).toEqual({ same: true, stillRegistered: true, label: 'druga', size: 1, signalFresh: true });
-  // init ×2 (start + update), destroy ×1 (przed restartem), nasłuch na window tylko jeden (ping = 1).
+  // init ×2 (start + configure), destroy ×1 (before restart), only one window listener (ping = 1).
   expect(await log(page)).toMatchObject({ init: 2, destroy: 1, ping: 1 });
 });
 
-test('ponowne wywołanie z opcjami na działającym komponencie: ostrzeżenie w konsoli, instancja bez zmian', async ({ page }) => {
+test('calling again with options on a running component: console warning, instance unchanged', async ({ page }) => {
   await probe(page);
   const warnings = [];
   page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));
@@ -695,7 +697,7 @@ test('ponowne wywołanie z opcjami na działającym komponencie: ostrzeżenie w 
     const box = document.getElementById('box');
     const first = window.Plossy.probe(box, { label: 'pierwsza' });
     const again = window.Plossy.probe(box, { label: 'zignorowana' });
-    window.Plossy.probe(box); // bez opcji — bez ostrzeżenia
+    window.Plossy.probe(box); // no options — no warning
     return { same: again === first, label: first.options.label, version: window.Plossy.version };
   });
   expect(result.same).toBe(true);
@@ -703,4 +705,160 @@ test('ponowne wywołanie z opcjami na działającym komponencie: ostrzeżenie w 
   expect(result.version).toMatch(/^\d+\.\d+\.\d+/);
   expect(warnings).toHaveLength(1);
   expect(warnings[0]).toContain('configure(options)');
+});
+
+test.describe('lifecycle — restoring the DOM and state', () => {
+  test('counter: detach and return reads the same number and restores the original content on destroy', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, '/docs/interactive/counter/');
+    const result = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const box = document.createElement('div');
+      box.innerHTML = '<span id="t-counter" data-pl-counter="duration: 50">1,250</span>';
+      document.body.prepend(box);
+      await wait(300);
+      const el = document.getElementById('t-counter');
+      const instance = window.Plossy.getInstance(el, 'counter');
+      const first = instance.to;
+      el.remove();
+      await wait(60); // destroyed after the task, original content back
+      const detachedText = el.textContent;
+      box.append(el);
+      await wait(300);
+      const again = window.Plossy.getInstance(el, 'counter');
+      const second = again.to;
+      const label = el.lastElementChild?.textContent;
+      again.destroy();
+      return { first, second, detachedText, label, same: again === instance, afterDestroy: el.innerHTML };
+    });
+    expect(result).toEqual({ first: 1250, second: 1250, detachedText: '1,250', label: '1,250', same: true, afterDestroy: '1,250' });
+    expect(errors).toEqual([]);
+  });
+
+  test('counter: invalid decimals, duration and delay neither throw nor hang', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, '/docs/interactive/counter/');
+    const result = await page.evaluate(async () => {
+      const box = document.createElement('div');
+      box.innerHTML = '<span id="t-bad" data-pl-counter="to: 42; decimals: abc; duration: -500; delay: -1; autostart: false">0</span>';
+      document.body.prepend(box);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const instance = window.Plossy.getInstance(document.getElementById('t-bad'), 'counter');
+      let completed = false;
+      instance.el.addEventListener('pl:complete', () => (completed = true));
+      instance.start();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return { completed, text: instance.el.firstElementChild.textContent };
+    });
+    expect(result).toEqual({ completed: true, text: '42' });
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('lifecycle — range', () => {
+  test('range: destroy() removes the wrapper it created; remount rebuilds it; ticks are capped', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, '/docs/forms/range/');
+    const result = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const box = document.createElement('div');
+      box.innerHTML = '<input class="pl-range" id="t-range" type="range" min="0" max="10" value="4" aria-label="Volume" data-pl-range="tooltip: true; ticks: 99999">';
+      document.body.prepend(box);
+      await wait(60);
+      const input = document.getElementById('t-range');
+      const wrapped = input.parentElement.classList.contains('pl-range-wrap');
+      const ticks = box.querySelectorAll('.pl-range-ticks span').length;
+      // Detach and return: the same instance, a fresh wrapper, no duplicates.
+      box.remove();
+      await wait(60);
+      const detachedHtml = box.innerHTML;
+      document.body.prepend(box);
+      await wait(60);
+      const wrappers = box.querySelectorAll('.pl-range-wrap').length;
+      const bubbles = box.querySelectorAll('.pl-range-bubble').length;
+      window.Plossy.getInstance(input, 'range').destroy();
+      return { wrapped, ticks, detachedUnwrapped: !detachedHtml.includes('pl-range-wrap'), wrappers, bubbles, afterDestroy: box.querySelectorAll('.pl-range-wrap, .pl-range-bubble, .pl-range-ticks').length, inputBack: input.parentElement === box };
+    });
+    expect(result).toEqual({ wrapped: true, ticks: 101, detachedUnwrapped: true, wrappers: 1, bubbles: 1, afterDestroy: 0, inputBack: true });
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('register() and factories', () => {
+  test('register() rejects name clashes and invalid input; same class twice is fine', async ({ page }) => {
+    await open(page, '/docs/start/javascript/');
+    const result = await page.evaluate(() => {
+      const { Plossy } = window;
+      class Widget extends Plossy.Component {}
+      class Other extends Plossy.Component {}
+      const attempt = (fn) => {
+        try {
+          fn();
+          return 'ok';
+        } catch (error) {
+          return error.message;
+        }
+      };
+      return {
+        first: attempt(() => Plossy.register('t-widget', Widget)),
+        again: attempt(() => Plossy.register('t-widget', Widget)),
+        other: attempt(() => Plossy.register('t-widget', Other)),
+        builtIn: attempt(() => Plossy.register('modal', Other)),
+        reserved: attempt(() => Plossy.register('version', Other)),
+        util: attempt(() => Plossy.register('util', Other)),
+        invalid: attempt(() => Plossy.register('My Widget', Other)),
+        notClass: attempt(() => Plossy.register('t-plain', class {})),
+        versionIntact: typeof Plossy.version === 'string',
+        factory: typeof Plossy.tWidget,
+      };
+    });
+    expect(result.first).toBe('ok');
+    expect(result.again).toBe('ok');
+    expect(result.other).toContain('already registered');
+    expect(result.builtIn).toContain('already registered');
+    expect(result.reserved).toContain('would replace Plossy.version');
+    expect(result.util).toContain('would replace Plossy.util');
+    expect(result.invalid).toContain('invalid name');
+    expect(result.notClass).toContain('must be a class extending');
+    expect(result.versionIntact).toBe(true);
+    expect(result.factory).toBe('function');
+  });
+
+  test('a factory with new options on a dormant instance warns that they were ignored', async ({ page }) => {
+    await open(page, '/docs/overlays/modal/');
+    const warnings = [];
+    page.on('console', (message) => message.type() === 'warning' && warnings.push(message.text()));
+    const same = await page.evaluate(async () => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'pl-modal';
+      document.body.append(dialog);
+      const first = window.Plossy.modal(dialog, { stack: false });
+      dialog.remove();
+      await new Promise((resolve) => setTimeout(resolve, 40)); // destroyed, dormant
+      const again = window.Plossy.modal(dialog, { stack: true });
+      return again === first && again.options.stack === false;
+    });
+    expect(same).toBe(true);
+    expect(warnings.some((w) => w.includes('revived with its previous options'))).toBe(true);
+  });
+});
+
+test('toggleHeight() keeps the element\'s own overflow, also when interrupted', async ({ page }) => {
+  await open(page, '/docs/start/javascript/');
+  const result = await page.evaluate(async () => {
+    const { toggleHeight } = window.Plossy.util;
+    const el = document.createElement('div');
+    el.style.overflow = 'auto';
+    el.innerHTML = '<p style="height:200px">content</p>';
+    document.body.append(el);
+    const during = (toggleHeight(el, false, { duration: 200 }), el.style.overflow);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await toggleHeight(el, true, { duration: 100 }); // interrupts the first animation
+    const afterInterrupted = el.style.overflow;
+    await toggleHeight(el, false, { duration: 0 });
+    const afterInstant = el.style.overflow;
+    el.remove();
+    return { during, afterInterrupted, afterInstant };
+  });
+  expect(result).toEqual({ during: 'hidden', afterInterrupted: 'auto', afterInstant: 'auto' });
 });

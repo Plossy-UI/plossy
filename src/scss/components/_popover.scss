@@ -1,5 +1,4 @@
-// Popover — pływająca karta ze strzałką, nagłówkiem i dowolną treścią.
-// <button data-pl-popover="title: Tytuł; content: Treść; pos: top">…</button>
+// Popover: floating card with an arrow, header and any content.
 @use '../abstracts' as *;
 
 .pl-popover {
@@ -9,7 +8,7 @@
   --pl-popover-bg: var(--pl-surface-raised);
   --pl-popover-border: var(--pl-border);
   --pl-popover-arrow: 0.75rem;
-  // Kierunek wejścia i obrót strzałki — zależne od data-pl-placement.
+  // Entrance direction and arrow rotation — from data-pl-placement.
   --pl-popover-tx: 0px;
   --pl-popover-ty: 8px;
   --pl-popover-rotate: 45deg;
@@ -41,7 +40,7 @@
     outline: 0;
   }
 
-  // Strzałka.
+  // Arrow.
   &::before {
     content: '';
     position: absolute;
@@ -115,7 +114,7 @@
   to { opacity: 0; transform: scale(0.98); }
 }
 
-// ── Części ──────────────────────────────────────────────────────────────
+// ── Parts
 .pl-popover-header {
   display: flex;
   align-items: center;
@@ -145,12 +144,12 @@
   padding: var(--pl-space-3) var(--pl-popover-padding) var(--pl-popover-padding);
   color: var(--pl-text-muted);
 
-  // Sam tytuł + treść: ciaśniej pod nagłówkiem.
+  // Title + content only: tighter under the header.
   .pl-popover-header + & {
     padding-top: var(--pl-space-1);
   }
 
-  // Przycisk zamykania bez nagłówka — w rogu.
+  // Close button without a header — in the corner.
   > .pl-close:first-child {
     --pl-close-size: 1.625rem;
     --pl-close-icon: 0.6875rem;
@@ -167,7 +166,7 @@
   margin-top: var(--pl-space-3);
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
+// ── Variants
 .pl-popover-small {
   --pl-popover-width: 13rem;
   --pl-popover-padding: var(--pl-space-3);
@@ -182,7 +181,7 @@
   --pl-popover-width: max-content;
 }
 
-// Treść bez wewnętrznych odstępów (np. obraz lub własna karta).
+// Content without inner padding (e.g. an image or a custom card).
 .pl-popover-flush {
   --pl-popover-padding: 0rem;
 
@@ -193,7 +192,7 @@
   }
 }
 
-// Odwrócona, „atramentowa" powierzchnia.
+// Inverted "ink" surface.
 .pl-popover-ink {
   --pl-popover-bg: var(--pl-ink);
   --pl-popover-border: transparent;

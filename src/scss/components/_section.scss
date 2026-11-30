@@ -1,8 +1,8 @@
-// Section — poziomy pas strony z rytmem pionowych odstępów i tłem.
+// Section: a horizontal page band with vertical rhythm and a background.
 @use '../abstracts' as *;
 
-// Odwrócona paleta: wszystko wewnątrz (tekst, ramki, karty) czyta tokeny
-// przeliczone względem koloru tła, więc treść pozostaje czytelna.
+// Inverted palette: everything inside (text, borders, cards) reads tokens
+// recomputed for the background color, so content stays readable.
 @mixin on-tone {
   --pl-bg: var(--pl-tone);
   --pl-surface: color-mix(in oklab, var(--pl-on-tone) 9%, var(--pl-tone));
@@ -18,7 +18,7 @@
   --pl-focus: color-mix(in oklab, var(--pl-on-tone) 70%, transparent);
 
   background-color: var(--pl-tone);
-  // Delikatny połysk w rogu — sekcja nie jest płaską plamą koloru.
+  // Subtle gloss in a corner — the section isn't a flat blob of color.
   background-image: radial-gradient(90% 120% at 100% 0%, oklch(1 0 0 / 0.1), transparent 60%);
   color: var(--pl-text);
 }
@@ -30,13 +30,13 @@
   position: relative;
   padding-block: var(--pl-section-py);
 
-  // Ostatni element nie dokłada marginesu do paddingu sekcji.
+  // The last element adds no margin to the section's padding.
   > :last-child {
     margin-bottom: 0;
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-section-xsmall { --pl-section-py: var(--pl-space-5); }
 .pl-section-small { --pl-section-py: clamp(2rem, 1.5rem + 1.8vw, 3rem); }
 .pl-section-large { --pl-section-py: clamp(4.5rem, 2rem + 8vw, 9rem); }
@@ -46,7 +46,7 @@
 .pl-section-remove-top { padding-top: 0; }
 .pl-section-remove-bottom { padding-bottom: 0; }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-section-default {
   background-color: var(--pl-bg);
 }
@@ -67,8 +67,8 @@
   @include on-tone;
 }
 
-// ── Nachodzenie na poprzednią sekcję ────────────────────────────────────
-// Sekcja wsuwa się na poprzednią jak arkusz z zaokrągloną górą.
+// ── Overlapping the previous section
+// The section slides over the previous one like a sheet with a rounded top.
 .pl-section-overlap {
   --pl-section-overlap: var(--pl-space-7);
 
@@ -81,7 +81,7 @@
   }
 }
 
-// Zaokrąglona sekcja „wyspa" (np. wewnątrz kontenera).
+// Rounded "island" section (e.g. inside a container).
 .pl-section-rounded {
   border-radius: var(--pl-radius-xl);
 }

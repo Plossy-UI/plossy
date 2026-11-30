@@ -1,4 +1,4 @@
-// Chip — znacznik z opcjonalnym awatarem / ikoną i przyciskiem usuwania.
+// Chip: a tag with an optional avatar / icon and a remove button.
 @use '../abstracts' as *;
 
 .pl-chip {
@@ -56,7 +56,7 @@
   --pl-tone-text: var(--pl-text);
 }
 
-// ── Części ──────────────────────────────────────────────────────────────
+// ── Parts
 .pl-chip-label {
   min-width: 0;
   @include truncate;
@@ -71,7 +71,7 @@
   object-fit: cover;
 }
 
-// Kolorowa kropka statusu / kategorii.
+// Colored status / category dot.
 .pl-chip-dot {
   flex: none;
   width: 0.45rem;
@@ -130,7 +130,7 @@
   @include focus-visible(1px);
 }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-chip-solid {
   border-color: transparent;
   background: var(--pl-tone);
@@ -146,7 +146,7 @@
   background: transparent;
 }
 
-// ── Klikalny ────────────────────────────────────────────────────────────
+// ── Clickable
 a.pl-chip,
 button.pl-chip,
 .pl-chip-selectable {
@@ -173,8 +173,8 @@ button.pl-chip,
   background: color-mix(in oklab, var(--pl-tone) 8%, transparent);
 }
 
-// ── Wybieralny (checkbox / radio, tylko CSS) ────────────────────────────
-// <label class="pl-chip pl-chip-selectable"><input type="checkbox"> Etykieta</label>
+// ── Selectable (checkbox / radio, CSS only)
+// <label class="pl-chip pl-chip-selectable"><input type="checkbox"> Label</label>
 .pl-chip-selectable {
   --pl-chip-active: var(--pl-primary);
   --pl-chip-on-active: var(--pl-on-primary);
@@ -186,7 +186,7 @@ button.pl-chip,
     @include visually-hidden;
   }
 
-  // Znacznik wyboru — wysuwa się po zaznaczeniu.
+  // Check mark — slides in when selected.
   &::before {
     content: '';
     flex: none;
@@ -233,7 +233,7 @@ button.pl-chip,
   }
 }
 
-// Zaznaczenie w wersji „soft" (zabarwione tło zamiast pełnego).
+// "Soft" selection (tinted background instead of solid).
 .pl-chip-selectable.pl-chip-soft:has(> input:checked) {
   border-color: var(--pl-primary-border);
   background: var(--pl-primary-soft);
@@ -241,12 +241,12 @@ button.pl-chip,
   box-shadow: none;
 }
 
-// Bez znacznika wyboru.
+// Without the check mark.
 .pl-chip-selectable.pl-chip-plain::before {
   content: none;
 }
 
-// ── Rozmiary i kształt ──────────────────────────────────────────────────
+// ── Sizes and shape
 .pl-chip-small {
   --pl-chip-h: 1.5rem;
   --pl-chip-px: 0.55rem;
@@ -277,7 +277,7 @@ button.pl-chip,
   pointer-events: none;
 }
 
-// ── Grupa ───────────────────────────────────────────────────────────────
+// ── Group
 .pl-chip-group {
   display: flex;
   flex-wrap: wrap;
@@ -288,7 +288,7 @@ button.pl-chip,
   list-style: none;
 }
 
-// Animacja usuwania (klasę dodaje skrypt aplikacji).
+// Removal animation (the class is added by the app's script).
 .pl-chip-leave {
   opacity: 0;
   transform: scale(0.8);

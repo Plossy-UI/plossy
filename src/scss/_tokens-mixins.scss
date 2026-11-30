@@ -1,19 +1,18 @@
-// Mixiny tokenów (bez CSS) — osobno, żeby presety i narzędzia mogły ich używać
-// bez ponownego emitowania tokenów (ważne dla plossy.layered.css i meta.load-css).
+// Token mixins (no CSS output) — separate so presets and tools can use them
+// without emitting the tokens again (matters for plossy.layered.css and meta.load-css).
 @use 'sass:list';
 @use 'abstracts' as *;
 
-// Tokeny zależne od innych zmiennych muszą być zadeklarowane ponownie
-// wszędzie tam, gdzie zmienia się motyw lub akcent (inaczej się nie przeliczą).
-// Kolor tekstu na tle akcentu dobiera się sam: jasny na ciemnym akcencie, ciemny na jasnym
-// (próg jasności 0.59 — powyżej biały tekst traci wymagany kontrast 4.5:1).
-// Dołączany wszędzie, gdzie zmienia się akcent albo motyw; preset może podać własny kolor.
+// Text color on the accent picks itself: light on a dark accent, dark on a light one
+// (lightness threshold 0.59 — above it white text loses the required 4.5:1 contrast).
 @mixin on-primary {
   --pl-on-primary: oklch(
     clamp(0.18, calc((0.59 - var(--pl-accent-l) - var(--pl-accent-shift)) * 1000), 0.99) 0.012 var(--pl-accent-h)
   );
 }
 
+// Tokens computed from other variables must be redeclared wherever the theme, style or accent
+// changes, or they won't recompute. The build merges the repeated copies (build/dedupe-tokens.mjs).
 @mixin derived {
   --pl-primary: oklch(calc(var(--pl-accent-l) + var(--pl-accent-shift)) var(--pl-accent-c) var(--pl-accent-h));
   --pl-focus: color-mix(in oklab, var(--pl-primary) 65%, transparent);
@@ -24,11 +23,11 @@
     --pl-#{$tone}-border: color-mix(in oklab, var(--pl-#{$tone}) 32%, var(--pl-surface));
     --pl-#{$tone}-text: color-mix(in oklab, var(--pl-#{$tone}) 78%, var(--pl-text));
   }
-  // Żółty jest za jasny na tekst — ostrzeżenie miesza się z kolorem tekstu mocniej niż pozostałe tony.
+  // Yellow is too light for text — warning mixes with the text color more than other tones.
   --pl-warning-text: color-mix(in oklab, var(--pl-warning) 40%, var(--pl-text));
 
   --pl-ring: 0 0 0 3px color-mix(in oklab, var(--pl-primary) 22%, transparent);
-  // Rozmiar cieni (odległość i rozmycie) skaluje --pl-shadow-size, przezroczystość — --pl-shadow-scale.
+  // Shadow distance and blur scale with --pl-shadow-size, opacity with --pl-shadow-scale.
   --pl-shadow-xs: 0 calc(1px * var(--pl-shadow-size)) calc(2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.07));
   --pl-shadow-sm:
     0 calc(1px * var(--pl-shadow-size)) calc(2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
@@ -61,7 +60,7 @@
   --pl-text-muted: oklch(0.48 0.012 85);
   --pl-text-subtle: oklch(0.535 0.011 85);
 
-  // „Atrament" — odwrócona powierzchnia (ciemne sekcje, tooltipy, przyciski secondary).
+  // "Ink" — inverted surface (dark sections, tooltips, secondary buttons).
   --pl-ink: oklch(0.215 0.012 85);
   --pl-on-ink: oklch(0.975 0.005 85);
 

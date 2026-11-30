@@ -1,5 +1,5 @@
 import { Component, register, $$, queryTargets, rafThrottle } from '../core.js';
-import { scrollTo, scrollParent, focusTarget } from './scroll.js';
+import { scrollTo, scrollParent, focusTarget, decodeHash } from './scroll.js';
 
 const fire = (target, type, detail) =>
   target.dispatchEvent(new CustomEvent(`pl:${type}`, { bubbles: true, detail }));
@@ -7,19 +7,19 @@ const fire = (target, type, detail) =>
 const classList = (value) => String(value || '').split(/[\s,]+/).filter(Boolean);
 
 /**
- * Scrollspy — animacja po wejściu elementu w obszar widoku.
- * <div data-pl-scrollspy="cls: pl-animation-slide-up; target: > *; delay: 80">…</div>
+ * Scrollspy: animates elements when they enter the viewport.
  */
 class Scrollspy extends Component {
   static defaults = {
-    cls: 'pl-animation-fade', // klasa (klasy) dodawana po wejściu w widok
-    target: null, // elementy obserwowane; domyślnie sam element
-    hidden: true, // ukryj (.pl-invisible) do czasu wejścia w widok
-    offsetTop: 0, // powiększa (+) lub pomniejsza (−) obszar widoku w pionie, px
-    offsetLeft: 0, // jw. w poziomie
-    repeat: false, // powtarzaj przy każdym wejściu
-    delay: 0, // opóźnienie między kolejnymi elementami, ms
+    cls: 'pl-animation-fade', // class(es) added on entering the viewport
+    target: null, // observed elements; default: the element itself
+    hidden: true, // hide (.pl-invisible) until it enters
+    offsetTop: 0, // grows (+) or shrinks (−) the viewport vertically, px
+    offsetLeft: 0, // same, horizontally
+    repeat: false,
+    delay: 0, // delay between consecutive elements, ms
   };
+  static schema = { offsetTop: { type: 'number' }, offsetLeft: { type: 'number' }, delay: { type: 'number', min: 0, max: 600000 } };
 
   static primary = 'cls';
 
@@ -27,26 +27,35 @@ class Scrollspy extends Component {
     const { options } = this;
     this.state = new WeakMap();
     this.timers = new Set();
+    this.waiting = new Set();
     this.lastTime = 0;
 
     if (typeof IntersectionObserver !== 'function') return;
 
     this.observer = new IntersectionObserver(
       (entries) => {
-        // Kolejność jak w dokumencie — opóźnienia układają się w kaskadę.
+        // Document order, so delays cascade.
         entries
           .slice()
           .sort((a, b) => (a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
           .forEach((entry) => (entry.isIntersecting ? this.enter(entry.target) : this.leave(entry.target)));
       },
-      { rootMargin: `${options.offsetTop}px ${options.offsetLeft}px` },
+      { rootMargin: `${Number(options.offsetTop) || 0}px ${Number(options.offsetLeft) || 0}px` },
     );
 
     this.observe();
 
-    // Elementy dodane później (np. doładowana lista).
+    // Elements added later (e.g. a lazy-loaded list).
     if (options.target) {
-      const mutations = new MutationObserver(() => this.observe());
+      const mutations = new MutationObserver(() => {
+        for (const target of this.waiting) {
+          if (target.isConnected) continue;
+          this.waiting.delete(target);
+          this.state.delete(target);
+          this.observer.unobserve(target);
+        }
+        this.observe();
+      });
       mutations.observe(this.el, { childList: true, subtree: true });
       this.onDestroy(() => mutations.disconnect());
     }
@@ -54,13 +63,21 @@ class Scrollspy extends Component {
     this.onDestroy(() => {
       this.observer.disconnect();
       this.timers.forEach(clearTimeout);
+      this.waiting.forEach((target) => target.classList.remove('pl-invisible'));
+      this.waiting.clear();
     });
+  }
+
+  conceal(target) {
+    if (!this.options.hidden) return;
+    target.classList.add('pl-invisible');
+    this.waiting.add(target);
   }
 
   get targets() {
     const selector = String(this.options.target || '').trim();
     if (!selector) return [this.el];
-    // Selektor działa wewnątrz elementu ('> .x' — względem niego).
+    // Selector is scoped to the element ('> .x' is relative to it).
     if (selector.startsWith('>')) return queryTargets(this.el, selector);
     try {
       return [...this.el.querySelectorAll(selector)];
@@ -77,7 +94,7 @@ class Scrollspy extends Component {
     for (const target of this.targets) {
       if (this.state.has(target)) continue;
       this.state.set(target, { inview: false, timer: 0 });
-      if (this.options.hidden) target.classList.add('pl-invisible');
+      this.conceal(target);
       this.observer.observe(target);
     }
   }
@@ -96,6 +113,7 @@ class Scrollspy extends Component {
       this.timers.delete(state.timer);
       state.timer = 0;
       target.classList.remove('pl-invisible');
+      this.waiting.delete(target);
       target.classList.add(...this.classesFor(target));
       fire(target, 'inview', { component: this, target });
     };
@@ -118,22 +136,21 @@ class Scrollspy extends Component {
       state.timer = 0;
     }
     target.classList.remove(...this.classesFor(target));
-    if (this.options.hidden) target.classList.add('pl-invisible');
+    this.conceal(target);
     fire(target, 'outview', { component: this, target });
   }
 }
 
 /**
- * Scrollspy-nav — podświetla link sekcji, która jest aktualnie w widoku.
- * <ul class="pl-nav" data-pl-scrollspy-nav="closest: li; scroll: true; offset: 80">…</ul>
+ * Scrollspy-nav: highlights the link of the section in view.
  */
 class ScrollspyNav extends Component {
   static defaults = {
-    cls: 'pl-active', // klasa aktywnej pozycji
-    closest: 'li', // przodek linku, który dostaje klasę (false → sam link)
-    scroll: false, // płynne przewijanie po kliknięciu
-    offset: 0, // odstęp od górnej krawędzi, px
-    overflow: true, // pierwsza pozycja aktywna także przed pierwszą sekcją
+    cls: 'pl-active',
+    closest: 'li', // link ancestor that gets the class (false → the link)
+    scroll: false, // smooth scrolling on click
+    offset: 0, // offset from the top, px
+    overflow: true, // first item active even before the first section
     duration: 'auto',
   };
 
@@ -153,7 +170,7 @@ class ScrollspyNav extends Component {
       const target = this.targetOf(link);
       if (!target) return;
       event.preventDefault();
-      // Podczas animacji trzymaj podświetlenie na klikniętej pozycji.
+      // Keep the clicked item highlighted during the scroll animation.
       this.locked = true;
       this.setActive(link);
       const { signal } = this;
@@ -177,9 +194,9 @@ class ScrollspyNav extends Component {
     const href = link.getAttribute('href') || '';
     const hash = href.slice(href.indexOf('#') + 1);
     if (!hash) return null;
-    // Link do innej strony nie jest sekcją tej.
+    // A link to another page isn't a section here.
     if (!href.startsWith('#') && link.pathname !== location.pathname) return null;
-    return document.getElementById(decodeURIComponent(hash));
+    return document.getElementById(decodeHash(hash));
   }
 
   refresh() {
@@ -200,7 +217,7 @@ class ScrollspyNav extends Component {
       else break;
     }
 
-    // Koniec przewijania — ostatnia sekcja może nigdy nie dotrzeć do górnej krawędzi.
+    // End of scroll — the last section may never reach the top edge.
     const viewport = scroller === root ? window.innerHeight : scroller.clientHeight;
     const scrollable = scroller.scrollHeight - viewport;
     if (scrollable > 0 && scroller.scrollTop >= scrollable - 2) current = links[links.length - 1];
@@ -221,7 +238,7 @@ class ScrollspyNav extends Component {
       this.holder(this.active).classList.remove(...classes);
       this.active.removeAttribute('aria-current');
     }
-    // Usuń też klasy wpisane ręcznie w HTML.
+    // Also remove classes written in the HTML.
     for (const other of $$('a[href*="#"]', this.el)) {
       if (other !== link) this.holder(other).classList.remove(...classes);
     }

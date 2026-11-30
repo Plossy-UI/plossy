@@ -1,6 +1,6 @@
-# Testy przy każdym pushu i pull requeście: budowa paczki (dist/) i dokumentacji,
-# potem testy Playwright na wszystkich stronach dokumentacji.
-# Pomijamy porównanie zrzutów ekranu (wyglad.spec.mjs) — jego wzorce są tylko lokalne.
+# Tests on every push and pull request: build the package (dist/) and the docs,
+# then Playwright tests on all docs pages.
+# Screenshot comparison (visual.spec.mjs) is skipped — its baselines are local only.
 name: Tests
 
 on:
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 30
     env:
       CI: true
-      PW_CHANNEL: none   # przeglądarka Playwrighta zamiast systemowego Chrome'a
+      PW_CHANNEL: none   # Playwright's browser instead of the system Chrome
       PW_WORKERS: 4
     steps:
       - uses: actions/checkout@v4
@@ -52,14 +52,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: tests/.raport/
+          path: tests/.report/
           retention-days: 14
 
-  # Firefox i Safari (WebKit). Na razie informacyjnie: porażka nie czerwieni odznaki testów.
+  # Firefox and Safari (WebKit) — required: supported browsers are enforced, not just reported.
   browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
@@ -96,5 +95,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.browser }}
-          path: tests/.raport/
+          path: tests/.report/
           retention-days: 14

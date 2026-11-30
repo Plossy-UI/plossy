@@ -9,7 +9,7 @@ function toMedia(value) {
   return matchMedia(value);
 }
 
-// Właściwość → [wartość spoczynkowa, domyślna jednostka].
+// Property → [rest value, default unit].
 const PROPS = {
   x: [0, 'px'],
   y: [0, 'px'],
@@ -27,7 +27,7 @@ const PROPS = {
 
 const FILTERS = { blur: 'blur', grayscale: 'grayscale', saturate: 'saturate', brightness: 'brightness', hue: 'hue-rotate' };
 
-/** „-80" → [spoczynek, -80]; „1,1.2" → [1, 1.2]; dowolna liczba przystanków, opcjonalne jednostki. */
+/** "-80" → [rest, -80]; "1,1.2" → [1, 1.2]; any number of stops, optional units. */
 function parseStops(value, name) {
   const [rest, defaultUnit] = PROPS[name];
   const parts = String(value)
@@ -53,7 +53,7 @@ function valueAt(stops, progress) {
   return from + (stops[index + 1] - from) * (position - index);
 }
 
-/** Długość opcji start/end: px, vh albo % wysokości celu. */
+/** start/end length: px, vh or % of the target's height. */
 function toPx(value, height) {
   if (typeof value === 'number') return value;
   const number = parseFloat(value);
@@ -63,7 +63,7 @@ function toPx(value, height) {
   return number;
 }
 
-/** Położenie elementu w dokumencie z pominięciem transformacji (własnych i przodków). */
+/** Position in the document ignoring transforms (own and ancestors'). */
 function documentTop(el) {
   let top = 0;
   for (let node = el; node; node = node.offsetParent) top += node.offsetTop + (node !== el ? node.clientTop : 0);
@@ -71,9 +71,7 @@ function documentTop(el) {
 }
 
 /**
- * Parallax
- * <div data-pl-parallax="y: -80">…</div>
- * <img data-pl-parallax="scale: 1,1.2; opacity: 1,0.3; target: !.sekcja">
+ * Parallax: animates properties (y, scale, opacity…) with scroll progress.
  */
 class Parallax extends Component {
   static defaults = {
@@ -89,12 +87,13 @@ class Parallax extends Component {
     hue: null,
     bgx: null,
     bgy: null,
-    easing: 1, // wykładnik krzywej: 1 liniowo, >1 wolny start, <1 szybki start
-    start: 0, // przesunięcie początku (px, vh, % wysokości celu)
-    end: 0, // przesunięcie końca
-    media: false, // aktywny od podanej szerokości
-    target: false, // element, którego przejście przez okno wyznacza postęp ('!.x' → najbliższy przodek)
+    easing: 1, // curve exponent: 1 linear, >1 slow start, <1 fast start
+    start: 0, // start offset (px, vh, % of target height)
+    end: 0, // end offset
+    media: false, // active from this width
+    target: false, // element whose pass through the viewport drives progress ('!.x' → closest ancestor)
   };
+  static schema = { easing: { type: 'number', min: 0.01, max: 10 } };
 
   init() {
     const { el, options } = this;
@@ -118,7 +117,7 @@ class Parallax extends Component {
     this.on(motion, 'change', () => this.refresh(true));
 
     if (typeof IntersectionObserver === 'function') {
-      // Poza ekranem nic nie liczymy; margines pokrywa przesunięcia z transformacji.
+      // Nothing to compute off-screen; the margin covers transform offsets.
       const observer = new IntersectionObserver(
         ([entry]) => {
           this.visible = entry.isIntersecting;
@@ -148,7 +147,7 @@ class Parallax extends Component {
     return (!this.media || this.media.matches) && !prefersReducedMotion();
   }
 
-  /** Powiększa tło tak, by przesuwanie nie odsłoniło pustych krawędzi. */
+  /** Enlarges the background so moving it never reveals empty edges. */
   prepareBackground() {
     const { el } = this;
     const source = getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
@@ -189,7 +188,7 @@ class Parallax extends Component {
     const root = document.scrollingElement || document.documentElement;
     const top = documentTop(target);
     const maxScroll = Math.max(0, root.scrollHeight - viewport);
-    // Postęp 0 → cel wchodzi od dołu; 1 → wychodzi górą (przycięte do zakresu przewijania strony).
+    // Progress 0 → target enters at the bottom; 1 → leaves at the top (clamped to the page's scroll range).
     const from = Math.max(0, top - viewport + toPx(options.start, height));
     const to = Math.min(maxScroll, top + height - toPx(options.end, height));
     let progress = to > from ? clamp((window.scrollY - from) / (to - from), 0, 1) : 0;
@@ -219,7 +218,7 @@ class Parallax extends Component {
     if (filter.length) el.style.filter = filter.join(' ');
 
     if (props.bgx || props.bgy) {
-      // Przesunięcie liczone wokół środka zakresu — zapas tła rozkłada się po równo na obie strony.
+      // Offset centred on the range — the extra background is split evenly on both sides.
       const centered = (name) => {
         const { stops } = props[name];
         return (value(name) - (Math.max(...stops) + Math.min(...stops)) / 2).toFixed(2);
@@ -239,7 +238,7 @@ class Parallax extends Component {
     }
   }
 
-  /** Przywraca element do stanu bez efektu. */
+  /** Restores the element without the effect. */
   reset() {
     if (!this.applied) return;
     this.applied = false;

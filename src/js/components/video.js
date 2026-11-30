@@ -2,20 +2,23 @@ import { Component, register } from '../core.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const PROVIDERS = {
+  youtube: ['www.youtube.com', 'youtube.com', 'm.youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com'],
+  vimeo: ['player.vimeo.com'],
+};
+
 /**
- * Video
- * <video src="…" data-pl-video="autoplay: inview" muted loop playsinline></video>
- * <video src="…" data-pl-video="autoplay: hover; hover-target: !.pl-card"></video>
- * Działa też dla osadzonych odtwarzaczy YouTube (z enablejsapi=1) i Vimeo.
+ * Video: autoplay on visibility or hover; also YouTube (enablejsapi=1) and Vimeo embeds.
  */
 class Video extends Component {
   static defaults = {
     autoplay: 'inview', // true | false | inview | hover
-    automute: true, // wycisz przed automatycznym odtwarzaniem (wymóg przeglądarek)
-    hoverTarget: false, // element reagujący na kursor ('!.x' → najbliższy przodek); domyślnie samo wideo
-    rewind: false, // po zatrzymaniu wróć do początku
-    threshold: 0.25, // część wideo, która musi być widoczna (tryb inview)
+    automute: true, // mute before autoplay (required by browsers)
+    hoverTarget: false, // element reacting to the pointer ('!.x' → closest ancestor); default: the video
+    rewind: false, // rewind after pausing
+    threshold: 0.25, // visible fraction required (inview mode)
   };
+  static schema = { autoplay: { values: ['inview', 'hover', true, false] }, threshold: { type: 'number', min: 0, max: 1 } };
 
   static primary = 'autoplay';
 
@@ -28,12 +31,12 @@ class Video extends Component {
     if (!this.native && !this.provider) return;
 
     if (this.provider) {
-      // Odtwarzacz w ramce przyjmuje polecenia dopiero po załadowaniu.
+      // An embedded player accepts commands only after loading.
       this.on(el, 'load', () => {
         this.ready = true;
         if (this.wanted) this.play();
       });
-      // Ramka mogła załadować się przed inicjalizacją.
+      // The frame may have loaded before init.
       const { signal } = this;
       setTimeout(() => {
         if (signal.aborted || this.ready) return;
@@ -42,7 +45,25 @@ class Video extends Component {
       }, 1500);
     }
 
+    // Stop playback when the component goes away (removal, configure()).
+    this.onDestroy(() => {
+      if (!this.ready) return;
+      if (this.native) el.pause();
+      else this.command('pause');
+    });
+
     const mode = options.autoplay;
+    if (mode === false || mode === 'false') return;
+
+    // Reduced motion: never start on its own (also not on hover) — native controls remain.
+    if (reducedMotion()) {
+      if (this.native) {
+        el.removeAttribute('autoplay');
+        el.pause();
+        if (!el.controls && !el.closest('a, button')) el.controls = true;
+      }
+      return;
+    }
 
     if (mode === 'hover') {
       const selector = String(options.hoverTarget || '');
@@ -57,56 +78,63 @@ class Video extends Component {
       return;
     }
 
-    if (mode === false || mode === 'false') return;
-
-    // Ograniczony ruch: nie uruchamiamy niczego samoczynnie — zostają natywne kontrolki.
-    if (reducedMotion()) {
-      if (this.native) {
-        el.removeAttribute('autoplay');
-        el.pause();
-        if (!el.controls && !el.closest('a, button')) el.controls = true;
-      }
-      return;
-    }
-
     if (mode === 'inview' && typeof IntersectionObserver === 'function') {
-      const observer = new IntersectionObserver(
-        ([entry]) => (entry.isIntersecting ? this.play() : this.pause()),
-        { threshold: Number(options.threshold) || 0 },
-      );
+      const threshold = Math.min(1, Math.max(0, Number(options.threshold) || 0));
+      // isIntersecting is true for any visible part; the required fraction is checked explicitly.
+      const visible = (entry) => entry.isIntersecting && entry.intersectionRatio >= threshold - 0.001;
+      const observer = new IntersectionObserver(([entry]) => (visible(entry) ? this.play() : this.pause()), {
+        threshold: [0, threshold],
+      });
       observer.observe(el);
       this.onDestroy(() => observer.disconnect());
-      // Karta w tle nie powinna odtwarzać.
-      this.on(document, 'visibilitychange', () => {
-        if (document.hidden) this.pause(true);
-        else if (this.wanted) this.play();
-      });
     } else {
       this.play();
     }
+    // A background tab shouldn't play.
+    this.on(document, 'visibilitychange', () => {
+      if (document.hidden) this.pause(true);
+      else if (this.wanted) this.play();
+    });
   }
 
+  /** Provider from the iframe's real host (not a substring of the URL); remembers its origin for postMessage. */
   detectProvider() {
-    const src = this.el.getAttribute('src') || '';
     if (!this.el.matches('iframe')) return null;
-    if (/youtube(-nocookie)?\.com|youtu\.be/.test(src)) return 'youtube';
-    if (/vimeo\.com/.test(src)) return 'vimeo';
-    return null;
+    let url;
+    try {
+      url = new URL(this.el.getAttribute('src') || '', document.baseURI);
+    } catch {
+      return null;
+    }
+    const provider = Object.keys(PROVIDERS).find((name) => PROVIDERS[name].includes(url.hostname)) || null;
+    this.origin = provider ? url.origin : null;
+    return provider;
   }
 
   post(command) {
     try {
-      this.el.contentWindow?.postMessage(JSON.stringify(command), '*');
+      this.el.contentWindow?.postMessage(JSON.stringify(command), this.origin);
     } catch {
-      /* ramka niedostępna */
+      /* frame unavailable */
     }
+  }
+
+  /** Player command for embeds: play | pause | mute | rewind. */
+  command(name) {
+    const youtube = {
+      play: { event: 'command', func: 'playVideo', args: [] },
+      pause: { event: 'command', func: 'pauseVideo', args: [] },
+      mute: { event: 'command', func: 'mute', args: [] },
+      rewind: { event: 'command', func: 'seekTo', args: [0, true] },
+    };
+    const vimeo = { play: { method: 'play' }, pause: { method: 'pause' }, mute: { method: 'setVolume', value: 0 }, rewind: { method: 'setCurrentTime', value: 0 } };
+    this.post((this.provider === 'youtube' ? youtube : vimeo)[name]);
   }
 
   mute() {
     const { el } = this;
     if (this.native) el.muted = true;
-    else if (this.provider === 'youtube') this.post({ event: 'command', func: 'mute', args: [] });
-    else this.post({ method: 'setVolume', value: 0 });
+    else this.command('mute');
   }
 
   play() {
@@ -116,15 +144,19 @@ class Video extends Component {
     if (options.automute) this.mute();
     if (this.native) {
       el.playsInline = true;
-      const result = el.play();
-      // Przeglądarka może odmówić (np. brak wyciszenia) — to nie jest błąd.
-      result?.catch?.(() => {});
-    } else if (this.provider === 'youtube') this.post({ event: 'command', func: 'playVideo', args: [] });
-    else this.post({ method: 'play' });
+      const { signal } = this;
+      // pl:play only once the browser really plays; it may refuse (e.g. not muted) — not an error.
+      Promise.resolve(el.play())
+        .then(() => !signal.aborted && this.emit('play'))
+        .catch(() => {});
+      return;
+    }
+    // Embedded players don't confirm; the command was sent.
+    this.command('play');
     this.emit('play');
   }
 
-  /** `keep` — zachowaj zamiar odtwarzania (wznowienie po powrocie na kartę). */
+  /** `keep` — keep the intent to play (resume when the tab returns). */
   pause(keep = false) {
     const { el, options } = this;
     if (!keep) this.wanted = false;
@@ -132,12 +164,9 @@ class Video extends Component {
     if (this.native) {
       el.pause();
       if (options.rewind) el.currentTime = 0;
-    } else if (this.provider === 'youtube') {
-      this.post({ event: 'command', func: 'pauseVideo', args: [] });
-      if (options.rewind) this.post({ event: 'command', func: 'seekTo', args: [0, true] });
     } else {
-      this.post({ method: 'pause' });
-      if (options.rewind) this.post({ method: 'setCurrentTime', value: 0 });
+      this.command('pause');
+      if (options.rewind) this.command('rewind');
     }
     this.emit('pause');
   }

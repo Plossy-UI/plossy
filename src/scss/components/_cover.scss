@@ -1,4 +1,4 @@
-// Cover — media wypełniające cały pojemnik z zachowaniem proporcji.
+// Cover: media filling the whole container, keeping their aspect ratio.
 @use '../abstracts' as *;
 
 .pl-cover-container {
@@ -18,14 +18,14 @@
   pointer-events: none;
 }
 
-// Punkt zaczepienia kadru.
+// Crop anchor point.
 .pl-cover-top { --pl-cover-position: top; }
 .pl-cover-bottom { --pl-cover-position: bottom; }
 .pl-cover-left { --pl-cover-position: left; }
 .pl-cover-right { --pl-cover-position: right; }
 
-// iframe nie zna object-fit — skalujemy go jednostkami kontenera.
-// Pojemnik musi mieć wtedy określoną wysokość (height lub aspect-ratio).
+// An iframe has no object-fit — scale it with container units.
+// The container then needs a defined height (height or aspect-ratio).
 .pl-cover-container:has(> iframe.pl-cover) {
   container-type: size;
 }
@@ -39,7 +39,7 @@ iframe.pl-cover {
   translate: -50% -50%;
 }
 
-// Treść nad mediami.
+// Content above the media.
 .pl-cover-container > :not(.pl-cover, [class*='pl-position-'], [class*='pl-overlay']) {
   position: relative;
 }

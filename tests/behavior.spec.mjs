@@ -1,10 +1,10 @@
-// Zachowanie komponentów: klawiatura, fokus, zdarzenia, animacje i elementy dodane po załadowaniu.
+// Component behaviour: keyboard, focus, events, animations and elements added after load.
 import { expect, test } from '@playwright/test';
 import { DESKTOP, open } from './helpers.mjs';
 
 test.use({ viewport: DESKTOP });
 
-/** Wstawia fragment HTML na końcu strony — komponenty mają się zainicjalizować same. */
+/** Appends HTML at the end of the page — components must initialize on their own. */
 async function mount(page, html) {
   await page.evaluate((markup) => {
     const box = document.createElement('div');
@@ -15,7 +15,7 @@ async function mount(page, html) {
   }, html);
 }
 
-test('modal: otwiera się, Escape zamyka, fokus wraca do przycisku', async ({ page }) => {
+test('modal: opens, Escape closes, focus returns to the button', async ({ page }) => {
   await open(page, '/docs/overlays/modal/');
   const opener = page.locator('[data-pl-modal-open="#demo-modal"]').first();
   const modal = page.locator('#demo-modal');
@@ -27,7 +27,7 @@ test('modal: otwiera się, Escape zamyka, fokus wraca do przycisku', async ({ pa
   await expect(opener).toBeFocused();
 });
 
-test('offcanvas: panel wjeżdża zza krawędzi, a nie pojawia się od razu', async ({ page }) => {
+test('offcanvas: the panel slides in from the edge instead of appearing at once', async ({ page }) => {
   await open(page, '/examples/shop/');
   const result = await page.evaluate(async () => {
     const dialog = document.getElementById('shop-cart');
@@ -37,14 +37,14 @@ test('offcanvas: panel wjeżdża zza krawędzi, a nie pojawia się od razu', asy
     await new Promise((resolve) => setTimeout(resolve, 1200));
     return { start, end: bar.getBoundingClientRect().left, scroll: dialog.scrollLeft, viewport: innerWidth };
   });
-  expect(result.scroll, 'okno panelu nie może się przewinąć').toBe(0);
+  expect(result.scroll, 'the panel dialog must not scroll').toBe(0);
   expect(result.start, 'panel startuje poza ekranem').toBeGreaterThan(result.end + 100);
   expect(result.end).toBeLessThan(result.viewport);
 });
 
-test('quantity: przyciski, zakres i zdarzenie pl:change', async ({ page }) => {
+test('quantity: buttons, range and the pl:change event', async ({ page }) => {
   await open(page, '/docs/forms/quantity/');
-  await mount(page, '<div class="pl-quantity" id="t-q" data-pl-quantity><input type="number" value="1" min="1" max="3" aria-label="Ilość"></div>');
+  await mount(page, '<div class="pl-quantity" id="t-q" data-pl-quantity><input type="number" value="1" min="1" max="3" aria-label="Quantity"></div>');
   const input = page.locator('#t-q input');
   await page.evaluate(() => {
     window.__changes = [];
@@ -60,9 +60,9 @@ test('quantity: przyciski, zakres i zdarzenie pl:change', async ({ page }) => {
   expect(await page.evaluate(() => window.__changes)).toEqual([[1, 2], [2, 3], [3, 2]]);
 });
 
-test('rating: wybór gwiazdki, ponowne kliknięcie zeruje', async ({ page }) => {
+test('rating: picking a star, clicking it again clears', async ({ page }) => {
   await open(page, '/docs/forms/rating/');
-  await mount(page, '<div class="pl-rating" id="t-r" data-pl-rating="name: ocena" aria-label="Ocena"></div>');
+  await mount(page, '<div class="pl-rating" id="t-r" data-pl-rating="name: score" aria-label="Rating"></div>');
   const stars = page.locator('#t-r .pl-rating-star');
   await expect(stars).toHaveCount(5);
   await stars.nth(3).click();
@@ -72,8 +72,8 @@ test('rating: wybór gwiazdki, ponowne kliknięcie zeruje', async ({ page }) => 
   expect(await page.evaluate(() => window.Plossy.rating('#t-r').value)).toBe(0);
 });
 
-test('combobox: wyszukiwanie bez polskich znaków i wybór klawiaturą', async ({ page }) => {
-  // Polska wersja strony — przykład z polskimi miastami.
+test('combobox: search without diacritics and keyboard selection', async ({ page }) => {
+  // Polish page — the example with Polish cities.
   await open(page, '/pl/docs/forms/combobox/');
   const select = page.locator('#demo-combo-city');
   const input = page.locator('.pl-combobox:has(#demo-combo-city) .pl-combobox-input, .pl-combobox-input').first();
@@ -86,7 +86,7 @@ test('combobox: wyszukiwanie bez polskich znaków i wybór klawiaturą', async (
   await expect(select).toHaveValue('lodz');
 });
 
-test('accordion: kliknięcie rozwija pozycję', async ({ page }) => {
+test('accordion: a click expands the item', async ({ page }) => {
   await open(page, '/docs/interactive/accordion/');
   const item = page.locator('.docs-preview .pl-accordion').first().locator('.pl-accordion-item').nth(1);
   await expect(item.locator('.pl-accordion-content')).toBeHidden();
@@ -95,7 +95,7 @@ test('accordion: kliknięcie rozwija pozycję', async ({ page }) => {
   await expect(item.locator('.pl-accordion-title')).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('notification: wywołanie z kodu pokazuje i zamyka powiadomienie', async ({ page }) => {
+test('notification: a call from code shows and closes the notification', async ({ page }) => {
   await open(page, '/docs/overlays/notification/');
   await page.evaluate(() => {
     window.__note = window.Plossy.notification('Zapisano zmiany', { status: 'success', timeout: 0 });
@@ -106,32 +106,32 @@ test('notification: wywołanie z kodu pokazuje i zamyka powiadomienie', async ({
   await expect(note).toHaveCount(0);
 });
 
-test('auto-inicjalizacja: komponent dodany po załadowaniu uruchamia się sam', async ({ page }) => {
+test('auto-init: a component added after load starts on its own', async ({ page }) => {
   await open(page, '/docs/start/javascript/');
   await mount(page, '<span id="t-i" data-pl-icon="star"></span>');
   await expect(page.locator('#t-i svg')).toHaveCount(1);
 });
 
-test('opcje z atrybutu: tekst ze średnikiem bez znanych opcji zostaje w całości opcją główną', async ({ page }) => {
+test('attribute options: text with a semicolon and no known options stays whole as the primary option', async ({ page }) => {
   await open(page, '/docs/overlays/tooltip/');
   const parsed = await page.evaluate(() => {
     const parse = (str) => window.Plossy.util.parseOptions(str, { title: '', pos: 'top', delay: 0 }, 'title');
-    return ['Cena: 20 zł; promocja', 'Cena: 20 zł; promocja;', 'Tekst; pos: bottom', 'title: A; delay: 300', 'Sam tekst', 'Sam tekst;', '#menu;', '#menu; ', 'Uwaga: tekst; pos: top'].map(parse);
+    return ['Price: $20; on sale', 'Price: $20; on sale;', 'Text; pos: bottom', 'title: A; delay: 300', 'Just text', 'Just text;', '#menu;', '#menu; ', 'Note: text; pos: top'].map(parse);
   });
   expect(parsed).toEqual([
-    { title: 'Cena: 20 zł; promocja' },
-    { title: 'Cena: 20 zł; promocja' },
-    { title: 'Tekst', pos: 'bottom' },
+    { title: 'Price: $20; on sale' },
+    { title: 'Price: $20; on sale' },
+    { title: 'Text', pos: 'bottom' },
     { title: 'A', delay: 300 },
-    { title: 'Sam tekst' },
-    { title: 'Sam tekst' },
+    { title: 'Just text' },
+    { title: 'Just text' },
     { title: '#menu' },
     { title: '#menu' },
-    { title: 'Uwaga: tekst', pos: 'top' },
+    { title: 'Note: text', pos: 'top' },
   ]);
 });
 
-test('radio: kropka zaznaczonego pola jest na środku', async ({ page }) => {
+test('radio: the checked dot is centred', async ({ page }) => {
   await open(page, '/docs/forms/checkbox-radio/');
   await mount(page, '<input class="pl-radio" id="t-radio" type="radio" checked>');
   const style = await page.evaluate(() => {
@@ -142,7 +142,7 @@ test('radio: kropka zaznaczonego pola jest na środku', async ({ page }) => {
   expect(style.image).toContain('radial-gradient');
 });
 
-test('animacja wejścia puszcza element, więc hover może się płynnie animować', async ({ page }) => {
+test('entrance animation releases the element, so hover can animate smoothly', async ({ page }) => {
   await open(page, '/docs/utilities/animation/');
   await mount(page, '<div id="t-a" class="pl-animation-slide-up" style="width:80px;height:40px;transition:transform .3s">x</div>');
   await page.waitForFunction(() => document.getElementById('t-a').getAnimations().length === 0);
@@ -153,10 +153,10 @@ test('animacja wejścia puszcza element, więc hover może się płynnie animowa
     const y = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
     return y < -0.5 && y > -9.5;
   });
-  expect(moving, 'element jest w trakcie przejścia, a nie od razu na końcu').toBe(true);
+  expect(moving, 'the element is mid-transition, not at the end at once').toBe(true);
 });
 
-test('ken burns: po zakończeniu obraz zostaje powiększony', async ({ page }) => {
+test('ken burns: the image stays zoomed after finishing', async ({ page }) => {
   await open(page, '/docs/utilities/animation/');
   await mount(page, '<div id="t-k" class="pl-animation-kenburns" style="width:80px;height:40px;animation-duration:.2s">x</div>');
   await page.waitForTimeout(600);
@@ -164,27 +164,27 @@ test('ken burns: po zakończeniu obraz zostaje powiększony', async ({ page }) =
   expect(scale).toBeCloseTo(1.2, 2);
 });
 
-test('przejście między stronami dokumentacji nie przeładowuje strony i zachowuje motyw', async ({ page }) => {
+test('navigating between docs pages does not reload the page and keeps the theme', async ({ page }) => {
   await open(page, '/docs/elements/button/', { theme: 'dark', style: 'flat' });
   await page.evaluate(() => (window.__sameDocument = true));
   await page.locator('.docs-sidebar a[href="/docs/elements/card/"]').click();
   await expect(page).toHaveURL(/\/docs\/elements\/card\/$/);
   await expect(page.locator('h1')).toContainText('Card');
-  expect(await page.evaluate(() => window.__sameDocument === true), 'bez pełnego przeładowania').toBe(true);
+  expect(await page.evaluate(() => window.__sameDocument === true), 'no full reload').toBe(true);
   await expect(page.locator('html')).toHaveAttribute('data-pl-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-pl-style', 'flat');
 });
 
-test('upload: kliknięcie strefy otwiera wybór plików, a wybrany plik trafia na listę', async ({ page }) => {
+test('upload: clicking the zone opens the file picker and the chosen file lands in the list', async ({ page }) => {
   await open(page, '/docs/forms/upload/');
-  await mount(page, '<div class="pl-upload" id="t-u" data-pl-upload="auto: false"><p class="pl-upload-text">Upuść plik</p></div>');
+  await mount(page, '<div class="pl-upload" id="t-u" data-pl-upload="auto: false"><p class="pl-upload-text">Drop a file</p></div>');
   const chooser = page.waitForEvent('filechooser');
   await page.locator('#t-u .pl-upload-text').click();
-  await (await chooser).setFiles({ name: 'faktura.txt', mimeType: 'text/plain', buffer: Buffer.from('test') });
-  expect(await page.evaluate(() => window.Plossy.upload('#t-u').files.map((file) => file.name))).toEqual(['faktura.txt']);
+  await (await chooser).setFiles({ name: 'invoice.txt', mimeType: 'text/plain', buffer: Buffer.from('test') });
+  expect(await page.evaluate(() => window.Plossy.upload('#t-u').files.map((file) => file.name))).toEqual(['invoice.txt']);
 });
 
-test('slider: kropki nawigacji mają nazwy i przełączają slajdy', async ({ page }) => {
+test('slider: nav dots have names and switch slides', async ({ page }) => {
   await open(page, '/docs/interactive/slider/');
   const slider = page.locator('.docs-preview [data-pl-slider]:has(.pl-dotnav)').first();
   const dots = slider.locator('.pl-dotnav a');
@@ -193,7 +193,7 @@ test('slider: kropki nawigacji mają nazwy i przełączają slajdy', async ({ pa
   await expect(slider.locator('.pl-dotnav li').nth(1)).toHaveClass(/pl-active/);
 });
 
-test('datepicker: pole otwiera kalendarz i ogłasza jego stan', async ({ page }) => {
+test('datepicker: the field opens the calendar and announces its state', async ({ page }) => {
   await open(page, '/docs/forms/datepicker/');
   const input = page.locator('#demo-date-basic');
   await expect(input).toHaveAttribute('role', 'combobox');
@@ -203,7 +203,7 @@ test('datepicker: pole otwiera kalendarz i ogłasza jego stan', async ({ page })
   await expect(page.locator(`#${await input.getAttribute('aria-controls')}`)).toBeVisible();
 });
 
-test('filter: kontrolka jest przyciskiem ze stanem wciśnięcia i reaguje na spację', async ({ page }) => {
+test('filter: a control is a pressed-state button and reacts to Space', async ({ page }) => {
   await open(page, '/docs/interactive/filter/');
   const controls = page.locator('.docs-preview [data-pl-filter]').first().locator('[data-pl-filter-control] a');
   await expect(controls.first()).toHaveAttribute('role', 'button');
@@ -214,8 +214,8 @@ test('filter: kontrolka jest przyciskiem ze stanem wciśnięcia i reaguje na spa
   await expect(controls.first()).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('kreator: ustawienia zmieniają podgląd, a wyeksportowany CSS daje ten sam wygląd na innej stronie', async ({ page }) => {
-  // Bez animacji — kolory czytamy od razu po zmianie ustawień.
+test('builder: settings change the preview, and exported CSS gives the same look on another page', async ({ page }) => {
+  // No animations — colors are read right after changing settings.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/builder/');
   await page.selectOption('#k-style', 'flat');
@@ -231,7 +231,7 @@ test('kreator: ustawienia zmieniają podgląd, a wyeksportowany CSS daje ten sam
       const style = getComputedStyle(document.querySelector(sel));
       return [style.backgroundColor, style.color, style.borderRadius].join(' | ');
     }, selector);
-  await page.waitForTimeout(500); // kolory dochodzą do wartości końcowej
+  await page.waitForTimeout(500); // colors settle on their final values
   const inPreview = await look('[data-kreator-preview] .pl-button-primary');
   const html = await page.locator('[data-kreator-html]').textContent();
   const css = await page.locator('[data-kreator-css]').textContent();
@@ -240,7 +240,7 @@ test('kreator: ustawienia zmieniają podgląd, a wyeksportowany CSS daje ten sam
   await expect(page.locator('[data-kreator-contrast] li')).toHaveCount(5);
   const shared = page.url();
 
-  // Wklejamy eksport na zwykłej stronie dokumentacji — przycisk ma wyglądać jak w podglądzie.
+  // Paste the export into a plain docs page — the button must look like in the preview.
   await page.goto('/docs/elements/button/');
   await page.evaluate(
     ({ html, css }) => {
@@ -251,7 +251,7 @@ test('kreator: ustawienia zmieniają podgląd, a wyeksportowany CSS daje ten sam
   );
   await expect.poll(() => look('.docs-preview .pl-button-primary')).toBe(inPreview);
 
-  // Link odtwarza ustawienia.
+  // The link restores the settings.
   await page.goto(shared);
   await expect(page.locator('#k-style')).toHaveValue('flat');
   await expect(page.locator('#k-h')).toHaveValue('150');
@@ -259,8 +259,8 @@ test('kreator: ustawienia zmieniają podgląd, a wyeksportowany CSS daje ten sam
   await expect(page.locator('html')).toHaveAttribute('data-pl-style', 'flat');
 });
 
-test('zagnieżdżanie: fragment z własnym motywem i stylem nie przejmuje wyglądu strony', async ({ page }) => {
-  // Strona: Tender, ciemna. Fragmenty w środku mają wyglądać po swojemu.
+test('nesting: a fragment with its own theme and style does not take on the page look', async ({ page }) => {
+  // Page: Tender, dark. Fragments inside must keep their own look.
   await open(page, '/docs/start/javascript/', { style: 'tender', theme: 'dark' });
   await page.evaluate(() => {
     const box = document.createElement('div');
@@ -275,26 +275,26 @@ test('zagnieżdżanie: fragment z własnym motywem i stylem nie przejmuje wyglą
   });
   const token = (id, name) =>
     page.evaluate(([i, n]) => getComputedStyle(document.getElementById(i)).getPropertyValue(n).trim(), [id, name]);
-  // Jasność tła: > 0.9 = jasne, < 0.4 = ciemne.
+  // Background lightness: > 0.9 = light, < 0.4 = dark.
   const lightness = async (id) => Number((await token(id, '--pl-bg')).match(/oklch\(([\d.]+)/)[1]);
 
-  expect(await lightness('n-tender-light'), 'Tender jasny w ciemnej stronie').toBeGreaterThan(0.9);
-  expect(await lightness('n-flat-light'), 'Flat jasny').toBeGreaterThan(0.9);
-  expect(await lightness('n-flat-dark'), 'Flat ciemny').toBeLessThan(0.4);
-  expect(await lightness('n-flat-dark'), 'ciemny Flat ma własną paletę (0.13), nie Tender').toBeCloseTo(0.13, 2);
-  expect(await lightness('n-soft-light'), 'Soft jasny').toBeGreaterThan(0.9);
-  expect(await lightness('n-soft'), 'Soft bez motywu dziedziczy ciemny').toBeLessThan(0.4);
-  expect(await lightness('n-light'), 'sam jasny motyw w ciemnej stronie').toBeGreaterThan(0.9);
-  // Styl domyślny na fragmencie przywraca kształty Soft, a nie zostawia pastylek Tender.
+  expect(await lightness('n-tender-light'), 'light Tender in a dark page').toBeGreaterThan(0.9);
+  expect(await lightness('n-flat-light'), 'light Flat').toBeGreaterThan(0.9);
+  expect(await lightness('n-flat-dark'), 'dark Flat').toBeLessThan(0.4);
+  expect(await lightness('n-flat-dark'), 'dark Flat has its own palette (0.13), not Tender').toBeCloseTo(0.13, 2);
+  expect(await lightness('n-soft-light'), 'light Soft').toBeGreaterThan(0.9);
+  expect(await lightness('n-soft'), 'Soft without a theme inherits dark').toBeLessThan(0.4);
+  expect(await lightness('n-light'), 'light theme alone in a dark page').toBeGreaterThan(0.9);
+  // The default style on a fragment restores Soft shapes instead of keeping Tender pills.
   expect(await token('n-soft-light', '--pl-radius-md')).toBe('12px');
 });
 
-test.describe('telefon', () => {
-  // Firefox w Playwrighcie nie obsługuje isMobile — tam sam ekran dotykowy i wąski widok.
+test.describe('phone', () => {
+  // Firefox in Playwright doesn't support isMobile — there only touch and a narrow viewport.
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: process.env.PW_BROWSER !== 'firefox' });
 
   for (const path of ['/', '/docs/elements/button/', '/builder/', '/pl/', '/examples/']) {
-    test(`menu mobilne na ${path}: działy, styl i akcent są dostępne`, async ({ page }) => {
+    test(`mobile menu on ${path}: sections, style and accent are available`, async ({ page }) => {
       await open(page, path);
       const drawer = page.locator('.docs-sidebar');
       const links = drawer.locator('.docs-mobile-links a');
@@ -305,21 +305,21 @@ test.describe('telefon', () => {
       await expect(links).toHaveCount(5);
       await expect(links.first()).toBeInViewport();
 
-      // Styl i akcent, których na telefonie nie ma w nagłówku.
+      // Style and accent, which aren't in the header on phones.
       await drawer.locator('[data-docs-style="flat"]').click();
       await expect(page.locator('html')).toHaveAttribute('data-pl-style', 'flat');
       await drawer.locator('[data-docs-accent="coral"]').click();
       await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'coral');
 
-      // Przejście do innego działu zamyka menu.
-      // Dział „Motywy" ma w każdym języku inny adres: /docs/start/theming/ albo /pl/docs/start/motywy/.
+      // Going to another section closes the menu.
+      // The Theming section has a different URL per language: /docs/start/theming/ or /pl/docs/start/motywy/.
       await drawer.locator('.docs-mobile-links a[href$="/docs/start/theming/"], .docs-mobile-links a[href$="/docs/start/motywy/"]').click();
       await expect(page).toHaveURL(/\/docs\/start\/(theming|motywy)\/$/);
       await expect(page.locator('body')).not.toHaveClass(/docs-menu-open/);
     });
   }
 
-  test('strona główna: hasło mieści się na ekranie, sekcje nie są ucięte', async ({ page }) => {
+  test('home page: the headline fits the screen, sections are not cut off', async ({ page }) => {
     await open(page, '/');
     const cut = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
@@ -327,12 +327,12 @@ test.describe('telefon', () => {
         .filter((el) => el.getBoundingClientRect().right > width + 1)
         .map((el) => el.className || el.tagName);
     });
-    expect(cut, 'elementy wychodzące poza prawą krawędź').toEqual([]);
+    expect(cut, 'elements overflowing the right edge').toEqual([]);
   });
 });
 
-test.describe('język tekstów interfejsu', () => {
-  test('domyślnie angielski, polski przy lang="pl", Plossy.config.locale i Plossy.addLocale', async ({ page }) => {
+test.describe('UI text language', () => {
+  test('English by default, Polish with lang="pl", Plossy.config.locale and Plossy.addLocale', async ({ page }) => {
     await open(page, '/docs/forms/quantity/');
     const label = (html) =>
       page.evaluate(async (markup) => {
@@ -346,19 +346,19 @@ test.describe('język tekstów interfejsu', () => {
       }, html);
     const quantity = '<div class="pl-quantity" data-pl-quantity><input type="number" value="1" aria-label="x"></div>';
 
-    expect(await label(quantity), 'strona po angielsku').toBe('Decrease');
-    expect(await label(`<div lang="pl">${quantity}</div>`), 'fragment z lang="pl"').toBe('Mniej');
-    expect(await label(`<div lang="pl-PL">${quantity}</div>`), 'lang z regionem').toBe('Mniej');
-    expect(await label(`<div lang="fr">${quantity}</div>`), 'język bez tłumaczenia → angielski').toBe('Decrease');
+    expect(await label(quantity), 'English page').toBe('Decrease');
+    expect(await label(`<div lang="pl">${quantity}</div>`), 'fragment with lang="pl"').toBe('Mniej');
+    expect(await label(`<div lang="pl-PL">${quantity}</div>`), 'lang with a region').toBe('Mniej');
+    expect(await label(`<div lang="fr">${quantity}</div>`), 'language without a translation → English').toBe('Decrease');
 
     await page.evaluate(() => window.Plossy.addLocale('de', { 'quantity.minus': 'Weniger' }));
-    expect(await label(`<div lang="de">${quantity}</div>`), 'język dodany przez addLocale').toBe('Weniger');
+    expect(await label(`<div lang="de">${quantity}</div>`), 'language added with addLocale').toBe('Weniger');
 
     await page.evaluate(() => (window.Plossy.config.locale = 'pl'));
-    expect(await label(quantity), 'Plossy.config.locale wymusza język').toBe('Mniej');
+    expect(await label(quantity), 'Plossy.config.locale forces the language').toBe('Mniej');
     await page.evaluate(() => (window.Plossy.config.locale = null));
 
-    // Odmiana przez liczby (Intl.PluralRules) i wstawianie wartości.
+    // Plural forms (Intl.PluralRules) and placeholders.
     const plural = await page.evaluate(() => {
       const { t } = window.Plossy.util;
       const pl = document.createElement('div');
@@ -375,12 +375,12 @@ test.describe('język tekstów interfejsu', () => {
     ]);
   });
 
-  test('angielskie strony komponentów: biblioteka nie wstawia polskich tekstów', async ({ page }) => {
+  test('English component pages: the library inserts no Polish text', async ({ page }) => {
     const POLISH = /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(karuzela|slajd|Zamknij|Wyczyść|Opcje|Galeria|Miniatury|Ocena|Ilość|Pozycja|Znak \d)\b/;
     const generated = () =>
       page.evaluate(() => {
         const found = [];
-        // Atrybuty dostępności i teksty, które komponenty dopisują same (autor ich nie pisze w HTML).
+        // Accessibility attributes and texts components add themselves (not written by the author).
         for (const el of document.querySelectorAll('.docs-content [aria-label], .docs-content [aria-roledescription], .docs-content [aria-valuetext], body > [aria-label]')) {
           for (const name of ['aria-label', 'aria-roledescription', 'aria-valuetext']) {
             const value = el.getAttribute(name);
@@ -392,17 +392,17 @@ test.describe('język tekstów interfejsu', () => {
     for (const path of ['/docs/interactive/slider/', '/docs/forms/combobox/', '/docs/forms/datepicker/', '/docs/forms/password-strength/', '/docs/forms/otp-input/', '/docs/forms/rating/', '/docs/forms/quantity/', '/docs/forms/upload/', '/docs/overlays/lightbox/', '/docs/interactive/sortable/', '/docs/elements/countdown/']) {
       await open(page, path);
       const polish = (await generated()).filter((text) => POLISH.test(text));
-      expect(polish, `polskie teksty na ${path}`).toEqual([]);
+      expect(polish, `Polish text on ${path}`).toEqual([]);
     }
   });
 });
 
-test('tooltip na dotyku: stuknięcie w element bez akcji, przytrzymanie przycisku bez wykonania akcji', async ({ page }) => {
+test('tooltip on touch: tap on an element without an action, long press on a button without triggering it', async ({ page }) => {
   await open(page, '/docs/overlays/tooltip/');
   await mount(
     page,
-    `<span id="t-hint" tabindex="0" data-pl-tooltip="Wyjaśnienie">MRR</span>
-     <button id="t-btn" type="button" data-pl-tooltip="Usuń">X</button>
+    `<span id="t-hint" tabindex="0" data-pl-tooltip="Explanation">MRR</span>
+     <button id="t-btn" type="button" data-pl-tooltip="Delete">X</button>
      <p id="t-out">obok</p>`,
   );
   await page.evaluate(() => {
@@ -424,7 +424,7 @@ test('tooltip na dotyku: stuknięcie w element bez akcji, przytrzymanie przycisk
 
   await page.evaluate(() => window.__tap('t-hint'));
   await expect(tip).toHaveClass(/pl-open/);
-  await expect(tip).toHaveText('Wyjaśnienie');
+  await expect(tip).toHaveText('Explanation');
   await page.evaluate(() => window.__tap('t-out'));
   await expect(tip).not.toHaveClass(/pl-open/);
 
@@ -434,31 +434,123 @@ test('tooltip na dotyku: stuknięcie w element bez akcji, przytrzymanie przycisk
 
   await page.evaluate(() => window.__tap('t-btn', 650));
   await expect(tip).toHaveClass(/pl-open/);
-  await expect(tip).toHaveText('Usuń');
-  expect(await page.evaluate(() => window.__clicks), 'przytrzymanie nie wykonuje akcji').toBe(1);
+  await expect(tip).toHaveText('Delete');
+  expect(await page.evaluate(() => window.__clicks), 'a long press does not trigger the action').toBe(1);
   await expect(tip).not.toHaveClass(/pl-open/, { timeout: 3000 });
 });
 
-test('bezpieczeństwo ikon: tekst w opcji stroke nie dopisuje atrybutów do SVG', async ({ page }) => {
-  await open(page, '/docs/elements/icon/');
-  const svg = await page.evaluate(async () => {
-    const span = document.createElement('span');
-    span.setAttribute('data-pl-icon', 'name: heart; stroke: 2" onload="window.__xss=1');
-    document.body.append(span);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const el = span.querySelector('svg');
-    return { attrs: el ? [...el.attributes].map((a) => a.name) : null, stroke: el?.getAttribute('stroke-width'), xss: window.__xss };
-  });
-  expect(svg.attrs).not.toContain('onload');
-  expect(svg.stroke).toBe('2');
-  expect(svg.xss).toBeUndefined();
-});
-
-test('modal.alert bez tytułu: etykieta dla czytnika w języku strony', async ({ page }) => {
+test('modal.alert without a title: screen reader label in the page language', async ({ page }) => {
   await open(page, '/docs/overlays/modal/');
   const label = await page.evaluate(() => {
     window.Plossy.modal.alert('Hi');
     return document.querySelector('dialog[role="alertdialog"]')?.getAttribute('aria-label');
   });
   expect(label).toBe('Message');
+});
+
+test('combobox: a response for an older query never shows after the user typed further', async ({ page }) => {
+  await open(page, '/docs/forms/combobox/');
+  await mount(page, '<select class="pl-select" id="t-race" aria-label="Search"></select>');
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const aborted = [];
+    const combobox = window.Plossy.combobox('#t-race', {
+      delay: 200,
+      // "kot" answers after 100 ms (before the "kotek" request starts); "kotek" after 50 ms.
+      source: (query, { signal }) =>
+        new Promise((resolve) => {
+          signal.addEventListener('abort', () => aborted.push(query));
+          setTimeout(() => resolve([`${query} — result`]), query === 'kot' ? 100 : 50);
+        }),
+    });
+    const input = combobox.input;
+    const type = (text) => {
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    input.focus();
+    combobox.open();
+    type('kot');
+    await wait(220); // request "kot" has started (debounce 200 ms)
+    type('kotek'); // "kot" answers at ~300 ms; the "kotek" request starts only at ~420 ms
+    await wait(150);
+    const meanwhile = [...document.querySelectorAll('.pl-combobox-option')].map((o) => o.textContent);
+    await wait(400);
+    const final = [...document.querySelectorAll('.pl-combobox-option')].map((o) => o.textContent);
+    return { meanwhile, final, aborted };
+  });
+  expect(result.meanwhile.join('|')).not.toContain('kot — result');
+  expect(result.aborted).toContain('kot');
+  expect(result.final.join('|')).toContain('kotek — result');
+  expect(result.final.join('|')).not.toContain('kot — result');
+});
+
+test.describe('video', () => {
+  test('provider from the real host, postMessage to that origin only', async ({ page }) => {
+    await open(page, '/docs/interactive/video/');
+    const result = await page.evaluate(async () => {
+      const make = (src) => {
+        const frame = document.createElement('iframe');
+        frame.src = src;
+        frame.setAttribute('data-pl-video', 'autoplay: false');
+        document.body.append(frame);
+        return frame;
+      };
+      const real = make('about:blank#https://www.youtube.com/embed/x');
+      const fake = make('https://evil.example/?youtube.com');
+      const yt = make('https://www.youtube-nocookie.com/embed/abc?enablejsapi=1');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const info = (el) => {
+        const v = window.Plossy.getInstance(el, 'video');
+        return { provider: v.provider, origin: v.origin ?? null };
+      };
+      const out = { real: info(real), fake: info(fake), yt: info(yt) };
+      [real, fake, yt].forEach((f) => f.remove());
+      return out;
+    });
+    expect(result.fake).toEqual({ provider: null, origin: null });
+    expect(result.real).toEqual({ provider: null, origin: null });
+    expect(result.yt).toEqual({ provider: 'youtube', origin: 'https://www.youtube-nocookie.com' });
+  });
+
+  test('pl:play only when playback really starts; destroy() pauses; reduced motion blocks hover autoplay', async ({ page }) => {
+    await open(page, '/docs/interactive/video/');
+    const result = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const video = document.createElement('video');
+      video.setAttribute('data-pl-video', 'autoplay: false; automute: false');
+      document.body.append(video);
+      await wait(30);
+      const instance = window.Plossy.getInstance(video, 'video');
+      let plays = 0;
+      video.addEventListener('pl:play', () => plays++);
+      // Refused playback (no source) must not announce pl:play.
+      video.play = () => Promise.reject(new DOMException('not allowed', 'NotAllowedError'));
+      instance.play();
+      await wait(30);
+      const refused = plays;
+      video.play = () => Promise.resolve();
+      instance.play();
+      await wait(30);
+      const accepted = plays;
+      let paused = false;
+      video.pause = () => (paused = true);
+      instance.destroy();
+      return { refused, accepted, paused };
+    });
+    expect(result).toEqual({ refused: 0, accepted: 1, paused: true });
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const hover = await page.evaluate(async () => {
+      const video = document.createElement('video');
+      video.setAttribute('data-pl-video', 'hover');
+      let calls = 0;
+      video.play = () => (calls++, Promise.resolve());
+      document.body.append(video);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      video.dispatchEvent(new PointerEvent('pointerenter'));
+      return calls;
+    });
+    expect(hover, 'hover must not autoplay with reduced motion').toBe(0);
+  });
 });

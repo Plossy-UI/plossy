@@ -1,23 +1,24 @@
 import { Component, register, $, clamp, t } from '../core.js';
 
 /**
- * Quantity — licznik ilości z przyciskami − / +.
- * <div class="pl-quantity" data-pl-quantity><input type="number" name="ilosc" value="1" min="1" max="10"></div>
- * Zakres i krok bierze z atrybutów pola (min / max / step) albo z opcji. Przyciski tworzy JS.
+ * Quantity: number field with − / + buttons (created by JS).
+ * Range and step from the input's min / max / step or from options.
  */
 class Quantity extends Component {
   static defaults = {
     min: null,
     max: null,
     step: null,
-    repeat: true, // przytrzymanie przycisku powtarza zmianę
-    minusLabel: null, // domyślnie z tekstów języka strony
+    repeat: true, // holding a button repeats the change
+    minusLabel: null, // default: page language
     plusLabel: null,
   };
+  static schema = { min: { type: 'number', nullable: true }, max: { type: 'number', nullable: true }, step: { type: 'number', min: 0, nullable: true } };
 
   init() {
     const { el, options } = this;
     el.classList.add('pl-quantity');
+    this.ownInput = false;
     this.input = $('input', el);
     if (!this.input) {
       this.input = document.createElement('input');
@@ -35,7 +36,7 @@ class Quantity extends Component {
       button.type = 'button';
       button.className = `pl-quantity-button ${dir < 0 ? 'pl-quantity-minus' : 'pl-quantity-plus'}`;
       button.setAttribute('aria-label', dir < 0 ? options.minusLabel ?? t('quantity.minus', {}, el) : options.plusLabel ?? t('quantity.plus', {}, el));
-      button.tabIndex = -1; // pole obsługuje strzałki; przyciski są dla myszy i dotyku
+      button.tabIndex = -1; // the field handles arrow keys; buttons are for mouse and touch
       this.on(button, 'pointerdown', (event) => {
         if (event.button) return;
         event.preventDefault();
@@ -47,7 +48,7 @@ class Quantity extends Component {
           this.timer = setInterval(() => this.step(dir, true), 70);
         }, 420);
       });
-      // Aktywacja z klawiatury / technologii asystujących (bez pointerdown).
+      // Activation from keyboard / assistive tech (no pointerdown).
       this.on(button, 'click', (event) => {
         if (event.detail === 0) this.step(dir, true);
       });
@@ -112,7 +113,7 @@ class Quantity extends Component {
     this.timer = null;
   }
 
-  /** Blokuje przyciski na krańcach zakresu. */
+  /** Disables buttons at the range ends. */
   sync() {
     const value = this.parse(this.input.value);
     const off = this.input.disabled;

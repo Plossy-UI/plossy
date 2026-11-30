@@ -1,13 +1,12 @@
 import { Component, register, $, queryTargets, rafThrottle } from '../core.js';
 
 /**
- * Height match — wyrównuje wysokości elementów.
- * <div class="pl-grid" data-pl-height-match="target: > * > .pl-card">…</div>
+ * Height match: equalizes the heights of elements.
  */
 class HeightMatch extends Component {
   static defaults = {
-    target: '> *', // wyrównywane elementy
-    row: true, // wyrównuj osobno w każdym wizualnym rzędzie
+    target: '> *', // elements to equalize
+    row: true, // equalize each visual row separately
   };
 
   static primary = 'target';
@@ -21,7 +20,7 @@ class HeightMatch extends Component {
       this.observer.observe(this.el);
       this.onDestroy(() => this.observer.disconnect());
     }
-    // Treść dodana lub zmieniona później.
+    // Content added or changed later.
     const mutations = new MutationObserver(this.update);
     mutations.observe(this.el, { childList: true, subtree: true, characterData: true });
     this.onDestroy(() => mutations.disconnect());
@@ -36,7 +35,7 @@ class HeightMatch extends Component {
   }
 
   get targets() {
-    // Selektor działa wewnątrz elementu ('> .x' — względem niego).
+    // Selector is scoped to the element ('> .x' is relative to it).
     const selector = String(this.options.target || '> *').trim();
     let targets;
     try {
@@ -58,7 +57,7 @@ class HeightMatch extends Component {
       }
     }
 
-    // Pomiar naturalnych wysokości (bez poprzedniego wyrównania).
+    // Measure natural heights (without the previous equalization).
     targets.forEach((target) => (target.style.minHeight = ''));
     const measured = targets.map((target) => {
       const rect = target.getBoundingClientRect();
@@ -93,19 +92,18 @@ class HeightMatch extends Component {
   }
 }
 
-/** Jednostka wysokości okna odporna na chowające się paski mobilnych przeglądarek. */
+/** Viewport height unit immune to collapsing mobile browser bars. */
 const VH = typeof CSS !== 'undefined' && CSS.supports?.('height', '100svh') ? 'svh' : 'vh';
 
 /**
- * Height viewport — minimalna wysokość liczona względem okna.
- * <section data-pl-height-viewport="offset-top: true; offset-bottom: 20">…</section>
+ * Height viewport: minimum height relative to the viewport.
  */
 class HeightViewport extends Component {
   static defaults = {
-    offsetTop: false, // true → odejmij odległość elementu od góry strony; liczba → px
-    offsetBottom: false, // true → odejmij wysokość następnego elementu; 1–100 → % okna; >100 → px; '80px', '10vh' lub selektor
-    expand: false, // rozciągnij element tak, by strona wypełniła całe okno
-    min: 0, // dolna granica w px
+    offsetTop: false, // true → subtract the element's offset from the top; number → px
+    offsetBottom: false, // true → subtract the next element's height; 1–100 → % of viewport; >100 → px; '80px', '10vh' or a selector
+    expand: false, // stretch so the page fills the whole viewport
+    min: 0, // minimum in px
   };
 
   init() {
@@ -123,7 +121,7 @@ class HeightViewport extends Component {
     this.resize();
   }
 
-  /** Zwraca fragment wyrażenia calc() do odjęcia. */
+  /** Part of the calc() expression to subtract. */
   bottomOffset() {
     const { el } = this;
     const value = this.options.offsetBottom;
@@ -141,7 +139,7 @@ class HeightViewport extends Component {
     let height;
 
     if (options.expand) {
-      // Dodaj elementowi tyle, ile brakuje stronie do pełnej wysokości okna.
+      // Add as much as the page lacks to fill the viewport.
       el.style.minHeight = '';
       const missing = window.innerHeight - document.documentElement.offsetHeight;
       height = missing > 0 ? `${el.offsetHeight + missing}px` : '';
@@ -150,7 +148,7 @@ class HeightViewport extends Component {
       const parts = [];
       if (options.offsetTop === true) {
         const top = el.getBoundingClientRect().top + window.scrollY;
-        // Odejmuj tylko dla elementów zaczynających się w pierwszym ekranie.
+        // Subtract only for elements starting in the first screen.
         if (top < window.innerHeight / 2) parts.push(`${Math.round(top)}px`);
       } else if (typeof options.offsetTop === 'number' && options.offsetTop) {
         parts.push(`${options.offsetTop}px`);

@@ -1,4 +1,4 @@
-// Sortable — zmiana kolejności przez przeciąganie.
+// Sortable: reorder by dragging.
 @use '../abstracts' as *;
 
 .pl-sortable {
@@ -12,7 +12,7 @@
   }
 }
 
-// Na ekranach dotykowych przytrzymanie podnosi element zamiast zaznaczać tekst.
+// On touch screens a long press lifts the item instead of selecting text.
 @media (pointer: coarse) {
   .pl-sortable:not(.pl-sortable-by-handle) > * {
     user-select: none;
@@ -20,7 +20,7 @@
   }
 }
 
-// Z uchwytem łapie się tylko za niego.
+// With a handle, only the handle grabs.
 .pl-sortable-by-handle > * {
   cursor: auto;
 }
@@ -35,7 +35,7 @@
   border-radius: var(--pl-radius-xs);
   color: var(--pl-text-subtle);
   cursor: grab;
-  // Uchwyt przejmuje gest od razu — strona nie przewija się pod palcem.
+  // The handle takes the gesture immediately — the page doesn't scroll under the finger.
   touch-action: none;
   @include transition('color, background-color', var(--pl-dur-2));
 
@@ -46,7 +46,7 @@
 
   @include focus-visible;
 
-  // Pusty uchwyt rysuje sześć kropek.
+  // An empty handle draws six dots.
   &:empty::before {
     content: '';
     width: 0.5rem;
@@ -55,7 +55,7 @@
   }
 }
 
-// Miejsce upuszczenia — oryginalny element zamieniony w „dziurę".
+// Drop position — the original item turned into a "hole".
 .pl-sortable-placeholder {
   position: relative;
   border-color: transparent !important;
@@ -77,7 +77,7 @@
   }
 }
 
-// Unoszony klon podążający za wskaźnikiem.
+// Lifted clone following the pointer.
 .pl-sortable-drag {
   z-index: calc(var(--pl-z-notification) + 10);
   list-style: none;
@@ -107,7 +107,7 @@
   }
 }
 
-// Element podniesiony klawiaturą.
+// Item lifted with the keyboard.
 .pl-sortable-grabbed {
   position: relative;
   z-index: 1;
@@ -117,7 +117,7 @@
   transition: scale var(--pl-dur-3) var(--pl-ease-spring);
 }
 
-// Pusta lista pozostaje celem upuszczenia.
+// An empty list stays a drop target.
 .pl-sortable-empty {
   display: grid;
   place-items: center;

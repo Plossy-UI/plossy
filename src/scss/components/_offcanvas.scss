@@ -1,8 +1,5 @@
-// Offcanvas — panel wysuwany z krawędzi ekranu, na natywnym <dialog>.
-// <dialog class="pl-offcanvas" id="o" data-pl-offcanvas="side: left">
-//   <div class="pl-offcanvas-bar">…</div>
-// </dialog>
-// Strona: klasa .pl-offcanvas-left|right|top|bottom (ustawiana przez JS z opcji `side`).
+// Offcanvas: panel sliding in from a screen edge, on a native <dialog>.
+// Side: .pl-offcanvas-left|right|top|bottom (set by JS from the `side` option).
 @use '../abstracts' as *;
 
 .pl-offcanvas {
@@ -11,7 +8,7 @@
   --pl-offcanvas-p: 1.5rem;
   --pl-offcanvas-radius: 0px;
   --pl-offcanvas-inset: 0px;
-  // Skąd wjeżdża panel i w którą stronę rzucić „zapas" tła (widoczny przy przeciąganiu palcem).
+  // Where the panel enters from and where the extra surface goes (visible while swiping).
   --pl-offcanvas-from: -100% 0;
   --pl-offcanvas-bleed: -5rem 0;
 
@@ -24,8 +21,8 @@
   max-height: none;
   margin: 0;
   padding: var(--pl-offcanvas-inset);
-  // clip, nie hidden: fokus na elemencie panelu nie może przewinąć okna dialogu,
-  // bo panel pojawiłby się od razu na miejscu zamiast wjechać.
+  // clip, not hidden: focusing an element in the panel must not scroll the dialog,
+  // or the panel would appear in place instead of sliding in.
   overflow: hidden;
   overflow: clip;
   border: 0;
@@ -52,7 +49,6 @@
   }
 }
 
-// Bez przyciemnienia tła.
 .pl-offcanvas-no-overlay::backdrop {
   background: transparent;
   backdrop-filter: none;
@@ -81,7 +77,7 @@
     outline: none;
   }
 
-  // Gdy panel ma sekcje, to one niosą padding, a przewija się .pl-offcanvas-body.
+  // With sections, they carry the padding and .pl-offcanvas-body scrolls.
   &:has(> .pl-offcanvas-body) {
     padding: 0;
     overflow: hidden;
@@ -103,20 +99,20 @@
     animation: pl-offcanvas-out var(--pl-dur-3) var(--pl-ease-in-out) both;
   }
 
-  // Podczas przeciągania palcem animacje nie mogą walczyć z gestem.
+  // While swiping, animations must not fight the gesture.
   .pl-offcanvas[open] > &.pl-dragging {
     animation: none;
     transition: none;
   }
 
-  // Po geście klasa zostaje do zamknięcia, żeby animacja wejścia nie odpaliła się ponownie.
+  // After a gesture the class stays until closing, so the entrance animation doesn't replay.
   .pl-offcanvas[open]:not(.pl-closing) > &.pl-offcanvas-snap {
     animation: none;
     transition: translate var(--pl-dur-3) var(--pl-ease-spring);
   }
 }
 
-// ── Strony ──────────────────────────────────────────────────────────────
+// ── Sides
 .pl-offcanvas-right {
   --pl-offcanvas-from: 100% 0;
   --pl-offcanvas-bleed: 5rem 0;
@@ -155,7 +151,7 @@
   }
 }
 
-// ── Szerokości ──────────────────────────────────────────────────────────
+// ── Widths
 .pl-offcanvas-bar-small,
 .pl-offcanvas-small {
   --pl-offcanvas-width: 16rem;
@@ -166,7 +162,7 @@
   --pl-offcanvas-width: 28rem;
 }
 
-// ── Wariant pływający: odklejony panel z marginesem i zaokrągleniem ─────
+// ── Floating variant: detached panel with margin and radius
 .pl-offcanvas-floating {
   --pl-offcanvas-inset: 0.75rem;
   --pl-offcanvas-radius: var(--pl-radius-xl);
@@ -199,7 +195,7 @@
   }
 }
 
-// ── Sekcje ──────────────────────────────────────────────────────────────
+// ── Sections
 .pl-offcanvas-header {
   display: flex;
   flex: none;
@@ -224,7 +220,7 @@
   color: var(--pl-text);
 }
 
-// Tytuł poza nagłówkiem — odstęp od treści i miejsce na przycisk zamykania.
+// Title outside the header — spacing from content and room for the close button.
 .pl-offcanvas-bar > .pl-offcanvas-title,
 .pl-offcanvas-body > .pl-offcanvas-title {
   margin-bottom: var(--pl-space-3);
@@ -266,7 +262,7 @@
   }
 }
 
-// Przycisk zamykania w rogu panelu (gdy nie ma nagłówka).
+// Close button in the panel corner (when there is no header).
 .pl-offcanvas .pl-offcanvas-close {
   position: absolute;
   top: 0.9rem;
@@ -274,7 +270,7 @@
   z-index: 2;
 }
 
-// Uchwyt — dla paneli z dołu.
+// Handle — for bottom panels.
 .pl-offcanvas-handle {
   flex: none;
   width: 2.5rem;
@@ -284,7 +280,7 @@
   background: var(--pl-border-strong);
 }
 
-// Treść wjeżdża z lekkim opóźnieniem względem panelu.
+// Content slides in slightly after the panel.
 @media (prefers-reduced-motion: no-preference) {
   .pl-offcanvas[open]:not(.pl-closing) > .pl-offcanvas-bar > :is(.pl-offcanvas-body, .pl-nav, .pl-offcanvas-stagger) > * {
     animation: pl-offcanvas-item-in var(--pl-dur-4) var(--pl-ease) both;
@@ -302,7 +298,7 @@
   }
 }
 
-// ── Animacje ────────────────────────────────────────────────────────────
+// ── Animations
 @keyframes pl-offcanvas-in {
   from {
     translate: var(--pl-offcanvas-from);

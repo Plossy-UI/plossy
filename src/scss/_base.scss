@@ -1,4 +1,4 @@
-// Plossy — baza: reset i domyślny wygląd elementów HTML.
+// Plossy — base: reset and default look of HTML elements.
 @use 'abstracts' as *;
 
 *,
@@ -7,7 +7,7 @@
   box-sizing: border-box;
 }
 
-// Kierunek tekstu dla strzałek i przesunięć: 1 — od lewej, -1 — od prawej (dir="rtl").
+// Text direction for arrows and offsets: 1 — left to right, -1 — right to left (dir="rtl").
 [dir='rtl'] { --pl-dir: -1; }
 [dir='ltr'] { --pl-dir: 1; }
 
@@ -47,7 +47,7 @@ body {
   @include focus-ring;
 }
 
-// ── Nagłówki ────────────────────────────────────────────────────────────
+// ── Headings
 h1, h2, h3, h4, h5, h6,
 .pl-h1, .pl-h2, .pl-h3, .pl-h4, .pl-h5, .pl-h6 {
   margin: 0 0 0.6em;
@@ -71,7 +71,7 @@ h6, .pl-h6 { font-size: var(--pl-text-md); letter-spacing: var(--pl-heading-trac
   margin-top: 1.6em;
 }
 
-// ── Tekst ───────────────────────────────────────────────────────────────
+// ── Text
 p, ul, ol, dl, pre, address, fieldset, figure, blockquote, table {
   margin: 0 0 1.1em;
 }
@@ -163,7 +163,7 @@ hr {
   overflow: visible;
 }
 
-// ── Kod ─────────────────────────────────────────────────────────────────
+// ── Code
 code, kbd, samp, pre {
   font-family: var(--pl-font-mono);
   font-size: 0.875em;
@@ -203,7 +203,7 @@ pre {
   tab-size: 2;
 }
 
-// ── Media ───────────────────────────────────────────────────────────────
+// ── Media
 img, svg, video, canvas, audio, iframe {
   vertical-align: middle;
 }
@@ -227,7 +227,7 @@ figcaption {
   color: var(--pl-text-muted);
 }
 
-// ── Formularze (minimum; reszta w komponencie form) ─────────────────────
+// ── Forms (minimum; the rest in the form component)
 button, input, optgroup, select, textarea {
   margin: 0;
   font: inherit;
@@ -249,8 +249,7 @@ fieldset {
   display: none !important;
 }
 
-// Cienkie paski przewijania w obszarach przewijanych.
-// Firefox: właściwości standardowe (pasek bez strzałek, nakładany).
+// Thin scrollbars in scrolling areas. Firefox: standard properties.
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
@@ -258,9 +257,8 @@ fieldset {
   }
 }
 
-// Chromium / Safari: własny pasek bez przycisków-strzałek, z odsuniętym od krawędzi uchwytem.
-// Dzięki temu w zaokrąglonych kontenerach nic nie jest obcinane w narożnikach.
-// Odstęp od końców toru: --pl-scrollbar-inset (domyślnie 0.5rem).
+// Chromium / Safari: custom scrollbar without arrow buttons, with the thumb inset from the edge,
+// so nothing is clipped in rounded containers. Inset from the track ends: --pl-scrollbar-inset.
 @supports selector(::-webkit-scrollbar) {
   ::-webkit-scrollbar {
     width: 10px;
@@ -295,7 +293,7 @@ fieldset {
   }
 }
 
-// Blokada przewijania strony (modal, offcanvas, lightbox).
+// Page scroll lock (modal, offcanvas, lightbox).
 .pl-scroll-lock {
   overflow: hidden;
   padding-inline-end: var(--pl-scrollbar-w, 0);

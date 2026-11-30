@@ -1,8 +1,8 @@
-// IndexNow: po wgraniu dokumentacji (docs/dist) zgłasza strony nowe, zmienione i usunięte — obie wersje językowe.
-// npm run indexnow             — sprawdza na żywej stronie, że zmiany są wgrane, i zgłasza je
-// npm run indexnow -- --dry-run — tylko pokazuje, co zostałoby zgłoszone
-// npm run indexnow -- --baseline — zapisuje bieżący stan bez zgłaszania
-// Błąd IndexNow nie przerywa wdrożenia: skrypt zawsze kończy się kodem 0.
+// IndexNow: after uploading the docs (docs/dist), submits new, changed and removed pages — both languages.
+// npm run indexnow               — checks the live site has the changes, then submits them
+// npm run indexnow -- --dry-run   — only shows what would be submitted
+// npm run indexnow -- --baseline  — saves the current state without submitting
+// An IndexNow error never fails a deploy: the script always exits with 0.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,7 +19,7 @@ const stateFile = join(root, 'build', '.indexnow-state.json');
 const dryRun = process.argv.includes('--dry-run');
 const baseline = process.argv.includes('--baseline');
 
-/** Odcisk treści strony: tytuł, opis i <main> — bez nazw plików z hashem i atrybutów Astro. */
+/** Page fingerprint: title, description and <main> — without hashed file names and Astro attributes. */
 function fingerprint(html) {
   const pick = (pattern) => html.match(pattern)?.[0] ?? '';
   const content = pick(/<main[\s\S]*<\/main>/) || pick(/<body[\s\S]*<\/body>/);
@@ -117,7 +117,7 @@ async function main() {
   if (!previous) console.log('IndexNow: brak zapisanego stanu — pierwsze zgłoszenie obejmie wszystkie strony.');
   if (!changed.length && !removed.length) return console.log('IndexNow: bez zmian — nic do zgłoszenia.');
 
-  // Zgłaszamy tylko to, co już jest na serwerze: zmienione strony mają tę samą treść co lokalnie, usunięte — już nie istnieją.
+  // Submit only what is already on the server: changed pages match local content, removed ones are gone.
   const checks = await mapLimit([...changed, ...removed], 4, async (url) => ({ url, ...(await live(url)) }));
   const deployed = checks.filter(({ url, status, print }) =>
     url in current ? print === current[url] : status === 404 || status === 410 || (status >= 300 && status < 400),

@@ -1,8 +1,8 @@
-// Dostępność: automatyczny audyt axe-core każdej strony (poważne i krytyczne naruszenia WCAG 2.1 AA),
-// a stron-reprezentantów także w każdym stylu i motywie — głównie pod kątem kontrastu.
+// Accessibility: axe-core audit of every page (serious and critical WCAG 2.1 AA violations),
+// and of key pages in every style and theme — mainly for contrast.
 //
-// Naruszenia znane w chwili dodania testów są spisane w tests/znane-naruszenia/ i nie psują wyniku;
-// test nie przechodzi, gdy pojawi się NOWE. Po naprawieniu czegoś odśwież spis: `npm run test:a11y-spis`.
+// Violations known when the tests were added are listed in tests/known-violations/ and don't fail the run;
+// a NEW one fails it. After fixing something, refresh the list: `npm run test:a11y-baseline`.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,12 +12,12 @@ import { DESKTOP, KEY_PAGES, STYLES, THEMES, allPages, open, slug } from './help
 
 test.use({ viewport: DESKTOP });
 
-const knownDir = join(dirname(fileURLToPath(import.meta.url)), 'znane-naruszenia');
-const UPDATE = !!process.env.A11Y_SPIS;
+const knownDir = join(dirname(fileURLToPath(import.meta.url)), 'known-violations');
+const UPDATE = !!process.env.A11Y_BASELINE;
 
-/** Lista naruszeń w postaci „reguła @ selektor". */
+/** Violations as "rule @ selector". */
 async function audit(page) {
-  // Animacje wejścia zostawiają elementy półprzezroczyste — axe liczyłby kontrast w połowie ruchu.
+  // Entrance animations leave elements translucent — axe would measure contrast mid-motion.
   await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
   await page.evaluate(() => document.querySelectorAll('.pl-invisible').forEach((el) => el.classList.remove('pl-invisible')));
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -26,7 +26,7 @@ async function audit(page) {
     .flatMap((v) => v.nodes.map((n) => `${v.id} @ ${stable(n.target.join(' '))}`));
 }
 
-/** Usuwa z selektora to, co zmienia się między uruchomieniami: losowe id, daty, numery pozycji. */
+/** Strips what changes between runs from a selector: random ids, dates, item numbers. */
 const stable = (selector) =>
   selector
     .replace(/\[(aria-labelledby|aria-controls|aria-describedby|aria-owns|aria-activedescendant|for|id)[~|^$*]?="[^"]*"\]/g, '[$1]')
@@ -35,7 +35,7 @@ const stable = (selector) =>
     .replace(/\[(aria-current|aria-selected)\]/g, '')
     .replace(/:nth-child\(\d+\)/g, '');
 
-/** Porównuje ze spisem znanych naruszeń; zwraca tylko nowe. */
+/** Compares with the known violations list; returns only new ones. */
 function onlyNew(name, found) {
   const file = join(knownDir, `${name}.json`);
   const unique = [...new Set(found)].sort();
@@ -53,21 +53,21 @@ function onlyNew(name, found) {
 for (const path of allPages()) {
   test(`axe ${path}`, async ({ page }) => {
     await open(page, path);
-    expect(onlyNew(slug(path), await audit(page)), 'nowe naruszenia dostępności').toEqual([]);
+    expect(onlyNew(slug(path), await audit(page)), 'new accessibility violations').toEqual([]);
   });
 }
 
 for (const style of STYLES) {
   for (const theme of THEMES) {
-    if (style === 'soft' && theme === 'light') continue; // sprawdzone wyżej
-    test(`axe — styl ${style} / ${theme}`, async ({ page }) => {
-      test.slow(); // kilka stron w jednym teście — na wolnym serwerze CI 45 s nie wystarcza
+    if (style === 'soft' && theme === 'light') continue; // checked above
+    test(`axe — style ${style} / ${theme}`, async ({ page }) => {
+      test.slow(); // several pages in one test — 45 s isn't enough on a slow CI machine
       const found = [];
       for (const path of KEY_PAGES) {
         await open(page, path, { style, theme });
         found.push(...(await audit(page)).map((entry) => `${path} → ${entry}`));
       }
-      expect(onlyNew(`styl-${style}-${theme}`, found), 'nowe naruszenia dostępności').toEqual([]);
+      expect(onlyNew(`style-${style}-${theme}`, found), 'new accessibility violations').toEqual([]);
     });
   }
 }

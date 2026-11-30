@@ -1,4 +1,3 @@
-// Avatar
 @use '../abstracts' as *;
 
 .pl-avatar {
@@ -37,7 +36,7 @@
     object-fit: cover;
   }
 
-  // Włosowa obwódka nad zdjęciem — odcina jasne zdjęcia od tła.
+  // Hairline above the photo — separates light photos from the background.
   &::after {
     content: '';
     position: absolute;
@@ -74,7 +73,7 @@ button.pl-avatar {
   @include focus-visible;
 }
 
-// ── Tony inicjałów ──────────────────────────────────────────────────────
+// ── Initials tones
 @include tones('pl-avatar');
 
 .pl-avatar-secondary {
@@ -92,14 +91,14 @@ button.pl-avatar {
   --pl-avatar-color: var(--pl-on-tone, var(--pl-on-ink));
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-avatar-xsmall { --pl-avatar-size: 1.5rem; }
 .pl-avatar-small { --pl-avatar-size: 2rem; }
 .pl-avatar-large { --pl-avatar-size: 3.5rem; }
 .pl-avatar-xlarge { --pl-avatar-size: 5rem; }
 .pl-avatar-2xlarge { --pl-avatar-size: 7rem; }
 
-// ── Kształty ────────────────────────────────────────────────────────────
+// ── Shapes
 .pl-avatar-circle {
   --pl-avatar-radius: 50%;
 }
@@ -112,7 +111,7 @@ button.pl-avatar {
   --pl-avatar-radius: var(--pl-radius-xs);
 }
 
-// ── Pierścień ───────────────────────────────────────────────────────────
+// ── Ring
 .pl-avatar-ring {
   box-shadow:
     0 0 0 2px var(--pl-avatar-ring),
@@ -125,7 +124,7 @@ button.pl-avatar {
     0 0 0 4px var(--pl-spark);
 }
 
-// ── Status ──────────────────────────────────────────────────────────────
+// ── Status
 .pl-avatar-status {
   --pl-avatar-status-size: max(0.5rem, calc(var(--pl-avatar-size) * 0.26));
 
@@ -151,7 +150,7 @@ button.pl-avatar {
   bottom: auto;
 }
 
-// Online = limonkowa iskra z delikatnym pulsem.
+// Online = a lime spark with a gentle pulse.
 .pl-avatar-status-online {
   background: var(--pl-spark);
 
@@ -193,13 +192,13 @@ button.pl-avatar {
   }
 }
 
-// ── Grupa ───────────────────────────────────────────────────────────────
+// ── Group
 .pl-avatar-group {
   --pl-avatar-overlap: 0.3;
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  // Odwrócona kolejność osi pozwala, by pierwszy awatar leżał na wierzchu bez z-index.
+  // Reversed axis order lets the first avatar sit on top without z-index.
   isolation: isolate;
 
   > .pl-avatar {
@@ -219,12 +218,12 @@ button.pl-avatar {
   }
 }
 
-// Rozsuwa stos po najechaniu.
+// Spreads the stack on hover.
 .pl-avatar-group-expand:hover > .pl-avatar:not(:first-child) {
   margin-inline-start: calc(var(--pl-avatar-size) * -0.08);
 }
 
-// Licznik „+N”.
+// "+N" counter.
 .pl-avatar-more {
   --pl-avatar-bg: var(--pl-surface);
   --pl-avatar-color: var(--pl-text-muted);
@@ -238,7 +237,7 @@ button.pl-avatar {
   }
 }
 
-// ── Awatar z podpisem ───────────────────────────────────────────────────
+// ── Avatar with a caption
 .pl-avatar-item {
   display: inline-flex;
   align-items: center;

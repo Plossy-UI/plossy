@@ -1,4 +1,3 @@
-// Button
 @use '../abstracts' as *;
 
 .pl-button {
@@ -64,7 +63,7 @@
     transition: transform var(--pl-dur-3) var(--pl-ease-spring);
   }
 
-  // Ikona-strzałka na końcu delikatnie „ucieka" przy hoverze.
+  // A trailing arrow icon gently moves on hover.
   > .pl-button-arrow {
     scale: var(--pl-dir, 1) 1;
   }
@@ -74,7 +73,7 @@
   }
 }
 
-// ── Tony (pełne wypełnienie) ────────────────────────────────────────────
+// ── Tones (solid fill)
 @include tones('pl-button');
 
 .pl-button:is(.pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger, .pl-button-info) {
@@ -100,7 +99,7 @@
   }
 }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-button.pl-button-soft {
   --pl-tone: var(--pl-text);
   --pl-tone-soft: var(--pl-muted);
@@ -148,7 +147,7 @@
   }
 }
 
-// Ponowne nałożenie tonów — muszą wygrać z domyślnymi wartościami stylów powyżej.
+// Tones applied again — they must win over the style defaults above.
 @each $tone in $tones {
   .pl-button.pl-button-#{$tone}:is(.pl-button-soft, .pl-button-outline, .pl-button-ghost) {
     --pl-tone: var(--pl-#{$tone});
@@ -157,7 +156,7 @@
   }
 }
 
-// Przycisk tekstowy z animowanym podkreśleniem.
+// Text button with an animated underline.
 .pl-button.pl-button-text {
   height: auto;
   padding: 0.15em 0;
@@ -209,7 +208,7 @@
   }
 }
 
-// ── Rozmiary i kształty ─────────────────────────────────────────────────
+// ── Sizes and shapes
 .pl-button-small {
   --pl-button-h: var(--pl-control-h-sm);
   --pl-button-px: 0.8em;
@@ -238,7 +237,7 @@
   width: 100%;
 }
 
-// ── Stan ładowania ──────────────────────────────────────────────────────
+// ── Loading state
 .pl-button.pl-button-loading {
   color: transparent !important;
   pointer-events: none;
@@ -268,7 +267,7 @@
   }
 }
 
-// ── Grupa ───────────────────────────────────────────────────────────────
+// ── Group
 .pl-button-group {
   display: inline-flex;
   vertical-align: middle;

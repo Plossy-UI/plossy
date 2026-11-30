@@ -1,19 +1,16 @@
 import { Component, register, animationsDone, showLayer, hideLayer, place, isRtl } from '../core.js';
 
 /**
- * Tooltip — krótka podpowiedź po najechaniu lub sfokusowaniu; na dotyku po stuknięciu
- * (element bez akcji) albo przytrzymaniu (przycisk, link).
- * <button data-pl-tooltip="Kopiuj link">…</button>
- * <button data-pl-tooltip="title: Usuń; pos: bottom; delay: 300">…</button>
- * <button title="Tekst z atrybutu title" data-pl-tooltip>…</button>
+ * Tooltip: short hint on hover or focus; on touch after a tap (element without an action)
+ * or a long press (button, link). Uses the native title when there is no value.
  */
 
-// Jeden współdzielony dymek dla całej strony.
+// One shared bubble for the whole page.
 const TIP_ID = 'pl-tooltip';
-const GROUP_WINDOW = 400; // ms — w tym czasie kolejny tooltip pojawia się bez opóźnienia
-const PRESS = 500; // ms — przytrzymanie palcem na przycisku lub linku pokazuje podpowiedź
-const LINGER = 1500; // ms — tyle podpowiedź z przytrzymania zostaje po puszczeniu palca
-// Elementy, w których stuknięcie wykonuje akcję — tam podpowiedź pokazuje dopiero przytrzymanie.
+const GROUP_WINDOW = 400; // ms — within this time the next tooltip shows without delay
+const PRESS = 500; // ms — a long press on a button or link shows the hint
+const LINGER = 1500; // ms — how long a long-press hint stays after release
+// Elements where a tap performs an action — there only a long press shows the hint.
 const INTERACTIVE = 'a[href], button, input, select, textarea, summary, label, [role="button"], [role="link"], [contenteditable=""], [contenteditable="true"]';
 let tip = null;
 let current = null;
@@ -28,7 +25,7 @@ function getTip(host) {
     tip.setAttribute('role', 'tooltip');
     tip.className = 'pl-tooltip';
   }
-  // Wewnątrz modala dymek musi być jego potomkiem (reszta dokumentu jest wtedy „inert").
+  // Inside a modal the bubble must be its descendant (the rest of the document is inert).
   if (tip.parentElement !== host) host.appendChild(tip);
   return tip;
 }
@@ -42,7 +39,7 @@ function bindGlobals() {
   window.addEventListener(
     'scroll',
     (event) => {
-      // Przewinięcie wewnątrz samego dymka nie zamyka.
+      // Scrolling inside the bubble itself doesn't close it.
       if (current && event.target !== tip) current.hide();
     },
     { capture: true, passive: true },
@@ -58,14 +55,17 @@ function bindGlobals() {
 }
 
 class Tooltip extends Component {
+  static scriptOnly = ['html'];
+
   static defaults = {
     title: '',
     pos: 'top',
     offset: 10,
-    delay: 120, // opóźnienie pokazania (ms)
-    cls: '', // dodatkowe klasy dymka, np. pl-tooltip-light
-    html: false, // traktuj tytuł jako HTML
+    delay: 120, // show delay (ms)
+    cls: '', // extra bubble classes, e.g. pl-tooltip-light
+    html: false, // insert the title as HTML (JavaScript only)
   };
+  static schema = { offset: { type: 'number', min: -1000, max: 1000 }, delay: { type: 'number', min: 0, max: 600000 } };
   static primary = 'title';
 
   init() {
@@ -76,7 +76,7 @@ class Tooltip extends Component {
     this.visible = false;
     this.pressed = false;
 
-    // Natywny title → opcja (inaczej pojawiłyby się dwa dymki).
+    // Native title → option (otherwise two bubbles would show).
     const native = el.getAttribute('title');
     if (native != null) {
       if (!options.title) options.title = native;
@@ -84,7 +84,7 @@ class Tooltip extends Component {
       this.onDestroy(() => el.setAttribute('title', native));
     }
 
-    // Element bez tekstu (np. sama ikona) dostaje nazwę dostępną z treści podpowiedzi.
+    // An element without text (e.g. an icon) gets its accessible name from the hint.
     this.labelled = false;
     if (
       options.title &&
@@ -94,7 +94,7 @@ class Tooltip extends Component {
       !el.textContent.trim() &&
       !el.matches('input, select, textarea')
     ) {
-      // aria-label wymaga roli: element bez niej (np. <span> z samą ikoną) staje się obrazem.
+      // aria-label needs a role: an element without one (e.g. an icon <span>) becomes an image.
       if (!el.hasAttribute('role') && !el.matches('a[href], button, summary, img, svg')) {
         el.setAttribute('role', 'img');
         this.onDestroy(() => el.removeAttribute('role'));
@@ -118,7 +118,7 @@ class Tooltip extends Component {
       if (event.pointerType === 'touch') this.touchEnd();
     });
     this.on(el, 'pointercancel', () => clearTimeout(this.pressTimer));
-    // Przytrzymanie pokazało podpowiedź — puszczenie palca nie wykonuje akcji ani nie otwiera menu.
+    // The long press showed the hint — releasing doesn't trigger the action or open a menu.
     this.on(el, 'contextmenu', (event) => {
       if (this.pressed) event.preventDefault();
     });
@@ -176,7 +176,7 @@ class Tooltip extends Component {
     this.timer = setTimeout(() => this.show(), delay);
   }
 
-  /** Zmienia treść podpowiedzi (także widocznej). */
+  /** Changes the text (also while visible). */
   setTitle(title) {
     this.options.title = title;
     if (this.labelled) this.el.setAttribute('aria-label', String(title));
@@ -216,7 +216,7 @@ class Tooltip extends Component {
     this.emit('show');
   }
 
-  /** Ukrywa podpowiedź; `immediate` pomija animację (zamiana na inny tooltip). */
+  /** `immediate` skips the animation (switching to another tooltip). */
   async hide(immediate = false) {
     clearTimeout(this.timer);
     clearTimeout(this.lingerTimer);

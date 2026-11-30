@@ -1,4 +1,4 @@
-// Totop — przycisk „do góry" z opcjonalnym pierścieniem postępu przewijania.
+// Totop: "back to top" button with an optional scroll progress ring.
 @use '../abstracts' as *;
 
 $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5'/%3E%3Cpath d='m6 11 6-6 6 6'/%3E%3C/svg%3E");
@@ -32,7 +32,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
     color var(--pl-dur-2) var(--pl-ease),
     box-shadow var(--pl-dur-3) var(--pl-ease);
 
-  // Strzałka rysowana w CSS, gdy element jest pusty.
+  // Arrow drawn in CSS when the element is empty.
   &:empty::before {
     content: '';
     width: 1.15rem;
@@ -65,7 +65,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   @include focus-visible(3px);
 }
 
-// ── Tony ────────────────────────────────────────────────────────────────
+// ── Tones
 @include tones('pl-totop');
 
 .pl-totop:is(.pl-totop-primary, .pl-totop-secondary, .pl-totop-success, .pl-totop-warning, .pl-totop-danger, .pl-totop-info) {
@@ -82,7 +82,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   }
 }
 
-// ── Kształt i rozmiary ──────────────────────────────────────────────────
+// ── Shape and sizes
 .pl-totop-square {
   border-radius: var(--pl-radius-md);
 }
@@ -103,7 +103,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   }
 }
 
-// ── Przyklejony do rogu okna — pojawia się po przewinięciu (klasa .pl-active z JS) ──
+// ── Fixed in a corner — appears after scrolling (.pl-active from JS)
 .pl-totop-fixed {
   position: fixed;
   right: var(--pl-totop-x, 1.5rem);
@@ -124,7 +124,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   left: var(--pl-totop-x, 1.5rem);
 }
 
-// ── Pierścień postępu przewijania (JS ustawia --pl-totop-progress: 0…1) ─
+// ── Scroll progress ring (JS sets --pl-totop-progress: 0…1)
 .pl-totop-progress {
   border-color: transparent;
 

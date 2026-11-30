@@ -1,6 +1,6 @@
-// Plossy — rdzeń: tokeny → baza → komponenty → narzędzia.
-// Wygląd domyślny (styl „soft"), jasny i ciemny motyw, akcenty. Bez presetów data-pl-style
-// i bez warstwy zgodności z Bootstrapem (plossy.bootstrap.scss).
+// Plossy core: tokens → base → components → utilities.
+// Default look ("soft" style), light and dark theme, accents. Without data-pl-style presets
+// and without the Bootstrap compatibility layer (plossy.bootstrap.scss).
 @use 'tokens';
 @use 'base';
 
@@ -8,7 +8,7 @@
 
 @use 'utilities';
 
-// Atrybut hidden wygrywa z narzędziami display (.pl-display-block, .d-flex …).
+// The hidden attribute wins over display utilities (.pl-display-block, .d-flex …).
 [hidden]:not([hidden='until-found']) {
   display: none !important;
 }

@@ -1,17 +1,16 @@
-// Inverse — lokalne odwrócenie kolorów.
-//   .pl-light  treść stoi na CIEMNYM tle  → tokeny ciemnego motywu
-//   .pl-dark   treść stoi na JASNYM tle   → tokeny jasnego motywu
-// Tokeny pochodne (color-mix, cienie) liczą się tam, gdzie są zadeklarowane,
-// dlatego w każdym zakresie dołączamy też mixin `derived`.
-// Mixiny z tokens-mixins nie emitują CSS — tokeny się nie dublują.
+// Inverse: local color inversion.
+//   .pl-light  content on a DARK background  → dark theme tokens
+//   .pl-dark   content on a LIGHT background → light theme tokens
+// Derived tokens (color-mix, shadows) compute where declared,
+// so each scope also includes the `derived` mixin (merged in the build).
 @use '../abstracts' as *;
 @use '../tokens-mixins' as tokens;
 
-// „secondary" i „ink" to tony odwrócone względem tła. Na SAMYM elemencie
-// z klasą .pl-light są zawsze ciemne (atrament), więc
-// `.pl-background-secondary.pl-light` daje ciemne tło w każdym motywie;
-// dzieci dostają już wartości odwrócone (jasny przycisk secondary na ciemnym tle).
-// Wartości muszą odpowiadać mixinom `light` / `dark` w _tokens.scss.
+// "secondary" and "ink" are tones inverted against the background. On the .pl-light
+// element ITSELF they are always dark (ink), so `.pl-background-secondary.pl-light`
+// gives a dark background in any theme; children get inverted values
+// (a light secondary button on a dark background).
+// Values must match the `light` / `dark` mixins in _tokens-mixins.scss.
 @mixin ink-dark {
   --pl-secondary: oklch(0.235 0.012 85);
   --pl-on-secondary: oklch(0.975 0.005 85);
@@ -57,9 +56,9 @@
   color: var(--pl-text);
 }
 
-// ── Zachowanie kolorów ──────────────────────────────────────────────────
-// .pl-preserve-color wewnątrz odwróconego zakresu wraca do motywu strony
-// (np. biała karta w ciemnej sekcji).
+// ── Preserving colors
+// .pl-preserve-color inside an inverted scope returns to the page theme
+// (e.g. a white card in a dark section).
 .pl-preserve-color {
   @include tokens.light;
   @include tokens.derived;

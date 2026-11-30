@@ -1,6 +1,6 @@
 {
   "name": "plossy",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "One framework, many personalities. A modular, runtime-themable UI framework: 96 components, 10 complete styles, an OKLCH design-token engine and vanilla JS with automatic lifecycle management — zero runtime dependencies.",
   "keywords": [
     "ui",
@@ -27,9 +27,13 @@
   ],
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "main": "dist/esm/index.js",
   "types": "dist/plossy.d.ts",
   "style": "dist/plossy.css",
+  "web-types": "./dist/web-types.json",
   "sass": "src/scss/plossy.scss",
   "exports": {
     ".": {
@@ -42,13 +46,157 @@
       "types": "./dist/esm/core.d.ts",
       "default": "./dist/esm/core.js"
     },
+    "./accordion": {
+      "types": "./dist/esm/accordion.d.ts",
+      "default": "./dist/esm/accordion.js"
+    },
+    "./alert": {
+      "types": "./dist/esm/alert.d.ts",
+      "default": "./dist/esm/alert.js"
+    },
+    "./combobox": {
+      "types": "./dist/esm/combobox.d.ts",
+      "default": "./dist/esm/combobox.js"
+    },
+    "./countdown": {
+      "types": "./dist/esm/countdown.d.ts",
+      "default": "./dist/esm/countdown.js"
+    },
+    "./counter": {
+      "types": "./dist/esm/counter.d.ts",
+      "default": "./dist/esm/counter.js"
+    },
+    "./datepicker": {
+      "types": "./dist/esm/datepicker.d.ts",
+      "default": "./dist/esm/datepicker.js"
+    },
+    "./drop": {
+      "types": "./dist/esm/drop.d.ts",
+      "default": "./dist/esm/drop.js"
+    },
+    "./filter": {
+      "types": "./dist/esm/filter.d.ts",
+      "default": "./dist/esm/filter.js"
+    },
+    "./form": {
+      "types": "./dist/esm/form.d.ts",
+      "default": "./dist/esm/form.js"
+    },
+    "./height-match": {
+      "types": "./dist/esm/height-match.d.ts",
+      "default": "./dist/esm/height-match.js"
+    },
+    "./icon": {
+      "types": "./dist/esm/icon.d.ts",
+      "default": "./dist/esm/icon.js"
+    },
+    "./lightbox": {
+      "types": "./dist/esm/lightbox.d.ts",
+      "default": "./dist/esm/lightbox.js"
+    },
+    "./modal": {
+      "types": "./dist/esm/modal.d.ts",
+      "default": "./dist/esm/modal.js"
+    },
+    "./navbar": {
+      "types": "./dist/esm/navbar.d.ts",
+      "default": "./dist/esm/navbar.js"
+    },
+    "./notification": {
+      "types": "./dist/esm/notification.d.ts",
+      "default": "./dist/esm/notification.js"
+    },
+    "./offcanvas": {
+      "types": "./dist/esm/offcanvas.d.ts",
+      "default": "./dist/esm/offcanvas.js"
+    },
+    "./otp": {
+      "types": "./dist/esm/otp.d.ts",
+      "default": "./dist/esm/otp.js"
+    },
+    "./parallax": {
+      "types": "./dist/esm/parallax.d.ts",
+      "default": "./dist/esm/parallax.js"
+    },
+    "./popover": {
+      "types": "./dist/esm/popover.d.ts",
+      "default": "./dist/esm/popover.js"
+    },
+    "./quantity": {
+      "types": "./dist/esm/quantity.d.ts",
+      "default": "./dist/esm/quantity.js"
+    },
+    "./range": {
+      "types": "./dist/esm/range.d.ts",
+      "default": "./dist/esm/range.js"
+    },
+    "./rating": {
+      "types": "./dist/esm/rating.d.ts",
+      "default": "./dist/esm/rating.js"
+    },
+    "./scroll": {
+      "types": "./dist/esm/scroll.d.ts",
+      "default": "./dist/esm/scroll.js"
+    },
+    "./scrollspy": {
+      "types": "./dist/esm/scrollspy.d.ts",
+      "default": "./dist/esm/scrollspy.js"
+    },
+    "./slider": {
+      "types": "./dist/esm/slider.d.ts",
+      "default": "./dist/esm/slider.js"
+    },
+    "./slideshow": {
+      "types": "./dist/esm/slideshow.d.ts",
+      "default": "./dist/esm/slideshow.js"
+    },
+    "./sortable": {
+      "types": "./dist/esm/sortable.d.ts",
+      "default": "./dist/esm/sortable.js"
+    },
+    "./spotlight": {
+      "types": "./dist/esm/spotlight.d.ts",
+      "default": "./dist/esm/spotlight.js"
+    },
+    "./sticky": {
+      "types": "./dist/esm/sticky.d.ts",
+      "default": "./dist/esm/sticky.js"
+    },
+    "./strength": {
+      "types": "./dist/esm/strength.d.ts",
+      "default": "./dist/esm/strength.js"
+    },
+    "./switcher": {
+      "types": "./dist/esm/switcher.d.ts",
+      "default": "./dist/esm/switcher.js"
+    },
+    "./toggle": {
+      "types": "./dist/esm/toggle.d.ts",
+      "default": "./dist/esm/toggle.js"
+    },
+    "./tooltip": {
+      "types": "./dist/esm/tooltip.d.ts",
+      "default": "./dist/esm/tooltip.js"
+    },
+    "./totop": {
+      "types": "./dist/esm/totop.d.ts",
+      "default": "./dist/esm/totop.js"
+    },
+    "./upload": {
+      "types": "./dist/esm/upload.d.ts",
+      "default": "./dist/esm/upload.js"
+    },
+    "./video": {
+      "types": "./dist/esm/video.d.ts",
+      "default": "./dist/esm/video.js"
+    },
+    "./locale/pl": {
+      "types": "./dist/esm/locale/pl.d.ts",
+      "default": "./dist/esm/locale/pl.js"
+    },
     "./scss/*": "./src/scss/*",
     "./dist/*": "./dist/*",
-    "./package.json": "./package.json",
-    "./*": {
-      "types": "./dist/esm/*.d.ts",
-      "default": "./dist/esm/*.js"
-    }
+    "./package.json": "./package.json"
   },
   "scripts": {
     "dev": "astro dev --root docs",
@@ -58,12 +206,13 @@
     "dist": "node build/dist.mjs",
     "indexnow": "node build/indexnow.mjs",
     "build": "npm run dist && npm run docs",
+    "prepublishOnly": "npm run dist && npm run typecheck",
     "test": "npm run docs && playwright test",
-    "test:zrzuty": "npm run docs && playwright test wyglad --update-snapshots",
-    "typecheck": "tsc -p tests/typy",
-    "test:warstwy": "WARSTWY_PELNE=1 playwright test warstwy",
-    "test:wydajnosc": "WYDAJNOSC=1 playwright test wydajnosc",
-    "test:a11y-spis": "npm run docs && A11Y_SPIS=1 playwright test dostepnosc"
+    "test:snapshots": "npm run docs && playwright test visual --update-snapshots",
+    "typecheck": "tsc -p tests/types",
+    "test:layers": "LAYERS_FULL=1 playwright test layers",
+    "test:performance": "PERFORMANCE=1 playwright test performance",
+    "test:a11y-baseline": "npm run docs && A11Y_BASELINE=1 playwright test accessibility"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -83,6 +232,7 @@
     "astro": "^6.0.5",
     "esbuild": "^0.28.2",
     "lucide-static": "^1.80.0",
+    "postcss": "^8.5.33",
     "sass": "^1.108.2",
     "typescript": "^5.6.3"
   },
@@ -96,5 +246,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/plossy-ui/plossy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/plossy-ui/plossy/issues",
+    "email": "contact@plossyui.com"
   }
 }

@@ -1,5 +1,11 @@
 import { Component, register, prefersReducedMotion, langOf } from '../core.js';
 
+/** Finite number within [min, max], or the fallback. */
+const bounded = (value, min, max, fallback) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+};
+
 const EASINGS = {
   linear: (t) => t,
   'ease-out': (t) => 1 - (1 - t) ** 4,
@@ -7,26 +13,25 @@ const EASINGS = {
 };
 
 /**
- * Counter
- * <span data-pl-counter="12500"></span>
- * <span data-pl-counter="to: 98.6; decimals: 1; suffix: %"></span>
+ * Counter: animates a number up to its value when it enters the viewport.
  */
 class Counter extends Component {
   static defaults = {
-    to: null, // wartość końcowa; domyślnie liczba z treści elementu
+    to: null, // end value; default: the number in the element
     from: 0,
     duration: 1600,
     delay: 0,
     decimals: 0,
-    separator: null, // separator tysięcy; domyślnie wg języka (pl: spacja niełamiąca, en: przecinek)
-    decimal: null, // separator dziesiętny; domyślnie wg języka (pl: przecinek, en: kropka)
+    separator: null, // thousands separator; default by language
+    decimal: null, // decimal separator; default by language
     prefix: '',
     suffix: '',
-    locale: null, // domyślnie język strony (atrybut lang)
+    locale: null, // default: page language (lang attribute)
     easing: 'ease-out', // linear | ease-out | ease-in-out
-    once: true, // animuj tylko przy pierwszym wejściu w widok
-    autostart: true, // start po wejściu w widok
+    once: true, // animate only on the first entry
+    autostart: true, // start on entering the viewport
   };
+  static schema = { to: { type: 'number', nullable: true }, from: { type: 'number' }, duration: { type: 'number', min: 0, max: 600000 }, delay: { type: 'number', min: 0, max: 600000 }, decimals: { type: 'number', min: 0, max: 20, integer: true }, easing: { values: ['linear', 'ease-out', 'ease-in-out'] } };
 
   static primary = 'to';
 
@@ -39,7 +44,7 @@ class Counter extends Component {
     const text = el.textContent.trim();
     options.locale ??= langOf(el);
     if (options.to === null || options.to === '') {
-      // Liczba z treści według zapisu języka: „12 500,5" (pl) albo „12,500.5" (en) → 12500.5
+      // Number in the language's notation: "12 500,5" (pl) or "12,500.5" (en) → 12500.5
       const decimal = (() => {
         try {
           return new Intl.NumberFormat(options.locale).format(1.5).replace(/\d/g, '') || '.';
@@ -54,18 +59,20 @@ class Counter extends Component {
       this.to = Number(options.to) || 0;
     }
     this.from = Number(options.from) || 0;
+    // Invalid values must not throw in Intl.NumberFormat (also in the fallback below).
+    const decimals = Math.round(bounded(options.decimals, 0, 20, 0));
 
     try {
       this.formatter = new Intl.NumberFormat(options.locale || 'en', {
-        minimumFractionDigits: options.decimals,
-        maximumFractionDigits: options.decimals,
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
         useGrouping: 'always',
       });
     } catch {
-      this.formatter = new Intl.NumberFormat('en', { minimumFractionDigits: options.decimals, maximumFractionDigits: options.decimals });
+      this.formatter = new Intl.NumberFormat('en', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     }
 
-    // Czytniki ekranu dostają od razu wartość końcową; animowana część jest dla nich ukryta.
+    // Screen readers get the final value at once; the animated part is hidden from them.
     this.visual = document.createElement('span');
     this.visual.setAttribute('aria-hidden', 'true');
     this.label = document.createElement('span');
@@ -78,9 +85,15 @@ class Counter extends Component {
       clipPath: 'inset(50%)',
       whiteSpace: 'nowrap',
     });
-    el.textContent = '';
-    el.append(this.visual, this.label);
+    // The original content comes back in destroy(): a remount reads the number again from it.
+    const original = [...el.childNodes];
+    const numeric = el.style.fontVariantNumeric;
+    el.replaceChildren(this.visual, this.label);
     el.style.fontVariantNumeric = 'tabular-nums';
+    this.onDestroy(() => {
+      el.replaceChildren(...original);
+      el.style.fontVariantNumeric = numeric;
+    });
 
     this.render(this.from);
 
@@ -131,17 +144,16 @@ class Counter extends Component {
     this.timer = 0;
   }
 
-  /** Wraca do wartości początkowej. */
   reset() {
     this.stop();
     this.done = false;
     this.render(this.from);
   }
 
-  /** Uruchamia (lub restartuje) odliczanie; opcjonalnie do nowej wartości. */
+  /** Starts (or restarts), optionally to a new value. */
   start(to) {
     const { options } = this;
-    if (typeof to === 'number') {
+    if (Number.isFinite(to)) {
       this.to = to;
       this.label.textContent = this.format(to);
     }
@@ -154,7 +166,7 @@ class Counter extends Component {
       this.emit('complete', { value: this.to });
     };
 
-    const duration = Number(options.duration) || 0;
+    const duration = bounded(options.duration, 0, 600_000, 0);
     if (!duration || prefersReducedMotion()) {
       finish();
       return;
@@ -176,7 +188,8 @@ class Counter extends Component {
       };
       this.frame = requestAnimationFrame(step);
     };
-    if (options.delay) this.timer = setTimeout(run, Number(options.delay));
+    const delay = bounded(options.delay, 0, 600_000, 0);
+    if (delay) this.timer = setTimeout(run, delay);
     else run();
   }
 }

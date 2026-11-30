@@ -30,6 +30,15 @@ It also works for parts of a page — for example, a section in another language
 
 The − and + buttons are labeled "Decrease" / "Increase" in the English part and "Mniej" / "Więcej" in the Polish one (check with a screen reader or your browser's dev tools).
 
+### Importing single components
+
+The full package (`plossy.min.js` or `import 'plossy'`) includes English and Polish. If you import only selected components (`import 'plossy/modal'`), English is built in — add Polish with one line:
+
+```js
+import 'plossy/modal';
+import 'plossy/locale/pl';
+```
+
 ## Language from code
 
 ```js

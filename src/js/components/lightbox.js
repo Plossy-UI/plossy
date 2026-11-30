@@ -1,13 +1,8 @@
 import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion, t, isRtl } from '../core.js';
 
 /**
- * Lightbox
- * <div data-pl-lightbox="thumbs: true">
- *   <a href="duze.jpg" data-caption="Podpis"><img src="male.jpg" alt="Opis"></a>
- *   <a href="film.mp4" data-type="video">…</a>
- *   <a href="https://www.youtube.com/watch?v=…" data-type="iframe">…</a>
- * </div>
- * Programowo: Plossy.lightboxPanel({ items: [{ source, caption, type }], index: 0 }).
+ * Lightbox: links inside [data-pl-lightbox] open in a full-screen gallery (image, video, iframe).
+ * From code: Plossy.lightboxPanel({ items: [{ source, caption, type }], index: 0 }).
  */
 
 const IMAGE = /\.(avif|bmp|gif|jpe?g|png|svg|webp)([?#].*)?$/i;
@@ -23,7 +18,6 @@ const ICONS = {
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Rozpoznaje typ pozycji po adresie. */
 function detectType(source = '', type = '') {
   if (['image', 'video', 'iframe'].includes(type)) return type;
   if (IMAGE.test(source)) return 'image';
@@ -32,13 +26,56 @@ function detectType(source = '', type = '') {
   return null;
 }
 
-/** Adres YouTube / Vimeo → adres osadzenia. */
+/** YouTube / Vimeo URL → embed URL. */
 function embedUrl(source) {
   const youtube = source.match(YOUTUBE);
   if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1&rel=0`;
   const vimeo = source.match(VIMEO);
   if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1`;
   return source;
+}
+
+const WEB = ['http:', 'https:'];
+const MEDIA_DATA = { image: /^data:image\//i, video: /^data:video\//i };
+
+/**
+ * Safe item URL or null. Iframes: http(s) only (relative allowed). Images/video also allow
+ * blob: and matching data: URLs. Rejects javascript:, data:text/html etc., which would run in the page.
+ */
+function safeUrl(source, type) {
+  if (typeof source !== 'string' || !source.trim()) return null;
+  let url;
+  try {
+    url = new URL(source.trim(), document.baseURI);
+  } catch {
+    return null;
+  }
+  if (WEB.includes(url.protocol)) return url.href;
+  if (type === 'iframe') return null;
+  if (url.protocol === 'blob:') return url.href;
+  if (url.protocol === 'data:' && MEDIA_DATA[type]?.test(source.trim())) return source.trim();
+  return null;
+}
+
+const PLAYERS = ['www.youtube-nocookie.com', 'player.vimeo.com'];
+/** Video players need their own origin (cookies, storage); safe because they are known foreign hosts. */
+const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-popups';
+/** Any other page: scripts run, but in an opaque origin — it can't reach this page even on the same domain. */
+const STRICT_SANDBOX = 'allow-scripts allow-presentation';
+
+/**
+ * sandbox option → attribute value, or null for no sandbox.
+ * true (the default): the player profile for YouTube / Vimeo, the strict profile for any other page; a string: custom tokens; false: none.
+ */
+function sandboxValue(option, src) {
+  const url = new URL(src);
+  if (option == null || option === true || option === 'true' || option === '') return PLAYERS.includes(url.hostname) ? PLAYER_SANDBOX : STRICT_SANDBOX;
+  if (typeof option !== 'string' || option === 'false') return null;
+  const tokens = option.split(/\s+/);
+  if (tokens.includes('allow-scripts') && tokens.includes('allow-same-origin') && url.origin === location.origin) {
+    console.warn('[Plossy] lightbox: "allow-scripts allow-same-origin" gives no isolation for a same-origin page.', src);
+  }
+  return option;
 }
 
 function settle(nodes, limit = 1200) {
@@ -55,11 +92,11 @@ function inViewport(rect) {
   return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
 }
 
-/** Panel galerii — tworzy <dialog>, pokazuje pozycje i sprząta po sobie. */
+/** Gallery panel: creates the <dialog>, shows items and cleans up. */
 class LightboxPanel {
   constructor(options = {}) {
     const { items = [], index = 0, emit = null, ...rest } = options;
-    this.options = { animation: 'slide', loop: true, thumbs: false, counter: true, ...rest };
+    this.options = { animation: 'slide', loop: true, thumbs: false, counter: true, sandbox: true, ...rest };
     this.items = items
       .map((item) => (typeof item === 'string' ? { source: item } : { ...item }))
       .map((item) => ({ ...item, type: detectType(item.source, item.type) || 'image' }));
@@ -119,7 +156,7 @@ class LightboxPanel {
         button.className = 'pl-lightbox-thumb';
         button.setAttribute('role', 'tab');
         button.setAttribute('aria-label', `${t('lightbox.item', { n: i + 1 }, this.el)}${item.caption ? `: ${item.caption}` : ''}`);
-        const src = item.thumb || (item.type === 'image' ? item.source : '');
+        const src = safeUrl(item.thumb, 'image') || (item.type === 'image' ? safeUrl(item.source, 'image') : null);
         if (src) {
           const img = document.createElement('img');
           img.src = src;
@@ -141,7 +178,7 @@ class LightboxPanel {
       if (target.closest('.pl-lightbox-close')) return void this.hide();
       if (target.closest('.pl-lightbox-previous')) return void this.prev();
       if (target.closest('.pl-lightbox-next')) return void this.next();
-      // Kliknięcie poza medium zamyka galerię.
+      // Clicking outside the media closes the gallery.
       if (!target.closest('.pl-lightbox-media, .pl-lightbox-error, .pl-lightbox-thumbs, .pl-lightbox-caption, button, a')) this.hide();
     });
 
@@ -177,7 +214,7 @@ class LightboxPanel {
     this.bindSwipe();
   }
 
-  /** Gesty dotykowe: w bok — zmiana pozycji, w pionie — zamknięcie. */
+  /** Touch: sideways swipe changes item, vertical swipe closes. */
   bindSwipe() {
     const stage = this.stage;
     let drag = null;
@@ -228,7 +265,7 @@ class LightboxPanel {
     stage.addEventListener('pointercancel', end);
   }
 
-  /** Indeks docelowy z uwzględnieniem zapętlenia; null, gdy poza zakresem. */
+  /** Target index with looping; null when out of range. */
   target(index) {
     const count = this.items.length;
     if (!count) return null;
@@ -236,7 +273,7 @@ class LightboxPanel {
     return index < 0 || index >= count ? null : index;
   }
 
-  /** Buduje element pozycji (obraz / wideo / iframe) ze spinnerem. */
+  /** Item element (image / video / iframe) with a spinner. */
   render(item) {
     const wrap = document.createElement('div');
     wrap.className = 'pl-lightbox-item pl-loading';
@@ -258,28 +295,42 @@ class LightboxPanel {
       wrap.querySelector('.pl-lightbox-media')?.replaceWith(error);
     };
 
+    const source = safeUrl(item.type === 'iframe' ? embedUrl(String(item.source ?? '')) : item.source, item.type);
+    if (!source) {
+      console.warn(`[Plossy] lightbox: blocked unsafe or invalid ${item.type} address.`, item.source);
+      const error = document.createElement('div');
+      error.className = 'pl-lightbox-error';
+      error.textContent = t('lightbox.error', {}, this.el);
+      wrap.append(error);
+      return wrap;
+    }
+
     let media;
     if (item.type === 'video') {
       media = document.createElement('video');
       media.controls = true;
       media.playsInline = true;
       media.preload = 'metadata';
-      if (item.poster) media.poster = item.poster;
+      const poster = safeUrl(item.poster, 'image');
+      if (poster) media.poster = poster;
       media.addEventListener('loadedmetadata', done, { once: true });
       media.addEventListener('error', fail, { once: true });
-      media.src = item.source;
+      media.src = source;
     } else if (item.type === 'iframe') {
       media = document.createElement('iframe');
       media.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
       media.allowFullscreen = true;
       media.title = item.caption || t('lightbox.embed', {}, this.el);
+      media.referrerPolicy = 'strict-origin-when-cross-origin';
+      const sandbox = sandboxValue(this.options.sandbox, source);
+      if (sandbox !== null) media.setAttribute('sandbox', sandbox);
       media.addEventListener('load', done, { once: true });
-      media.src = embedUrl(item.source);
+      media.src = source;
     } else {
       media = document.createElement('img');
       media.alt = item.alt || item.caption || '';
       media.draggable = false;
-      // Grafika wektorowa nie ma własnego rozmiaru — dopasowujemy ją do sceny.
+      // SVG has no intrinsic size — fit it to the stage.
       const vector = /\.svg([?#].*)?$/i.test(item.source);
       media.addEventListener(
         'load',
@@ -291,7 +342,7 @@ class LightboxPanel {
       );
       media.addEventListener('error', fail, { once: true });
       if (vector) wrap.dataset.fit = '';
-      media.src = item.source;
+      media.src = source;
       if (media.complete && media.naturalWidth) done();
     }
     media.classList.add('pl-lightbox-media');
@@ -299,7 +350,6 @@ class LightboxPanel {
     return wrap;
   }
 
-  /** Wpisuje obraz wektorowy w dostępne miejsce z zachowaniem proporcji. */
   fit(node) {
     const image = node.querySelector('img.pl-lightbox-media');
     if (!image?.naturalWidth || !image.naturalHeight) return;
@@ -317,10 +367,11 @@ class LightboxPanel {
     const item = this.items[this.target(index) ?? -1];
     if (!item || item.type !== 'image' || item.preloaded) return;
     item.preloaded = true;
-    new Image().src = item.source;
+    const source = safeUrl(item.source, 'image');
+    if (source) new Image().src = source;
   }
 
-  /** Przechodzi do pozycji `index`. `first` — pierwsze wyświetlenie po otwarciu. */
+  /** `first` — the first item after opening. */
   go(index, direction, first = false) {
     index = this.target(index);
     if (index === null || this.state === 'closed' || this.state === 'closing') return;
@@ -329,7 +380,7 @@ class LightboxPanel {
     const previous = this.index;
     if (direction === undefined) {
       direction = index > previous ? 1 : -1;
-      // Przy zapętleniu wybieramy krótszą drogę (ostatni → pierwszy to „dalej").
+      // When looping, take the shorter way (last → first is "next").
       if (this.options.loop && count > 2 && Math.abs(index - previous) === count - 1) direction = -direction;
     }
 
@@ -380,13 +431,13 @@ class LightboxPanel {
     this.go(this.index - 1, -1);
   }
 
-  /** Miniatura na stronie odpowiadająca pozycji (dla animacji FLIP). */
+  /** Thumbnail on the page for the item (FLIP animation). */
   origin(index) {
     const link = this.items[index]?.el;
     return link?.querySelector?.('img, picture, video') || link || null;
   }
 
-  /** Klatki animacji „z miniatury": przesunięcie + skala + przycięcie do kształtu miniatury. */
+  /** Zoom-from-thumbnail frames: translate + scale + clip to the thumbnail's shape. */
   flipFrames(image, origin) {
     const from = origin.getBoundingClientRect();
     const to = image.getBoundingClientRect();
@@ -407,7 +458,7 @@ class LightboxPanel {
     ];
   }
 
-  /** Otwarcie z powiększeniem z miniatury. Zwraca false, gdy trzeba użyć zwykłej animacji. */
+  /** Returns false when the plain animation must be used. */
   async zoomIn(node, origin) {
     const image = node.querySelector('img.pl-lightbox-media');
     if (!image || !origin || prefersReducedMotion()) return false;
@@ -428,7 +479,6 @@ class LightboxPanel {
     return true;
   }
 
-  /** Zamknięcie z powrotem do miniatury. */
   zoomOut() {
     const node = this.current;
     const image = node?.querySelector('img.pl-lightbox-media');
@@ -494,7 +544,7 @@ class LightboxPanel {
     unlockScroll();
     const focusTarget = item?.el?.isConnected ? item.el : this.opener;
     if (focusTarget?.isConnected && focusTarget !== document.body) focusTarget.focus?.({ preventScroll: true });
-    // Zdarzenie wysyłamy jeszcze z poprawnym indeksem (i przed usunięciem okna), potem sprzątamy.
+    // Emit with the correct index (and before removing the dialog), then clean up.
     this.emit('hidden', { index, item });
     el?.remove();
     this.el = null;
@@ -509,11 +559,13 @@ class LightboxPanel {
 
 class Lightbox extends Component {
   static defaults = {
-    animation: 'slide', // slide | fade
-    loop: true, // po ostatniej pozycji wraca do pierwszej
-    thumbs: false, // pasek miniatur
-    counter: true, // licznik „3 / 8"
+    animation: 'slide',
+    loop: true,
+    thumbs: false,
+    counter: true,
+    sandbox: true, // true (player profile for YouTube/Vimeo, strict elsewhere), custom tokens, or false = none
   };
+  static schema = { animation: { values: ['slide', 'fade'] } };
 
   init() {
     this.panel = null;
@@ -529,7 +581,7 @@ class Lightbox extends Component {
     this.onDestroy(() => this.panel?.destroy());
   }
 
-  /** Odnośniki tworzące galerię (obrazy, wideo, iframe). */
+  /** Links that form the gallery (images, video, iframes). */
   get links() {
     const all = this.el.matches('a[href]') ? [this.el] : $$('a[href]', this.el);
     return all.filter((link) => !link.closest('[data-pl-lightbox-ignore]') && detectType(link.getAttribute('href'), link.dataset.type));
@@ -586,7 +638,6 @@ class Lightbox extends Component {
 
 register('lightbox', Lightbox);
 
-/** Plossy.lightboxPanel({ items, index, animation, loop, thumbs, counter }) → panel (show / hide / go / next / prev). */
 api.lightboxPanel = (options = {}) => {
   const panel = new LightboxPanel(options);
   panel.show(options.index ?? 0);

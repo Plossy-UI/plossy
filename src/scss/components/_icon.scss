@@ -1,4 +1,3 @@
-// Icon
 @use '../abstracts' as *;
 
 .pl-icon {
@@ -23,7 +22,7 @@
 .pl-icon-large { width: 2em; height: 2em; }
 .pl-icon-xlarge { width: 3em; height: 3em; }
 
-// Ikona w tle — okrągły / zaokrąglony znaczek.
+// Icon on a background — round / rounded badge.
 .pl-icon-box {
   width: 2.75rem;
   height: 2.75rem;
@@ -45,12 +44,12 @@
 
 @include tones('pl-icon');
 
-// Kolor samej ikony (bez tła).
+// Icon color (without background).
 .pl-icon:not(.pl-icon-box):is(.pl-icon-primary, .pl-icon-secondary, .pl-icon-success, .pl-icon-warning, .pl-icon-danger, .pl-icon-info) {
   color: var(--pl-tone-text);
 }
 
-// Przycisk-ikona (link / button zawierający samą ikonę).
+// Icon button (a link / button containing only an icon).
 .pl-icon-button {
   @include button-reset;
   display: inline-flex;

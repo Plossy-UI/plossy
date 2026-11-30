@@ -1,7 +1,7 @@
-// Rating — gwiazdki ocen (odczyt w czystym CSS, wybór z JS)
+// Rating: star ratings (read-only in pure CSS, selection with JS).
 @use '../abstracts' as *;
 
-// Gwiazdka z marginesem w polu widzenia — komórki stykają się, a odstęp daje sam rysunek.
+// Star with a margin inside the viewBox — cells touch, the drawing provides the gap.
 $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 28 28'%3E%3Cpath d='M11.5 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.1 2.1 0 0 0 1.6 1.16l5.16.75a.53.53 0 0 1 .3.9l-3.74 3.64a2.1 2.1 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.1 2.1 0 0 0-1.97 0L6.4 21.01a.53.53 0 0 1-.77-.56l.88-5.14a2.1 2.1 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.91l5.16-.75a2.1 2.1 0 0 0 1.6-1.16z'/%3E%3C/svg%3E");
 
 .pl-rating {
@@ -19,7 +19,7 @@ $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   line-height: 1;
 }
 
-// ── Tylko do odczytu: <span class="pl-rating" style="--pl-rating-value: 4.5"> ──
+// ── Read-only: <span class="pl-rating" style="--pl-rating-value: 4.5">
 .pl-rating:not([data-pl-rating]) {
   width: calc(var(--pl-rating-size) * var(--pl-rating-max));
   height: var(--pl-rating-size);
@@ -31,7 +31,7 @@ $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   mask: $star left center / var(--pl-rating-size) var(--pl-rating-size) repeat-x;
 }
 
-// ── Interaktywne: gwiazdki to pola radio tworzone przez JS ────────────────
+// ── Interactive: stars are radio inputs created by JS
 .pl-rating-star {
   appearance: none;
   flex: none;
@@ -52,7 +52,7 @@ $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
     background: var(--pl-rating-color);
   }
 
-  // Podgląd przy najechaniu — odrobinę jaśniejszy niż zatwierdzona ocena.
+  // Hover preview — slightly lighter than the committed rating.
   &.pl-rating-preview {
     background: color-mix(in oklab, var(--pl-rating-color) 70%, var(--pl-surface));
   }
@@ -70,7 +70,7 @@ $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   }
 }
 
-// Maska ukrywa obrys fokusu, więc rysujemy go na kontenerze.
+// The mask hides the focus outline, so it's drawn on the container.
 .pl-rating:has(.pl-rating-star:focus-visible) {
   outline: 2px solid var(--pl-focus, var(--pl-primary));
   outline-offset: 4px;
@@ -81,7 +81,7 @@ $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   outline: none;
 }
 
-// Pole „brak oceny" (0) — dostępne z klawiatury, niewidoczne.
+// "No rating" input (0) — keyboard accessible, invisible.
 .pl-rating-zero {
   @include visually-hidden;
 }
@@ -112,7 +112,7 @@ $star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
   }
 }
 
-// ── Rozmiary i kolory ───────────────────────────────────────────────────
+// ── Sizes and colors
 .pl-rating-small {
   --pl-rating-size: 1rem;
 }

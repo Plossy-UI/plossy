@@ -2,11 +2,11 @@ import { Component, register, getInstance, prefersReducedMotion, t, isRtl } from
 
 const IGNORE = 'input, textarea, select, option, button, [contenteditable]:not([contenteditable="false"]), .pl-sortable-nodrag';
 const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
-const HOLD = 260; // ms przytrzymania na ekranie dotykowym (bez uchwytu)
+const HOLD = 260; // touch hold before dragging (without a handle)
 
 const animating = new WeakMap();
 
-/** FLIP: zapamiętuje położenia dzieci, wykonuje zmianę w DOM i animuje różnicę. */
+/** FLIP: records children's positions, runs the DOM change and animates the difference. */
 function flip(containers, mutate, duration) {
   const els = [...new Set(containers)].flatMap((c) => [...c.children]);
   const first = new Map(els.map((el) => [el, el.getBoundingClientRect()]));
@@ -27,20 +27,20 @@ function flip(containers, mutate, duration) {
   }
 }
 
-/** Przenosi węzeł; moveBefore (gdzie dostępne) zachowuje fokus i stan. */
+/** moveBefore (where available) keeps focus and state. */
 function move(parent, node, ref) {
   if (typeof parent.moveBefore === 'function' && node.isConnected) {
     try {
       parent.moveBefore(node, ref);
       return;
     } catch {
-      /* inny dokument / niedozwolony ruch — zwykłe wstawienie */
+      /* other document / disallowed move — plain insert */
     }
   }
   parent.insertBefore(node, ref);
 }
 
-// Wspólne elementy dla czytników ekranu: instrukcja + komunikaty na żywo.
+// Shared screen reader elements: instructions + live announcements.
 let liveRegion;
 let helpText;
 const srOnly = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
@@ -67,27 +67,25 @@ function announce(text) {
 }
 
 /**
- * Sortable — zmiana kolejności przez przeciąganie (listy i zawijane siatki).
- * <ul class="pl-sortable" data-pl-sortable="group: zadania; handle: .pl-sortable-handle">
- *   <li>…</li>
- * </ul>
+ * Sortable: reorder by dragging (lists and wrapping grids).
  */
 class Sortable extends Component {
   static defaults = {
-    group: '', // sortable o tej samej grupie wymieniają się elementami
-    handle: '', // selektor uchwytu; puste = cały element
+    group: '', // sortables with the same group exchange items
+    handle: '', // handle selector; empty = the whole item
     animation: 200,
     clsDrag: 'pl-sortable-drag',
     clsPlaceholder: 'pl-sortable-placeholder',
     clsEmpty: 'pl-sortable-empty',
     threshold: 5,
   };
+  static schema = { animation: { type: 'number', min: 0, max: 600000 }, threshold: { type: 'number', min: 0, max: 1000 } };
   static primary = 'group';
 
   init() {
     const { el } = this;
-    this.session = null; // przeciąganie wskaźnikiem
-    this.kb = null; // przenoszenie klawiaturą
+    this.session = null;
+    this.kb = null;
     this.kbMoving = false;
     this.suppressClick = 0;
     el.classList.add('pl-sortable');
@@ -97,7 +95,7 @@ class Sortable extends Component {
     this.on(window, 'pointermove', (event) => this.onMove(event), { passive: false });
     this.on(window, 'pointerup', (event) => this.onUp(event));
     this.on(window, 'pointercancel', (event) => this.onUp(event, true));
-    // Po rozpoczęciu przeciągania palcem strona nie może się przewijać.
+    // Once a touch drag starts, the page must not scroll.
     this.on(
       document,
       'touchmove',
@@ -150,7 +148,7 @@ class Sortable extends Component {
     return [...this.el.children];
   }
 
-  /** Kolejność: wartości atrybutu (np. 'data-id') albo same elementy. */
+  /** Order: attribute values (e.g. 'data-id') or the elements. */
   toArray(attribute) {
     return attribute ? this.items.map((item) => item.getAttribute(attribute)) : this.items;
   }
@@ -160,7 +158,6 @@ class Sortable extends Component {
     return node || null;
   }
 
-  /** Atrybuty dostępności i klasa pustej listy. */
   refresh() {
     const items = this.items.filter((item) => !item.classList.contains(this.options.clsDrag));
     this.el.classList.toggle(this.options.clsEmpty, !items.length);
@@ -168,7 +165,7 @@ class Sortable extends Component {
     const { helpText: help } = a11yNodes();
     const current = items.find((item) => item.dataset.plSortableTab === '0') || items[0];
     for (const item of items) {
-      if (!item.dataset.plSortableTab && item.hasAttribute('tabindex')) continue; // tabindex autora
+      if (!item.dataset.plSortableTab && item.hasAttribute('tabindex')) continue; // author's tabindex
       item.dataset.plSortableTab = item === current ? '0' : '-1';
       item.tabIndex = item === current ? 0 : -1;
       item.setAttribute('aria-roledescription', t('sortable.role', {}, this.el));
@@ -184,7 +181,6 @@ class Sortable extends Component {
     }
   }
 
-  // ── Wskaźnik ────────────────────────────────────────────────────────────
 
   onDown(event) {
     if (this.session || this.kb) return;
@@ -207,7 +203,7 @@ class Sortable extends Component {
       x: event.clientX,
       y: event.clientY,
       started: false,
-      // Bez uchwytu palec najpierw przewija stronę; przeciąganie zaczyna przytrzymanie.
+      // Without a handle a finger scrolls first; a hold starts the drag.
       hold: touch && !handle ? setTimeout(() => this.startDrag(), HOLD) : 0,
       needsHold: touch && !handle,
     };
@@ -221,7 +217,7 @@ class Sortable extends Component {
     if (!s.started) {
       const distance = Math.hypot(s.x - s.x0, s.y - s.y0);
       if (s.needsHold) {
-        if (distance > 8) this.finishDrag(true); // użytkownik przewija
+        if (distance > 8) this.finishDrag(true); // the user is scrolling
         return;
       }
       if (distance < this.options.threshold) return;
@@ -278,9 +274,9 @@ class Sortable extends Component {
     document.documentElement.classList.add('pl-sortable-dragging');
     getSelection?.()?.removeAllRanges();
     try {
-      this.el.setPointerCapture(s.id); // zdarzenia docierają także spoza okna
+      this.el.setPointerCapture(s.id); // events arrive from outside the window too
     } catch {
-      /* wskaźnik już zwolniony */
+      /* pointer already released */
     }
     if (s.needsHold) navigator.vibrate?.(8);
 
@@ -297,7 +293,7 @@ class Sortable extends Component {
     if (s?.clone) s.clone.style.translate = `${s.x - s.offsetX}px ${s.y - s.offsetY}px`;
   }
 
-  /** Sortable pod wskaźnikiem: ten sam albo z tej samej grupy. */
+  /** Sortable under the pointer: the same one or one from the same group. */
   sortableAt(node) {
     const { group } = this.options;
     for (; node; node = node.parentElement) {
@@ -307,7 +303,7 @@ class Sortable extends Component {
     return null;
   }
 
-  /** Ustala miejsce upuszczenia na podstawie elementu pod wskaźnikiem. */
+  /** Drop position from the element under the pointer. */
   track() {
     const s = this.session;
     if (!s?.started) return;
@@ -319,21 +315,21 @@ class Sortable extends Component {
     if (target === item) return;
 
     if (!target) {
-      // Puste miejsce innej listy — dołącz na końcu.
+      // Empty space of another list — append at the end.
       if (item.parentElement !== sortable.el) this.insert(sortable, null);
       return;
     }
-    if (animating.has(target)) return; // cel jeszcze w ruchu — unika „migotania"
+    if (animating.has(target)) return; // target still moving — avoids flicker
 
     const t = target.getBoundingClientRect();
     const r = item.getBoundingClientRect();
     let before;
     if (item.parentElement === sortable.el) {
       before = Boolean(item.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING);
-      // Większy cel ustępuje dopiero, gdy wskaźnik wejdzie w jego dalszą część.
+      // A larger target yields only once the pointer enters its far part.
       const sameRow = t.top < r.bottom - 1 && t.bottom > r.top + 1;
       if (sameRow && t.width > r.width + 1) {
-        const toStart = before !== isRtl(sortable.el); // cel po lewej stronie przeciąganego
+        const toStart = before !== isRtl(sortable.el); // target is left of the dragged item
         if (toStart ? s.x > t.left + r.width : s.x < t.right - r.width) return;
       } else if (!sameRow && t.height > r.height + 1) {
         if (before ? s.y > t.top + r.height : s.y < t.bottom - r.height) return;
@@ -354,7 +350,7 @@ class Sortable extends Component {
     flip([from, sortable.el], () => move(sortable.el, item, ref), this.options.animation);
   }
 
-  /** Przewija najbliższy przewijalny kontener, gdy wskaźnik jest przy krawędzi. */
+  /** Scrolls the nearest scroll container when the pointer is near its edge. */
   autoScroll() {
     const s = this.session;
     const EDGE = 64;
@@ -388,7 +384,7 @@ class Sortable extends Component {
     return false;
   }
 
-  /** Kończy przeciąganie: upuszczenie albo anulowanie (powrót na miejsce). */
+  /** Ends dragging: drop or cancel (back to the original place). */
   finishDrag(cancelled = false, immediate = false) {
     const s = this.session;
     if (!s) return;
@@ -413,7 +409,7 @@ class Sortable extends Component {
     if (immediate || prefersReducedMotion() || typeof clone.animate !== 'function') {
       settle();
     } else {
-      // Klon „ląduje" w miejscu zastępnika.
+      // The clone "lands" in the placeholder's place.
       const rect = item.getBoundingClientRect();
       const cs = getComputedStyle(clone);
       clone.classList.add('pl-sortable-drop');
@@ -442,14 +438,13 @@ class Sortable extends Component {
     this.emit('stop', { item, from, to, target, cancelled });
   }
 
-  // ── Klawiatura ──────────────────────────────────────────────────────────
 
   label(item) {
     const text = item.getAttribute('aria-label') || item.textContent.replace(/\s+/g, ' ').trim();
     return text.length > 48 ? `${text.slice(0, 48)}…` : text;
   }
 
-  /** Sąsiad w kierunku strzałki (uwzględnia wiersze siatki). */
+  /** Neighbour in the arrow's direction (respects grid rows). */
   neighbor(item, key) {
     const items = this.items;
     const i = items.indexOf(item);

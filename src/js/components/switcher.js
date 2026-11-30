@@ -3,20 +3,16 @@ import { Component, register, $$, uid, queryTargets, animationsDone, rafThrottle
 const SKIP = '.pl-nav-header, .pl-nav-divider, .pl-tab-indicator, [hidden]';
 
 /**
- * Switcher
- * <ul class="pl-tab" data-pl-switcher="connect: #panele">
- *   <li class="pl-active"><a href="#">…</a></li>
- * </ul>
- * <div class="pl-switcher" id="panele"><div>…</div></div>
+ * Switcher: tabs / items connected to panels (default: the next .pl-switcher sibling).
  */
 class Switcher extends Component {
   static defaults = {
-    connect: null, // selektor kontenera paneli; domyślnie następne rodzeństwo .pl-switcher
-    toggle: null, // selektor pozycji, np. '> *'; domyślnie '> li' lub bezpośrednie dzieci
-    active: null, // indeks pozycji aktywnej na starcie
-    animation: true, // true → delikatne wejście; false → brak; klasa lub „klasa-naprzód, klasa-wstecz"
-    swiping: true, // przesunięcie palcem zmienia panel
-    followHash: false, // synchronizacja z adresem (#id panelu lub href pozycji)
+    connect: null, // default: next sibling .pl-switcher
+    toggle: null, // e.g. '> *'; default '> li' or direct children
+    active: null, // index active at start
+    animation: true, // true → subtle entrance; false → none; a class or "forward-class, back-class"
+    swiping: true, // swipe changes the panel
+    followHash: false, // sync with the URL (panel #id or item href)
   };
 
   static primary = 'connect';
@@ -45,7 +41,7 @@ class Switcher extends Component {
 
     this.on(el, 'keydown', (event) => this.onKeydown(event));
 
-    // Nawigacja z wnętrza paneli + gesty — delegowane, bo kontener może pojawić się później.
+    // Navigation from inside panels + gestures — delegated, since the container may appear later.
     this.on(document, 'click', (event) => {
       const trigger = event.target.closest?.('[data-pl-switcher-item]');
       if (!trigger) return;
@@ -65,7 +61,7 @@ class Switcher extends Component {
       });
     }
 
-    // Wskaźnik: przelicz przy zmianie rozmiaru i po załadowaniu fontów.
+    // Indicator: recalculate on resize and after fonts load.
     this.updateIndicator = rafThrottle(() => this.setIndicator());
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(this.updateIndicator);
@@ -85,7 +81,6 @@ class Switcher extends Component {
     });
   }
 
-  // ── Struktura ───────────────────────────────────────────────────────────
 
   get items() {
     const { el, options } = this;
@@ -98,7 +93,7 @@ class Switcher extends Component {
     return items.filter((item) => !item.matches(SKIP));
   }
 
-  /** Kontenery paneli (może być ich kilka). */
+  /** There may be several panel containers. */
   get containers() {
     const { el, options } = this;
     if (options.connect) return queryTargets(el, options.connect);
@@ -117,7 +112,7 @@ class Switcher extends Component {
     return getComputedStyle(el).flexDirection.startsWith('column');
   }
 
-  /** Element z rolą „tab": link / przycisk w pozycji albo sama pozycja. */
+  /** Element with the "tab" role: link / button in the item, or the item itself. */
   tabOf(item) {
     return item.matches('a, button') ? item : item.querySelector('a, button') || item;
   }
@@ -134,7 +129,7 @@ class Switcher extends Component {
     return (
       this.containers.find((container) => {
         if (!container.contains(node)) return false;
-        // Pomiń wyzwalacze należące do zagnieżdżonego switchera.
+        // Skip triggers of a nested switcher.
         const nearest = node.closest('.pl-switcher');
         return !container.classList.contains('pl-switcher') || nearest === container;
       }) || null
@@ -142,7 +137,12 @@ class Switcher extends Component {
   }
 
   indexFromHash() {
-    const hash = decodeURIComponent(location.hash);
+    let hash;
+    try {
+      hash = decodeURIComponent(location.hash);
+    } catch {
+      return -1;
+    }
     if (hash.length < 2) return -1;
     const items = this.items;
     const byHref = items.findIndex((item) => this.tabOf(item).getAttribute('href') === hash);
@@ -154,7 +154,6 @@ class Switcher extends Component {
     return -1;
   }
 
-  // ── Interakcja ──────────────────────────────────────────────────────────
 
   onKeydown(event) {
     const item = this.itemOf(event.target);
@@ -204,7 +203,7 @@ class Switcher extends Component {
         const dy = touch.clientY - startY;
         if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
         const items = this.items;
-        // Bez zapętlania — gest na skraju nic nie robi.
+        // No looping — a gesture at the edge does nothing.
         let index = this.current;
         const forward = (dx < 0) !== (getComputedStyle(this.el).direction === 'rtl');
         do index += forward ? 1 : -1;
@@ -215,7 +214,6 @@ class Switcher extends Component {
     );
   }
 
-  // ── Stan ────────────────────────────────────────────────────────────────
 
   resolve(index) {
     const items = this.items;
@@ -247,13 +245,12 @@ class Switcher extends Component {
     const forward = previous < 0 || index > previous;
     this.current = index;
 
-    // Role i stan pozycji.
     const tablist = items.length && items.every((item) => this.tabOf(item) !== item || item.matches('a, button'));
     if (tablist) {
       el.setAttribute('role', 'tablist');
       if (this.vertical) el.setAttribute('aria-orientation', 'vertical');
       else el.removeAttribute('aria-orientation');
-      // Nagłówki i separatory między zakładkami nie są zakładkami.
+      // Headings and separators between tabs are not tabs.
       for (const child of el.children) {
         if (!items.includes(child) && !child.hasAttribute('role')) child.setAttribute('role', 'presentation');
       }
@@ -273,7 +270,6 @@ class Switcher extends Component {
       if (panel) tab.setAttribute('aria-controls', (panel.id ||= uid('pl-panel')));
     });
 
-    // Panele.
     const token = ++this.token;
     const { signal } = this;
     const detail = { index, previous, item: items[index] };
@@ -318,7 +314,7 @@ class Switcher extends Component {
       const [ahead, back] = String(animation).split(',').map((name) => name.trim().split(/\s+/).filter(Boolean));
       classes = forward || !back?.length ? ahead : back;
     }
-    // Zdejmij pozostałości po przerwanej animacji.
+    // Remove leftovers of an interrupted animation.
     const stale = (panel.dataset.plSwitcherAnim || '').split(' ').filter(Boolean);
     panel.classList.remove(...stale);
     void panel.offsetWidth;
@@ -333,7 +329,7 @@ class Switcher extends Component {
     }
   }
 
-  /** Zapisuje położenie aktywnej pozycji w zmiennych --pl-indicator-* (px względem elementu). */
+  /** Active item position in --pl-indicator-* (px, relative to the element). */
   setIndicator() {
     const { el } = this;
     const item = this.items[this.current];
@@ -341,7 +337,7 @@ class Switcher extends Component {
     const base = el.getBoundingClientRect();
     const rect = item.getBoundingClientRect();
     if (!base.width && !base.height) return;
-    // Skala z transformacji przodków (np. animacja wejścia modala) nie może zafałszować pomiaru.
+    // Ancestor transforms (e.g. a modal's entrance) must not skew the measurement.
     const scaleX = el.offsetWidth ? base.width / el.offsetWidth : 1;
     const scaleY = el.offsetHeight ? base.height / el.offsetHeight : 1;
     const x = (rect.left - base.left) / (scaleX || 1) - el.clientLeft + el.scrollLeft;

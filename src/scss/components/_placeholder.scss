@@ -1,4 +1,4 @@
-// Placeholder — pusty stan (przerywana ramka) oraz szkielety ładowania (.pl-skeleton).
+// Placeholder: empty state (dashed border) and loading skeletons (.pl-skeleton).
 @use '../abstracts' as *;
 
 .pl-placeholder {
@@ -70,7 +70,7 @@
   margin-top: var(--pl-space-3);
 }
 
-// ── Warianty ────────────────────────────────────────────────────────────
+// ── Variants
 .pl-placeholder-small {
   --pl-placeholder-p: 1.25rem;
   border-radius: var(--pl-radius-md);
@@ -91,13 +91,13 @@
   --pl-placeholder-p: 4.5rem 2.5rem;
 }
 
-// Bez tła i ramki — pusty stan wewnątrz karty lub tabeli.
+// No background or border — empty state inside a card or table.
 .pl-placeholder-plain {
   border-color: transparent;
   background: none;
 }
 
-// Układ poziomy: ikona | tekst | akcja.
+// Horizontal layout: icon | text | action.
 .pl-placeholder-horizontal {
   @include up(s) {
     flex-direction: row;
@@ -129,7 +129,7 @@
   margin-top: var(--pl-space-1);
 }
 
-// Interaktywny (np. „dodaj pierwszy element", strefa upuszczania).
+// Interactive (e.g. "add the first item", a drop zone).
 a.pl-placeholder,
 button.pl-placeholder,
 .pl-placeholder-hover {
@@ -152,7 +152,7 @@ button.pl-placeholder,
   @include focus-visible;
 }
 
-// ── Skeleton — szkielet ładowania z połyskiem ───────────────────────────
+// ── Skeleton — loading skeleton with a shimmer
 .pl-skeleton {
   --pl-skeleton-base: var(--pl-muted-strong);
   --pl-skeleton-shine: color-mix(in oklab, var(--pl-surface) 75%, var(--pl-muted-strong));
@@ -173,7 +173,7 @@ button.pl-placeholder,
   color: transparent;
   user-select: none;
 
-  // Treść zastępowana szkieletem nie jest widoczna.
+  // Content replaced by a skeleton isn't visible.
   > * {
     visibility: hidden;
   }
@@ -214,7 +214,7 @@ button.pl-placeholder,
   }
 }
 
-// Wiersz tekstu.
+// Text line.
 .pl-skeleton-text {
   height: 0.75em;
   margin-block: 0.425em;
@@ -225,7 +225,7 @@ button.pl-placeholder,
   }
 }
 
-// Nagłówek.
+// Heading.
 .pl-skeleton-title {
   width: 55%;
   height: 1.25em;
@@ -234,7 +234,7 @@ button.pl-placeholder,
   font-size: var(--pl-text-xl);
 }
 
-// Koło (awatar).
+// Circle (avatar).
 .pl-skeleton-circle {
   flex: none;
   width: var(--pl-skeleton-size, 2.75rem);
@@ -242,14 +242,14 @@ button.pl-placeholder,
   border-radius: 50%;
 }
 
-// Prostokąt (obraz, karta). Proporcje: --pl-skeleton-ratio.
+// Rectangle (image, card). Ratio: --pl-skeleton-ratio.
 .pl-skeleton-rect {
   width: 100%;
   aspect-ratio: var(--pl-skeleton-ratio, 16 / 9);
   border-radius: var(--pl-radius-md);
 }
 
-// Przycisk / kontrolka.
+// Button / control.
 .pl-skeleton-button {
   display: inline-block;
   width: 7rem;
@@ -258,7 +258,7 @@ button.pl-placeholder,
   vertical-align: middle;
 }
 
-// Kontener: ukrywa szkielet przed czytnikami, układa wiersze.
+// Container: hides the skeleton from screen readers, stacks the lines.
 .pl-skeleton-group {
   display: flex;
   flex-direction: column;

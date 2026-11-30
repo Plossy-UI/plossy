@@ -1,9 +1,8 @@
-// Lightbox — pełnoekranowa galeria (obrazy, wideo, iframe) w natywnym <dialog>.
-// Okno tworzy JS; dostaje data-pl-theme="dark", więc tokeny są zawsze ciemne.
-// <div data-pl-lightbox><a href="duze.jpg" data-caption="Podpis"><img src="male.jpg" alt=""></a>…</div>
+// Lightbox: full-screen gallery (images, video, iframe) in a native <dialog>.
+// The dialog is created by JS with data-pl-theme="dark", so tokens are always dark.
 @use '../abstracts' as *;
 
-// Odnośniki galerii — kursor lupy.
+// Gallery links — zoom cursor.
 [data-pl-lightbox] a[href],
 a[data-pl-lightbox] {
   cursor: zoom-in;
@@ -43,7 +42,7 @@ a[data-pl-lightbox] {
   }
 }
 
-// Tło jako zwykły element — pewniejsze niż ::backdrop i łatwe do animowania.
+// Backdrop as a plain element — more reliable than ::backdrop and easy to animate.
 .pl-lightbox-backdrop {
   position: absolute;
   inset: 0;
@@ -57,7 +56,7 @@ a[data-pl-lightbox] {
   }
 }
 
-// ── Pasek górny ─────────────────────────────────────────────────────────
+// ── Top bar
 .pl-lightbox-toolbar {
   position: relative;
   z-index: 2;
@@ -100,7 +99,7 @@ a[data-pl-lightbox] {
   }
 }
 
-// ── Scena i pozycje ─────────────────────────────────────────────────────
+// ── Stage and items
 .pl-lightbox-stage {
   position: relative;
   min-height: 0;
@@ -138,7 +137,7 @@ a[data-pl-lightbox] {
     animation: pl-lightbox-cross-out var(--pl-dur-3) var(--pl-ease) both;
   }
 
-  // Pierwsze wejście bez animacji „z miniatury".
+  // First entrance without the zoom-from-thumbnail animation.
   .pl-lightbox > .pl-lightbox-stage > &.pl-lightbox-first {
     animation:
       pl-lightbox-fade-in var(--pl-dur-2) var(--pl-ease) both,
@@ -149,7 +148,7 @@ a[data-pl-lightbox] {
     animation: pl-lightbox-pop-out var(--pl-dur-2) var(--pl-ease-in) both;
   }
 
-  // Powrót po niedokończonym geście.
+  // Snap back after an unfinished gesture.
   &.pl-lightbox-snap {
     transition:
       translate var(--pl-dur-3) var(--pl-ease-spring),
@@ -217,12 +216,12 @@ iframe.pl-lightbox-media {
 
   .pl-loading > & {
     opacity: 1;
-    // Krótkie ładowanie nie mignie spinnerem.
+    // Short loads don't flash a spinner.
     transition-delay: 180ms;
   }
 }
 
-// ── Strzałki (własny wygląd — niezależny od .pl-slidenav) ───────────────
+// ── Arrows (own look — independent of .pl-slidenav)
 .pl-lightbox .pl-lightbox-nav {
   @include button-reset;
   position: absolute;
@@ -290,14 +289,14 @@ iframe.pl-lightbox-media {
   scale: var(--pl-dir, 1) 1;
 }
 
-// Na telefonach strzałki chowamy — zostaje gest przesunięcia.
+// On phones arrows are hidden — the swipe gesture remains.
 @include down(s) {
   .pl-lightbox .pl-lightbox-nav {
     display: none;
   }
 }
 
-// ── Stopka: podpis + miniatury ──────────────────────────────────────────
+// ── Footer: caption + thumbnails
 .pl-lightbox-footer {
   position: relative;
   z-index: 2;
@@ -373,7 +372,7 @@ iframe.pl-lightbox-media {
     scale: 0.95;
   }
 
-  // Aktywna miniatura — obrączka z „iskry".
+  // Active thumbnail — a "spark" ring.
   &.pl-active {
     opacity: 1;
     box-shadow:
@@ -387,7 +386,7 @@ iframe.pl-lightbox-media {
   }
 }
 
-// ── Wejście / wyjście elementów interfejsu ──────────────────────────────
+// ── UI enter / leave
 .pl-lightbox[open] :is(.pl-lightbox-toolbar, .pl-lightbox-footer, .pl-lightbox-nav) {
   animation: pl-lightbox-fade-in var(--pl-dur-3) var(--pl-ease) 80ms both;
 }
@@ -396,7 +395,7 @@ iframe.pl-lightbox-media {
   animation: pl-lightbox-fade-out var(--pl-dur-2) var(--pl-ease) both;
 }
 
-// ── Animacje ────────────────────────────────────────────────────────────
+// ── Animations
 @keyframes pl-lightbox-fade-in {
   from {
     opacity: 0;

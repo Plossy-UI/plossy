@@ -1,4 +1,4 @@
-// Wspólne narzędzia testów: lista stron, style, wejście na stronę w wybranym wyglądzie.
+// Shared test helpers: page list, styles, opening a page with a given look.
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +11,9 @@ export const PHONE = { width: 390, height: 844 };
 export const DESKTOP = { width: 1440, height: 900 };
 export const TABLET = { width: 1024, height: 768 };
 
-/** Wszystkie strony zbudowanej dokumentacji (ścieżki zakończone „/").
- *  Polskie wersje stron komponentów (/pl/docs/…) pomijamy: mają ten sam kod przykładów co angielskie
- *  (te same podglądy), a podwoiłyby czas testów. Zostają polska strona główna, kreator, kontakt i strony „Start". Tak samo z przykładami (/pl/examples/…) — zostaje polska galeria. */
+/** All pages of the built docs (paths ending with "/").
+ *  Polish component pages (/pl/docs/…) are skipped: they have the same example code as the English ones
+ *  and would double the test time. The Polish home page, builder, contact and "Start" pages stay, and the Polish examples gallery. */
 export function allPages() {
   if (!existsSync(dist)) throw new Error('Brak docs/dist — najpierw `npm run docs` (robi to `npm test`).');
   const pages = [];
@@ -31,7 +31,7 @@ export function allPages() {
     .sort();
 }
 
-/** Strony-reprezentanci: sprawdzane we wszystkich stylach i motywach. */
+/** Key pages: checked in every style and theme. */
 export const KEY_PAGES = [
   '/',
   '/docs/elements/button/',
@@ -47,7 +47,7 @@ export const KEY_PAGES = [
 
 export const slug = (path) => (path === '/' ? 'start' : path.replace(/^\/|\/$/g, '').replaceAll('/', '-'));
 
-/** Zbiera błędy JS i błędy konsoli strony. Wywołaj przed `open()`. */
+/** Collects JS and console errors. Call before `open()`. */
 export function watchErrors(page) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
@@ -57,12 +57,12 @@ export function watchErrors(page) {
   return errors;
 }
 
-/** Otwiera stronę w podanym stylu i motywie i czeka, aż skończy się ładować (z czcionkami). */
+/** Opens a page in the given style and theme and waits until it has loaded (with fonts). */
 export async function open(page, path, { style = 'soft', theme = 'light' } = {}) {
   await page.goto(`${path}?theme=${theme}&style=${style}`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** O ile pikseli strona wychodzi w poziomie poza okno (0 = mieści się). */
+/** How many pixels the page overflows horizontally (0 = fits). */
 export const overflowX = (page) =>
   page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));

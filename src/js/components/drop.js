@@ -1,21 +1,15 @@
 import { Component, register, $$, uid, queryTargets, animationsDone, showLayer, hideLayer, autoPlace, isRtl } from '../core.js';
 
 /**
- * Drop — pływająca karta / menu przypięte do przełącznika.
- * Element stoi bezpośrednio po przełączniku:
- * <button>Menu</button>
- * <div class="pl-drop pl-dropdown" data-pl-drop="mode: click; pos: bottom-start">
- *   <ul class="pl-dropdown-nav"><li><a href="#">…</a></li></ul>
- * </div>
+ * Drop: floating card / menu attached to a toggle (by default the previous element).
  */
 
-// Otwarte dropy w kolejności otwierania (ostatni = najwyższy).
+// Open drops in opening order (last = topmost).
 const open = [];
 let globalsBound = false;
 
 const ALIGN = { left: 'start', top: 'start', right: 'end', bottom: 'end', start: 'start', end: 'end' };
 
-/** 'bottom-left' → 'bottom-start', 'bottom-center' → 'bottom'. */
 function normalizePlacement(pos) {
   const [side, align] = String(pos).trim().split('-');
   if (!['top', 'bottom', 'left', 'right'].includes(side)) return 'bottom-start';
@@ -26,7 +20,7 @@ function bindGlobals() {
   if (globalsBound) return;
   globalsBound = true;
 
-  // Kliknięcie poza dropem i jego przełącznikiem zamyka go.
+  // A click outside the drop and its toggle closes it.
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Node)) return;
@@ -40,24 +34,25 @@ function bindGlobals() {
     if (event.key !== 'Escape' || !open.length) return;
     const drop = open[open.length - 1];
     event.preventDefault();
-    // Fokus wraca na przełącznik tylko wtedy, gdy był wewnątrz dropa.
+    // Focus returns to the toggle only if it was inside the drop.
     drop.hide();
   });
 }
 
 class Drop extends Component {
   static defaults = {
-    toggle: null, // selektor przełącznika (domyślnie poprzedni element)
-    mode: null, // click | hover (domyślnie click; hover dla podmenu)
-    pos: null, // np. bottom-start (domyślnie; right-start dla podmenu)
-    offset: null, // odstęp od przełącznika w px (domyślnie 8; 4 dla podmenu)
-    delayShow: 0, // opóźnienie otwarcia w trybie hover (ms)
-    delayHide: 220, // opóźnienie zamknięcia w trybie hover (ms)
+    toggle: null, // default: previous element
+    mode: null, // click | hover (default click; hover for submenus)
+    pos: null, // default bottom-start; right-start for submenus
+    offset: null, // px from the toggle (default 8; 4 for submenus)
+    delayShow: 0, // hover mode (ms)
+    delayHide: 220, // hover mode (ms)
     closeOnClick: 'auto', // auto | true | false
-    matchWidth: false, // szerokość co najmniej taka jak przełącznika
+    matchWidth: false, // at least as wide as the toggle
     flip: true,
     shift: true,
   };
+  static schema = { mode: { values: ['click', 'hover'], nullable: true }, delayShow: { type: 'number', min: 0, max: 600000 }, delayHide: { type: 'number', min: 0, max: 600000 }, closeOnClick: { values: ['auto', true, false] } };
 
   init() {
     const { el, options } = this;
@@ -125,7 +120,7 @@ class Drop extends Component {
     this.on(el, 'click', (event) => this.onClick(event));
     this.on(el, 'keydown', (event) => this.onKeydown(event));
 
-    // Fokus opuszczający drop i przełącznik (np. Tab) zamyka go.
+    // Focus leaving the drop and its toggle (e.g. Tab) closes it.
     const onFocusOut = () => {
       setTimeout(() => {
         const active = document.activeElement;
@@ -141,7 +136,7 @@ class Drop extends Component {
     this.onDestroy(() => this.teardown());
   }
 
-  /** Role ARIA dla listy menu (o ile autor nie ustawił własnych). */
+  /** ARIA roles for a menu list (unless the author set their own). */
   setupMenu() {
     this.menu = $$('.pl-dropdown-nav', this.el).find((nav) => this.owns(nav)) || null;
     $$('.pl-dropdown-nav', this.el)
@@ -158,7 +153,7 @@ class Drop extends Component {
       });
   }
 
-  /** Czy `node` należy do tego dropa (a nie do zagnieżdżonego). */
+  /** Belongs to this drop, not a nested one. */
   owns(node) {
     return node.closest('.pl-drop, [data-pl-drop]') === this.el;
   }
@@ -184,7 +179,7 @@ class Drop extends Component {
     if (this.toggleEl.matches('a')) event.preventDefault();
     clearTimeout(this.timer);
     if (this.mode === 'hover') {
-      // Mysz nad przełącznikiem: klik tylko potwierdza otwarcie; dotyk / klawiatura przełączają.
+      // Mouse over the toggle: a click only confirms opening; touch / keyboard toggle.
       if (this.isOpen && !this.hovering) this.hide();
       else this.show();
       return;
@@ -212,7 +207,7 @@ class Drop extends Component {
     if (mode === false || mode === 'false') return;
     const item = event.target.closest('a, button');
     if (!item || !this.el.contains(item)) return;
-    // Przełącznik podmenu nie zamyka menu.
+    // A submenu toggle doesn't close the menu.
     if (item.hasAttribute('aria-haspopup') && item.getAttribute('aria-controls')) return;
     const inNav = Boolean(item.closest('.pl-dropdown-nav'));
     if (item.getAttribute('href') === '#') event.preventDefault();
@@ -228,7 +223,7 @@ class Drop extends Component {
     const index = items.indexOf(event.target.closest('a, button'));
     const side = this.placement.split('-')[0];
 
-    // W podmenu strzałka „wstecz" wraca do pozycji nadrzędnej.
+    // In a submenu the "back" arrow returns to the parent item.
     if (this.nested && ((side === 'right' && event.key === 'ArrowLeft') || (side === 'left' && event.key === 'ArrowRight'))) {
       event.preventDefault();
       event.stopPropagation();
@@ -263,7 +258,7 @@ class Drop extends Component {
     if (this.isOpen || !this.el.isConnected) return;
     if (!this.emit('beforeshow', {}, true)) return;
 
-    // Jeden otwarty drop naraz — przodkowie (menu nadrzędne) zostają.
+    // One open drop at a time — ancestors (parent menus) stay.
     [...open].forEach((other) => {
       if (other !== this && !other.el.contains(this.el)) other.hide();
     });
@@ -294,13 +289,13 @@ class Drop extends Component {
     });
   }
 
-  /** Zamyka drop; `refocus` przenosi fokus z powrotem na przełącznik. */
+  /** `refocus` moves focus back to the toggle. */
   async hide(refocus = false) {
     clearTimeout(this.timer);
     if (!this.isOpen) return;
     if (!this.emit('beforehide', {}, true)) return;
 
-    // Najpierw zagnieżdżone dropy.
+    // Nested drops first.
     [...open].forEach((other) => {
       if (other !== this && this.el.contains(other.el)) other.hide();
     });
@@ -325,7 +320,7 @@ class Drop extends Component {
     el.classList.remove('pl-open');
     this.emit('hide');
     await animationsDone(el);
-    // Po destroy() (także przed ponownym init()) spóźnione zamknięcie nic nie robi.
+    // After destroy() (also before re-init) a late close does nothing.
     if (signal.aborted || token !== this.token) return;
     this.teardown();
     this.emit('hidden');
@@ -337,7 +332,7 @@ class Drop extends Component {
     this.stopPlace = null;
     this.el.classList.remove('pl-leave', 'pl-open');
     hideLayer(this.el);
-    // Atrybut hidden nie jest potrzebny — widocznością steruje klasa .pl-open.
+    // No hidden attribute needed — visibility is driven by .pl-open.
     this.el.hidden = false;
     const index = open.indexOf(this);
     if (index > -1) open.splice(index, 1);

@@ -5,13 +5,22 @@ const EASINGS = {
   'ease-in': (t) => t * t * t,
   'ease-out': (t) => 1 - (1 - t) ** 4,
   'ease-in-out': (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2),
-  // Lekkie przestrzelenie i powrót.
+  // Slight overshoot and return.
   spring: (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2,
 };
 
 const running = new WeakMap();
 
-/** Najbliższy przewijany przodek albo element przewijania dokumentu. */
+/** decodeURIComponent that returns the text unchanged for a malformed sequence ('#100%') instead of throwing. */
+export function decodeHash(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+/** Nearest scrollable ancestor or the document scroller. */
 export function scrollParent(el) {
   const root = document.scrollingElement || document.documentElement;
   for (let node = el?.parentElement; node && node !== document.body && node !== root; node = node.parentElement) {
@@ -22,9 +31,9 @@ export function scrollParent(el) {
 }
 
 /**
- * Płynnie przewija do elementu (lub pozycji w px).
- * Opcje: offset, duration (ms lub 'auto'), easing (nazwa lub funkcja), container.
- * Zwraca Promise rozwiązywany po zakończeniu (true) lub przerwaniu przez użytkownika (false).
+ * Smoothly scrolls to an element (or a px position).
+ * Options: offset, duration (ms or 'auto'), easing (name or function), container.
+ * Resolves true when done, false when interrupted by the user.
  */
 export function scrollTo(target, options = {}) {
   const { offset = 0, duration = 'auto', easing = 'ease-in-out' } = options;
@@ -59,7 +68,7 @@ export function scrollTo(target, options = {}) {
   return new Promise((resolve) => {
     let frame = 0;
     const startTime = performance.now();
-    // Własna animacja nie może walczyć z CSS scroll-behavior: smooth.
+    // Our animation must not fight CSS scroll-behavior: smooth.
     const behavior = container.style.scrollBehavior;
     container.style.scrollBehavior = 'auto';
     const abortEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -89,7 +98,7 @@ export function scrollTo(target, options = {}) {
   });
 }
 
-/** Przenosi fokus na cel przewijania (dla klawiatury i czytników ekranu). */
+/** Moves focus to the scroll target (keyboard and screen readers). */
 export function focusTarget(target) {
   if (!target || target === document.body || target === document.documentElement) return;
   if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) {
@@ -100,17 +109,15 @@ export function focusTarget(target) {
 }
 
 /**
- * Scroll
- * <a href="#sekcja" data-pl-scroll>…</a>
- * <a href="#sekcja" data-pl-scroll="offset: 80; duration: 600; easing: ease-out">…</a>
+ * Scroll: smooth scrolling for anchor links.
  */
 class Scroll extends Component {
   static defaults = {
-    offset: 0, // odstęp od górnej krawędzi (np. wysokość przyklejonego nagłówka)
-    duration: 'auto', // ms albo 'auto' (zależnie od dystansu)
+    offset: 0, // offset from the top (e.g. a sticky header's height)
+    duration: 'auto', // ms or 'auto' (based on distance)
     easing: 'ease-in-out', // linear | ease-in | ease-out | ease-in-out | spring
-    hash: true, // aktualizuj adres
-    focus: true, // przenieś fokus na cel
+    hash: true, // update the URL
+    focus: true, // move focus to the target
   };
 
   static primary = 'offset';
@@ -126,13 +133,13 @@ class Scroll extends Component {
     });
   }
 
-  /** Przewija do celu (selektor / element); bez argumentu — do celu z href. */
+  /** Scrolls to a target (selector / element); without one — to the href target. */
   async scrollTo(target = this.el.getAttribute('href')) {
     const { offset, duration, easing, hash, focus } = this.options;
     let el = null;
     if (target instanceof Element) el = target;
     else if (typeof target === 'string' && target.length > 1) {
-      el = document.getElementById(decodeURIComponent(target.slice(1))) || (target !== '#top' ? safeQuery(target) : null);
+      el = document.getElementById(decodeHash(target.slice(1))) || (target !== '#top' ? safeQuery(target) : null);
     }
     const top = !el && (target === '#' || target === '#top');
     if (!el && !top) return false;

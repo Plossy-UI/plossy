@@ -29,6 +29,19 @@ Wiele komponentów ma opcję główną — wtedy wystarczy sama wartość:
 <button data-pl-tooltip="Zapisz zmiany">…</button>
 ```
 
+Z atrybutu odczytywane są tylko opcje danego komponentu — nieznane klucze są pomijane. Sprawdzane są też liczby i wybory: wartość spoza zakresu (np. `length: 999` w polu OTP) zostaje przycięta, a błędna wraca do domyślnej — z podpowiedzią w konsoli. Opcje wstawiające HTML (`html` w tooltipie i popoverze) działają tylko z JavaScriptu, bo atrybuty bywają pisane przez użytkowników.
+
+### Podpowiedzi w edytorze
+
+Plossy ma podpowiedzi atrybutów: wpisz `data-pl-`, a edytor pokaże listę komponentów z ich opcjami i linkiem do dokumentacji.
+
+- **JetBrains** (WebStorm, PhpStorm…) — działa samo po `npm install plossy`.
+- **VS Code** — dodaj do `.vscode/settings.json`:
+
+```json
+{ "html.customData": ["./node_modules/plossy/dist/plossy.html-data.json"] }
+```
+
 ## API
 
 Globalny obiekt `Plossy` udostępnia funkcję dla każdego komponentu. Zwraca ona istniejącą instancję albo tworzy nową.
@@ -130,10 +143,14 @@ class Clicker extends Plossy.Component {
 Plossy.register('clicker', Clicker);
 ```
 
+Nazwy to małe litery i myślniki (`moj-widget` → `Plossy.mojWidget()`). Nazwa już zajęta — przez inny komponent albo przez samo API, np. `version` czy `util` — kończy się błędem, więc nic nie zostanie przypadkiem nadpisane.
+
 | Element | Opis |
 | --- | --- |
 | `static defaults` | Domyślne opcje; tylko te klucze są odczytywane z atrybutu. |
 | `static primary` | Nazwa opcji przyjmującej „gołą" wartość atrybutu. |
+| `static schema` | Opcjonalne reguły: `{ size: { type: 'number', min: 1, max: 10, integer: true }, mode: { values: ['a', 'b'] } }`. Zła wartość wraca do domyślnej, a liczba spoza zakresu jest przycinana — z ostrzeżeniem w konsoli. |
+| `static scriptOnly` | Opcje przyjmowane tylko z JavaScriptu, nigdy z atrybutu (np. wstawiające HTML). |
 | `init()` | Punkt wejścia; tu ustawiaj stan instancji. |
 | `this.el`, `this.options` | Element i scalone opcje. |
 | `this.on(cel, typ, fn)` | Nasłuch sprzątany automatycznie w `destroy()`. |
@@ -177,7 +194,7 @@ declare module 'plossy' {
 
 ## Narzędzia
 
-`Plossy.util` zawiera funkcje używane przez komponenty — przydatne także we własnym kodzie.
+`Plossy.util` zawiera funkcje używane przez komponenty — przydatne także we własnym kodzie. Te z tabeli poniżej są publiczne: w ramach jednej wersji głównej działają tak samo. Inne funkcje, które tam znajdziesz, są wewnętrzne i mogą się zmienić w każdym wydaniu.
 
 | Funkcja | Opis |
 | --- | --- |
@@ -189,3 +206,6 @@ declare module 'plossy' {
 | `animateClass(el, klasa)` | Dodaje klasę, czeka na koniec animacji i ją zdejmuje. |
 | `focusables(el)` | Lista elementów możliwych do sfokusowania. |
 | `debounce(fn, ms)`, `rafThrottle(fn)` | Ograniczanie częstotliwości wywołań. |
+| `animationsDone(el)` | Obietnica spełniana, gdy skończą się trwające animacje i przejścia CSS elementu. |
+| `t(key, vars, el)`, `langOf(el)` | Tekst interfejsu w języku elementu i znacznik tego języka (zob. [Języki](/docs/start/jezyki/)). |
+| `prefersReducedMotion()`, `isRtl(el)` | Ustawienie ograniczonego ruchu; czy element jest w tekście od prawej do lewej. |

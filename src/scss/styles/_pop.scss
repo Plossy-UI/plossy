@@ -1,5 +1,5 @@
-// Styl pop: wyraźne ramki, twarde (ale stonowane) cienie, żywy kolor i gruba typografia.
-// Kontrast celowo złagodzony: obrys i cień to przygaszony granat, nie czerń.
+// "Pop" style: bold borders, hard (but muted) shadows, vivid color and heavy type.
+// Contrast deliberately softened: outlines and shadows are muted navy, not black.
 @use 'engine' as *;
 
 @mixin hard-shadows {
@@ -65,7 +65,7 @@
 @include preset-accent('pop', 0.56, 0.19, 292);
 @include preset-accent-dark('pop', 0.76, 0.13, 55, oklch(0.2 0.04 50));
 
-// Twarde cienie (po tokenach pochodnych, także w zagnieżdżonych motywach).
+// Hard shadows (after derived tokens, also in nested themes).
 [data-pl-style='pop'],
 [data-pl-style='pop'] [data-pl-theme]:not([data-pl-style]),
 [data-pl-style='pop']:not([data-pl-accent]),

@@ -1,9 +1,9 @@
 import { Component, register, $, $$, uid, getInstance, queryTargets, t } from '../core.js';
 
-// Opakowania, w których kontrolka „mieszka" razem z ikoną / przyciskami.
+// Wrappers where a control lives together with an icon / buttons.
 const WRAPPERS = '.pl-form-icon, .pl-form-affix, .pl-input-group, .pl-form-floating, .pl-form-field';
 
-/** Ustawia wartość pola i powiadamia nasłuchujących (jak wpisanie przez użytkownika). */
+/** Sets the value and notifies listeners like user input. */
 function setValue(input, value) {
   input.value = value;
   input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -11,15 +11,14 @@ function setValue(input, value) {
 }
 
 /**
- * Autosize — pole tekstowe rośnie razem z treścią.
- * <textarea class="pl-textarea" data-pl-autosize></textarea>
- * <textarea class="pl-textarea" data-pl-autosize="max-rows: 8"></textarea>
+ * Autosize: textarea grows with its content.
  */
 class Autosize extends Component {
   static defaults = {
-    minRows: 0, // minimalna liczba wierszy (0 = z atrybutu rows / CSS)
-    maxRows: 0, // po przekroczeniu pojawia się przewijanie (0 = bez limitu)
+    minRows: 0, // 0 = from the rows attribute / CSS
+    maxRows: 0, // scrolls beyond this (0 = no limit)
   };
+  static schema = { minRows: { type: 'number', min: 0, max: 1000, integer: true }, maxRows: { type: 'number', min: 0, max: 1000, integer: true } };
 
   init() {
     const { el } = this;
@@ -31,7 +30,7 @@ class Autosize extends Component {
     this.on(el, 'input', this.update);
     this.on(el.form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
     this.on(window, 'resize', this.update, { passive: true });
-    // Element mógł być ukryty przy starcie (zakładka, modal) — przelicz, gdy dostanie rozmiar.
+    // May start hidden (tab, modal) — recalculate once it gets a size.
     if (typeof ResizeObserver === 'function') {
       let width = el.offsetWidth;
       const observer = new ResizeObserver(() => {
@@ -55,7 +54,7 @@ class Autosize extends Component {
     const { el } = this;
     if (!el.offsetParent && !el.getClientRects().length) return;
     const cs = getComputedStyle(el);
-    const extra = el.offsetHeight - el.clientHeight; // ramki
+    const extra = el.offsetHeight - el.clientHeight; // borders
     el.style.height = 'auto';
     let height = el.scrollHeight + extra;
     let overflow = 'hidden';
@@ -75,18 +74,14 @@ class Autosize extends Component {
 register('autosize', Autosize);
 
 /**
- * Password toggle — przycisk pokazujący / ukrywający hasło.
- * <div class="pl-form-icon">
- *   <input class="pl-input" type="password">
- *   <button class="pl-form-icon-flip" type="button" data-pl-password-toggle><span data-pl-icon="eye"></span></button>
- * </div>
+ * Password toggle: shows / hides the password.
  */
 class PasswordToggle extends Component {
   static defaults = {
-    target: '', // selektor pola; domyślnie pole hasła w tym samym opakowaniu
+    target: '', // default: the password field in the same wrapper
     iconShow: 'eye',
     iconHide: 'eye-off',
-    labelShow: null, // domyślnie z tekstów języka strony
+    labelShow: null, // default: page language
     labelHide: null,
   };
   static primary = 'target';
@@ -114,7 +109,7 @@ class PasswordToggle extends Component {
         this.toggle();
       }
     });
-    // Przed wysłaniem formularza hasło wraca do postaci ukrytej.
+    // Hide the password again before the form is submitted.
     this.on(this.input.form, 'submit', () => this.hide());
     this.sync();
   }
@@ -161,17 +156,16 @@ class PasswordToggle extends Component {
 register('password-toggle', PasswordToggle);
 
 /**
- * Char count — licznik znaków na żywo.
- * <textarea class="pl-textarea" maxlength="160" data-pl-char-count></textarea>
- * <input class="pl-input" data-pl-char-count="max: 60; target: #licznik">
+ * Char count: live character counter.
  */
 class CharCount extends Component {
   static defaults = {
-    max: 0, // limit; domyślnie z atrybutu maxlength (0 = sam licznik)
-    target: '', // selektor elementu licznika; domyślnie .pl-form-count w polu lub nowy element
-    warn: 0.9, // od jakiej części limitu licznik ostrzega
+    max: 0, // default: the maxlength attribute (0 = counter only)
+    target: '', // default: .pl-form-count in the field or a new element
+    warn: 0.9, // fraction of the limit at which it warns
     template: '{count} / {max}',
   };
+  static schema = { max: { type: 'number', min: 0, max: 10000000, integer: true }, warn: { type: 'number', min: 0, max: 1 } };
   static primary = 'max';
 
   init() {
@@ -218,8 +212,7 @@ class CharCount extends Component {
 register('char-count', CharCount);
 
 /**
- * Form clear — przycisk czyszczący pole.
- * <div class="pl-form-affix"><input class="pl-input" placeholder="…"><button class="pl-form-clear" type="button" data-pl-form-clear aria-label="Wyczyść"></button></div>
+ * Form clear: button that clears a field.
  */
 class FormClear extends Component {
   static defaults = { target: '' };
@@ -252,9 +245,8 @@ class FormClear extends Component {
 
 register('form-clear', FormClear);
 
-// ── Walidacja ─────────────────────────────────────────────────────────────
 
-/** Komunikat (w języku strony) dla pierwszego naruszonego ograniczenia pola. */
+/** Message (in the page language) for the field's first failed constraint. */
 function messageFor(field) {
   const v = field.validity;
   const custom = (key) => field.getAttribute(`data-pl-message-${key}`);
@@ -285,21 +277,20 @@ function messageFor(field) {
 }
 
 /**
- * Form validate — walidacja oparta na Constraint Validation API z polskimi komunikatami.
- * <form data-pl-form-validate> … <input class="pl-input" required> … </form>
+ * Form validate: Constraint Validation API with localized messages.
  */
 class FormValidate extends Component {
   static defaults = {
-    live: true, // sprawdza pole po opuszczeniu (blur) i poprawia na bieżąco
-    success: false, // oznacza poprawne pola klasą .pl-form-success
-    shake: true, // potrząsa błędnymi polami przy próbie wysłania
-    focus: true, // przenosi fokus do pierwszego błędnego pola
+    live: true, // validate on blur, re-check while typing
+    success: false, // mark valid fields with .pl-form-success
+    shake: true,
+    focus: true,
   };
 
   init() {
     const { el } = this;
     this.hadNoValidate = el.noValidate;
-    el.noValidate = true; // wyłącza dymki przeglądarki — komunikaty rysujemy sami
+    el.noValidate = true; // no browser bubbles — messages are drawn by us
     this.messages = new Map();
 
     this.on(el, 'submit', (event) => {
@@ -313,7 +304,7 @@ class FormValidate extends Component {
 
     this.on(el, 'focusout', (event) => {
       if (!this.options.live || !this.isField(event.target)) return;
-      // Pustych, nietkniętych pól nie oceniamy przy samym przejściu fokusem.
+      // Don't judge empty, untouched fields on a mere focus pass.
       if (!this.touched(event.target) && event.target.validity.valueMissing) return;
       this.validateField(event.target);
     });
@@ -354,7 +345,7 @@ class FormValidate extends Component {
     return this.group(field).some((item) => item.classList.contains('pl-form-danger'));
   }
 
-  /** Pola radio o tej samej nazwie traktujemy jako jedną grupę. */
+  /** Radios with the same name are one group. */
   group(field) {
     if (field.type === 'radio' && field.name) {
       return this.fields.filter((item) => item.type === 'radio' && item.name === field.name);
@@ -362,7 +353,7 @@ class FormValidate extends Component {
     return [field];
   }
 
-  /** Sprawdza cały formularz. Zwraca true, gdy wszystko jest poprawne. */
+  /** Returns true when everything is valid. */
   validate() {
     const seen = new Set();
     const invalid = [];
@@ -379,7 +370,7 @@ class FormValidate extends Component {
         for (const item of this.group(field)) {
           const target = item.closest('.pl-form-affix') || item;
           target.classList.remove('pl-form-shake');
-          void target.offsetWidth; // restart animacji
+          void target.offsetWidth; // restart the animation
           target.classList.add('pl-form-shake');
           target.addEventListener('animationend', () => target.classList.remove('pl-form-shake'), { once: true });
         }
@@ -390,7 +381,6 @@ class FormValidate extends Component {
     return false;
   }
 
-  /** Sprawdza jedno pole i aktualizuje jego wygląd oraz komunikat. */
   validateField(field) {
     field = $(field, this.el);
     if (!field || !this.isField(field)) return true;
@@ -428,7 +418,7 @@ class FormValidate extends Component {
       this.messages.set(field, node);
       const holder = field.closest('.pl-form-field');
       const last = group[group.length - 1];
-      // Komunikat trafia za najbardziej zewnętrzne opakowanie kontrolki.
+      // The message goes after the control's outermost wrapper.
       const anchor =
         ['.pl-input-group', '.pl-form-checks', '.pl-form-floating', '.pl-form-icon', '.pl-form-affix', '.pl-form-check', '.pl-form-card']
           .map((selector) => last.closest(selector))
@@ -447,7 +437,6 @@ class FormValidate extends Component {
     else field.removeAttribute('aria-describedby');
   }
 
-  /** Usuwa oznaczenia i komunikaty. */
   reset() {
     for (const [field, node] of this.messages) {
       node.remove();

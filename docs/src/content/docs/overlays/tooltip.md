@@ -82,12 +82,21 @@ Opcja `cls` dodaje klasy do dymka. `.pl-tooltip-light` daje jasną powierzchnię
 
 ## Dłuższa treść i HTML
 
-Długi tekst zawija się automatycznie (maks. `17.5rem`). Z opcją `html: true` treść jest wstawiana jako HTML — używaj jej wyłącznie dla zaufanych danych.
+Długi tekst zawija się automatycznie (maks. `17.5rem`). Do formatowania przekaż `html: true` z JavaScriptu — treść trafi wtedy na stronę jako HTML, więc używaj tego tylko dla własnych, zaufanych treści. Ze względów bezpieczeństwa `html` nie da się ustawić w atrybucie `data-pl-tooltip`.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-tooltip="Hasło powinno mieć co najmniej 12 znaków, w tym cyfrę i znak specjalny.">Dłuższy tekst</button>
-<button class="pl-button" type="button" data-pl-tooltip='{"title": "Zapisz <kbd>Ctrl S</kbd>", "html": true}'>Ze skrótem</button>
-<button class="pl-button" type="button" data-pl-tooltip='{"title": "<strong>Plan Pro</strong><br>Bez limitu projektów", "html": true, "cls": "pl-tooltip-light pl-tooltip-left"}'>Z formatowaniem</button>
+<button class="pl-button" id="demo-tooltip-shortcut" type="button">Ze skrótem</button>
+<button class="pl-button" id="demo-tooltip-format" type="button">Z formatowaniem</button>
+```
+
+```js example-js
+Plossy.tooltip('#demo-tooltip-shortcut', { title: 'Zapisz <kbd>Ctrl S</kbd>', html: true });
+Plossy.tooltip('#demo-tooltip-format', {
+  title: '<strong>Plan Pro</strong><br>Bez limitu projektów',
+  html: true,
+  cls: 'pl-tooltip-light pl-tooltip-left',
+});
 ```
 
 Treść zawierającą średnik lub cudzysłowy najwygodniej przekazać w formacie JSON, jak wyżej.
@@ -141,7 +150,7 @@ Sama treść: `data-pl-tooltip="Tekst"`. Z opcjami: `data-pl-tooltip="title: Tek
 | `offset` | number | `10` | Odstęp od elementu w px. |
 | `delay` | number | `120` | Opóźnienie pokazania w ms (pomijane, gdy inny tooltip był przed chwilą widoczny). |
 | `cls` | string | `''` | Dodatkowe klasy dymka. |
-| `html` | boolean | `false` | Wstawia treść jako HTML. |
+| `html` | boolean | `false` | Wstawia treść jako HTML. Tylko z JavaScriptu — w atrybucie jest pomijana. |
 
 ### Metody
 

@@ -1,4 +1,4 @@
-// Label — mała etykieta statusu.
+// Label: small status label.
 @use '../abstracts' as *;
 
 .pl-label {
@@ -40,7 +40,7 @@
 
 @include tones('pl-label');
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-label-solid {
   background: var(--pl-tone);
   color: var(--pl-on-tone);
@@ -51,7 +51,7 @@
   background: transparent;
 }
 
-// Iskra — limonkowe wyróżnienie („Nowość").
+// Spark — lime highlight ("New").
 .pl-label-spark {
   --pl-tone: var(--pl-spark);
   --pl-on-tone: var(--pl-on-spark);
@@ -64,7 +64,7 @@
   border-color: var(--pl-spark);
 }
 
-// ── Kropka statusu ──────────────────────────────────────────────────────
+// ── Status dot
 .pl-label-dot::before {
   content: '';
   flex: none;
@@ -78,7 +78,7 @@
   background: var(--pl-tone);
 }
 
-// Pulsująca kropka („na żywo").
+// Pulsing dot ("live").
 .pl-label-pulse::before {
   animation: pl-label-pulse 1.6s var(--pl-ease) infinite;
 }
@@ -100,7 +100,7 @@
   }
 }
 
-// ── Kształt i rozmiary ──────────────────────────────────────────────────
+// ── Shape and sizes
 .pl-label-pill {
   border-radius: var(--pl-radius-pill);
   --pl-label-px: 0.7rem;
@@ -118,7 +118,7 @@
   font-size: 0.75rem;
 }
 
-// Etykieta-link.
+// Label as a link.
 a.pl-label,
 button.pl-label {
   cursor: pointer;

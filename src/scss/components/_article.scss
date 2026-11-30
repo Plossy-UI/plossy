@@ -1,4 +1,4 @@
-// Article — typografia dłuższych treści.
+// Article: typography for long-form content.
 @use '../abstracts' as *;
 
 .pl-article {
@@ -10,7 +10,7 @@
   font-size: 1.0625rem;
   line-height: 1.72;
 
-  // Kolejne artykuły na liście.
+  // Consecutive articles in a list.
   & + & {
     margin-top: var(--pl-space-8);
     padding-top: var(--pl-space-8);
@@ -64,7 +64,7 @@
   --pl-article-width: 56rem;
 }
 
-// ── Nagłówek artykułu ───────────────────────────────────────────────────
+// ── Article header
 .pl-article-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -129,7 +129,7 @@
     }
   }
 
-  // Kropki rozdzielające kolejne informacje.
+  // Dots between meta items.
   > * + *::before {
     content: '';
     display: inline-block;
@@ -146,7 +146,7 @@
   }
 }
 
-// ── Treść ───────────────────────────────────────────────────────────────
+// ── Body
 .pl-article-lead {
   margin: 0 0 1.4em;
   font-family: var(--pl-font-display);
@@ -158,7 +158,7 @@
   text-wrap: pretty;
 }
 
-// Inicjał na początku akapitu.
+// Drop cap at the start of a paragraph.
 .pl-article-dropcap::first-letter {
   float: inline-start;
   margin-block: 0.08em 0;
@@ -199,7 +199,7 @@
   }
 }
 
-// Ilustracja wychodząca poza kolumnę tekstu.
+// Figure extending beyond the text column.
 .pl-article-figure-wide {
   @include up(l) {
     margin-inline: -4rem;
@@ -248,7 +248,7 @@
   }
 }
 
-// Wyśrodkowany cytat z dużym cudzysłowem.
+// Centred quote with a large quotation mark.
 .pl-article-quote-center {
   padding: var(--pl-space-5) 0 0;
   text-align: center;
@@ -264,7 +264,7 @@
   }
 }
 
-// Ramka z dopowiedzeniem.
+// Aside box.
 .pl-article-note {
   margin: var(--pl-space-5) 0;
   padding: var(--pl-space-4) var(--pl-space-5);

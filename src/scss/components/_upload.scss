@@ -1,4 +1,4 @@
-// Upload — strefa „przeciągnij i upuść" + lista plików
+// Upload: drag-and-drop zone + file list.
 @use '../abstracts' as *;
 
 .pl-upload {
@@ -37,7 +37,7 @@
     }
   }
 
-  // Plik nad strefą.
+  // File over the zone.
   &.pl-upload-dragover {
     border-color: var(--pl-upload-accent);
     border-style: solid;
@@ -96,7 +96,7 @@
     height: 1.35rem;
   }
 
-  // Pierścień pulsujący podczas przeciągania.
+  // Ring pulsing while dragging.
   &::after {
     content: '';
     position: absolute;
@@ -145,7 +145,7 @@
   }
 }
 
-// ── Wariant kompaktowy (jeden wiersz) ───────────────────────────────────
+// ── Compact variant (one row)
 .pl-upload-small {
   --pl-upload-py: 0.8rem;
   --pl-upload-px: 1rem;
@@ -178,7 +178,7 @@
   }
 }
 
-// ── Komunikat błędu ─────────────────────────────────────────────────────
+// ── Error message
 .pl-upload-error {
   display: flex;
   align-items: flex-start;
@@ -203,7 +203,7 @@
   }
 }
 
-// ── Lista plików ────────────────────────────────────────────────────────
+// ── File list
 .pl-upload-list {
   display: grid;
   gap: var(--pl-space-2);
@@ -318,7 +318,7 @@
   @include focus-visible;
 }
 
-// Pasek postępu — cienka linia na dolnej krawędzi pozycji.
+// Progress bar — a thin line on the item's bottom edge.
 .pl-upload-progress {
   position: absolute;
   inset-inline-end: 0;
@@ -366,7 +366,7 @@
   }
 }
 
-// Znaczek „gotowe" na miniaturze.
+// "Done" badge on a thumbnail.
 .pl-upload-thumb {
   position: relative;
   overflow: visible;
@@ -410,7 +410,7 @@
   }
 }
 
-// ── Lista jako siatka miniatur ──────────────────────────────────────────
+// ── List as a thumbnail grid
 .pl-upload-list-grid {
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: var(--pl-space-3);

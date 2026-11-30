@@ -1,13 +1,11 @@
 import { Component, register, rafThrottle } from '../core.js';
 
 /**
- * Spotlight — poświata podążająca za kursorem.
- * <div class="pl-card pl-spotlight" data-pl-spotlight>…</div>
- * Na kontenerze: data-pl-spotlight="target: > .pl-card" obsłuży wiele elementów naraz.
+ * Spotlight: a glow following the pointer. On a container, `target` handles many elements.
  */
 class Spotlight extends Component {
   static defaults = {
-    target: null, // selektor elementów podświetlanych (domyślnie sam element)
+    target: null, // highlighted elements (default: the element itself)
   };
   static primary = 'target';
 

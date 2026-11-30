@@ -1,8 +1,8 @@
-// OTP — kod jednorazowy w osobnych polach
+// OTP: one-time code in separate boxes.
 @use '../abstracts' as *;
 
 .pl-otp {
-  direction: ltr; // kody wpisuje się od lewej także na stronach RTL
+  direction: ltr; // codes are typed left to right on RTL pages too
   --pl-otp-size: 3rem;
   --pl-otp-gap: 0.5rem;
   --pl-otp-radius: var(--pl-radius-md);
@@ -21,7 +21,7 @@
   min-width: 0;
 }
 
-// Pole źródłowe (trafia do formularza).
+// Source input (submitted with the form).
 .pl-otp-value {
   @include visually-hidden;
 }
@@ -97,7 +97,7 @@
   background: var(--pl-border-strong);
 }
 
-// ── Stany ───────────────────────────────────────────────────────────────
+// ── States
 .pl-otp-danger {
   --pl-otp-accent: var(--pl-danger);
 
@@ -129,7 +129,7 @@
   animation: pl-otp-shake 420ms var(--pl-ease);
 }
 
-// ── Rozmiary i warianty ─────────────────────────────────────────────────
+// ── Sizes and variants
 .pl-otp-small {
   --pl-otp-size: 2.4rem;
   --pl-otp-gap: 0.375rem;
@@ -142,7 +142,7 @@
   --pl-otp-radius: var(--pl-radius-lg);
 }
 
-// Podkreślenia zamiast ramek.
+// Underlines instead of borders.
 .pl-otp-line {
   .pl-otp-box {
     border-width: 0 0 2px;
@@ -157,7 +157,7 @@
   }
 }
 
-// Pola złączone w jedną kontrolkę.
+// Boxes joined into one control.
 .pl-otp-joined {
   --pl-otp-gap: 0px;
 

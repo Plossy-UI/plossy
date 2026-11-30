@@ -1,5 +1,5 @@
-// Ikony strony z kształtów favicon.svg: favicon.ico (16, 32, 48), apple-touch-icon.png, icon-192/512.png → docs/public/.
-// node build/favicons.mjs — po zmianie favicon.svg trzeba przepisać kształty poniżej.
+// Site icons from the favicon.svg shapes: favicon.ico (16, 32, 48), apple-touch-icon.png, icon-192/512.png → docs/public/.
+// node build/favicons.mjs — after changing favicon.svg, update the shapes below.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,7 @@ import { deflateSync } from 'node:zlib';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'public');
 
-// Kształty w układzie 32×32, jak w favicon.svg.
+// Shapes on a 32×32 grid, as in favicon.svg.
 const shapes = (bleed) => [
   { rect: [0, 0, 32, 32], r: bleed ? 0 : 9, color: [0x1f, 0x1d, 0x1a] },
   { rect: [9, 7, 14, 25], r: 2.5, color: [0xf7, 0xf5, 0xf1] },
@@ -26,7 +26,7 @@ const inside = (shape, x, y) => {
   return dx * dx + dy * dy <= shape.r * shape.r;
 };
 
-/** Piksele RGBA z wygładzaniem (4×4 próbki na piksel). */
+/** RGBA pixels with antialiasing (4×4 samples per pixel). */
 function render(size, bleed = false) {
   const list = shapes(bleed);
   const pixels = Buffer.alloc(size * size * 4);

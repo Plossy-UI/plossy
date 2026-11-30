@@ -1,20 +1,20 @@
-// Pomiar wydajności JS (nie wchodzi do `npm test`): `npm run test:wydajnosc`.
-// Procesor spowolniony 4× (jak średni telefon). Wyniki w milisekundach trafiają do konsoli
-// i do raportu (adnotacje testu). Liczby zależą od komputera — porównuj je między wersjami
-// na tej samej maszynie, nie z wartościami z innych komputerów.
+// JS performance measurement (not part of `npm test`): `npm run test:performance`.
+// CPU slowed down 4× (like an average phone). Results in milliseconds go to the console
+// and the report (test annotations). Numbers depend on the machine — compare versions
+// on the same machine, not with values from other computers.
 //
-// Scenariusz sklepu: lista 100 produktów, każdy z ilością, oceną i podpowiedzią,
-// podmieniana przez AJAX (innerHTML) — jak lista produktów lub koszyk w PrestaShop.
+// Shop scenario: a list of 100 products, each with quantity, rating and a tooltip,
+// replaced via AJAX (innerHTML) — like a product list or cart in PrestaShop.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
-test.skip(!process.env.WYDAJNOSC, 'pomiar uruchamiany osobno: npm run test:wydajnosc');
-test.skip(({ browserName }) => browserName !== 'chromium', 'spowolnienie procesora działa tylko w Chromium');
+test.skip(!process.env.PERFORMANCE, 'run separately: npm run test:performance');
+test.skip(({ browserName }) => browserName !== 'chromium', 'CPU throttling works only in Chromium');
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const ORIGIN = 'http://wydajnosc.test';
+const ORIGIN = 'http://performance.test';
 const PRODUCTS = 100;
 const ROUNDS = 10;
 const CPU_SLOWDOWN = 4;
@@ -23,8 +23,8 @@ const product = (i) => `
   <article class="pl-card">
     <h3>Produkt ${i}</h3>
     <div class="pl-rating" data-pl-rating="name: r${i}"></div>
-    <div class="pl-quantity" data-pl-quantity><input type="number" value="1" min="1" max="9" aria-label="Ilość"></div>
-    <button class="pl-button" type="button" data-pl-tooltip="Dodaj do koszyka">Do koszyka</button>
+    <div class="pl-quantity" data-pl-quantity><input type="number" value="1" min="1" max="9" aria-label="Quantity"></div>
+    <button class="pl-button" type="button" data-pl-tooltip="Add to cart">Add</button>
   </article>`;
 const LIST = Array.from({ length: PRODUCTS }, (_, i) => product(i)).join('');
 
@@ -46,7 +46,7 @@ async function prepare(browserPage, withPlossy) {
   await browserPage.goto(`${ORIGIN}/`);
 }
 
-/** Średni czas jednej podmiany listy: wstawienie HTML-u + reakcja obserwatora + przeliczenie układu. */
+/** Average time of one list swap: inserting HTML + observer reaction + layout. */
 const swapCost = (browserPage) =>
   browserPage.evaluate(async (rounds) => {
     const list = document.getElementById('lista');
@@ -56,16 +56,16 @@ const swapCost = (browserPage) =>
     const times = [];
     for (let i = 0; i < rounds; i++) {
       const t0 = performance.now();
-      list.innerHTML = window.LIST; // stare produkty znikają (sprzątanie), nowe startują
+      list.innerHTML = window.LIST; // old products go away (cleanup), new ones start
       await tick(); // obserwator mutacji i inicjalizacja
-      list.getBoundingClientRect(); // wymuszony układ — tak jak przy realnym wyświetleniu
+      list.getBoundingClientRect(); // forced layout — as when really displayed
       times.push(performance.now() - t0);
     }
     times.sort((a, b) => a - b);
     return times[Math.floor(times.length / 2)]; // mediana
   }, ROUNDS);
 
-test('wydajność JS — start i podmiana 100 produktów przez AJAX', async ({ browser }, testInfo) => {
+test('JS performance — start and AJAX swap of 100 products', async ({ browser }, testInfo) => {
   const report = (name, value) => {
     const text = `${value.toFixed(1)} ms`;
     testInfo.annotations.push({ type: name, description: text });
@@ -77,15 +77,15 @@ test('wydajność JS — start i podmiana 100 produktów przez AJAX', async ({ b
   const startup = await withPlossy.evaluate(() => performance.measure('js', 'js-start', 'js-end').duration);
   report(`Start plossy.min.js (CPU ×${CPU_SLOWDOWN})`, startup);
   const plossy = await swapCost(withPlossy);
-  // Kontrola: komponenty rzeczywiście wystartowały, a stare instancje zostały zwolnione.
+  // Sanity check: components really started and old instances were released.
   await expect(withPlossy.locator('.pl-quantity button')).not.toHaveCount(0);
 
   const plain = await browser.newPage();
   await prepare(plain, false);
   const baseline = await swapCost(plain);
 
-  report(`Podmiana ${PRODUCTS} produktów — sam HTML`, baseline);
-  report(`Podmiana ${PRODUCTS} produktów — z Plossy`, plossy);
-  report(`Koszt Plossy na jedną podmianę`, plossy - baseline);
-  report(`Koszt Plossy na produkt`, (plossy - baseline) / PRODUCTS);
+  report(`Swapping ${PRODUCTS} products — HTML only`, baseline);
+  report(`Swapping ${PRODUCTS} products — with Plossy`, plossy);
+  report(`Plossy cost per swap`, plossy - baseline);
+  report(`Plossy cost per product`, (plossy - baseline) / PRODUCTS);
 });

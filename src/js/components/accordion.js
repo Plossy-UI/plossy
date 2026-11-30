@@ -1,21 +1,16 @@
 import { Component, register, $$, uid, toggleHeight } from '../core.js';
 
 /**
- * Accordion
- * <div class="pl-accordion" data-pl-accordion>
- *   <div class="pl-accordion-item pl-open">
- *     <button class="pl-accordion-title" type="button">…</button>
- *     <div class="pl-accordion-content">…</div>
- *   </div>
- * </div>
+ * Accordion: .pl-accordion-item with .pl-accordion-title and .pl-accordion-content.
  */
 class Accordion extends Component {
   static defaults = {
-    multiple: false, // pozwala otworzyć wiele pozycji naraz
-    collapsible: true, // pozwala zamknąć wszystkie pozycje
-    active: null, // indeks pozycji otwartej na starcie
+    multiple: false, // allow several open items
+    collapsible: true, // allow closing all
+    active: null, // index open at start
     duration: 380,
   };
+  static schema = { duration: { type: 'number', min: 0, max: 600000 } };
 
   init() {
     this.items.forEach((item, index) => {

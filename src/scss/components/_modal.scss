@@ -1,12 +1,5 @@
-// Modal — okno dialogowe na natywnym <dialog> (showModal).
-// <dialog class="pl-modal" id="m" data-pl-modal>
-//   <div class="pl-modal-dialog">
-//     <div class="pl-modal-header"><h2 class="pl-modal-title">…</h2><button class="pl-close" data-pl-modal-close></button></div>
-//     <div class="pl-modal-body">…</div>
-//     <div class="pl-modal-footer">…</div>
-//   </div>
-// </dialog>
-// Sam <dialog> to przezroczysta warstwa na cały ekran; widocznym panelem jest .pl-modal-dialog.
+// Modal on a native <dialog> (showModal). The <dialog> itself is a transparent full-screen layer;
+// the visible panel is .pl-modal-dialog.
 @use '../abstracts' as *;
 
 .pl-modal {
@@ -82,13 +75,13 @@
     animation: pl-modal-out var(--pl-dur-2) var(--pl-ease-in) both;
   }
 
-  // „Nope" — potrząśnięcie przy kliknięciu tła modala statycznego.
+  // "Nope" — shake on a backdrop click of a static modal.
   .pl-modal[open] > &.pl-modal-shake {
     animation: pl-modal-shake 420ms var(--pl-ease) both;
   }
 }
 
-// ── Sekcje ──────────────────────────────────────────────────────────────
+// ── Sections
 .pl-modal-header {
   display: flex;
   flex: none;
@@ -113,7 +106,7 @@
   color: var(--pl-text);
 }
 
-// Mała etykieta nad tytułem.
+// Small label above the title.
 .pl-modal-eyebrow {
   display: block;
   margin-bottom: var(--pl-space-1);
@@ -157,7 +150,7 @@
   border-radius: 0 0 calc(var(--pl-modal-radius) - 1px) calc(var(--pl-modal-radius) - 1px);
 }
 
-// Stopka bez tła i linii.
+// Footer without background and line.
 .pl-modal-footer-plain {
   padding-top: 0;
   padding-bottom: var(--pl-modal-px);
@@ -165,7 +158,7 @@
   border-top: 0;
 }
 
-// ── Przycisk zamykania poza nagłówkiem ──────────────────────────────────
+// ── Close button outside the header
 .pl-modal .pl-modal-close-default {
   position: absolute;
   top: 0.85rem;
@@ -185,7 +178,7 @@
     opacity: 1;
   }
 
-  // Na wąskich ekranach nie ma miejsca obok panelu — przycisk ląduje nad nim.
+  // No room next to the panel on narrow screens — the button goes above it.
   @include down(s) {
     top: -2.5rem;
     inset-inline-end: 0;
@@ -198,7 +191,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-modal-small {
   --pl-modal-width: 25rem;
   --pl-modal-radius: var(--pl-radius-lg);
@@ -212,7 +205,6 @@
   --pl-modal-width: 72rem;
 }
 
-// Pełny ekran.
 .pl-modal-full {
   --pl-modal-radius: 0px;
   --pl-modal-width: none;
@@ -232,12 +224,12 @@
   }
 }
 
-// ── Położenie ───────────────────────────────────────────────────────────
+// ── Position
 .pl-modal-center > .pl-modal-dialog {
   margin-block: auto;
 }
 
-// ── Przewijana treść: nagłówek i stopka stoją, przewija się .pl-modal-body ──
+// ── Scrolling body: header and footer stay, .pl-modal-body scrolls
 .pl-modal-scroll {
   overflow: hidden;
 
@@ -257,7 +249,7 @@
   }
 }
 
-// ── Media: obraz / wideo bez paddingu ───────────────────────────────────
+// ── Media: image / video without padding
 .pl-modal-media {
   --pl-modal-width: 56rem;
 
@@ -287,7 +279,6 @@
   }
 }
 
-// Podpis pod medium.
 .pl-modal-caption {
   margin: var(--pl-space-3) 0 0;
   font-size: var(--pl-text-sm);
@@ -295,7 +286,7 @@
   color: oklch(1 0 0 / 0.85);
 }
 
-// ── Arkusz dolny (bottom sheet) ─────────────────────────────────────────
+// ── Bottom sheet
 @mixin sheet {
   padding: var(--pl-space-7) 0 0;
 
@@ -308,7 +299,7 @@
     border-radius: var(--pl-modal-radius) var(--pl-modal-radius) 0 0;
     transform-origin: 50% 100%;
 
-    // Uchwyt.
+    // Handle.
     &::before {
       content: '';
       position: absolute;
@@ -324,7 +315,7 @@
 
   &[open] > .pl-modal-dialog {
     animation: pl-modal-sheet-in var(--pl-dur-4) var(--pl-ease-spring) both;
-    // „Zapas" pod panelem, żeby przy przeciąganiu nie odsłonić tła.
+    // Extra surface below the panel so dragging never reveals the backdrop.
     box-shadow:
       var(--pl-shadow-xl),
       0 4rem 0 0 var(--pl-surface);
@@ -345,19 +336,18 @@
   }
 }
 
-// Arkusz tylko na telefonach (powyżej breakpointu „s" — zwykły modal).
+// Sheet on phones only (above breakpoint "s" — a regular modal).
 .pl-modal-sheet {
   @include down(s) {
     @include sheet;
   }
 }
 
-// Arkusz na każdej szerokości.
 .pl-modal-sheet-always {
   @include sheet;
 }
 
-// ── Okna systemowe: alert / confirm / prompt ────────────────────────────
+// ── System dialogs: alert / confirm / prompt
 .pl-modal-prompt-label {
   display: block;
   margin-bottom: var(--pl-space-3);
@@ -369,7 +359,7 @@
   overflow-wrap: anywhere;
 }
 
-// ── Animacje ────────────────────────────────────────────────────────────
+// ── Animations
 @keyframes pl-modal-backdrop-in {
   from {
     opacity: 0;

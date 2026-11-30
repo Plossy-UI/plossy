@@ -1,5 +1,5 @@
-// Grafika do udostępniania (og:image, README na npm i GitHubie): docs/public/og.png, 1200 × 630.
-// node build/og.mjs — wymaga zbudowanego dist/ (tokeny z plossy.core.css). Jedna przeglądarka, kilka sekund.
+// Share image (og:image, README on npm and GitHub): docs/public/og.png, 1200 × 630.
+// node build/og.mjs — needs a built dist/ (tokens from plossy.core.css). One browser, a few seconds.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

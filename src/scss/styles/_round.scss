@@ -1,5 +1,5 @@
-// Styl „round" — miękki i przyjazny: duże zaokrąglenia, przyciski-pastylki,
-// wyraźniejsze cienie i żywszy ruch. Włączenie: <html data-pl-style="round">.
+// "Round" style: soft and friendly — large radii, pill buttons,
+// stronger shadows and livelier motion. Use: <html data-pl-style="round">.
 @use '../tokens-mixins' as tokens;
 
 [data-pl-style='round'] {

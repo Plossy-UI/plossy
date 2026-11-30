@@ -1,19 +1,16 @@
-import { Component, register, prefersReducedMotion } from '../core.js';
+import { clamp, Component, register, prefersReducedMotion } from '../core.js';
 
 /**
- * Alert — komunikat z animowanym zamykaniem.
- * <div class="pl-alert pl-alert-success" data-pl-alert>
- *   <div class="pl-alert-body">…</div>
- *   <button class="pl-close pl-alert-close" type="button" aria-label="Zamknij"></button>
- * </div>
+ * Alert: message with animated closing.
  */
 class Alert extends Component {
   static defaults = {
-    duration: 320, // czas animacji zamykania (ms)
-    timeout: 0, // automatyczne zamknięcie po czasie (ms); 0 = wyłączone
-    remove: true, // usuwa element z DOM po zamknięciu (false = tylko `hidden`)
+    duration: 320, // closing animation (ms)
+    timeout: 0, // auto-close after (ms); 0 = off
+    remove: true, // remove from the DOM after closing (false = only `hidden`)
     selClose: '.pl-alert-close',
   };
+  static schema = { duration: { type: 'number', min: 0, max: 10000 }, timeout: { type: 'number', min: 0, max: 86400000 } };
 
   init() {
     this.closing = false;
@@ -33,7 +30,7 @@ class Alert extends Component {
 
     if (this.options.timeout > 0) {
       this.start();
-      // Najechanie lub fokus wstrzymuje odliczanie.
+      // Hover or focus pauses the timer.
       this.on(this.el, 'pointerenter', () => this.stop());
       this.on(this.el, 'pointerleave', () => this.start());
       this.on(this.el, 'focusin', () => this.stop());
@@ -42,7 +39,7 @@ class Alert extends Component {
 
     this.onDestroy(() => {
       this.stop();
-      // Przerwane zamykanie: element wraca do stanu sprzed animacji.
+      // Interrupted closing: the element returns to its pre-animation state.
       this.animation?.cancel();
       this.animation = null;
       this.el.classList.remove('pl-alert-leave');
@@ -62,7 +59,7 @@ class Alert extends Component {
     this.timer = null;
   }
 
-  /** Zamyka alert: zanik + zwinięcie wysokości, potem usunięcie z DOM. */
+  /** Fade + height collapse, then removal from the DOM. */
   async close() {
     if (this.signal.aborted || this.closing || this.el.hidden) return;
     if (!this.emit('beforehide', {}, true)) return;
@@ -71,7 +68,7 @@ class Alert extends Component {
     this.emit('hide');
 
     const { el, signal } = this;
-    const duration = prefersReducedMotion() ? 0 : this.options.duration;
+    const duration = prefersReducedMotion() ? 0 : clamp(Number(this.options.duration) || 0, 0, 10_000);
 
     if (duration && typeof el.animate === 'function') {
       const cs = getComputedStyle(el);
@@ -88,7 +85,7 @@ class Alert extends Component {
         opacity: 1,
         transform: 'scale(1)',
       };
-      // Najpierw zanik, potem zwinięcie — sąsiednie elementy płynnie się dosuwają.
+      // Fade first, then collapse — neighbours slide in smoothly.
       const faded = { ...from, opacity: 0, transform: 'scale(0.97)', offset: 0.45 };
       const to = {
         height: '0px',
@@ -105,7 +102,7 @@ class Alert extends Component {
       try {
         await this.animation.finished;
       } catch {
-        /* animacja przerwana */
+        /* animation interrupted */
       }
       if (signal.aborted) return;
       this.animation = null;
@@ -124,7 +121,7 @@ class Alert extends Component {
     }
   }
 
-  /** Alias close() — spójność z resztą biblioteki. */
+  /** Alias of close(), for consistency with the rest of the library. */
   hide() {
     return this.close();
   }

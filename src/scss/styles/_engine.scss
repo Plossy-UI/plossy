@@ -1,18 +1,18 @@
-// Silnik presetów stylu — mixiny do definiowania data-pl-style="nazwa".
+// Style preset engine — mixins defining data-pl-style="name".
 //
 //   @use 'engine' as *;
-//   @include preset('moj') { --pl-radius-md: 4px; … }         // pokrętła + paleta jasna
-//   @include preset-dark('moj') { --pl-bg: …; }                // paleta ciemna (opcjonalnie)
-//   @include preset-accent('moj', 0.55, 0.2, 30);              // domyślny akcent (opcjonalnie)
-//   [data-pl-style='moj'] .pl-button { … }                     // korekty komponentów (opcjonalnie)
+//   @include preset('mine') { --pl-radius-md: 4px; … }        // knobs + light palette
+//   @include preset-dark('mine') { --pl-bg: …; }               // dark palette (optional)
+//   @include preset-accent('mine', 0.55, 0.2, 30);             // default accent (optional)
+//   [data-pl-style='mine'] .pl-button { … }                    // component tweaks (optional)
 //
-// Każdy blok kończy się przeliczeniem tokenów pochodnych, więc styl działa
-// także lokalnie (na fragmencie strony), nie tylko na <html>.
+// Every block ends by recomputing derived tokens, so a style also works locally
+// (on a fragment of the page), not only on <html>.
 @use '../tokens-mixins' as tokens;
 
-// Zagnieżdżanie: fragment z własnym motywem lub stylem nie może dostać palety przodka.
-//   • jasny fragment (data-pl-theme="light") w ciemnej stronie zostaje jasny,
-//   • fragment z innym stylem (data-pl-style) nie dziedziczy palety stylu strony.
+// Nesting: a fragment with its own theme or style must not get an ancestor's palette:
+//   • a light fragment (data-pl-theme="light") in a dark page stays light,
+//   • a fragment with another style (data-pl-style) doesn't inherit the page style's palette.
 @mixin preset($name) {
   [data-pl-style='#{$name}'],
   [data-pl-style='#{$name}'] [data-pl-theme='light']:not([data-pl-style]) {
@@ -30,7 +30,7 @@
   }
 }
 
-// Domyślny akcent stylu — ustępuje jawnemu data-pl-accent.
+// Default accent of the style — yields to an explicit data-pl-accent.
 @mixin preset-accent($name, $l, $c, $h, $on: null) {
   [data-pl-style='#{$name}']:not([data-pl-accent]) {
     --pl-accent-l: #{$l};
@@ -62,9 +62,9 @@
   }
 }
 
-// ── Gotowe korekty do użycia wewnątrz bloku [data-pl-style='…'] ───────────
+// ── Ready-made tweaks for use inside a [data-pl-style='…'] block
 
-// Wyłącza własne poświaty i cienie komponentów (te poza tokenami).
+// Turns off components' own glows and shadows (those outside tokens).
 @mixin no-depth {
   :is(
       .pl-button, .pl-card, .pl-tile, .pl-alert, .pl-label, .pl-badge, .pl-chip, .pl-avatar, .pl-drop, .pl-popover,
@@ -77,7 +77,7 @@
   }
 }
 
-// Przycisk domyślny jako sama ramka; przy hoverze wypełnia się kolorem tekstu.
+// Default button as an outline; on hover it fills with the text color.
 @mixin outline-button {
   .pl-button:not(
       .pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger,

@@ -136,7 +136,7 @@ Komponent steruje także osadzonymi odtwarzaczami, wysyłając im polecenia prze
 
 ## Ograniczony ruch
 
-Jeśli użytkownik ma w systemie włączone ograniczenie ruchu, tryby `inview` i `true` niczego nie odtwarzają, a natywne wideo bez kontrolek dostaje atrybut `controls`, żeby dało się je uruchomić ręcznie. Tryb `hover` pozostaje aktywny, bo odtwarzanie jest tam świadomą akcją użytkownika.
+Jeśli użytkownik ma w systemie włączone ograniczenie ruchu, żaden tryb nie uruchamia odtwarzania sam — także `hover`, bo kursor przesuwający się nad kartą podczas przewijania to nie świadoma decyzja. Natywne wideo bez kontrolek dostaje atrybut `controls`, żeby dało się je uruchomić ręcznie.
 
 ## Sterowanie z JavaScript
 
@@ -172,5 +172,5 @@ Sama wartość atrybutu (`data-pl-video="hover"`) trafia do opcji `autoplay`.
 
 | Zdarzenie | Opis |
 | --- | --- |
-| `pl:play` | Komponent uruchomił odtwarzanie. |
+| `pl:play` | Komponent uruchomił odtwarzanie. Dla `<video>` / `<audio>` zdarzenie pojawia się, gdy przeglądarka naprawdę odtwarza; dla osadzonych odtwarzaczy YouTube i Vimeo — w chwili wysłania polecenia (odtwarzacz go nie potwierdza). |
 | `pl:pause` | Komponent wstrzymał odtwarzanie. |

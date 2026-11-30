@@ -1,4 +1,3 @@
-// Tab
 @use '../abstracts' as *;
 
 .pl-tab {
@@ -14,7 +13,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  // Linia bazowa rysowana cieniem — nie zmienia geometrii (ważne dla wskaźnika).
+  // Baseline drawn with a shadow — doesn't change geometry (matters for the indicator).
   box-shadow: inset 0 -1px 0 var(--pl-border);
 
   > li {
@@ -45,7 +44,7 @@
       box-shadow var(--pl-dur-2) var(--pl-ease),
       transform var(--pl-dur-3) var(--pl-ease-spring);
 
-    // Delikatne tło hover, odsunięte od linii.
+    // Subtle hover background, inset from the line.
     &::before {
       content: '';
       position: absolute;
@@ -86,7 +85,7 @@
   > li.pl-active > * {
     color: var(--pl-text);
     font-weight: 560;
-    // Bez JS: aktywna pozycja ma własną linię.
+    // Without JS the active item has its own line.
     box-shadow: inset 0 calc(var(--pl-tab-line) * -1) 0 var(--pl-tab-color);
   }
 
@@ -95,7 +94,7 @@
     pointer-events: none;
   }
 
-  // Ze Switcherem: jedna linia przesuwa się pod aktywną pozycję.
+  // With a Switcher one line slides under the active item.
   &.pl-switcher-ready {
     &::after {
       content: '';
@@ -123,7 +122,7 @@
   }
 }
 
-// ── Pozycja: zakładki pod treścią ───────────────────────────────────────
+// ── Position: tabs below the content
 .pl-tab-bottom {
   box-shadow: inset 0 1px 0 var(--pl-border);
 
@@ -142,7 +141,7 @@
   }
 }
 
-// ── Pionowe: z lewej / z prawej strony treści ───────────────────────────
+// ── Vertical: left / right of the content
 .pl-tab-left,
 .pl-tab-right {
   flex-direction: column;
@@ -214,7 +213,7 @@
   box-shadow: none;
 }
 
-// ── Pigułki i segmenty: wskaźnik jest tłem aktywnej pozycji ─────────────
+// ── Pills and segments: the indicator is the active item's background
 .pl-tab-pill,
 .pl-tab-segment {
   --pl-tab-radius: var(--pl-radius-pill);
@@ -267,7 +266,7 @@
     }
   }
 
-  // W układzie pionowym wskaźnik zachowuje pełny rozmiar pozycji.
+  // In a vertical layout the indicator keeps the item's full size.
   &:is(.pl-tab-left, .pl-tab-right) {
     box-shadow: none;
 
@@ -288,7 +287,7 @@
   box-shadow: none;
 }
 
-// Segmenty: wspólne tło, biała „płytka" pod aktywną pozycją.
+// Segments: shared background, a white tile under the active item.
 .pl-tab-segment {
   --pl-tab-radius: calc(var(--pl-radius-md) - 4px);
   --pl-tab-indicator-bg: var(--pl-surface-raised);
@@ -324,8 +323,8 @@
   }
 }
 
-// ── Modyfikatory ────────────────────────────────────────────────────────
-// Równe szerokości.
+// ── Modifiers
+// Equal widths.
 .pl-tab-fill {
   > li {
     flex: 1 1 0;
@@ -365,7 +364,7 @@
   }
 }
 
-// ── Wąskie ekrany: zakładki przewijają się w poziomie zamiast zawijać ────
+// ── Narrow screens: tabs scroll horizontally instead of wrapping
 @media (max-width: 639.98px) {
   .pl-tab:not(.pl-tab-left, .pl-tab-right, .pl-tab-wrap) {
     flex-wrap: nowrap;

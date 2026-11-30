@@ -1,11 +1,11 @@
-// Heading — nagłówki ekspozycyjne i ozdobniki.
+// Heading: display headings and ornaments.
 @use '../abstracts' as *;
 
 [class*='pl-heading-'] {
   --pl-heading-accent: var(--pl-primary);
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-heading-small,
 .pl-heading-medium,
 .pl-heading-large,
@@ -46,7 +46,7 @@
   letter-spacing: -0.055em;
 }
 
-// Fragment nagłówka: akcent kolorem, zakreślacz, kontur.
+// Part of a heading: accent color, highlighter, outline.
 .pl-heading-accent {
   color: var(--pl-primary-text);
 }
@@ -64,7 +64,7 @@
   -webkit-text-stroke: 1.5px var(--pl-text);
 }
 
-// ── Eyebrow: mały nadtytuł ──────────────────────────────────────────────
+// ── Eyebrow: small overline
 .pl-heading-eyebrow {
   display: flex;
   align-items: center;
@@ -78,7 +78,7 @@
   text-transform: uppercase;
   color: var(--pl-text-muted);
 
-  // Limonkowa iskra przed tekstem.
+  // Lime spark before the text.
   &::before {
     content: '';
     flex: none;
@@ -114,13 +114,13 @@
   justify-content: center;
 }
 
-// ── Divider: kreska pod nagłówkiem ──────────────────────────────────────
+// ── Divider: bar under the heading
 .pl-heading-divider {
   position: relative;
   padding-bottom: 0.5em;
   border-bottom: 1px solid var(--pl-border);
 
-  // Krótki akcent leżący na włosowej linii.
+  // Short accent lying on a hairline.
   &::after {
     content: '';
     position: absolute;
@@ -138,7 +138,7 @@
   }
 }
 
-// ── Bullet: pionowy znacznik z lewej ────────────────────────────────────
+// ── Bullet: vertical mark at the start
 .pl-heading-bullet {
   position: relative;
   padding-inline-start: 0.75em;
@@ -160,7 +160,7 @@
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--pl-on-spark) 18%, transparent);
 }
 
-// ── Line: tekst z linią ─────────────────────────────────────────────────
+// ── Line: text with a line
 .pl-heading-line {
   display: flex;
   align-items: center;
@@ -190,7 +190,7 @@
   }
 }
 
-// Linia przerywana.
+// Dashed line.
 .pl-heading-line-dashed {
   &::before,
   &::after {

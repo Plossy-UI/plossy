@@ -5,8 +5,8 @@ const tx = (value) => `translate3d(${(value * 100).toFixed(3)}%, 0, 0)`;
 const sc = (value) => `scale(${value.toFixed(4)})`;
 
 /**
- * Animacje przejścia: funkcja (postęp 0–1, kierunek ±1) → [style wychodzącego, style wchodzącego].
- * Dzięki temu przejście może podążać za palcem i kończyć się sprężyną.
+ * Transitions: (progress 0–1, direction ±1) → [outgoing styles, incoming styles],
+ * so a transition can follow the finger and finish with a spring.
  */
 const ANIMATIONS = {
   slide: (p, dir) => [{ transform: tx(-dir * p) }, { transform: tx(dir * (1 - p)) }],
@@ -32,15 +32,7 @@ const ANIMATIONS = {
 const NO_DRAG = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), .pl-drag-ignore';
 
 /**
- * Slideshow — jeden slajd naraz, animowane przejścia.
- * <div class="pl-slideshow" data-pl-slideshow="animation: push">
- *   <ul class="pl-slideshow-items">
- *     <li><img src="…" alt=""><div class="pl-slideshow-caption">…</div></li>
- *   </ul>
- *   <button class="pl-slidenav-previous" data-pl-slideshow-item="previous"></button>
- *   <button class="pl-slidenav-next" data-pl-slideshow-item="next"></button>
- *   <ul class="pl-slideshow-nav pl-dotnav"></ul>
- * </div>
+ * Slideshow: one slide at a time with animated transitions.
  */
 class Slideshow extends Carousel {
   static prefix = 'slideshow';
@@ -49,16 +41,17 @@ class Slideshow extends Carousel {
     autoplay: false,
     autoplayInterval: 6000,
     pauseOnHover: true,
-    ratio: '16:9', // false = wysokość tylko z min-height
+    ratio: '16:9', // false = height from min-height only
     minHeight: '',
     maxHeight: '',
     finite: false,
     draggable: true,
     kenburns: false,
-    progress: true, // pasek postępu autoodtwarzania
+    progress: true, // autoplay progress bar
     index: 0,
     velocity: 1,
   };
+  static schema = { animation: { values: ['slide', 'fade', 'scale', 'push', 'pull', 'zoom'] }, autoplayInterval: { type: 'number', min: 100, max: 600000 }, index: { type: 'number', min: 0, integer: true }, velocity: { type: 'number', min: 0.1, max: 10 } };
 
   init() {
     if (!this.setup()) return;
@@ -80,7 +73,17 @@ class Slideshow extends Carousel {
     this.setupDrag();
     this.update();
     el.classList.add('pl-slideshow-ready');
-    this.onDestroy(() => this.tr?.anim?.stop());
+    this.onDestroy(() => {
+      const tr = this.tr;
+      this.tr = null;
+      tr?.anim?.stop();
+      for (const slide of [tr?.from, tr?.to]) {
+        if (!slide) continue;
+        for (const prop of ['transform', 'opacity', 'zIndex', 'filter']) slide.style[prop] = '';
+        slide.classList.remove('pl-transition-active');
+      }
+      el.classList.remove('pl-slideshow-dragging');
+    });
     this.tick(true);
   }
 
@@ -121,7 +124,7 @@ class Slideshow extends Carousel {
     return [this.index > 0, this.index < n - 1];
   }
 
-  /** Indeks slajdu docelowego albo -1, gdy ruch jest niemożliwy. */
+  /** Target slide index, or -1 when no move is possible. */
   resolve(target) {
     const n = this.slides.length;
     if (n < 2) return -1;
@@ -130,7 +133,7 @@ class Slideshow extends Carousel {
     return this.options.finite ? -1 : (to + n) % n;
   }
 
-  /** Pokazuje slajd: indeks, 'next' lub 'previous'. */
+  /** Index, 'next' or 'previous'. */
   show(target, { velocity = 0 } = {}) {
     if (!this.list) return;
     if (this.tr) this.finish();
@@ -140,7 +143,7 @@ class Slideshow extends Carousel {
       dir = target === 'next' ? 1 : -1;
       index = this.resolve(target);
       if (index < 0) {
-        // Koniec — lekkie „odbicie" bieżącego slajdu.
+        // End — a small bounce of the current slide.
         if (this.slides.length) {
           this.begin(-1, dir);
           this.run(0, 700);
@@ -167,7 +170,7 @@ class Slideshow extends Carousel {
     this.renderTransition();
   }
 
-  /** Zatwierdza przejście: slajd docelowy staje się aktywny. */
+  /** Commits the transition: the target becomes active. */
   commit() {
     const tr = this.tr;
     const detail = { index: tr.toIndex, item: tr.to, previous: tr.fromIndex };
@@ -216,7 +219,7 @@ class Slideshow extends Carousel {
     Object.assign(to.style, into);
   }
 
-  /** Kończy (lub porzuca) bieżące przejście i sprząta style. */
+  /** Finishes (or abandons) the current transition and cleans up styles. */
   finish() {
     const tr = this.tr;
     if (!tr) return;
@@ -233,7 +236,7 @@ class Slideshow extends Carousel {
     this.emit('itemshown', { index: tr.toIndex, item: tr.to, previous: tr.fromIndex });
   }
 
-  // ── Przeciąganie: przejście podąża za wskaźnikiem ───────────────────────
+  // Dragging: the transition follows the pointer.
 
   setupDrag() {
     const c = this.list;
@@ -265,7 +268,7 @@ class Slideshow extends Carousel {
         try {
           c.setPointerCapture(d.id);
         } catch {
-          /* wskaźnik już zwolniony */
+          /* pointer already released */
         }
         this.el.classList.add('pl-slideshow-dragging');
         this.pause('drag');
@@ -296,7 +299,7 @@ class Slideshow extends Carousel {
       this.resume('drag');
       const tr = this.tr;
       if (!tr) return;
-      // Prędkość w stronę dokończenia przejścia (px/s).
+      // Velocity towards completing the transition (px/s).
       const v = event.type === 'pointercancel' ? 0 : -d.tracker.get(event.timeStamp) * tr.dir;
       const forward = tr.to && (v > 320 || (tr.p > 0.5 && v > -320));
       if (forward && this.commit()) this.run(1, v);

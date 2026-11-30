@@ -1,7 +1,6 @@
-// Zgodność z Bootstrapem — aliasy klas komponentów (btn, card, form-control …).
-// Klasy Bootstrapa dziedziczą wygląd komponentów Plossy przez @extend.
-// Komponenty o innej strukturze HTML lub z własnym JS (modal, dropdown, navbar,
-// collapse, data-bs-*) nie są aliasowane — użyj odpowiedników pl-*.
+// Bootstrap compatibility — component class aliases (btn, card, form-control …) via @extend.
+// Components with a different HTML structure or their own JS (modal, dropdown, navbar,
+// collapse, data-bs-*) aren't aliased — use the pl-* equivalents.
 @use '../abstracts' as *;
 @use '../components/button';
 @use '../components/card';
@@ -14,7 +13,7 @@
 @use '../components/list';
 @use '../components/spinner';
 
-// ── Przyciski ───────────────────────────────────────────────────────────
+// ── Buttons
 .btn { @extend .pl-button !optional; }
 .btn-sm { @extend .pl-button-small !optional; }
 .btn-lg { @extend .pl-button-large !optional; }
@@ -35,7 +34,7 @@
 
 .btn.active { @extend .pl-active !optional; }
 
-// ── Karty ───────────────────────────────────────────────────────────────
+// ── Cards
 .card { @extend .pl-card !optional; }
 .card-body { @extend .pl-card-body !optional; }
 .card-header { @extend .pl-card-header !optional; }
@@ -56,7 +55,7 @@
 .card-img { border-radius: calc(var(--pl-radius-lg) - 1px); }
 .card-link + .card-link { margin-inline-start: 1rem; }
 
-// ── Formularze ──────────────────────────────────────────────────────────
+// ── Forms
 .form-control { @extend .pl-input !optional; }
 textarea.form-control { @extend .pl-textarea !optional; }
 .form-select { @extend .pl-select !optional; }
@@ -92,7 +91,7 @@ textarea.form-control { @extend .pl-textarea !optional; }
 .form-check-input[type='radio'] { @extend .pl-radio !optional; }
 .form-switch .form-check-input { @extend .pl-switch !optional; }
 
-// ── Alerty, znaczki ─────────────────────────────────────────────────────
+// ── Alerts, badges
 .alert { @extend .pl-alert !optional; }
 .alert-heading { @extend .pl-alert-title !optional; }
 .alert-dismissible .btn-close { @extend .pl-alert-close !optional; }
@@ -105,7 +104,7 @@ textarea.form-control { @extend .pl-textarea !optional; }
 
 .badge { @extend .pl-label !optional; }
 
-// ── Tabele, listy ───────────────────────────────────────────────────────
+// ── Tables, lists
 .table { @extend .pl-table !optional; }
 .table-striped { @extend .pl-table-striped !optional; }
 .table-hover { @extend .pl-table-hover !optional; }
@@ -119,7 +118,7 @@ textarea.form-control { @extend .pl-textarea !optional; }
 .list-group-horizontal { @extend .pl-list-group-horizontal !optional; }
 .list-group-numbered { @extend .pl-list-group-numbered !optional; }
 
-// ── Spinnery ────────────────────────────────────────────────────────────
+// ── Spinners
 .spinner-border { @extend .pl-spinner !optional; }
 .spinner-grow {
   @extend .pl-spinner !optional;

@@ -1,27 +1,27 @@
-// Testy Plossy uruchamiane na zbudowanej dokumentacji (docs/dist) — `npm test`.
+// Plossy tests run against the built docs (docs/dist) — `npm test`.
 import { defineConfig } from '@playwright/test';
 
 const PORT = 4391;
-// chromium (domyślnie) | firefox | webkit — inne przeglądarki uruchamia CI.
+// chromium (default) | firefox | webkit — CI runs the other browsers.
 const BROWSER = process.env.PW_BROWSER || 'chromium';
 
 export default defineConfig({
   testDir: 'tests',
-  // W CI (GitHub Actions) pomijamy porównanie zrzutów ekranu — wzorce są tylko lokalne (tests/zrzuty/).
-  testIgnore: process.env.CI ? ['**/wyglad.spec.mjs'] : [],
-  outputDir: 'tests/.wyniki',
-  snapshotPathTemplate: 'tests/zrzuty/{arg}{ext}',
+  // CI (GitHub Actions) skips screenshot comparison — the baselines are local only (tests/snapshots/).
+  testIgnore: process.env.CI ? ['**/visual.spec.mjs'] : [],
+  outputDir: 'tests/.results',
+  snapshotPathTemplate: 'tests/snapshots/{arg}{ext}',
   fullyParallel: true,
-  // Domyślnie tylko 2 przeglądarki naraz — pełna równoległość potrafi zawiesić komputer,
-  // na którym równocześnie się pracuje. Mocniejsza maszyna lub CI: PW_WORKERS=8 npm test.
+  // Only 2 browsers at a time by default — full parallelism can freeze a machine you're working on.
+  // Stronger machine or CI: PW_WORKERS=8 npm test.
   workers: Number(process.env.PW_WORKERS) || 2,
   timeout: 45_000,
-  // W CI jedna powtórka — wolniejsza, współdzielona maszyna; lokalnie błąd ma być widać od razu.
+  // One retry in CI (slower, shared machine); locally failures show at once.
   retries: process.env.CI ? 1 : 0,
-  reporter: [[process.env.CI ? 'github' : 'list'], ['html', { outputFolder: 'tests/.raport', open: 'never' }]],
+  reporter: [[process.env.CI ? 'github' : 'list'], ['html', { outputFolder: 'tests/.report', open: 'never' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
-    // Systemowy Chrome — bez pobierania osobnej przeglądarki. W CI (PW_CHANNEL=none): Chromium z `npx playwright install chromium`.
+    // System Chrome — no separate browser download. In CI (PW_CHANNEL=none): Chromium from `npx playwright install chromium`.
     browserName: BROWSER,
     channel: BROWSER !== 'chromium' || process.env.PW_CHANNEL === 'none' ? undefined : 'chrome',
     reducedMotion: 'no-preference',

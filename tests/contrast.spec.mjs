@@ -1,9 +1,9 @@
-// Kontrast tokenów kolorów: w każdym stylu i motywie tekst musi mieć co najmniej 4.5:1 do tła (WCAG AA).
-// Sprawdza pary zmiennych CSS, więc łapie problem u źródła — zanim trafi do pojedynczych komponentów.
+// Color token contrast: in every style and theme text must reach at least 4.5:1 against its background (WCAG AA).
+// Checks pairs of CSS variables, so problems are caught at the source, before they reach components.
 import { expect, test } from '@playwright/test';
 import { STYLES, THEMES, open } from './helpers.mjs';
 
-// [kolor tekstu, tło]
+// [text color, background]
 const PAIRS = [
   ['text', 'bg'],
   ['text-muted', 'bg'],
@@ -32,11 +32,11 @@ const PAIRS = [
 
 for (const style of STYLES) {
   for (const theme of THEMES) {
-    test(`kontrast — ${style} / ${theme}`, async ({ page }) => {
+    test(`contrast — ${style} / ${theme}`, async ({ page }) => {
       await open(page, '/docs/elements/leader/', { style, theme });
       const ratios = await page.evaluate((pairs) => {
         const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-        // Kolor tokenu po nałożeniu na podane tło (tokeny bywają półprzezroczyste, np. w stylu glass).
+        // Token color composited over the background (tokens can be translucent, e.g. in the glass style).
         const paint = (token, under) => {
           const probe = document.createElement('div');
           probe.style.cssText = `position:fixed;background:var(--pl-${token})`;
@@ -62,8 +62,8 @@ for (const style of STYLES) {
           return Number(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(2));
         });
       }, PAIRS);
-      const failing = PAIRS.map(([text, ground], i) => `${text} na ${ground}: ${ratios[i]}`).filter((_, i) => ratios[i] < 4.5);
-      expect(failing, 'pary poniżej 4.5:1').toEqual([]);
+      const failing = PAIRS.map(([text, ground], i) => `${text} on ${ground}: ${ratios[i]}`).filter((_, i) => ratios[i] < 4.5);
+      expect(failing, 'pairs below 4.5:1').toEqual([]);
     });
   }
 }

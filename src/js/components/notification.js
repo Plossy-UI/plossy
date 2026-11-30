@@ -1,11 +1,9 @@
 import { Component, register, api, animationsDone, showLayer, hideLayer, prefersReducedMotion, t } from '../core.js';
 
 /**
- * Notification — powiadomienia (toasty) układane w stos.
- * Plossy.notification('Zapisano zmiany');
- * const n = Plossy.notification({ message, title, status: 'success', pos: 'top-right', timeout: 4000 });
- * n.close();  Plossy.notification.closeAll();
- * Deklaratywnie: <button data-pl-notification="message: Zapisano; status: success">
+ * Notification: stacked toasts.
+ * Plossy.notification('Saved') or Plossy.notification({ message, title, status, pos, timeout }).
+ * Declarative: <button data-pl-notification="message: Saved; status: success">
  */
 
 const POSITIONS = ['top-right', 'top-left', 'top-center', 'bottom-left', 'bottom-center', 'bottom-right'];
@@ -19,21 +17,21 @@ const DEFAULTS = {
   title: '',
   status: '', // primary | success | warning | danger | info
   pos: 'top-right',
-  timeout: 4000, // ms; 0 = nie znika samo
-  icon: null, // nazwa ikony; false = bez ikony; null = wg statusu
-  close: true, // przycisk zamykania
+  timeout: 4000, // ms; 0 = stays until closed
+  icon: null, // icon name; false = none; null = by status
+  close: true,
   action: null, // { label, onClick(notification) }
-  group: '', // etykieta do closeAll(group)
-  cls: '', // dodatkowe klasy wiadomości, np. pl-notification-solid
-  html: false, // traktuj message jako HTML
-  progress: true, // pasek pozostałego czasu
+  group: '', // label for closeAll(group)
+  cls: '', // extra message classes, e.g. pl-notification-solid
+  html: false, // insert message as HTML (JavaScript only)
+  progress: true, // remaining-time bar
   onClose: null,
 };
 
 const containers = new Map(); // pos → element
 const active = new Set();
 
-/** Najwyższy otwarty modal albo <body> — poza modalem dokument jest „inert". */
+/** Topmost open modal or <body> — outside a modal the document is inert. */
 function getHost() {
   const modals = [...document.querySelectorAll('dialog[open]')].filter((dialog) => dialog.matches(':modal'));
   return modals[modals.length - 1] || document.body;
@@ -50,7 +48,7 @@ function getContainer(pos) {
   if (container.parentElement !== host) {
     host.appendChild(container);
     if (host !== document.body) {
-      // Po zamknięciu modala stos wraca do <body>.
+      // After the modal closes the stack returns to <body>.
       host.addEventListener(
         'close',
         () => {
@@ -63,7 +61,7 @@ function getContainer(pos) {
       );
     }
   } else {
-    // Ponowne pokazanie przenosi stos na wierzch top-layer.
+    // Showing again moves the stack to the top of the top layer.
     try {
       if (container.matches(':popover-open')) container.hidePopover();
     } catch {
@@ -158,7 +156,7 @@ class Toast {
 
     item.append(el);
 
-    // Pauza licznika po najechaniu i przy fokusie wewnątrz.
+    // Pause the timer on hover and while focus is inside.
     el.addEventListener('pointerenter', (event) => event.pointerType !== 'touch' && this.pause('hover'));
     el.addEventListener('pointerleave', () => this.resume('hover'));
     el.addEventListener('focusin', () => this.pause('focus'));
@@ -186,7 +184,7 @@ class Toast {
   mount() {
     const { item, el, options } = this;
     const container = (this.container = getContainer(options.pos));
-    // U góry najnowsze na górze, na dole — na dole (zawsze najbliżej krawędzi ekranu).
+    // Newest always closest to the screen edge.
     if (options.pos.startsWith('top')) container.prepend(item);
     else container.append(item);
     active.add(this);
@@ -223,7 +221,7 @@ class Toast {
     if (!this.pauses.size && !this.closed && this.timer?.playState === 'paused') this.timer.play();
   }
 
-  /** Przeciągnięcie w bok zamyka powiadomienie. */
+  /** Swiping sideways closes the notification. */
   bindSwipe() {
     const { el } = this;
     let startX = 0;
@@ -269,7 +267,7 @@ class Toast {
         this.close(dx);
         return;
       }
-      // Powrót na miejsce.
+      // Snap back.
       const from = { transform: el.style.transform, opacity: el.style.opacity };
       el.style.transform = '';
       el.style.opacity = '';
@@ -305,7 +303,7 @@ class Toast {
     }
 
     if (!reduced && item.isConnected) {
-      // Zwinięcie wysokości — pozostałe powiadomienia płynnie zajmują miejsce.
+      // Collapse the height so the others move in smoothly.
       const cs = getComputedStyle(item);
       const collapse = item.animate(
         [
@@ -326,7 +324,7 @@ class Toast {
   }
 }
 
-/** Plossy.notification('Tekst') / Plossy.notification({ message, status, … }) → { el, close(), update() } */
+/** Plossy.notification('Text') / Plossy.notification({ message, status, … }) → { el, close(), update() } */
 function notification(message, extra) {
   if (typeof document === 'undefined') return { close() {} };
   const input = message !== null && typeof message === 'object' && !(message instanceof Node) ? message : { message, ...extra };
@@ -346,7 +344,7 @@ notification.closeAll = (group) => {
 
 notification.defaults = DEFAULTS;
 
-/** Wyzwalacz deklaratywny: <button data-pl-notification="message: Zapisano; status: success"> */
+/** Declarative trigger: <button data-pl-notification="message: Saved; status: success"> */
 class Notification extends Component {
   static defaults = {
     message: '',
@@ -360,6 +358,7 @@ class Notification extends Component {
     cls: '',
     progress: true,
   };
+  static schema = { status: { values: ['', 'primary', 'secondary', 'success', 'warning', 'danger', 'info'] }, pos: { values: ['top-right', 'top-left', 'top-center', 'bottom-left', 'bottom-center', 'bottom-right'] }, timeout: { type: 'number', min: 0, max: 86400000 } };
   static primary = 'message';
 
   init() {

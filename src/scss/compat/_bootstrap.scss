@@ -1,6 +1,6 @@
-// Zgodność z Bootstrapem — klasy narzędziowe, siatka i helpery o nazwach z Bootstrapa 5,
-// oparte na tokenach Plossy (kolory, promienie, cienie reagują na motyw i akcent).
-// Breakpointy jak w Bootstrapie: sm 576, md 768, lg 992, xl 1200, xxl 1400.
+// Bootstrap compatibility: utility classes, grid and helpers with Bootstrap 5 names,
+// built on Plossy tokens (colors, radii and shadows follow the theme and accent).
+// Breakpoints as in Bootstrap: sm 576, md 768, lg 992, xl 1200, xxl 1400.
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:math';
@@ -31,7 +31,7 @@ $bs-containers: (
   xxl: 1320px,
 );
 
-// Wywołuje @content dla wersji bazowej ('') i każdego breakpointu ('-md' …).
+// Runs @content for the base ('') and each breakpoint ('-md' …).
 @mixin bs-each-breakpoint {
   @content ('');
   @each $bp, $min in $bs-breakpoints {
@@ -41,7 +41,7 @@ $bs-containers: (
   }
 }
 
-// ── Kontenery i siatka ──────────────────────────────────────────────────
+// ── Containers and grid
 .container,
 .container-fluid,
 .container-sm,
@@ -138,7 +138,7 @@ $bs-container-names: ();
   }
 }
 
-// ── Narzędzia responsywne ───────────────────────────────────────────────
+// ── Responsive utilities
 @include bs-each-breakpoint using ($i) {
   // display
   @each $value in (none, inline, inline-block, block, grid, inline-grid, table, table-row, table-cell, flex, inline-flex, contents, flow-root) {
@@ -194,7 +194,7 @@ $bs-container-names: ();
     .order#{$i}-#{$n} { order: $n !important; }
   }
 
-  // odstępy: m / p + strony, gap
+  // spacing: m / p + sides, gap
   @each $key, $value in $bs-spacers {
     .m#{$i}-#{$key} { margin: $value !important; }
     .mx#{$i}-#{$key} { margin-inline-end: $value !important; margin-inline-start: $value !important; }
@@ -216,7 +216,7 @@ $bs-container-names: ();
     .row-gap#{$i}-#{$key} { row-gap: $value !important; }
     .column-gap#{$i}-#{$key} { column-gap: $value !important; }
 
-    // marginesy ujemne (w Bootstrapie opcjonalne — tu włączone)
+    // negative margins (optional in Bootstrap — enabled here)
     @if $key != 0 {
       .m#{$i}-n#{$key} { margin: -$value !important; }
       .mx#{$i}-n#{$key} { margin-inline-end: -$value !important; margin-inline-start: -$value !important; }
@@ -236,17 +236,17 @@ $bs-container-names: ();
   .mb#{$i}-auto { margin-bottom: auto !important; }
   .ms#{$i}-auto { margin-inline-start: auto !important; }
 
-  // tekst
+  // text
   .text#{$i}-start { text-align: start !important; }
   .text#{$i}-end { text-align: end !important; }
   .text#{$i}-center { text-align: center !important; }
 
-  // pozycja przyklejona
+  // sticky position
   .sticky#{$i}-top { position: sticky; top: 0; z-index: 1020; }
   .sticky#{$i}-bottom { position: sticky; bottom: 0; z-index: 1020; }
 }
 
-// ── Druk ────────────────────────────────────────────────────────────────
+// ── Print
 @media print {
   @each $value in (none, inline, inline-block, block, grid, table, flex, inline-flex) {
     .d-print-#{$value} {
@@ -255,7 +255,7 @@ $bs-container-names: ();
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 @each $key, $value in (25: 25%, 50: 50%, 75: 75%, 100: 100%, auto: auto) {
   .w-#{$key} { width: $value !important; }
   .h-#{$key} { height: $value !important; }
@@ -268,7 +268,7 @@ $bs-container-names: ();
 .vh-100 { height: 100vh !important; }
 .min-vh-100 { min-height: 100vh !important; }
 
-// ── Typografia ──────────────────────────────────────────────────────────
+// ── Typography
 .fs-1 { font-size: var(--pl-text-4xl) !important; }
 .fs-2 { font-size: var(--pl-text-3xl) !important; }
 .fs-3 { font-size: var(--pl-text-2xl) !important; }
@@ -382,7 +382,7 @@ $bs-container-names: ();
   text-transform: uppercase;
 }
 
-// ── Kolory ──────────────────────────────────────────────────────────────
+// ── Colors
 @each $tone in $tones {
   .text-#{$tone} { color: var(--pl-#{$tone}-text) !important; }
   .text-#{$tone}-emphasis { color: var(--pl-#{$tone}-text) !important; }
@@ -422,7 +422,7 @@ $bs-container-names: ();
   .opacity-#{$value} { opacity: math.div($value, 100) !important; }
 }
 
-// ── Ramki, promienie, cienie ────────────────────────────────────────────
+// ── Borders, radii, shadows
 .border { border: 1px solid var(--pl-border) !important; }
 .border-0 { border: 0 !important; }
 .border-top { border-top: 1px solid var(--pl-border) !important; }
@@ -471,7 +471,7 @@ $bs-radii: (
 .shadow { box-shadow: var(--pl-shadow-md) !important; }
 .shadow-lg { box-shadow: var(--pl-shadow-lg) !important; }
 
-// ── Pozycja ─────────────────────────────────────────────────────────────
+// ── Position
 @each $value in (static, relative, absolute, fixed, sticky) {
   .position-#{$value} { position: $value !important; }
 }
@@ -495,7 +495,7 @@ $bs-radii: (
   .z-#{$n} { z-index: $n !important; }
 }
 
-// ── Różne ───────────────────────────────────────────────────────────────
+// ── Misc
 @each $value in (auto, hidden, visible, scroll) {
   .overflow-#{$value} { overflow: $value !important; }
   .overflow-x-#{$value} { overflow-x: $value !important; }

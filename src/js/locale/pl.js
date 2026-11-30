@@ -1,11 +1,12 @@
-// Plossy — wbudowane teksty interfejsu: polski. Używany automatycznie na stronach z <html lang="pl">.
-// {nazwa} to miejsce na wartość; obiekty to formy liczby mnogiej (Intl.PluralRules: one, few, many, other).
+// Plossy — built-in UI texts: Polish. Used automatically on pages with <html lang="pl">.
+// {name} is a placeholder; objects hold plural forms (Intl.PluralRules: one, few, many, other).
 export default {
   close: 'Zamknij',
   clear: 'Wyczyść',
   previous: 'Poprzedni',
   next: 'Następny',
   loading: 'Wczytywanie',
+  quote: '„{text}”',
 
   'combobox.empty': 'Brak wyników',
   'combobox.loading': 'Szukam…',
@@ -32,6 +33,7 @@ export default {
   'countdown.minutes': 'min',
   'countdown.seconds': 's',
 
+  'popover.label': 'Okienko podręczne',
   'slider.carousel': 'karuzela',
   'slider.slide': 'slajd',
   'slider.position': '{n} z {count}',
@@ -61,6 +63,8 @@ export default {
   'quantity.minus': 'Mniej',
   'quantity.plus': 'Więcej',
   'rating.label': 'Ocena',
+  'rating.star': { one: '{n} gwiazdka', few: '{n} gwiazdki', many: '{n} gwiazdek', other: '{n} gwiazdki' },
+  'rating.none': 'Brak oceny',
   'otp.label': 'Kod jednorazowy',
   'otp.char': 'Znak {n} z {count}',
 

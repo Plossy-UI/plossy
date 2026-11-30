@@ -1,7 +1,7 @@
-// Tile — kafel: blok z tłem i paddingiem do układania w siatce.
+// Tile: a block with background and padding for grid layouts.
 @use '../abstracts' as *;
 
-// Odwrócona paleta (jak w sekcji): tokeny przeliczone względem tła kafla.
+// Inverted palette (like section): tokens recomputed for the tile's background.
 @mixin on-tone {
   --pl-bg: var(--pl-tone);
   --pl-surface: color-mix(in oklab, var(--pl-on-tone) 9%, var(--pl-tone));
@@ -42,7 +42,7 @@
   }
 }
 
-// ── Paddingi ────────────────────────────────────────────────────────────
+// ── Padding
 .pl-tile-xsmall { --pl-tile-p: var(--pl-space-4); }
 .pl-tile-small { --pl-tile-p: var(--pl-space-5); }
 
@@ -64,7 +64,7 @@
 
 .pl-tile-padding-remove { padding: 0; }
 
-// ── Style ───────────────────────────────────────────────────────────────
+// ── Styles
 .pl-tile-default {
   background-color: var(--pl-surface);
   box-shadow: inset 0 0 0 1px var(--pl-border);
@@ -86,12 +86,12 @@
   @include on-tone;
 }
 
-// ── Kształt i interakcja ────────────────────────────────────────────────
+// ── Shape and interaction
 .pl-tile-rounded {
   border-radius: var(--pl-radius-lg);
 }
 
-// Kafel-link: lekkie uniesienie po najechaniu.
+// Tile link: slight lift on hover.
 .pl-tile-hover,
 a.pl-tile {
   text-decoration: none;

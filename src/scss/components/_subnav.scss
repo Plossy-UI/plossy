@@ -1,4 +1,3 @@
-// Subnav
 @use '../abstracts' as *;
 
 .pl-subnav {
@@ -50,7 +49,7 @@
 
   > li > a,
   > li > button {
-    // Podkreślenie, które „wjeżdża" od lewej.
+    // Underline sliding in from the start.
     &::after {
       content: '';
       position: absolute;
@@ -91,7 +90,7 @@
   }
 }
 
-// ── Z separatorami ──────────────────────────────────────────────────────
+// ── With separators
 .pl-subnav-divider {
   > li + li::before {
     content: '';
@@ -103,7 +102,7 @@
   }
 }
 
-// ── Pigułki (kontrolka segmentowa) ──────────────────────────────────────
+// ── Pills (segmented control)
 .pl-subnav-pill {
   --pl-subnav-pad: 3px;
   --pl-subnav-radius: var(--pl-radius-pill);
@@ -144,7 +143,7 @@
     background: color-mix(in oklab, var(--pl-text) 6%, transparent);
   }
 
-  // Bez JS: aktywna pozycja sama jest „pigułką".
+  // Without JS the active item itself is the pill.
   > li.pl-active > * {
     background: var(--pl-surface-raised);
     box-shadow:
@@ -152,7 +151,7 @@
       inset 0 0 0 1px color-mix(in oklab, var(--pl-border) 70%, transparent);
   }
 
-  // Ze Switcherem: jedna pigułka przesuwa się między pozycjami.
+  // With a Switcher one pill moves between items.
   &.pl-switcher-ready {
     &::before {
       content: '';
@@ -181,7 +180,7 @@
   }
 }
 
-// Pigułki w kolorze akcentu.
+// Accent-colored pills.
 .pl-subnav-pill.pl-subnav-primary {
   > li.pl-active > * {
     background: var(--pl-primary);
@@ -204,7 +203,7 @@
   }
 }
 
-// Zaokrąglony prostokąt zamiast pigułki.
+// Rounded rectangle instead of a pill.
 .pl-subnav-rounded {
   --pl-subnav-radius: var(--pl-radius-sm);
 }
@@ -222,7 +221,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-subnav-small {
   font-size: var(--pl-text-xs);
 
@@ -241,7 +240,7 @@
   }
 }
 
-// ── Wąskie ekrany: pastylki przewijają się w poziomie zamiast zawijać ────
+// ── Narrow screens: pills scroll horizontally instead of wrapping
 @media (max-width: 639.98px) {
   .pl-subnav-pill:not(.pl-subnav-wrap) {
     max-width: 100%;

@@ -1,11 +1,11 @@
-// Container — wyśrodkowana kolumna treści o ograniczonej szerokości.
+// Container: centred content column with a limited width.
 @use '../abstracts' as *;
 
 .pl-container {
   --pl-container-pad: var(--pl-space-4);
 
   display: flow-root;
-  // content-box: max-width opisuje szerokość samej treści, bez marginesów bocznych.
+  // content-box: max-width describes the content alone, without side padding.
   box-sizing: content-box;
   max-width: var(--pl-container-max, var(--pl-container));
   margin-inline: auto;
@@ -20,20 +20,20 @@
   }
 }
 
-// Zagnieżdżony kontener nie dokłada drugiego marginesu.
+// A nested container adds no second padding.
 .pl-container .pl-container {
   padding-inline: 0;
 }
 
-// ── Szerokości ──────────────────────────────────────────────────────────
+// ── Widths
 .pl-container-xsmall { --pl-container-max: 720px; }
 .pl-container-small { --pl-container-max: 900px; }
 .pl-container-large { --pl-container-max: 1400px; }
 .pl-container-xlarge { --pl-container-max: 1600px; }
 .pl-container-expand { --pl-container-max: none; }
 
-// ── Element dochodzący do krawędzi ekranu ───────────────────────────────
-// Znosi boczny margines kontenera po wybranej stronie (np. zdjęcie „na spad").
+// ── Element reaching the screen edge
+// Removes the container's side padding on one side (e.g. a full-bleed photo).
 .pl-container-item-padding-remove-left,
 .pl-container-item-padding-remove {
   margin-inline-start: calc(-1 * var(--pl-container-pad));
@@ -44,7 +44,7 @@
   margin-inline-end: calc(-1 * var(--pl-container-pad));
 }
 
-// Kontener bez bocznych marginesów (np. wewnątrz karty).
+// Container without side padding (e.g. inside a card).
 .pl-container-padding-remove {
   padding-inline: 0;
 }

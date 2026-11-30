@@ -1,5 +1,5 @@
-// Styl „paper" — namacalny: ziarnisty papier, ziemiste barwy, miękkie ciepłe cienie,
-// delikatne zaokrąglenia i miękki szeryf w nagłówkach.
+// "Paper" style: tactile — grainy paper, earthy colors, soft warm shadows,
+// gentle radii and a soft serif for headings.
 @use 'engine' as *;
 
 $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -63,7 +63,7 @@ $noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 @include preset-accent('paper', 0.55, 0.13, 42);
 @include preset-accent-dark('paper', 0.6, 0.13, 45);
 
-// Faktura papieru: na stronie i na powierzchniach.
+// Paper texture: on the page and on surfaces.
 [data-pl-style='paper'] body,
 [data-pl-style='paper'] :is(.pl-card:not(.pl-card-primary, .pl-card-secondary, .pl-card-ghost), .pl-tile-default, .pl-modal-dialog, .pl-offcanvas-bar, .pl-drop) {
   background-image: $noise;

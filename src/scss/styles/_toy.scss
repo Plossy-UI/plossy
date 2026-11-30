@@ -1,5 +1,5 @@
-// Styl „toy" — zabawowy: pulchne kształty, kolorowe ramki, przyciski z „klockową" krawędzią,
-// która wciska się przy kliknięciu, żywy ruch.
+// "Toy" style: playful — chunky shapes, colorful borders, buttons with a "brick" edge
+// that presses in on click, lively motion.
 @use 'engine' as *;
 
 @include preset('toy') {
@@ -59,7 +59,7 @@
 }
 
 @include preset-accent('toy', 0.7, 0.18, 52, oklch(0.24 0.06 50)) {
-  // Jasny pomarańcz jest za jasny na tekst — linki i tekst akcentu dostają ciemniejszy odcień.
+  // Light orange is too light for text — links and accent text get a darker shade.
   --pl-primary-text: oklch(0.5 0.16 48);
 }
 @include preset-accent-dark('toy', 0.66, 0.18, 52, oklch(0.2 0.05 50));

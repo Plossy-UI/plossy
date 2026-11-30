@@ -1,4 +1,4 @@
-// Overlay — panel treści na obrazie. Pozycję nadają .pl-position-*, wejście .pl-transition-*.
+// Overlay: content panel on an image. Position via .pl-position-*, entrance via .pl-transition-*.
 @use '../abstracts' as *;
 
 .pl-overlay {
@@ -23,15 +23,15 @@
   --pl-overlay-p: 2rem;
 }
 
-// ── Tła ─────────────────────────────────────────────────────────────────
-// Półprzezroczysta „szyba" w kolorze powierzchni.
+// ── Backgrounds
+// Translucent pane in the surface color.
 .pl-overlay-default {
   background: color-mix(in oklab, var(--pl-surface) 70%, transparent);
   backdrop-filter: blur(14px) saturate(1.4);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
 
-// Półprzezroczysty akcent.
+// Translucent accent.
 .pl-overlay-primary {
   --pl-text: var(--pl-on-primary);
   --pl-text-muted: color-mix(in oklab, var(--pl-on-primary) 80%, transparent);
@@ -43,7 +43,7 @@
   color: var(--pl-on-primary);
 }
 
-// Ciemne warianty mają stały, jasny tekst — niezależnie od motywu (leżą na zdjęciach).
+// Dark variants keep light text regardless of theme (they sit on photos).
 .pl-overlay-dark,
 .pl-overlay-gradient,
 .pl-overlay-gradient-top,
@@ -61,7 +61,7 @@
   -webkit-backdrop-filter: blur(6px);
 }
 
-// Gradient od dołu (podpisy pod zdjęciem) i od góry.
+// Gradient from the bottom (captions) and from the top.
 .pl-overlay-gradient {
   padding-top: calc(var(--pl-overlay-p) * 3);
   background: linear-gradient(
@@ -94,7 +94,7 @@
   );
 }
 
-// Zaokrąglona, „pływająca" plakietka (z marginesem .pl-position-small).
+// Rounded floating plaque (with .pl-position-small margin).
 .pl-overlay-rounded {
   border-radius: var(--pl-radius-md);
 }
@@ -103,7 +103,7 @@
   color: inherit;
 }
 
-// ── Ikona nakładki ──────────────────────────────────────────────────────
+// ── Overlay icon
 .pl-overlay-icon {
   --pl-overlay-icon-size: 3.25rem;
   display: inline-flex;
@@ -129,7 +129,7 @@
     height: 1.35rem;
   }
 
-  // Bez treści rysuje „+".
+  // Draws a "+" when empty.
   &:empty {
     background:
       linear-gradient(currentColor, currentColor) center / 1.1rem 1.5px no-repeat,
@@ -138,7 +138,7 @@
   }
 }
 
-// Ikona lekko rośnie, gdy kursor jest nad całym kafelkiem.
+// The icon grows slightly while the pointer is over the whole tile.
 :is(.pl-transition-toggle, a, button):hover > .pl-overlay-icon,
 :is(.pl-transition-toggle, a, button):hover > .pl-overlay > .pl-overlay-icon,
 :is(.pl-transition-toggle, a, button):hover > * > .pl-overlay-icon {

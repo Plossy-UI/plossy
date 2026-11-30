@@ -4,6 +4,8 @@ import icons from '../icons-ui.js';
 const svg = (name) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
 
+const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 const pad = (n, length = 2) => String(n).padStart(length, '0');
 const strip = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 const today = () => strip(new Date());
@@ -17,7 +19,7 @@ const addMonths = (date, n) => {
   return first;
 };
 
-/** Data z: Date, 'YYYY-MM-DD', 'today' albo przesunięcia w dniach ('+7', '-30'). */
+/** Date from: Date, 'YYYY-MM-DD', 'today' or a day offset ('+7', '-30'). */
 function toDate(value) {
   if (value === null || value === undefined || value === '') return null;
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : strip(value);
@@ -25,7 +27,7 @@ function toDate(value) {
   const text = String(value).trim();
   if (text === 'today') return today();
   if (/^[+-]\d+$/.test(text)) return addDays(today(), Number(text));
-  const match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/);
   if (!match) return null;
   const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   return date.getMonth() === Number(match[2]) - 1 ? date : null;
@@ -33,34 +35,33 @@ function toDate(value) {
 
 const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d/g;
 
-/** Teksty interfejsu kalendarza (klucze opcji `labels`) — z tekstów języka strony. */
+/** Calendar UI strings (keys of the `labels` option), from the page language. */
 const LABEL_KEYS = ['dialog', 'prevMonth', 'nextMonth', 'prevYear', 'nextYear', 'prevYears', 'nextYears', 'pickMonth', 'pickYear', 'today', 'clear'];
 
 /**
- * Datepicker
- * <input class="pl-input" data-pl-datepicker>                      — kalendarz w okienku
- * <div data-pl-datepicker="inline: true; name: termin"></div>      — kalendarz osadzony
+ * Datepicker: <input data-pl-datepicker> (popup) or <div data-pl-datepicker="inline: true"> (inline).
  */
 class Datepicker extends Component {
   static defaults = {
     inline: false,
-    range: false, // wybór zakresu dat
-    value: '', // wartość początkowa (ISO; zakres: "od/do")
-    min: null, // 'YYYY-MM-DD', 'today' lub przesunięcie w dniach: '+7', '-30'
+    range: false,
+    value: '', // ISO; range: "from/to"
+    min: null, // 'YYYY-MM-DD', 'today' or a day offset: '+7', '-30'
     max: null,
-    disabledDays: '', // dni tygodnia: 0 = niedziela … 6 = sobota, np. "0,6"
-    disabledDates: '', // konkretne daty ISO rozdzielone przecinkami
-    locale: null, // domyślnie język strony (atrybut lang)
+    disabledDays: '', // weekdays: 0 = Sunday … 6 = Saturday, e.g. "0,6"
+    disabledDates: '', // ISO dates, comma-separated
+    locale: null, // default: page language (lang attribute)
     format: 'dd.MM.yyyy',
-    separator: ' – ', // łącznik dat zakresu
-    weekStart: 1, // 1 = poniedziałek
-    name: '', // nazwa ukrytego pola z wartością ISO
-    footer: false, // przyciski „Dziś" i „Wyczyść"
+    separator: ' – ',
+    weekStart: 1, // 1 = Monday
+    name: '', // name of the hidden input with the ISO value
+    footer: false, // "Today" and "Clear" buttons
     closeOnSelect: true,
     placement: 'bottom-start',
     offset: 6,
-    labels: null, // nadpisanie tekstów interfejsu
+    labels: null, // UI string overrides
   };
+  static schema = { weekStart: { type: 'number', min: 0, max: 6, integer: true }, offset: { type: 'number', min: -1000, max: 1000 } };
 
   init() {
     const { el, options } = this;
@@ -86,7 +87,7 @@ class Datepicker extends Component {
 
     this.build();
 
-    // Wartość początkowa: opcja → data-value → treść pola.
+    // Initial value: option → data-value → field text.
     const initial = options.value || el.dataset.value || '';
     if (initial) this.assign(String(initial).split('/').map(toDate));
     else if (this.input?.value) this.assign(this.parse(this.input.value));
@@ -102,7 +103,7 @@ class Datepicker extends Component {
       this.picker.hidden = true;
       this.picker.setAttribute('role', 'dialog');
       this.picker.setAttribute('aria-label', this.labels.dialog);
-      // aria-expanded jest niedozwolone na zwykłym polu tekstowym — pole z kalendarzem to combobox.
+      // aria-expanded isn't allowed on a plain text field — a field with a calendar is a combobox.
       if (!this.picker.id) this.picker.id = uid('pl-datepicker');
       this.ownRole = this.isInput && !el.hasAttribute('role');
       if (this.ownRole) el.setAttribute('role', 'combobox');
@@ -126,7 +127,7 @@ class Datepicker extends Component {
     });
   }
 
-  /** Przelicza opcje zależne (granice, wyłączone dni, nazwy z Intl). */
+  /** Recomputes derived options (bounds, disabled days, Intl names). */
   setup() {
     const { options } = this;
     this.min = toDate(options.min);
@@ -150,7 +151,7 @@ class Datepicker extends Component {
       weekdayLong: intl({ weekday: 'long' }),
     };
     this.monthNames = Array.from({ length: 12 }, (_, m) => this.fmt.month.format(new Date(2024, m, 1)));
-    // Dopełniacz („14 marca") — nazwa miesiąca w kontekście dnia.
+    // Genitive month name ("14 marca") for dates with a day.
     const dayMonth = intl({ day: 'numeric', month: 'long' });
     this.monthNamesDay = Array.from(
       { length: 12 },
@@ -169,12 +170,12 @@ class Datepicker extends Component {
       `<div class="pl-datepicker-header">` +
       `<button class="pl-datepicker-title" type="button" id="${this.titleId}" aria-live="polite"></button>` +
       `<span class="pl-datepicker-nav">` +
-      `<button class="pl-datepicker-prev" type="button" aria-label="${labels.prevMonth}">${svg('chevron-left')}</button>` +
-      `<button class="pl-datepicker-next" type="button" aria-label="${labels.nextMonth}">${svg('chevron-right')}</button>` +
+      `<button class="pl-datepicker-prev" type="button" aria-label="${escapeHtml(labels.prevMonth)}">${svg('chevron-left')}</button>` +
+      `<button class="pl-datepicker-next" type="button" aria-label="${escapeHtml(labels.nextMonth)}">${svg('chevron-right')}</button>` +
       `</span></div>` +
       `<div class="pl-datepicker-body"></div>` +
       (this.options.footer
-        ? `<div class="pl-datepicker-footer"><button class="pl-datepicker-action pl-datepicker-action-today" type="button">${labels.today}</button><button class="pl-datepicker-action pl-datepicker-action-clear" type="button">${labels.clear}</button></div>`
+        ? `<div class="pl-datepicker-footer"><button class="pl-datepicker-action pl-datepicker-action-today" type="button">${escapeHtml(labels.today)}</button><button class="pl-datepicker-action pl-datepicker-action-clear" type="button">${escapeHtml(labels.clear)}</button></div>`
         : '');
     this.title = picker.querySelector('.pl-datepicker-title');
     this.body = picker.querySelector('.pl-datepicker-body');
@@ -209,7 +210,7 @@ class Datepicker extends Component {
 
     this.on(picker, 'keydown', (event) => this.onKeydown(event));
 
-    // Podgląd zakresu pod kursorem / fokusem.
+    // Range preview under the pointer / focus.
     if (this.options.range) {
       const preview = (event) => {
         const date = toDate(event.target.closest?.('[data-date]')?.dataset.date);
@@ -240,7 +241,7 @@ class Datepicker extends Component {
         } else if (!input.value.trim()) {
           this.clear();
         } else {
-          this.write(true); // przywróć poprzednią poprawną wartość
+          this.write(true); // restore the last valid value
         }
         if (this.isOpen || this.inline) this.render();
       });
@@ -248,7 +249,7 @@ class Datepicker extends Component {
 
     if (this.inline) return;
 
-    // Klik w kalendarz nie zabiera fokusu polu.
+    // Clicking the calendar doesn't take focus from the field.
     this.on(picker, 'pointerdown', (event) => {
       if (document.activeElement === input) event.preventDefault();
     });
@@ -272,7 +273,7 @@ class Datepicker extends Component {
         event.stopPropagation();
         this.close();
       } else if (event.key === 'Enter' && this.isOpen) {
-        // Zatwierdź wpisany tekst, nie wysyłaj formularza.
+        // Commit typed text, don't submit the form.
         event.preventDefault();
         input.dispatchEvent(new Event('change', { bubbles: true }));
         this.close();
@@ -297,7 +298,6 @@ class Datepicker extends Component {
     });
   }
 
-  // ── Daty ────────────────────────────────────────────────────────────────
 
   isDisabled(date) {
     return (
@@ -314,7 +314,6 @@ class Datepicker extends Component {
     return date;
   }
 
-  /** Formatuje datę wg opcji `format`. */
   format(date) {
     if (!date) return '';
     const map = {
@@ -364,7 +363,7 @@ class Datepicker extends Component {
     return new Date(year, month, day);
   }
 
-  /** Zamienia tekst pola na tablicę dat ([data] lub [od, do]). */
+  /** Field text → array of dates ([date] or [from, to]). */
   parse(text) {
     text = String(text || '').trim();
     if (!text) return [];
@@ -390,13 +389,13 @@ class Datepicker extends Component {
     }
   }
 
-  /** Wartość ISO: 'YYYY-MM-DD' lub 'od/do' dla zakresu. */
+  /** ISO value: 'YYYY-MM-DD' or 'from/to' for a range. */
   get value() {
     if (this.options.range) return this.start && this.end ? `${toISO(this.start)}/${toISO(this.end)}` : '';
     return toISO(this.start);
   }
 
-  /** Zapisuje wartość do pola, data-value i pola ukrytego. */
+  /** Writes the value to the field, data-value and the hidden input. */
   write(silent = false) {
     const { el, input, options } = this;
     const iso = this.value;
@@ -425,7 +424,6 @@ class Datepicker extends Component {
     });
   }
 
-  /** Wybiera dzień (kliknięcie / Enter). */
   select(date) {
     if (!date || this.isDisabled(date)) return;
     const { options } = this;
@@ -468,7 +466,7 @@ class Datepicker extends Component {
     this.render();
   }
 
-  /** Ustawia datę: Date / ISO, a dla zakresu tablicę [od, do]. `null` czyści. */
+  /** Date / ISO, or [from, to] for a range. `null` clears. */
   setDate(value, silent = false) {
     this.assign((Array.isArray(value) ? value : [value]).map(toDate));
     if (this.start) this.cursor = this.clampDate(this.start);
@@ -477,7 +475,7 @@ class Datepicker extends Component {
     if (!silent) this.emitChange();
   }
 
-  /** Zwraca Date (lub null); dla zakresu — [od, do]. */
+  /** Date (or null); [from, to] for a range. */
   getDate() {
     const copy = (date) => (date ? new Date(date) : null);
     return this.options.range ? [copy(this.start), copy(this.end)] : copy(this.start);
@@ -493,7 +491,7 @@ class Datepicker extends Component {
     if (had) this.emitChange();
   }
 
-  /** Zmienia opcje (np. min / max) i odświeża kalendarz. */
+  /** Changes options (e.g. min / max) and refreshes the calendar. */
   update(options = {}) {
     Object.assign(this.options, options);
     this.setup();
@@ -501,7 +499,6 @@ class Datepicker extends Component {
     if (this.isOpen || this.inline) this.render();
   }
 
-  // ── Widok ───────────────────────────────────────────────────────────────
 
   monthOf(date) {
     return date.getFullYear() * 12 + date.getMonth();
@@ -513,7 +510,7 @@ class Datepicker extends Component {
     if (focus) this.focusCursor();
   }
 
-  /** Przesuwa widok o miesiąc / rok / 12 lat. */
+  /** Moves the view by a month / year / 12 years. */
   shift(step, focus = false) {
     const { cursor } = this;
     if (this.view === 'days') this.cursor = addMonths(cursor, step);
@@ -536,14 +533,14 @@ class Datepicker extends Component {
     if (view === 'days') {
       this.shownMonth = this.monthOf(cursor);
       const title = this.fmt.title.format(cursor);
-      this.title.textContent = title.charAt(0).toLocaleUpperCase(this.options.locale) + title.slice(1);
+      this.title.textContent = title.charAt(0).toLocaleUpperCase(this.fmt.title.resolvedOptions().locale) + title.slice(1);
       this.title.setAttribute('aria-label', `${this.title.textContent} — ${labels.pickMonth}`);
       this.prevButton.setAttribute('aria-label', labels.prevMonth);
       this.nextButton.setAttribute('aria-label', labels.nextMonth);
       this.setNav(this.min && new Date(year, month, 0) < this.min, this.max && new Date(year, month + 1, 1) > this.max);
 
       const weekStart = Number(this.options.weekStart) || 0;
-      const monday = new Date(2024, 0, 1); // poniedziałek
+      const monday = new Date(2024, 0, 1); // a Monday
       let head = '';
       for (let i = 0; i < 7; i++) {
         const ref = addDays(monday, ((weekStart + i + 6) % 7));
@@ -604,13 +601,13 @@ class Datepicker extends Component {
     this.nextButton.disabled = !!nextDisabled;
   }
 
-  /** Aktualizuje stany dni (bez przebudowy siatki). */
+  /** Updates day states without rebuilding the grid. */
   paint(pop = false) {
     if (this.view !== 'days') return;
     const { start, end, hover, cursor } = this;
     const now = today();
     const range = this.options.range;
-    // Zakres do podświetlenia: wybrany albo podgląd (od startu do kursora).
+    // Range to highlight: selected or preview (from start to cursor).
     let from = start;
     let to = end;
     const preview = range && start && !end && hover && !same(hover, start);
@@ -651,7 +648,7 @@ class Datepicker extends Component {
     target?.focus();
   }
 
-  /** Przenosi kursor klawiatury na inną datę (zmienia miesiąc w razie potrzeby). */
+  /** Moves the keyboard cursor, changing month if needed. */
   moveCursor(date) {
     date = this.clampDate(date);
     const before = this.monthOf(this.cursor);
@@ -671,7 +668,7 @@ class Datepicker extends Component {
       event.stopPropagation();
       return this.close(true);
     }
-    // Okienko jest dialogiem — Tab krąży w jego obrębie.
+    // The popup is a dialog — Tab cycles inside it.
     if (key === 'Tab' && !this.inline) {
       const items = focusables(this.picker);
       const first = items[0];
@@ -708,7 +705,7 @@ class Datepicker extends Component {
       return;
     }
 
-    // Widok miesięcy / lat: siatka 3 × 4.
+    // Month / year view: 3 × 4 grid.
     if (target.classList?.contains('pl-datepicker-cell')) {
       const cells = [...this.body.querySelectorAll('.pl-datepicker-cell')];
       const index = cells.indexOf(target);
@@ -735,9 +732,7 @@ class Datepicker extends Component {
     }
   }
 
-  // ── Okienko ─────────────────────────────────────────────────────────────
 
-  /** Otwiera kalendarz. */
   open() {
     const { picker, el, options } = this;
     if (this.inline || this.isOpen || el.disabled || el.readOnly) return;
@@ -746,11 +741,11 @@ class Datepicker extends Component {
     this.view = 'days';
     this.hover = null;
     this.cursor = this.clampDate(this.start || this.cursor || today());
-    // W modalu okienko musi leżeć wewnątrz <dialog>; w sekcji z motywem — dziedziczyć jej tokeny.
+    // In a modal the popup must live inside the <dialog>; in a themed section it inherits its tokens.
     let host = el.closest('dialog, [data-pl-theme], [data-pl-accent]');
     if (!host || host === document.documentElement) host = document.body;
     if (picker.parentElement !== host) host.append(picker);
-    // Okienko poza polem przejmuje jego kierunek tekstu (fragment RTL na stronie LTR i odwrotnie).
+    // A popup outside the field takes over its text direction (RTL fragment on an LTR page and vice versa).
     picker.dir = isRtl(el) ? 'rtl' : 'ltr';
     picker.classList.remove('pl-datepicker-out');
     this.render();
@@ -762,12 +757,12 @@ class Datepicker extends Component {
     this.emit('open');
   }
 
-  /** Zamyka kalendarz; `focus: true` oddaje fokus polu. */
+  /** `focus: true` returns focus to the field. */
   async close(focus = false) {
     const { picker, el } = this;
     if (this.inline || !this.isOpen) return;
     this.isOpen = false;
-    // Niedokończony zakres wraca do ostatniej pełnej wartości.
+    // An unfinished range reverts to the last complete value.
     if (this.options.range && this.start && !this.end) {
       this.assign((el.dataset.value || '').split('/').map(toDate));
     }

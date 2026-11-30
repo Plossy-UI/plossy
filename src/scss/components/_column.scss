@@ -1,11 +1,11 @@
-// Column — tekst łamany na szpalty (CSS multi-column).
+// Column: text flowing into columns (CSS multi-column).
 @use '../abstracts' as *;
 
 [class*='pl-column-'] {
   column-gap: var(--pl-column-gap, var(--pl-gutter));
 }
 
-// Media nie wystają poza szpaltę.
+// Media don't overflow the column.
 [class*='pl-column-'] img {
   width: 100%;
   height: auto;
@@ -19,18 +19,18 @@
   }
 }
 
-// Linia między szpaltami (odstęp rośnie dwukrotnie).
+// Line between columns (the gap doubles).
 .pl-column-divider {
   column-gap: calc(var(--pl-column-gap, var(--pl-gutter)) * 2);
   column-rule: 1px solid var(--pl-border);
 }
 
-// Element rozciągnięty na wszystkie szpalty (np. śródtytuł).
+// Element spanning all columns (e.g. a subheading).
 .pl-column-span {
   column-span: all;
 }
 
-// Element, który nie może zostać rozbity między szpalty (karta, cytat).
+// Element that must not break across columns (card, quote).
 .pl-column-avoid-break {
   break-inside: avoid;
 }

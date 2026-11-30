@@ -1,11 +1,10 @@
-// Plossy — deklaracje typów publicznego API.
-// Opisują to, co udokumentowane: opcje, metody i zdarzenia komponentów oraz obiekt `Plossy`.
-// Plik jest utrzymywany ręcznie — po zmianie opcji lub metod komponentu popraw go tutaj.
+// Plossy — type declarations for the public API.
+// Hand-maintained: update it when a component's options or methods change.
 
-/** Element albo selektor CSS. */
+/** Element or CSS selector. */
 export type Target = string | Element;
 
-/** Położenie elementów pływających (drop, tooltip, popover…). */
+/** Placement of floating elements (drop, tooltip, popover…). */
 export type Placement =
   | 'top'
   | 'top-start'
@@ -20,17 +19,23 @@ export type Placement =
   | 'right-start'
   | 'right-end';
 
-/** Zdarzenie `pl:*`. W `detail` zawsze jest instancja komponentu, który je wysłał. */
+/** A `pl:*` event. `detail` always contains the component instance that sent it. */
 export type PlossyEvent<D = Record<string, any>> = CustomEvent<D & { component: Component<any> }>;
 
-// ── Komponent bazowy ──────────────────────────────────────────────────────
+// ── Base component ──────────────────────────────────────────────────────────
 
 export class Component<O = Record<string, any>> {
-  /** Domyślne opcje komponentu. */
+  /** Default options. */
   static defaults: Record<string, any>;
-  /** Nazwa opcji, do której trafia „goła" wartość atrybutu (np. `data-pl-toggle="#cel"`). */
+  /** Option that receives a bare attribute value (e.g. `data-pl-toggle="#target"`). */
   static primary: string | null;
-  /** Nazwa nadana przy rejestracji (`data-pl-{nazwa}`). */
+  /** Options accepted only from JavaScript, never from data-pl-* (e.g. `html`). */
+  static scriptOnly: string[];
+  /** Address options: from `data-pl-*` only same-origin addresses are accepted, any address from JavaScript. */
+  static sameOrigin: string[];
+  /** Validation rules: invalid values fall back to the default, out-of-range numbers are clamped (with a console warning). */
+  static schema: Record<string, OptionRule>;
+  /** Name given at registration (`data-pl-{name}`). */
   static componentName: string;
 
   constructor(el: Element, options?: Partial<O>);
@@ -38,48 +43,53 @@ export class Component<O = Record<string, any>> {
   readonly el: HTMLElement;
   options: O;
 
-  /** Punkt wejścia komponentu — nadpisywany w klasach potomnych. */
+  /** Component entry point — override in subclasses. */
   init(): void;
-  /** Sygnał bieżącego „życia" instancji: przerywany w `destroy()`, nowy po ponownym `init()`. */
+  /** Signal for the current instance lifetime: aborted in `destroy()`, renewed on the next `init()`. */
   readonly signal: AbortSignal;
-  /** `addEventListener` z automatycznym sprzątaniem w `destroy()`. Zwraca funkcję odpinającą. */
+  /** `addEventListener` removed automatically in `destroy()`. Returns a function that removes it. */
   on(target: EventTarget | null | undefined, type: string, handler: (event: any) => void, options?: boolean | AddEventListenerOptions): () => void;
-  /** Rejestruje funkcję sprzątającą wywoływaną w `destroy()` (po `destroy()` — wywołuje ją od razu). */
+  /** Registers a cleanup function run in `destroy()` (called immediately if already destroyed). */
   onDestroy(fn: () => void): void;
-  /** Wysyła zdarzenie `pl:{type}` na elemencie. Zwraca `false`, gdy anulowano je przez `preventDefault()`. */
+  /** Dispatches `pl:{type}` on the element. Returns `false` if cancelled with `preventDefault()`. */
   emit(type: string, detail?: Record<string, any>, cancelable?: boolean): boolean;
   /**
-   * Odpina zdarzenia i usuwa instancję z elementu. Kolejne wywołania nic nie robią.
-   * Wywoływane automatycznie, gdy element zostanie usunięty z dokumentu (zob. `PlossyConfig.autoDestroy`).
+   * Removes listeners and the instance from the element. Further calls do nothing.
+   * Called automatically when the element is removed from the document (see `PlossyConfig.autoDestroy`).
    */
   destroy(): void;
   /**
-   * Zmienia opcje działającego komponentu: scala je z dotychczasowymi i uruchamia komponent od nowa
-   * na tej samej instancji. Przydatne w React i Vue, gdy zmieniają się propsy. Zwraca instancję.
+   * Changes options of a running component: merges them with the current ones and restarts the component
+   * on the same instance. Useful in React and Vue when props change. Returns the instance.
    */
   configure(options?: Partial<O>): this;
 }
 
-/** Ustawienia globalne — `Plossy.config`. */
+/** A rule in `static schema`. */
+export type OptionRule =
+  | { type: 'number'; min?: number; max?: number; integer?: boolean; nullable?: boolean }
+  | { values: Array<string | number | boolean>; nullable?: boolean };
+
+/** Global settings — `Plossy.config`. */
 export interface PlossyConfig {
   /**
-   * Niszczy instancje elementów usuniętych z dokumentu (domyślnie `true`). Elementy przenoszone
-   * w obrębie DOM zachowują instancje; po ponownym wstawieniu elementu wraca ta sama instancja.
-   * Nie są niszczone elementy z atrybutem `data-pl-persist` (i ich potomkowie) ani dzieci wyjmowane
-   * z kontenera z tym atrybutem. `false` — dawne zachowanie.
+   * Destroys instances of elements removed from the document (default `true`). Elements moved
+   * within the DOM keep their instances; a re-inserted element gets the same instance back.
+   * Elements with `data-pl-persist` (and their descendants) and children taken out of a container
+   * with that attribute are kept. `false` — legacy behaviour.
    */
   autoDestroy: boolean;
   /**
-   * Język tekstów interfejsu (etykiety, komunikaty), np. `'pl'`. `null` (domyślnie) — według atrybutu `lang`
-   * najbliższego przodka elementu lub `<html lang>`; bez tłumaczenia — angielski.
+   * UI text language (labels, messages), e.g. `'pl'`. `null` (default) — from the `lang` attribute of the
+   * closest ancestor or `<html lang>`; English when there is no translation.
    */
   locale: string | null;
 }
 
-/** Teksty jednego języka: klucz → tekst z miejscami `{nazwa}` albo formy liczby mnogiej (`Intl.PluralRules`). */
+/** Texts of one language: key → text with `{name}` placeholders, or plural forms (`Intl.PluralRules`). */
 export type PlossyMessages = Record<string, string | Partial<Record<Intl.LDMLPluralRule, string>>>;
 
-// ── Opcje komponentów ─────────────────────────────────────────────────────
+// ── Component options ───────────────────────────────────────────────────────
 
 export interface ComboboxItem {
   value: string;
@@ -92,47 +102,47 @@ export type NotificationStatus = '' | 'primary' | 'secondary' | 'success' | 'war
 export type NotificationPosition = 'top-right' | 'top-left' | 'top-center' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
 export interface AccordionOptions {
-  /** Pozwala otworzyć wiele pozycji naraz. */
+  /** Allows several items open at once. */
   multiple?: boolean;
-  /** Pozwala zamknąć wszystkie pozycje. */
+  /** Allows closing all items. */
   collapsible?: boolean;
-  /** Indeks pozycji otwartej na starcie. */
+  /** Index of the item open at start. */
   active?: number | null;
   duration?: number;
 }
 
 export interface AlertOptions {
-  /** Czas animacji zamykania (ms) */
+  /** Close animation duration (ms). */
   duration?: number;
-  /** Automatyczne zamknięcie po czasie (ms); 0 = wyłączone. */
+  /** Auto-close after this time (ms); 0 = off. */
   timeout?: number;
-  /** Usuwa element z DOM po zamknięciu (false = tylko `hidden`) */
+  /** Removes the element after closing (false = only `hidden`). */
   remove?: boolean;
   selClose?: string;
 }
 
 export interface ComboboxOptions {
   placeholder?: string;
-  /** Przycisk czyszczenia. */
+  /** Clear button. */
   clearable?: boolean;
-  /** Pozwala dodać własną pozycję. */
+  /** Allows adding a custom item. */
   creatable?: boolean;
-  /** Filtrowanie przez wpisywanie. */
+  /** Filter by typing. */
   search?: boolean;
-  /** Wyróżnia dopasowany fragment. */
+  /** Highlights the matched part. */
   highlight?: boolean;
-  /** Domyślnie: true dla pojedynczego wyboru. */
+  /** Default: true for single selection. */
   closeOnSelect?: boolean | null;
-  /** Lista pozycji (JS) */
+  /** Items (JS). */
   options?: Array<string | ComboboxItem> | string | null;
-  /** Funkcja async (q) => [...] lub adres URL (doklejane ?q) */
+  /** Async function (q) => [...] or a URL (?q is appended). */
   source?:
     | string
     | ((query: string, context: { signal: AbortSignal }) => ComboboxItem[] | string[] | Promise<ComboboxItem[] | string[]>)
     | null;
-  /** Minimalna długość zapytania dla `source`. */
+  /** Minimum query length for `source`. */
   minLength?: number;
-  /** Opóźnienie zapytań `source` (ms) */
+  /** Debounce for `source` requests (ms). */
   delay?: number;
   placement?: Placement;
   offset?: number;
@@ -142,109 +152,109 @@ export interface ComboboxOptions {
 }
 
 export interface CountdownOptions {
-  /** Data docelowa (ISO 8601 lub znacznik czasu w ms) */
+  /** Target date (ISO 8601 or a timestamp in ms). */
   date?: number | string;
-  /** Alternatywnie: odliczanie względne w sekundach. */
+  /** Alternatively: relative countdown in seconds. */
   seconds?: number;
   autostart?: boolean;
-  /** Minimalna liczba cyfr w komórce. */
+  /** Minimum digits per cell. */
   pad?: number;
-  /** Po zakończeniu odliczanie względne zaczyna się od nowa. */
+  /** Relative countdown starts again when finished. */
   reload?: boolean;
 }
 
 export interface CounterOptions {
-  /** Wartość końcowa; domyślnie liczba z treści elementu. */
+  /** End value; defaults to the number in the element. */
   to?: number | null;
   from?: number;
   duration?: number;
   delay?: number;
   decimals?: number;
-  /** Separator tysięcy; domyślnie wg języka (pl: spacja niełamiąca, en: przecinek) */
+  /** Thousands separator; defaults by language (pl: non-breaking space, en: comma). */
   separator?: string | null;
-  /** Separator dziesiętny; domyślnie wg języka (pl: przecinek, en: kropka) */
+  /** Decimal separator; defaults by language (pl: comma, en: period). */
   decimal?: string | null;
   prefix?: string;
   suffix?: string;
   locale?: string | null;
-  /** Linear | ease-out | ease-in-out. */
+  /** linear | ease-out | ease-in-out. */
   easing?: 'linear' | 'ease-out' | 'ease-in-out';
-  /** Animuj tylko przy pierwszym wejściu w widok. */
+  /** Animate only the first time it enters the viewport. */
   once?: boolean;
-  /** Start po wejściu w widok. */
+  /** Start when it enters the viewport. */
   autostart?: boolean;
 }
 
 export interface DatepickerOptions {
   inline?: boolean;
-  /** Wybór zakresu dat. */
+  /** Date range selection. */
   range?: boolean;
-  /** Wartość początkowa (ISO; zakres: "od/do") */
+  /** Initial value (ISO; range: "from/to"). */
   value?: string;
-  /** 'YYYY-MM-DD', 'today' lub przesunięcie w dniach: '+7', '-30'. */
+  /** 'YYYY-MM-DD', 'today' or an offset in days: '+7', '-30'. */
   min?: string | null;
   max?: string | null;
-  /** Dni tygodnia: 0 = niedziela … 6 = sobota, np. "0,6". */
+  /** Weekdays: 0 = Sunday … 6 = Saturday, e.g. "0,6". */
   disabledDays?: string;
-  /** Konkretne daty ISO rozdzielone przecinkami. */
+  /** Specific ISO dates, comma-separated. */
   disabledDates?: string;
   locale?: string | null;
   format?: string;
-  /** Łącznik dat zakresu. */
+  /** Separator between range dates. */
   separator?: string;
-  /** 1 = poniedziałek. */
+  /** 1 = Monday. */
   weekStart?: number;
-  /** Nazwa ukrytego pola z wartością ISO. */
+  /** Name of the hidden input with the ISO value. */
   name?: string;
-  /** Przyciski „Dziś" i „Wyczyść". */
+  /** "Today" and "Clear" buttons. */
   footer?: boolean;
   closeOnSelect?: boolean;
   placement?: Placement;
   offset?: number;
-  /** Nadpisanie tekstów interfejsu. */
+  /** UI text overrides. */
   labels?: Record<string, string> | null;
 }
 
 export interface DropOptions {
-  /** Selektor przełącznika (domyślnie poprzedni element) */
+  /** Toggle selector (default: previous element). */
   toggle?: string | null;
-  /** Click | hover (domyślnie click; hover dla podmenu) */
+  /** click | hover (default click; hover for submenus). */
   mode?: 'click' | 'hover' | null;
-  /** Np. bottom-start (domyślnie; right-start dla podmenu) */
+  /** E.g. bottom-start (default; right-start for submenus). */
   pos?: Placement | null;
-  /** Odstęp od przełącznika w px (domyślnie 8; 4 dla podmenu) */
+  /** Distance from the toggle in px (default 8; 4 for submenus). */
   offset?: number | null;
-  /** Opóźnienie otwarcia w trybie hover (ms) */
+  /** Open delay in hover mode (ms). */
   delayShow?: number;
-  /** Opóźnienie zamknięcia w trybie hover (ms) */
+  /** Close delay in hover mode (ms). */
   delayHide?: number;
-  /** Auto | true | false. */
+  /** auto | true | false. */
   closeOnClick?: 'auto' | boolean;
-  /** Szerokość co najmniej taka jak przełącznika. */
+  /** At least as wide as the toggle. */
   matchWidth?: boolean;
   flip?: boolean;
   shift?: boolean;
 }
 
 export interface FilterOptions {
-  /** Selektor kontenera z elementami. */
+  /** Selector of the items container. */
   target?: string;
-  /** Selektor kontrolek aktywnych na starcie. */
+  /** Selector of controls active at start. */
   selActive?: string | false;
-  /** Slide | fade | delayed-fade | false. */
+  /** slide | fade | delayed-fade | false. */
   animation?: 'slide' | 'fade' | 'delayed-fade' | false;
   duration?: number;
 }
 
 export interface AutosizeOptions {
-  /** Minimalna liczba wierszy (0 = z atrybutu rows / CSS) */
+  /** Minimum rows (0 = from the rows attribute / CSS). */
   minRows?: number;
-  /** Po przekroczeniu pojawia się przewijanie (0 = bez limitu) */
+  /** Scrolls beyond this (0 = no limit). */
   maxRows?: number;
 }
 
 export interface PasswordToggleOptions {
-  /** Selektor pola; domyślnie pole hasła w tym samym opakowaniu. */
+  /** Field selector; default: the password field in the same wrapper. */
   target?: string;
   iconShow?: string;
   iconHide?: string;
@@ -253,44 +263,46 @@ export interface PasswordToggleOptions {
 }
 
 export interface CharCountOptions {
-  /** Limit; domyślnie z atrybutu maxlength (0 = sam licznik) */
+  /** Limit; defaults to the maxlength attribute (0 = counter only). */
   max?: number;
-  /** Selektor elementu licznika; domyślnie .pl-form-count w polu lub nowy element. */
+  /** Counter element selector; default: .pl-form-count in the field or a new element. */
   target?: string;
-  /** Od jakiej części limitu licznik ostrzega. */
+  /** Fraction of the limit at which the counter warns. */
   warn?: number;
   template?: string;
 }
 
 export interface FormClearOptions {
+  /** Selector of the field to clear; default: the field in the same wrapper. */
+  target?: string;
 }
 
 export interface FormValidateOptions {
-  /** Sprawdza pole po opuszczeniu (blur) i poprawia na bieżąco. */
+  /** Validates on blur and re-checks while typing. */
   live?: boolean;
-  /** Oznacza poprawne pola klasą .pl-form-success. */
+  /** Marks valid fields with .pl-form-success. */
   success?: boolean;
-  /** Potrząsa błędnymi polami przy próbie wysłania. */
+  /** Shakes invalid fields on submit. */
   shake?: boolean;
-  /** Przenosi fokus do pierwszego błędnego pola. */
+  /** Moves focus to the first invalid field. */
   focus?: boolean;
 }
 
 export interface HeightMatchOptions {
-  /** Wyrównywane elementy. */
+  /** Elements to match. */
   target?: string;
-  /** Wyrównuj osobno w każdym wizualnym rzędzie. */
+  /** Match each visual row separately. */
   row?: boolean;
 }
 
 export interface HeightViewportOptions {
-  /** True → odejmij odległość elementu od góry strony; liczba → px. */
+  /** true → subtract the element's offset from the top; number → px. */
   offsetTop?: boolean | number;
-  /** True → odejmij wysokość następnego elementu; 1–100 → % okna; >100 → px; '80px', '10vh' lub selektor. */
+  /** true → subtract the next element's height; 1–100 → % of viewport; >100 → px; '80px', '10vh' or a selector. */
   offsetBottom?: boolean | number | string;
-  /** Rozciągnij element tak, by strona wypełniła całe okno. */
+  /** Stretch so the page fills the whole viewport. */
   expand?: boolean;
-  /** Dolna granica w px. */
+  /** Minimum height in px. */
   min?: number;
 }
 
@@ -300,45 +312,47 @@ export interface IconOptions {
 }
 
 export interface LightboxOptions {
-  /** Slide | fade. */
+  /** slide | fade. */
   animation?: string;
-  /** Po ostatniej pozycji wraca do pierwszej. */
+  /** After the last item, go back to the first. */
   loop?: boolean;
-  /** Pasek miniatur. */
+  /** Thumbnail strip. */
   thumbs?: boolean;
-  /** Licznik „3 / 8". */
+  /** Item counter, "3 / 8". */
   counter?: boolean;
+  /** Iframe sandbox. Default true: a profile for YouTube / Vimeo players, full isolation for any other page. A string is a custom token list; false turns it off. */
+  sandbox?: boolean | string;
 }
 
 export interface ModalOptions {
-  /** Kliknięcie tła zamyka. */
+  /** Clicking the backdrop closes. */
   backdropClose?: boolean;
-  /** Klawisz Esc zamyka. */
+  /** Esc closes. */
   escClose?: boolean;
-  /** Kliknięcie tła nie zamyka — okno „potrząsa głową". */
+  /** Backdrop click doesn't close — the dialog shakes instead. */
   static?: boolean;
-  /** Pozwala otworzyć nakładkę nad inną. */
+  /** Allows opening on top of another overlay. */
   stack?: boolean;
 }
 
 export interface NavbarOptions {
-  /** Po ilu px przewinięcia pasek dostaje klasę `cls`. */
+  /** Scroll distance (px) after which the bar gets `cls`. */
   offset?: number;
   cls?: string;
-  /** Chowaj przy przewijaniu w dół. */
+  /** Hide while scrolling down. */
   hide?: boolean;
-  /** Od ilu px przewinięcia wolno chować. */
+  /** Scroll distance (px) after which hiding is allowed. */
   hideOffset?: number;
-  /** Minimalny ruch (px), który zmienia stan. */
+  /** Minimum movement (px) that changes state. */
   tolerance?: number;
-  /** Selektor przewijanego kontenera (domyślnie okno) */
+  /** Scroll container selector (default: window). */
   container?: string | null;
 }
 
 export interface NavOptions {
-  /** Pozwala otworzyć wiele podmenu naraz. */
+  /** Allows several submenus open at once. */
   multiple?: boolean;
-  /** Pozwala zamknąć wszystkie. */
+  /** Allows closing all. */
   collapsible?: boolean;
   duration?: number;
 }
@@ -357,36 +371,36 @@ export interface NotificationOptions {
 }
 
 export interface OffcanvasOptions {
-  /** Kliknięcie tła zamyka. */
+  /** Clicking the backdrop closes. */
   backdropClose?: boolean;
-  /** Klawisz Esc zamyka. */
+  /** Esc closes. */
   escClose?: boolean;
-  /** Kliknięcie tła nie zamyka — okno „potrząsa głową". */
+  /** Backdrop click doesn't close — the dialog shakes instead. */
   static?: boolean;
-  /** Pozwala otworzyć nakładkę nad inną. */
+  /** Allows opening on top of another overlay. */
   stack?: boolean;
-  /** Left | right | top | bottom. */
+  /** left | right | top | bottom. */
   side?: 'left' | 'right' | 'top' | 'bottom' | 'start' | 'end';
-  /** False = bez przyciemnienia tła. */
+  /** false = no backdrop dimming. */
   overlay?: boolean;
-  /** Zamykanie gestem przesunięcia (panele boczne, dotyk) */
+  /** Close with a swipe (side panels, touch). */
   swipe?: boolean;
-  /** Kliknięcie odnośnika do kotwicy (#sekcja) zamyka panel. */
+  /** Clicking an anchor link (#section) closes the panel. */
   anchorClose?: boolean;
 }
 
 export interface OtpOptions {
   length?: number;
-  /** Numeric | alphanumeric. */
+  /** numeric | alphanumeric. */
   type?: string;
-  /** Kreska co N znaków (0 = brak) */
+  /** Dash every N characters (0 = none). */
   separator?: number;
-  /** Ukrywa znaki jak w polu hasła. */
+  /** Masks characters like a password field. */
   masked?: boolean;
-  /** Nazwa tworzonego pola ukrytego (gdy brak własnego <input>) */
+  /** Name of the hidden input created when there is no own <input>. */
   name?: string;
   autofocus?: boolean;
-  /** Po wpisaniu całego kodu wysyła formularz. */
+  /** Submits the form when the code is complete. */
   submit?: boolean;
   label?: string;
 }
@@ -404,38 +418,38 @@ export interface ParallaxOptions {
   hue?: number | string | null;
   bgx?: number | string | null;
   bgy?: number | string | null;
-  /** Wykładnik krzywej: 1 liniowo, >1 wolny start, <1 szybki start. */
+  /** Curve exponent: 1 linear, >1 slow start, <1 fast start. */
   easing?: number;
-  /** Przesunięcie początku (px, vh, % wysokości celu) */
+  /** Start offset (px, vh, % of target height). */
   start?: number | string;
-  /** Przesunięcie końca. */
+  /** End offset. */
   end?: number | string;
-  /** Aktywny od podanej szerokości. */
+  /** Active from this width. */
   media?: number | string | false;
-  /** Element, którego przejście przez okno wyznacza postęp ('!.x' → najbliższy przodek) */
+  /** Element whose pass through the viewport drives progress ('!.x' → closest ancestor). */
   target?: string | false | null;
 }
 
 export interface PopoverOptions {
   title?: string;
   content?: string;
-  /** Selektor elementu, który staje się treścią popovera. */
+  /** Selector of an element that becomes the popover content. */
   target?: string | null;
   pos?: Placement;
-  /** Click | hover | focus. */
+  /** click | hover | focus. */
   mode?: string;
   offset?: number;
-  /** Przycisk zamykania. */
+  /** Close button. */
   close?: boolean;
-  /** Zamykanie kliknięciem poza popoverem. */
+  /** Close on click outside. */
   dismiss?: boolean;
-  /** Traktuj title / content jako HTML. */
+  /** Insert title / content as HTML. JavaScript only — ignored in data-pl-popover. */
   html?: boolean;
-  /** Dodatkowe klasy, np. pl-popover-large. */
+  /** Extra classes, e.g. pl-popover-large. */
   cls?: string;
   delayShow?: number;
   delayHide?: number;
-  /** Przenieś fokus do popovera, jeśli ma elementy interaktywne. */
+  /** Move focus into the popover if it has interactive elements. */
   focus?: boolean;
 }
 
@@ -443,123 +457,123 @@ export interface QuantityOptions {
   min?: number | null;
   max?: number | null;
   step?: number | null;
-  /** Przytrzymanie przycisku powtarza zmianę. */
+  /** Holding a button repeats the change. */
   repeat?: boolean;
   minusLabel?: string | null;
   plusLabel?: string | null;
 }
 
 export interface RangeOptions {
-  /** Dwa kciuki (element to opakowanie z dwoma polami) */
+  /** Two thumbs (the element wraps two inputs). */
   dual?: boolean;
-  /** Dymek z wartością: true (przy hoverze / fokusie) albo 'always'. */
+  /** Value bubble: true (on hover / focus) or 'always'. */
   tooltip?: boolean | 'always';
-  /** Liczba znaczników podziałki generowanych pod suwakiem. */
+  /** Number of tick marks generated under the slider. */
   ticks?: number;
-  /** Minimalny odstęp między kciukami (dual) */
+  /** Minimum gap between thumbs (dual). */
   gap?: number;
   prefix?: string;
   suffix?: string;
-  /** Selektor elementu, do którego trafia sformatowana wartość. */
+  /** Selector of the element that receives the formatted value. */
   output?: string;
 }
 
 export interface RatingOptions {
   value?: number;
   max?: number;
-  /** Nazwa pól radio (wartość trafia do formularza) */
+  /** Name of the radio inputs (value is submitted with the form). */
   name?: string;
   readonly?: boolean;
-  /** Ponowne kliknięcie wybranej gwiazdki zeruje ocenę. */
+  /** Clicking the selected star again clears the rating. */
   clearable?: boolean;
   label?: string;
-  /** Odmiana do etykiet ARIA. */
-  star?: string;
+  /** Custom ARIA forms "one|few|many"; default: from the page language. */
+  star?: string | null;
 }
 
 export interface ScrollOptions {
-  /** Odstęp od górnej krawędzi (np. wysokość przyklejonego nagłówka) */
+  /** Offset from the top (e.g. height of a sticky header). */
   offset?: number;
-  /** Ms albo 'auto' (zależnie od dystansu) */
+  /** ms or 'auto' (based on distance). */
   duration?: number | 'auto';
-  /** Linear | ease-in | ease-out | ease-in-out | spring. */
+  /** linear | ease-in | ease-out | ease-in-out | spring. */
   easing?: string;
-  /** Aktualizuj adres. */
+  /** Update the URL. */
   hash?: boolean;
-  /** Przenieś fokus na cel. */
+  /** Move focus to the target. */
   focus?: boolean;
 }
 
 export interface ScrollspyOptions {
-  /** Klasa (klasy) dodawana po wejściu w widok. */
+  /** Class(es) added when the element enters the viewport. */
   cls?: string;
-  /** Elementy obserwowane; domyślnie sam element. */
+  /** Observed elements; default: the element itself. */
   target?: string | null;
-  /** Ukryj (.pl-invisible) do czasu wejścia w widok. */
+  /** Hide (.pl-invisible) until it enters the viewport. */
   hidden?: boolean;
-  /** Powiększa (+) lub pomniejsza (−) obszar widoku w pionie, px. */
+  /** Grows (+) or shrinks (−) the viewport vertically, px. */
   offsetTop?: number;
-  /** Jw. w poziomie. */
+  /** Same, horizontally. */
   offsetLeft?: number;
-  /** Powtarzaj przy każdym wejściu. */
+  /** Repeat on every entry. */
   repeat?: boolean;
-  /** Opóźnienie między kolejnymi elementami, ms. */
+  /** Delay between consecutive elements, ms. */
   delay?: number;
 }
 
 export interface ScrollspyNavOptions {
-  /** Klasa aktywnej pozycji. */
+  /** Active item class. */
   cls?: string;
-  /** Przodek linku, który dostaje klasę (false → sam link) */
+  /** Link ancestor that gets the class (false → the link itself). */
   closest?: string | boolean;
-  /** Płynne przewijanie po kliknięciu. */
+  /** Smooth scrolling on click. */
   scroll?: boolean;
-  /** Odstęp od górnej krawędzi, px. */
+  /** Offset from the top, px. */
   offset?: number;
-  /** Pierwsza pozycja aktywna także przed pierwszą sekcją. */
+  /** First item active even before the first section. */
   overflow?: boolean;
   duration?: number | 'auto';
 }
 
 export interface SliderOptions {
-  /** Wyśrodkowuje aktywny element. */
+  /** Centers the active item. */
   center?: boolean;
-  /** Bez zapętlenia. */
+  /** No looping. */
   finite?: boolean;
-  /** Przewija o cały zestaw widocznych elementów. */
+  /** Moves by the whole set of visible items. */
   sets?: boolean;
   autoplay?: boolean;
   autoplayInterval?: number;
   pauseOnHover?: boolean;
   draggable?: boolean;
   index?: number;
-  /** Mnożnik szybkości animacji. */
+  /** Animation speed multiplier. */
   velocity?: number;
 }
 
 export interface SlideshowOptions {
-  /** Slide | fade | scale | push | pull | zoom. */
+  /** slide | fade | scale | push | pull | zoom. */
   animation?: string;
   autoplay?: boolean;
   autoplayInterval?: number;
   pauseOnHover?: boolean;
-  /** False = wysokość tylko z min-height. */
+  /** false = height from min-height only. */
   ratio?: string | false;
   minHeight?: string;
   maxHeight?: string;
   finite?: boolean;
   draggable?: boolean;
   kenburns?: boolean;
-  /** Pasek postępu autoodtwarzania. */
+  /** Autoplay progress bar. */
   progress?: boolean;
   index?: number;
   velocity?: number;
 }
 
 export interface SortableOptions {
-  /** Sortable o tej samej grupie wymieniają się elementami. */
+  /** Sortables with the same group exchange items. */
   group?: string;
-  /** Selektor uchwytu; puste = cały element. */
+  /** Handle selector; empty = the whole item. */
   handle?: string;
   animation?: number;
   clsDrag?: string;
@@ -569,69 +583,69 @@ export interface SortableOptions {
 }
 
 export interface SpotlightOptions {
-  /** Selektor elementów podświetlanych (domyślnie sam element) */
+  /** Highlighted elements selector (default: the element itself). */
   target?: string | null;
 }
 
 export interface StickyOptions {
-  /** Odstęp od górnej krawędzi okna po przyklejeniu (px, vh) */
+  /** Offset from the viewport top when stuck (px, vh). */
   offset?: number | string;
-  /** Dodatkowy dystans przewijania, po którym element się przykleja (px, vh, % lub selektor) */
+  /** Extra scroll distance before sticking (px, vh, % or selector). */
   top?: number | string;
-  /** Alias `end` (true → rodzic) */
+  /** Alias of `end` (true → parent). */
   bottom?: boolean | string;
-  /** Granica: 'parent' / true, '!.selektor' (najbliższy przodek) albo selektor. */
+  /** Boundary: 'parent' / true, '!.selector' (closest ancestor) or a selector. */
   end?: boolean | string;
   clsActive?: string;
   clsInactive?: string;
-  /** Klasa animacji przy przyklejeniu (i odwrócona przy odklejeniu) */
+  /** Animation class when sticking (reversed when unsticking). */
   animation?: string | false;
-  /** Chowaj przy przewijaniu w dół, pokazuj przy przewijaniu w górę. */
+  /** Hide while scrolling down, show while scrolling up. */
   showOnUp?: boolean;
-  /** Aktywny od podanej szerokości (px, '@m', zapytanie media) */
+  /** Active from this width (px, '@m', media query). */
   media?: number | string | false;
   zIndex?: number | null;
 }
 
 export interface StrengthOptions {
   minLength?: number;
-  /** Lista wymagań odhaczanych na żywo. */
+  /** Requirement list checked off live. */
   rules?: boolean;
-  /** Etykieta słowna. */
+  /** Text label. */
   label?: boolean;
   labels?: string | string[];
-  /** Selektor pola, gdy leży poza komponentem. */
+  /** Field selector when it lies outside the component. */
   input?: string;
   emptyLabel?: string;
 }
 
 export interface SwitcherOptions {
-  /** Selektor kontenera paneli; domyślnie następne rodzeństwo .pl-switcher. */
+  /** Panels container selector; default: next sibling .pl-switcher. */
   connect?: string | null;
-  /** Selektor pozycji, np. '> *'; domyślnie '> li' lub bezpośrednie dzieci. */
+  /** Items selector, e.g. '> *'; default '> li' or direct children. */
   toggle?: string | null;
-  /** Indeks pozycji aktywnej na starcie. */
+  /** Index of the item active at start. */
   active?: number | null;
-  /** True → delikatne wejście; false → brak; klasa lub „klasa-naprzód, klasa-wstecz". */
+  /** true → subtle entrance; false → none; a class or "forward-class, back-class". */
   animation?: boolean | string;
-  /** Przesunięcie palcem zmienia panel. */
+  /** Swiping changes the panel. */
   swiping?: boolean;
-  /** Synchronizacja z adresem (#id panelu lub href pozycji) */
+  /** Sync with the URL (panel #id or item href). */
   followHash?: boolean;
 }
 
 export interface ToggleOptions {
-  /** Selektor, 'next', 'prev', 'parent', '> .x'; domyślnie href lub następny element. */
+  /** Selector, 'next', 'prev', 'parent', '> .x'; default: href or the next element. */
   target?: string | null;
-  /** Klasa przełączana na celu; bez niej przełączany jest atrybut hidden. */
+  /** Class toggled on the target; without it the hidden attribute is toggled. */
   cls?: string;
-  /** True → płynna wysokość; nazwa klasy animacji (opcjonalnie „wejście, wyjście") */
+  /** true → smooth height; an animation class (optionally "enter, leave"). */
   animation?: boolean | string;
-  /** Click | hover (można łączyć: "click, hover") */
+  /** click | hover (can be combined: "click, hover"). */
   mode?: string;
-  /** Wiele celów pokazywanych po kolei. */
+  /** Several targets shown in turn. */
   queued?: boolean;
-  /** Aktywny dopiero od podanej szerokości (px, '@m' lub zapytanie media) */
+  /** Active only from this width (px, '@m' or a media query). */
   media?: number | string | false;
   duration?: number;
 }
@@ -640,64 +654,64 @@ export interface TooltipOptions {
   title?: string;
   pos?: Placement;
   offset?: number;
-  /** Opóźnienie pokazania (ms) */
+  /** Show delay (ms). */
   delay?: number;
-  /** Dodatkowe klasy dymka, np. pl-tooltip-light. */
+  /** Extra bubble classes, e.g. pl-tooltip-light. */
   cls?: string;
-  /** Traktuj tytuł jako HTML. */
+  /** Insert the title as HTML. JavaScript only — ignored in data-pl-tooltip. */
   html?: boolean;
 }
 
 export interface TotopOptions {
-  /** Po ilu pikselach przewinięcia przycisk staje się aktywny. */
+  /** Scroll distance (px) after which the button becomes active. */
   offset?: number;
-  /** Selektor elementu, do którego wracamy (domyślnie: góra strony / cel z href) */
+  /** Selector of the element to return to (default: top of the page / target from href). */
   target?: string;
-  /** Po przewinięciu przenieś fokus na cel (dostępność) */
+  /** Move focus to the target after scrolling (accessibility). */
   focus?: boolean;
   cls?: string;
 }
 
 export interface UploadOptions {
-  /** Domyślnie wg atrybutu `multiple` pola. */
+  /** Default: from the input's `multiple` attribute. */
   multiple?: boolean | null;
-  /** Np. "image/*, .pdf" (domyślnie wg atrybutu `accept` pola) */
+  /** E.g. "image/*, .pdf" (default: from the input's `accept` attribute). */
   accept?: string;
-  /** MB, 0 = bez limitu. */
+  /** MB, 0 = no limit. */
   maxSize?: number;
-  /** 0 = bez limitu. */
+  /** 0 = no limit. */
   maxFiles?: number;
-  /** Adres, pod który wysyłane są pliki (XHR) */
+  /** Upload URL (XHR). */
   url?: string;
-  /** Nazwa pola w FormData. */
+  /** FormData field name. */
   name?: string;
   method?: string;
-  /** Wysyłaj od razu po wybraniu. */
+  /** Upload right after selecting. */
   auto?: boolean;
-  /** Miniatury obrazów. */
+  /** Image thumbnails. */
   thumbnails?: boolean;
-  /** Selektor własnej listy plików. */
+  /** Selector of a custom file list. */
   list?: string;
-  /** Pokazuj komunikaty błędów pod strefą. */
+  /** Show error messages under the drop zone. */
   messages?: boolean;
 }
 
 export interface VideoOptions {
-  /** True | false | inview | hover. */
+  /** true | false | inview | hover. */
   autoplay?: boolean | string;
-  /** Wycisz przed automatycznym odtwarzaniem (wymóg przeglądarek) */
+  /** Mute before autoplay (required by browsers). */
   automute?: boolean;
-  /** Element reagujący na kursor ('!.x' → najbliższy przodek); domyślnie samo wideo. */
+  /** Element reacting to the pointer ('!.x' → closest ancestor); default: the video. */
   hoverTarget?: boolean;
-  /** Po zatrzymaniu wróć do początku. */
+  /** Rewind after pausing. */
   rewind?: boolean;
-  /** Część wideo, która musi być widoczna (tryb inview) */
+  /** Visible fraction required (inview mode). */
   threshold?: number;
 }
 
-// ── Komponenty ────────────────────────────────────────────────────────────
+// ── Components ──────────────────────────────────────────────────────────────
 
-/** Pozycja akordeonu lub rozwijanej nawigacji: indeks albo element. */
+/** Accordion or nav item: index or element. */
 export type ItemRef = number | Element;
 
 export class Accordion extends Component<AccordionOptions> {
@@ -708,13 +722,13 @@ export class Accordion extends Component<AccordionOptions> {
 }
 
 export class Alert extends Component<AlertOptions> {
-  /** Zamyka alert z animacją. */
+  /** Closes the alert with an animation. */
   close(): Promise<void>;
   hide(): void;
 }
 
 export class Combobox extends Component<ComboboxOptions> {
-  /** Wybrana wartość; przy wyborze wielokrotnym — tablica wartości. */
+  /** Selected value; an array for multiple selection. */
   readonly value: string | string[];
   open(): void;
   close(): Promise<void>;
@@ -739,7 +753,7 @@ export class Counter extends Component<CounterOptions> {
 }
 
 export class Datepicker extends Component<DatepickerOptions> {
-  /** Wartość w formacie ISO (`YYYY-MM-DD`); dla zakresu `od/do`. */
+  /** Value in ISO format (`YYYY-MM-DD`); `from/to` for a range. */
   readonly value: string;
   open(): void;
   close(): Promise<void>;
@@ -787,7 +801,7 @@ export class FormClear extends Component<FormClearOptions> {
 }
 
 export class FormValidate extends Component<FormValidateOptions> {
-  /** Sprawdza cały formularz; `true`, gdy wszystkie pola są poprawne. */
+  /** Validates the whole form; `true` when every field is valid. */
   validate(): boolean;
   validateField(field: Element): boolean;
   reset(): void;
@@ -853,11 +867,11 @@ export class Nav extends Component<NavOptions> {
   hide(item: ItemRef): Promise<void>;
 }
 
-/** Opcje `Plossy.notification({...})` — szersze niż atrybutu `data-pl-notification`. */
+/** Options of `Plossy.notification({...})` — more than the `data-pl-notification` attribute accepts. */
 export interface NotificationConfig extends NotificationOptions {
-  /** Przycisk akcji w powiadomieniu. */
+  /** Action button in the notification. */
   action?: { label: string; onClick?: (notification: NotificationHandle) => void } | null;
-  /** Traktuje `message` jako HTML. */
+  /** Insert `message` as HTML (JavaScript only). */
   html?: boolean;
   onClose?: ((notification: NotificationHandle) => void) | null;
 }
@@ -870,7 +884,7 @@ export interface NotificationHandle {
 }
 
 export class Notification extends Component<NotificationOptions> {
-  /** Pokazuje powiadomienie; `null`, gdy anulowano `pl:beforeshow`. */
+  /** Shows the notification; `null` when `pl:beforeshow` was cancelled. */
   show(): NotificationHandle | null;
 }
 
@@ -898,13 +912,13 @@ export class Popover extends Component<PopoverOptions> {
 export class Quantity extends Component<QuantityOptions> {
   value: number;
   set(value: number | string): void;
-  /** Zmienia wartość o krok: `1` w górę, `-1` w dół. */
+  /** Changes the value by one step: `1` up, `-1` down. */
   step(direction?: number): void;
   disable(state?: boolean): void;
 }
 
 export class Range extends Component<RangeOptions> {
-  /** Wartość; dla dwóch uchwytów — para `[od, do]`. */
+  /** Value; a `[from, to]` pair for two thumbs. */
   readonly value: number | [number, number];
   set(value: number | [number, number]): void;
   update(): void;
@@ -921,7 +935,7 @@ export class Scroll extends Component<ScrollOptions> {}
 export class Scrollspy extends Component<ScrollspyOptions> {}
 export class ScrollspyNav extends Component<ScrollspyNavOptions> {}
 
-/** Cel pokazu slajdu: indeks albo kierunek. */
+/** Slide target: index or direction. */
 export type SlideTarget = number | 'next' | 'previous';
 
 export class Slider extends Component<SliderOptions> {
@@ -939,7 +953,7 @@ export class Slideshow extends Component<SlideshowOptions> {
 }
 
 export class Sortable extends Component<SortableOptions> {
-  /** Kolejność elementów jako lista wartości atrybutu (domyślnie `id`). */
+  /** Item order as a list of attribute values (default `id`). */
   toArray(attribute?: string): string[];
   refresh(): void;
 }
@@ -986,7 +1000,7 @@ export class Upload extends Component<UploadOptions> {
   add(files: FileList | File[]): void;
   remove(file: File): void;
   clear(): void;
-  /** Otwiera systemowe okno wyboru plików. */
+  /** Opens the system file picker. */
   browse(): void;
   upload(): void;
   setProgress(file: File, percent: number): void;
@@ -999,24 +1013,24 @@ export class Video extends Component<VideoOptions> {
   pause(): void;
 }
 
-// ── Obiekt Plossy ─────────────────────────────────────────────────────────
+// ── Plossy object ───────────────────────────────────────────────────────────
 
-/** `Plossy.nazwa(element, opcje)` — tworzy komponent albo zwraca istniejącą instancję; `null`, gdy brak elementu. */
+/** `Plossy.name(element, options)` — creates the component or returns the running instance; `null` when there is no element. */
 export type Factory<C, O> = (target: Target, options?: Partial<O>) => C | null;
 
 export interface DialogOptions extends ModalOptions {
-  /** Dodatkowe klasy elementu `<dialog>`. */
+  /** Extra classes of the `<dialog>` element. */
   cls?: string;
   [key: string]: any;
 }
 
 export interface ModalFactory extends Factory<Modal, ModalOptions> {
-  /** Otwiera modal z podaną treścią (HTML lub węzeł) i usuwa go po zamknięciu. */
+  /** Opens a modal with the given content (HTML or a node) and removes it after closing. */
   dialog(content: string | Node, options?: DialogOptions): Modal;
   alert(message: string, options?: DialogOptions): Promise<void>;
   confirm(message: string, options?: DialogOptions): Promise<boolean>;
   prompt(message: string, value?: string, options?: DialogOptions): Promise<string | null>;
-  /** Domyślne etykiety przycisków — można nadpisać globalnie. */
+  /** Default button labels — can be overridden globally. */
   labels: Record<string, string>;
 }
 
@@ -1029,14 +1043,14 @@ export interface ScrollToOptions {
 }
 
 export interface ScrollFactory extends Factory<Scroll, ScrollOptions> {
-  /** Płynnie przewija do elementu lub pozycji. `true` po dotarciu, `false`, gdy ruch przerwano. */
+  /** Smoothly scrolls to an element or position. `true` when reached, `false` when interrupted. */
   to(target: Target | number, options?: ScrollToOptions): Promise<boolean>;
 }
 
 export interface NotificationFunction {
   (message: string, options?: NotificationConfig): NotificationHandle;
   (options: NotificationConfig): NotificationHandle;
-  /** Zamyka wszystkie powiadomienia (albo tylko z podanej grupy). */
+  /** Closes all notifications (or only those in a group). */
   closeAll(group?: string): void;
   defaults: NotificationConfig;
 }
@@ -1050,16 +1064,27 @@ export interface PlaceOptions {
   matchWidth?: boolean;
 }
 
+/**
+ * Helpers used by the components. The documented ones (toggleHeight, place, autoPlace, showLayer, hideLayer,
+ * lockScroll, unlockScroll, animateClass, animationsDone, focusables, debounce, rafThrottle, t, langOf,
+ * prefersReducedMotion, isRtl) are public and stable; those marked @internal may change in any release.
+ */
 export interface PlossyUtil {
+  /** @internal Used by Plossy components; may change in any release. */
   $(selector: Target | null | undefined, context?: ParentNode): HTMLElement | null;
+  /** @internal Used by Plossy components; may change in any release. */
   $$(selector: string | Element | Iterable<Element> | null | undefined, context?: ParentNode): HTMLElement[];
+  /** @internal Used by Plossy components; may change in any release. */
   uid(prefix?: string): string;
+  /** @internal Used by Plossy components; may change in any release. */
   clamp(value: number, min: number, max: number): number;
+  /** @internal Used by Plossy components; may change in any release. */
   parseOptions(value: string | null, defaults?: Record<string, any>, primary?: string | null): Record<string, any>;
-  /** Tekst interfejsu w języku elementu: `t('combobox.empty', {}, el)`; `{n}` wybiera też formę liczby mnogiej. */
+  /** UI text in the element's language: `t('combobox.empty', {}, el)`; `{n}` also picks the plural form. */
   t(key: string, vars?: Record<string, string | number>, el?: Element | null): string;
-  /** Znacznik języka elementu: `Plossy.config.locale`, najbliższy `[lang]`, `<html lang>` albo `'en'`. */
+  /** Element language tag: `Plossy.config.locale`, closest `[lang]`, `<html lang>` or `'en'`. */
   langOf(el?: Element | null): string;
+  /** @internal Used by Plossy components; may change in any release. */
   queryTargets(el: Element, target: Target | null | undefined): Element[];
   focusables(el: Element): HTMLElement[];
   animationsDone(el: Element): Promise<unknown>;
@@ -1068,19 +1093,19 @@ export interface PlossyUtil {
   showLayer(el: HTMLElement): void;
   hideLayer(el: HTMLElement): void;
   place(floating: HTMLElement, reference: Element | DOMRect, options?: PlaceOptions): unknown;
-  /** Utrzymuje położenie przy przewijaniu i zmianie rozmiaru. Zwraca funkcję zatrzymującą. */
+  /** Keeps the position on scroll and resize. Returns a function that stops it. */
   autoPlace(floating: HTMLElement, reference: Element, options?: PlaceOptions): () => void;
   lockScroll(): void;
   unlockScroll(): void;
   rafThrottle<F extends (...args: any[]) => void>(fn: F): F;
-  debounce<F extends (...args: any[]) => void>(fn: F, wait?: number): F;
+  debounce<F extends (...args: any[]) => void>(fn: F, wait?: number): F & { /** Drops a call that is still waiting. */ cancel(): void };
   prefersReducedMotion(): boolean;
-  /** Czy element jest w tekście od prawej do lewej (`dir="rtl"`). */
+  /** Whether the element is in right-to-left text (`dir="rtl"`). */
   isRtl(el: Element): boolean;
 }
 
 /**
- * Własne komponenty zarejestrowane przez `Plossy.register()` — dopisz je, żeby TypeScript je znał:
+ * Your own components registered with `Plossy.register()` — declare them so TypeScript knows them:
  *
  * ```ts
  * declare module 'plossy' {
@@ -1094,7 +1119,7 @@ export interface PlossyUtil {
 export interface PlossyCustomComponents {}
 
 export interface PlossyApi extends PlossyCustomComponents {
-  /** Wersja biblioteki, np. `'0.7.1'` — przydatna w zgłoszeniach błędów. */
+  /** Library version, e.g. `'0.7.3'` — useful in bug reports. */
   readonly version: string;
   accordion: Factory<Accordion, AccordionOptions>;
   alert: Factory<Alert, AlertOptions>;
@@ -1139,27 +1164,27 @@ export interface PlossyApi extends PlossyCustomComponents {
   upload: Factory<Upload, UploadOptions>;
   video: Factory<Video, VideoOptions>;
 
-  /** Powiadomienie z kodu: `Plossy.notification('Zapisano')`. */
+  /** Notification from code: `Plossy.notification('Saved')`. */
   notification: NotificationFunction;
-  /** Galeria bez znaczników w HTML. */
+  /** Gallery without markup. */
   lightboxPanel(options: LightboxPanelOptions): LightboxPanel;
-  /** Rejestr ikon dla `data-pl-icon`. */
+  /** Icon registry for `data-pl-icon`. */
   icons: {
     add(icons: Record<string, string>): void;
     names(): string[];
     get(name: string): string | null;
   };
 
-  /** Rejestruje własny komponent pod `data-pl-{name}` i `Plossy.{name}()`. */
+  /** Registers a custom component as `data-pl-{name}` and `Plossy.{name}()`. */
   register<T extends typeof Component<any>>(name: string, Class: T): T;
-  /** Inicjalizuje komponenty w podanym fragmencie (zwykle dzieje się to samo). */
+  /** Initializes components inside a fragment (usually happens automatically). */
   scan(root?: ParentNode): void;
   getInstance<C = Component<any>>(el: Element, name: string): C | null;
-  /** Ustawienia globalne. */
+  /** Global settings. */
   config: PlossyConfig;
-  /** Dodaje język albo nadpisuje wybrane teksty: `Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse' })`. */
+  /** Adds a language or overrides selected texts: `Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse' })`. */
   addLocale(code: string, messages: PlossyMessages): void;
-  /** Wbudowane i dodane języki: `{ en: {…}, pl: {…} }`. */
+  /** Built-in and added languages: `{ en: {…}, pl: {…} }`. */
   locales: Record<string, PlossyMessages>;
   Component: typeof Component;
   util: PlossyUtil;
@@ -1169,7 +1194,7 @@ export interface PlossyApi extends PlossyCustomComponents {
 declare const Plossy: PlossyApi;
 export default Plossy;
 
-/** Ten sam obiekt co eksport domyślny. */
+/** Same object as the default export. */
 export const api: PlossyApi;
 
 export const register: PlossyApi['register'];
@@ -1180,7 +1205,11 @@ export const addLocale: PlossyApi['addLocale'];
 export const locales: PlossyApi['locales'];
 export const t: PlossyUtil['t'];
 export const langOf: PlossyUtil['langOf'];
-/** Uruchamia automatyczną inicjalizację (przy imporcie w przeglądarce dzieje się to samo). */
+/** Locale code used for an element's UI texts: exact ('pt-br'), then base ('pt'), then 'en'. */
+export function localeOf(el?: Element | null): string;
+/** Library version, e.g. '0.7.3'. */
+export const version: string;
+/** Starts auto-initialization (happens automatically on import in the browser). */
 export function start(): void;
 
 export const $: PlossyUtil['$'];
@@ -1205,9 +1234,9 @@ export const debounce: PlossyUtil['debounce'];
 export const prefersReducedMotion: PlossyUtil['prefersReducedMotion'];
 export const isRtl: PlossyUtil['isRtl'];
 
-// ── Zdarzenia i obiekt globalny ───────────────────────────────────────────
+// ── Events and global object ────────────────────────────────────────────────
 
-/** Nazwy zdarzeń wysyłanych przez komponenty. Zawartość `detail` opisują tabele „Zdarzenia" w dokumentacji. */
+/** Event names sent by components. `detail` contents are described in the "Events" tables in the docs. */
 export type PlossyEventName =
   | 'active'
   | 'added'
@@ -1268,7 +1297,7 @@ declare global {
     Plossy: PlossyApi;
   }
 
-  /** Obiekt globalny dostępny po dołączeniu `plossy.min.js` tagiem `<script>`. */
+  /** Global object available after loading `plossy.min.js` with a `<script>` tag. */
   // eslint-disable-next-line no-var
   var Plossy: PlossyApi;
 }

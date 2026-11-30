@@ -1,11 +1,8 @@
 import { Component, register, uid, queryTargets, focusables, animationsDone, showLayer, hideLayer, autoPlace, t, isRtl } from '../core.js';
 
 /**
- * Popover — karta ze strzałką przypięta do elementu wyzwalającego.
- * <button data-pl-popover="title: Tytuł; content: Treść; pos: top">…</button>
- * <button data-pl-popover="target: #profil; pos: right">…</button>
- * <div id="profil" hidden>dowolny HTML</div>
- * Elementy z atrybutem data-pl-popover-close wewnątrz treści zamykają popover.
+ * Popover: a card with an arrow attached to its trigger. Content from title / content,
+ * or `target` (an element on the page). Elements with data-pl-popover-close inside close it.
  */
 
 const open = [];
@@ -21,7 +18,7 @@ function bindGlobals() {
     [...open].forEach((popover) => {
       if (!popover.options.dismiss) return;
       if (popover.el.contains(target) || popover.pop?.contains(target)) return;
-      // Kliknięcie w popover zagnieżdżony (otwarty z wnętrza tego) nie zamyka rodzica.
+      // A click in a nested popover (opened from inside this one) doesn't close the parent.
       if (open.some((other) => other !== popover && popover.pop?.contains(other.el) && other.pop?.contains(target))) return;
       popover.hide();
     });
@@ -35,21 +32,24 @@ function bindGlobals() {
 }
 
 class Popover extends Component {
+  static scriptOnly = ['html'];
+
   static defaults = {
     title: '',
     content: '',
-    target: null, // selektor elementu, który staje się treścią popovera
+    target: null, // selector of an element that becomes the content
     pos: 'top',
     mode: 'click', // click | hover | focus
     offset: 12,
-    close: false, // przycisk zamykania
-    dismiss: true, // zamykanie kliknięciem poza popoverem
-    html: false, // traktuj title / content jako HTML
-    cls: '', // dodatkowe klasy, np. pl-popover-large
+    close: false, // close button
+    dismiss: true, // close on click outside
+    html: false, // insert title / content as HTML (JavaScript only)
+    cls: '', // extra classes, e.g. pl-popover-large
     delayShow: 80,
     delayHide: 200,
-    focus: true, // przenieś fokus do popovera, jeśli ma elementy interaktywne
+    focus: true, // move focus inside if it has interactive elements
   };
+  static schema = { mode: { values: ['click', 'hover', 'focus'] }, offset: { type: 'number', min: -1000, max: 1000 }, delayShow: { type: 'number', min: 0, max: 600000 }, delayHide: { type: 'number', min: 0, max: 600000 } };
   static primary = 'content';
 
   init() {
@@ -61,15 +61,16 @@ class Popover extends Component {
     this.stopPlace = null;
     this.id = uid('pl-popover');
 
-    // Natywny title jako tytuł zapasowy.
+    // Native title as a fallback title.
     const native = el.getAttribute('title');
     if (native != null) {
       if (!options.title && !options.content) options.content = native;
       else if (!options.title) options.title = native;
       el.removeAttribute('title');
+      this.onDestroy(() => el.setAttribute('title', native));
     }
 
-    // Pola formularza nie mogą mieć aria-expanded / aria-haspopup — dostają tylko aria-describedby.
+    // Form fields can't have aria-expanded / aria-haspopup — only aria-describedby.
     this.expandable = !el.matches('input, select, textarea');
     if (this.expandable) {
       el.setAttribute('aria-haspopup', 'dialog');
@@ -140,7 +141,7 @@ class Popover extends Component {
     this.timer = setTimeout(() => (show ? this.show() : this.hide()), delay);
   }
 
-  /** Buduje element popovera (raz) i wypełnia go treścią. */
+  /** Builds the popover element (once) and fills it. */
   build() {
     const { el, options } = this;
     let pop = this.pop;
@@ -203,7 +204,7 @@ class Popover extends Component {
 
     const target = options.target ? queryTargets(el, options.target)[0] : null;
     if (target) {
-      // Element docelowy przenosimy do popovera (wróci na miejsce w destroy()).
+      // Move the target element into the popover (it returns in destroy()).
       this.targetEl = target;
       this.targetHome = document.createComment('pl-popover');
       this.targetHidden = target.hidden;
@@ -216,10 +217,10 @@ class Popover extends Component {
       body.append(...(options.html ? content.childNodes : [content.textContent]));
     }
     pop.append(body);
-    if (!hasTitle && !pop.hasAttribute('aria-label')) pop.setAttribute('aria-label', el.textContent.trim() || 'Popover');
+    if (!hasTitle && !pop.hasAttribute('aria-label')) pop.setAttribute('aria-label', el.textContent.trim() || t('popover.label', {}, el));
     else if (hasTitle) pop.removeAttribute('aria-label');
 
-    // Wewnątrz modala popover musi być jego potomkiem (reszta dokumentu jest „inert").
+    // Inside a modal the popover must be its descendant (the rest of the document is inert).
     const host = el.closest('dialog, .pl-popover') || document.body;
     if (pop.parentElement !== host) host.append(pop);
     pop.dir = isRtl(el) ? 'rtl' : 'ltr';
@@ -235,7 +236,7 @@ class Popover extends Component {
 
   onKeydown(event) {
     if (event.key !== 'Tab' || this.options.mode !== 'click') return;
-    // Tab na krańcach treści wraca do elementu wyzwalającego (popover leży poza kolejnością DOM).
+    // Tab at the content's edges returns to the trigger (the popover is outside the DOM order).
     const items = focusables(this.pop);
     const first = items[0];
     const last = items[items.length - 1];
@@ -247,7 +248,7 @@ class Popover extends Component {
     }
   }
 
-  /** Aktualizuje opcje (title, content…) i odświeża otwarty popover. */
+  /** Updates options (title, content…) and refreshes an open popover. */
   update(options = {}) {
     Object.assign(this.options, options);
     if (this.isOpen) this.build();
@@ -266,7 +267,7 @@ class Popover extends Component {
 
     const pop = this.build();
 
-    // Jeden popover naraz — z wyjątkiem tych, z których wnętrza otwieramy kolejny.
+    // One popover at a time — except those we open from inside.
     [...open].forEach((other) => {
       if (other !== this && !other.pop?.contains(el)) other.hide();
     });
@@ -296,14 +297,14 @@ class Popover extends Component {
     });
   }
 
-  /** Zamyka popover; `refocus` wymusza powrót fokusu na element wyzwalający. */
+  /** `refocus` forces focus back to the trigger. */
   async hide(refocus = false) {
     clearTimeout(this.timer);
     if (!this.isOpen) return;
     if (!this.emit('beforehide', {}, true)) return;
 
     const { el, pop } = this;
-    // Najpierw popovery otwarte z wnętrza tego.
+    // Popovers opened from inside this one first.
     [...open].forEach((other) => {
       if (other !== this && pop.contains(other.el)) other.hide();
     });
@@ -328,7 +329,7 @@ class Popover extends Component {
     pop.classList.remove('pl-open');
     this.emit('hide');
     await animationsDone(pop);
-    // Po destroy() (także przed ponownym init()) spóźnione zamknięcie nic nie robi.
+    // After destroy() (also before re-init) a late close does nothing.
     if (signal.aborted || token !== this.token) return;
     this.teardown();
     this.emit('hidden');

@@ -3,7 +3,7 @@ import { Component, register, $$, parseOptions, prefersReducedMotion, langOf } f
 const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
 const CONTROL = '[data-pl-filter-control]';
 
-/** Rozbiera atrybut kontrolki na { filter, group, sort, order }. */
+/** Parses a control's attribute into { filter, group, sort, order }. */
 function parseControl(control) {
   const raw = control.getAttribute('data-pl-filter-control') || '';
   const parsed = parseOptions(raw, { filter: '', group: '', sort: '', order: 'asc' }, 'filter');
@@ -13,22 +13,16 @@ function parseControl(control) {
 }
 
 /**
- * Filter — filtrowanie i sortowanie elementów z animacją FLIP.
- * <div data-pl-filter="target: .js-filter">
- *   <ul class="pl-subnav pl-subnav-pill">
- *     <li class="pl-active" data-pl-filter-control><a href="#">Wszystko</a></li>
- *     <li data-pl-filter-control="[data-color='blue']"><a href="#">Niebieskie</a></li>
- *   </ul>
- *   <div class="pl-grid js-filter">…</div>
- * </div>
+ * Filter: filters and sorts items with a FLIP animation.
  */
 class Filter extends Component {
   static defaults = {
-    target: '', // selektor kontenera z elementami
-    selActive: false, // selektor kontrolek aktywnych na starcie
+    target: '', // selector of the items container
+    selActive: false, // selector of controls active at start
     animation: 'slide', // slide | fade | delayed-fade | false
     duration: 250,
   };
+  static schema = { animation: { values: ['slide', 'fade', 'delayed-fade', false] }, duration: { type: 'number', min: 0, max: 600000 } };
   static primary = 'target';
 
   init() {
@@ -59,7 +53,7 @@ class Filter extends Component {
         event.preventDefault();
         this.apply(target);
       } else if (event.key === ' ' && target.matches?.('a[role="button"]') && target.closest(CONTROL)) {
-        // Odnośnik w roli przycisku ma reagować także na spację.
+        // A link acting as a button must react to Space too.
         event.preventDefault();
         this.apply(target.closest(CONTROL));
       }
@@ -80,7 +74,7 @@ class Filter extends Component {
     return inside.length ? inside : $$(target);
   }
 
-  /** Elementy widoczne po ostatnim filtrowaniu. */
+  /** Items visible after the last filtering. */
   get visible() {
     return this.targets.flatMap((target) => [...target.children].filter((el) => !el.hidden));
   }
@@ -89,7 +83,7 @@ class Filter extends Component {
     return { filter: { ...this.state.filter }, sort: [...this.state.sort] };
   }
 
-  /** Dokłada ustawienia kontrolki do stanu. */
+  /** Merges a control's settings into the state. */
   merge(control, state = this.state) {
     const o = parseControl(control);
     if ('filter' in o) {
@@ -116,17 +110,17 @@ class Filter extends Component {
     return ok;
   }
 
-  /** Stosuje kontrolkę (element) — jak kliknięcie. */
+  /** Applies a control (element), like a click. */
   apply(control) {
     return this.setState(this.merge(control, this.getState()));
   }
 
-  /** Przywraca wszystkie elementy i pierwotną kolejność filtrów. */
+  /** Restores all items and the original filter order. */
   reset() {
     return this.setState({ filter: { '': '' }, sort: this.state.sort });
   }
 
-  /** Ustawia stan { filter: { grupa: selektor }, sort: [atrybut, 'asc'|'desc'] }. */
+  /** { filter: { group: selector }, sort: [attribute, 'asc'|'desc'] }. */
   setState(state, animate = true) {
     state = { filter: { ...(state.filter || { '': '' }) }, sort: [...(state.sort || [])] };
     if (!this.emit('beforefilter', { state }, true)) return Promise.resolve();
@@ -137,7 +131,7 @@ class Filter extends Component {
       control.classList.toggle('pl-active', active);
       const button = control.matches('a, button, [role="button"]') ? control : control.querySelector('a, button');
       if (!button) continue;
-      // aria-pressed wolno ustawić tylko na przycisku — odnośnik-kontrolka dostaje jego rolę.
+      // aria-pressed is only allowed on buttons — a link control gets the button role.
       if (button.matches('a') && !button.hasAttribute('role')) button.setAttribute('role', 'button');
       button.setAttribute('aria-pressed', String(active));
     }
@@ -162,7 +156,7 @@ class Filter extends Component {
         try {
           return el.matches(selector);
         } catch {
-          return true; // błędny selektor niczego nie ukrywa
+          return true; // an invalid selector hides nothing
         }
       });
     const [attribute, order] = this.state.sort;
@@ -186,7 +180,7 @@ class Filter extends Component {
     return animation === 'slide' ? this.slide(target, children, mutate) : this.fade(target, children, mutate, animation === 'delayed-fade');
   }
 
-  /** Natychmiast kończy trwające animacje (np. przy szybkim klikaniu). */
+  /** Finishes running animations immediately (e.g. on fast clicking). */
   finishAnimations() {
     const pending = this.pending;
     this.pending = null;
@@ -205,7 +199,7 @@ class Filter extends Component {
     return Promise.allSettled(animations.map((animation) => animation.finished)).then(finish);
   }
 
-  /** FLIP: zostające suną na nowe miejsca, nowe wchodzą, usuwane znikają w miejscu. */
+  /** FLIP: staying items glide to new places, new ones enter, removed ones fade in place. */
   slide(target, children, mutate) {
     const { duration } = this.options;
     const before = new Map(children.filter((el) => !el.hidden).map((el) => [el, el.getBoundingClientRect()]));
@@ -240,7 +234,7 @@ class Filter extends Component {
           ),
         );
       } else if (a) {
-        // Wychodzący element zostaje na chwilę „przypięty" w starym miejscu, poza układem.
+        // A leaving item stays pinned in its old place, out of flow, for a moment.
         const css = el.style.cssText;
         el.hidden = false;
         Object.assign(el.style, {
@@ -274,7 +268,7 @@ class Filter extends Component {
     return this.track(animations, () => restore.forEach((fn) => fn()));
   }
 
-  /** Stary układ zanika, nowy się pojawia (opcjonalnie kaskadowo). */
+  /** Old layout fades out, new one fades in (optionally staggered). */
   async fade(target, children, mutate, delayed) {
     const { duration } = this.options;
     const half = duration / 2;
@@ -292,7 +286,7 @@ class Filter extends Component {
         }),
       );
     await this.track(out);
-    // Przerwane przez nowe filtrowanie — nowy przebieg sam ustawi widoczność.
+    // Interrupted by a new filtering — that run sets visibility itself.
     if (signal.aborted || this.state !== state) return;
     mutate();
     const into = [...target.children]

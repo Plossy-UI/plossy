@@ -116,14 +116,14 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 787 kB | 88 kB | 62 kB |
-| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 668 kB | 75 kB | 56 kB |
-| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 661 kB | 75 kB | 56 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 509 kB | 67 kB | 52 kB |
-| `presets/{style}.min.css` | One extra style | ~18 kB | ~2 kB | ~1 kB |
+| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 624 kB | 86 kB | 62 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 504 kB | 72 kB | 55 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 55 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 457 kB | 67 kB | 52 kB |
+| `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
-| `plossy.min.js` | All components, icons included | 267 kB | 79 kB | 67 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 29 kB | 11 kB | 9 kB |
+| `plossy.min.js` | All components, icons included | 279 kB | 83 kB | 70 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 28 kB | 11 kB | 9 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that is what actually travels over the network.
@@ -160,7 +160,7 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 
 The CDN links above use `plossy@0.7`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
-The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events and the `Plossy` JavaScript API.
+The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
 
 ## Languages
 

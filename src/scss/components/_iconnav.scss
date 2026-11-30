@@ -1,4 +1,4 @@
-// Iconnav — nawigacja z samych ikon.
+// Iconnav: navigation made of icons.
 @use '../abstracts' as *;
 
 .pl-iconnav {
@@ -75,7 +75,7 @@
     pointer-events: none;
   }
 
-  // Znaczek (licznik / kropka) w rogu ikony.
+  // Badge (counter / dot) in the icon's corner.
   > li > :is(a, button) > .pl-badge {
     position: absolute;
     top: 0.1rem;
@@ -98,7 +98,7 @@
   }
 }
 
-// Pionowa kreska rozdzielająca grupy.
+// Vertical bar separating groups.
 .pl-iconnav-divider {
   align-self: center;
   width: 1px;
@@ -107,7 +107,7 @@
   background: var(--pl-border-strong);
 }
 
-// ── Pionowy ─────────────────────────────────────────────────────────────
+// ── Vertical
 .pl-iconnav-vertical {
   flex-direction: column;
   flex-wrap: nowrap;
@@ -120,7 +120,7 @@
     margin: 0.3rem 0;
   }
 
-  // Aktywna pozycja z paskiem z boku.
+  // Active item with a side bar.
   &.pl-iconnav-line > .pl-active > :is(a, button)::before {
     inset: 22% auto 22% -0.45rem;
     width: 2.5px;
@@ -128,8 +128,8 @@
   }
 }
 
-// ── Style ───────────────────────────────────────────────────────────────
-// Pasek narzędzi: ikony w kapsule z ramką.
+// ── Styles
+// Toolbar: icons in a bordered capsule.
 .pl-iconnav-bar {
   --pl-iconnav-ring: var(--pl-surface);
   display: inline-flex;
@@ -145,13 +145,13 @@
   --pl-iconnav-radius: var(--pl-radius-pill);
 }
 
-// Aktywna pozycja jako pełne wypełnienie.
+// Active item as a solid fill.
 .pl-iconnav-solid > .pl-active > :is(a, button) {
   background: var(--pl-ink);
   color: var(--pl-on-ink);
 }
 
-// Aktywna pozycja z kreską pod ikoną zamiast tła.
+// Active item with a bar under the icon instead of a background.
 .pl-iconnav-line {
   > .pl-active > :is(a, button) {
     background: transparent;
@@ -172,7 +172,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-iconnav-small {
   --pl-iconnav-size: 1.75rem;
   --pl-iconnav-radius: var(--pl-radius-xs);

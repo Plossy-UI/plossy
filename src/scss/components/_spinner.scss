@@ -1,8 +1,8 @@
-// Spinner — wskaźniki ładowania w czystym CSS: pierścień, kropki, słupki, puls.
+// Spinner: pure CSS loading indicators — ring, dots, bars, pulse.
 @use '../abstracts' as *;
 
 .pl-spinner {
-  // Domyślnie dziedziczy kolor tekstu (działa w przyciskach); tony nadpisują --pl-tone.
+  // Inherits the text color by default (works in buttons); tones override --pl-tone.
   --pl-tone: currentColor;
   --pl-spinner-size: 1.5rem;
   --pl-spinner-width: max(2px, calc(var(--pl-spinner-size) / 10));
@@ -17,7 +17,7 @@
   vertical-align: -0.3em;
 }
 
-// ── Pierścień (domyślny) ────────────────────────────────────────────────
+// ── Ring (default)
 .pl-spinner:not(.pl-spinner-dots, .pl-spinner-bars, .pl-spinner-pulse) {
   border: var(--pl-spinner-width) solid color-mix(in oklab, currentColor 18%, transparent);
   border-top-color: currentColor;
@@ -31,7 +31,7 @@
   }
 }
 
-// ── Kropki ──────────────────────────────────────────────────────────────
+// ── Dots
 .pl-spinner-dots {
   --pl-spinner-dot: radial-gradient(circle closest-side, currentColor 92%, transparent);
   width: calc(var(--pl-spinner-size) * 1.5);
@@ -64,7 +64,7 @@
   }
 }
 
-// ── Słupki ──────────────────────────────────────────────────────────────
+// ── Bars
 .pl-spinner-bars {
   --pl-spinner-bar: linear-gradient(currentColor, currentColor);
   background:
@@ -95,7 +95,7 @@
   }
 }
 
-// ── Puls ────────────────────────────────────────────────────────────────
+// ── Pulse
 .pl-spinner-pulse {
   &::before,
   &::after {
@@ -124,7 +124,7 @@
   }
 }
 
-// ── Rozmiary ────────────────────────────────────────────────────────────
+// ── Sizes
 .pl-spinner-small {
   --pl-spinner-size: 1rem;
 }
@@ -138,14 +138,14 @@
   --pl-spinner-width: 4px;
 }
 
-// ── Tony ────────────────────────────────────────────────────────────────
+// ── Tones
 @include tones('pl-spinner');
 
 .pl-spinner-muted {
   --pl-tone: var(--pl-text-subtle);
 }
 
-// W przycisku: rozmiar ikony, kolor tekstu przycisku.
+// In a button: icon size, the button's text color.
 .pl-button > .pl-spinner {
   --pl-tone: currentColor;
   --pl-spinner-size: 1.1em;
@@ -153,7 +153,7 @@
   vertical-align: middle;
 }
 
-// Wyśrodkowany blok ładowania z podpisem.
+// Centred loading block with a caption.
 .pl-spinner-block {
   display: flex;
   flex-direction: column;
@@ -166,7 +166,7 @@
   text-align: center;
 }
 
-// Wolniejszy obrót przy ograniczonym ruchu (wskaźnik musi pozostać czytelny).
+// Slower rotation with reduced motion (the indicator must stay readable).
 @media (prefers-reduced-motion: reduce) {
   .pl-spinner {
     --pl-spinner-speed: 1.6s;

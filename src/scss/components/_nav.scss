@@ -1,4 +1,3 @@
-// Nav
 @use '../abstracts' as *;
 
 .pl-nav,
@@ -54,7 +53,7 @@
     opacity: 1;
   }
 
-  // Znaczek / licznik dosunięty do prawej.
+  // Badge / counter pushed to the end.
   li > a > .pl-badge,
   li > a > .pl-label,
   li > a > .pl-nav-meta {
@@ -74,7 +73,7 @@
   font-weight: 400;
 }
 
-// ── Nagłówek i separator (działają też w .pl-dropdown-nav) ──────────────
+// ── Header and divider (also work in .pl-dropdown-nav)
 .pl-nav-header {
   padding: 0.5rem 0.75rem 0.3rem;
   color: var(--pl-text-subtle);
@@ -100,10 +99,10 @@
   list-style: none;
 }
 
-// ── Styl domyślny ───────────────────────────────────────────────────────
+// ── Default style
 .pl-nav-default {
   > li > a {
-    // Wskaźnik aktywnej pozycji — pionowa kreska, która „wyrasta".
+    // Active item indicator — a growing vertical bar.
     &::before {
       content: '';
       position: absolute;
@@ -143,7 +142,7 @@
   }
 }
 
-// ── Styl „pill" ─────────────────────────────────────────────────────────
+// ── "Pill" style
 .pl-nav-pill {
   --pl-nav-radius: var(--pl-radius-pill);
   --pl-nav-px: 0.95rem;
@@ -171,7 +170,7 @@
   }
 }
 
-// ── Styl „primary" — duża typografia ────────────────────────────────────
+// ── "Primary" style — large typography
 .pl-nav-primary {
   --pl-nav-px: 0rem;
   --pl-nav-py: 0.2rem;
@@ -185,7 +184,7 @@
     letter-spacing: var(--pl-display-tracking, -0.028em);
     color: var(--pl-text-subtle);
 
-    // Iskra przed aktywną pozycją.
+    // Spark before the active item.
     &::before {
       content: '';
       flex: none;
@@ -226,7 +225,7 @@
   }
 }
 
-// ── Pozycje nadrzędne i podmenu ─────────────────────────────────────────
+// ── Parent items and submenus
 .pl-nav .pl-parent > a::after {
   content: '';
   flex: none;
@@ -274,7 +273,7 @@
     }
   }
 
-  // Aktywna pozycja podświetla fragment linii prowadzącej.
+  // The active item highlights part of the guide line.
   li > a::before {
     content: '';
     position: absolute;
@@ -297,7 +296,7 @@
   }
 }
 
-// ── Modyfikatory ────────────────────────────────────────────────────────
+// ── Modifiers
 .pl-nav-center {
   text-align: center;
 

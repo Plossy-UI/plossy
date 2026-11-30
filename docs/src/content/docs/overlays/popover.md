@@ -126,10 +126,21 @@ Opcja `cls` dodaje klasy do popovera: rozmiary `.pl-popover-small` / `.pl-popove
 
 ## HTML w treści
 
-Z opcją `html: true` wartości `title` i `content` są wstawiane jako HTML (tylko dla zaufanych danych). Złożone wartości najwygodniej zapisać w formacie JSON.
+Sformatowaną treść w HTML-u najprościej pokazać przez `target` (patrz wyżej) — popover wyświetli element, który sam napisałeś.
+
+Z JavaScriptu możesz też przekazać `html: true`: wtedy `title` i `content` są wstawiane jako HTML. Używaj tego tylko dla własnych, zaufanych treści. Ze względów bezpieczeństwa `html` nie da się ustawić w atrybucie `data-pl-popover` — atrybuty bywają pisane przez użytkowników (np. w sklepie czy CMS-ie).
 
 ```html example center
-<button class="pl-button" type="button" data-pl-popover='{"title": "Skróty klawiszowe", "content": "<kbd>Ctrl K</kbd> — paleta poleceń<br><kbd>Ctrl /</kbd> — lista skrótów", "html": true, "pos": "right"}'>Skróty</button>
+<button class="pl-button" id="demo-popover-html" type="button">Skróty</button>
+```
+
+```js example-js
+Plossy.popover('#demo-popover-html', {
+  title: 'Skróty klawiszowe',
+  content: '<kbd>Ctrl K</kbd> — paleta poleceń<br><kbd>Ctrl /</kbd> — lista skrótów',
+  html: true,
+  pos: 'right',
+});
 ```
 
 ## Sterowanie z JavaScript
@@ -173,7 +184,7 @@ Sama treść: `data-pl-popover="Tekst"`. Z opcjami: `data-pl-popover="title: Tyt
 | `offset` | number | `12` | Odstęp od elementu w px. |
 | `close` | boolean | `false` | Dodaje przycisk zamykania. |
 | `dismiss` | boolean | `true` | Zamyka po kliknięciu poza popoverem. |
-| `html` | boolean | `false` | Wstawia `title` i `content` jako HTML. |
+| `html` | boolean | `false` | Wstawia `title` i `content` jako HTML. Tylko z JavaScriptu — w atrybucie jest pomijana. |
 | `cls` | string | `''` | Dodatkowe klasy popovera. |
 | `delay-show` | number | `80` | Opóźnienie otwarcia w trybie hover (ms). |
 | `delay-hide` | number | `200` | Opóźnienie zamknięcia w trybie hover (ms). |
