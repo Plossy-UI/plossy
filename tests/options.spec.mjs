@@ -116,6 +116,7 @@ for (const group of ['elements', 'forms', 'navigation', 'overlays', 'interactive
       const names = Object.keys(window.Plossy)
         .filter((key) => typeof window.Plossy[key] === 'function' && !['register', 'scan', 'getInstance', 'addLocale', 'Component'].includes(key))
         .map(kebab);
+      const BASIC = [1e9, -1e9, Number.NaN, 'abc'];
       const before = document.getElementsByTagName('*').length;
       const tried = new Set();
       const failures = [];
@@ -127,7 +128,9 @@ for (const group of ['elements', 'forms', 'navigation', 'overlays', 'interactive
           // Numeric by default value or by rule (e.g. counter `to`, quantity `min`, whose default is null).
           const numeric = Object.keys(defaults).filter((key) => typeof defaults[key] === 'number' || schema[key]?.type === 'number');
           for (const key of numeric) {
-            for (const value of [1e9, -1e9, Number.NaN, 'abc', Infinity, -Infinity, null, undefined, true, false, '', [], {}, [42], 0.000001, -0.5]) {
+            // The full list once per option; further instances get the short one (CI time).
+            const values = tried.has(`${name}.${key}`) ? BASIC : [...BASIC, Infinity, -Infinity, null, undefined, true, false, '', [], {}, [42], 0.000001, -0.5];
+            for (const value of values) {
               tried.add(`${name}.${key}`);
               try {
                 instance.configure({ [key]: value });
