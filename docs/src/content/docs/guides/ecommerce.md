@@ -105,4 +105,4 @@ Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawi
 
 - **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
-- **Rozmiary:** pełny CSS to 87 kB po kompresji gzip, rdzeń 66 kB, a JavaScript 76 kB (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.
+- **Rozmiary:** pełny CSS to <!-- size:css -->86 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->67 kB<!-- /size -->, a JavaScript <!-- size:js -->83 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.

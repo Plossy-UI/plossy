@@ -15,8 +15,16 @@ AddCharset utf-8 .md .txt
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
 
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+<IfModule mod_brotli.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType BROTLI_COMPRESS;DEFLATE text/html text/css application/javascript image/svg+xml text/markdown text/plain application/json application/manifest+json
+  </IfModule>
+</IfModule>
+
+<IfModule !mod_brotli.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml text/markdown text/plain application/json application/manifest+json
+  </IfModule>
 </IfModule>
 
 # Od wersji wielojęzycznej angielski jest pod głównym adresem, polski pod /pl/.

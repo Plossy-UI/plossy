@@ -176,7 +176,7 @@ Ten sam kod HTML w dziesięciu stylach:
 
 | Styl | Charakter | Kroje |
 | --- | --- | --- |
-| *soft* (domyślny) | Miękkie cienie, zaokrąglenia, sprężysty ruch. | Bricolage Grotesque, Geist |
+| *soft* (domyślny) | Miękkie cienie, zaokrąglenia, sprężysty ruch. | Bricolage Grotesque, Baloo Tamma 2 |
 | `flat` | Czysty minimalizm sklepu modowego: biel, czerń, proste rogi, włosowe linie, przyciski wersalikami. | Baloo Tamma 2 |
 | `elegant` | Wytworny: szeryf, krem i złoto, ostre rogi, rozstrzelone wersaliki, wolny ruch. | Cormorant Garamond, Jost |
 | `tender` | Czuły: ciepłe pastele, plamy koloru w tle, pastylki z poświatą. | Playfair Display, Nunito |

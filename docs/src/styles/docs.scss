@@ -187,10 +187,8 @@ html {
 }
 
 .docs-search-btn-label {
-  display: none;
-
-  @include up(s) {
-    display: inline;
+  @include down(s) {
+    @include visually-hidden;
   }
 }
 

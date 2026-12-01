@@ -58,8 +58,8 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 | Plik | Co to jest | Zminifikowany | gzip | Brotli |
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa | 624 kB | 86 kB | 62 kB |
-| `plossy.pure.min.css` | Rdzeń i wszystkie style, bez warstwy Bootstrapa | 504 kB | 72 kB | 55 kB |
-| `plossy.layered.min.css` | To samo co pure, w warstwach CSS — do istniejących motywów | 497 kB | 72 kB | 55 kB |
+| `plossy.pure.min.css` | Rdzeń i wszystkie style, bez warstwy Bootstrapa | 505 kB | 72 kB | 55 kB |
+| `plossy.layered.min.css` | To samo co pure, w warstwach CSS — do istniejących motywów | 497 kB | 72 kB | 56 kB |
 | `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 457 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Klasy narzędziowe i siatka Bootstrapa | 193 kB | 25 kB | 18 kB |
@@ -79,7 +79,7 @@ Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami —
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.bootstrap.min.css" />
 ```
 
-Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. 25 kB.
+Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->25 kB<!-- /size -->.
 
 ### Wybrane komponenty JavaScript
 
@@ -91,7 +91,7 @@ import { Drop } from 'plossy/drop';          // klasa — np. do instanceof albo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. 11 kB po gzip, a cała biblioteka ok. 79 kB.
+Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->11 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->83 kB<!-- /size -->.
 
 Wszystkie importy korzystają z jednego wspólnego rdzenia, więc można je mieszać z `import Plossy from 'plossy'` — żaden element nie uruchomi się dwa razy. `plossy/core` daje sam rdzeń: `register`, `Component`, `config`, `api` — do [własnych komponentów](/docs/start/javascript/#własny-komponent). Import pojedynczych komponentów nie tworzy globalnego `window.Plossy`.
 
@@ -131,7 +131,7 @@ Każdy plik CSS i `plossy.js` ma też wersję czytelną, bez `.min`.
 
 Źródła JavaScriptu nie wchodzą do paczki NPM. Jeśli chcesz zbudować własną wersję, pobierz [repozytorium z GitHuba](https://github.com/plossy-ui/plossy) i uruchom `npm install`, a potem `npm run dist`.
 
-Biblioteka nie dołącza krojów pisma. Domyślne tokeny wskazują na **Geist** (tekst), **Bricolage Grotesque** (nagłówki) i **Geist Mono** (kod) z bezpiecznymi zamiennikami systemowymi — kroje podmienisz zmiennymi `--pl-font-sans`, `--pl-font-display` i `--pl-font-mono`.
+Biblioteka nie dołącza krojów pisma. Domyślne tokeny wskazują na **Baloo Tamma 2** (tekst), **Bricolage Grotesque** (nagłówki) i **Geist Mono** (kod) z bezpiecznymi zamiennikami systemowymi — kroje podmienisz zmiennymi `--pl-font-sans`, `--pl-font-display` i `--pl-font-mono`.
 
 ## Pierwszy przykład
 

@@ -105,7 +105,7 @@ Use the [theme builder](/kreator/) to get these lines, or switch the whole chara
 
 ## Step 4 (optional): drop the compatibility layer
 
-Once your templates use `pl-*` classes, load the core instead of the full file — about 25 kB less gzipped:
+Once your templates use `pl-*` classes, load the core instead of the full file — about <!-- size:saving -->19 kB<!-- /size --> less gzipped:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">

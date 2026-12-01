@@ -3,6 +3,12 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.7.4] — 2026-12-01
+
+### Changed
+
+- **The default text font of the *soft* style is Baloo Tamma 2** instead of Geist (`--pl-font-sans`). **This changes appearance:** *round*, *pop*, *glass* and *toy* follow *soft*; *editorial* and *paper* keep Geist. The library still ships no fonts — load Baloo Tamma 2 yourself, or set `--pl-font-sans` back to `'Geist Variable', 'Geist', system-ui, sans-serif`. Headings (Bricolage Grotesque) and code (Geist Mono) are unchanged.
+
 ## [0.7.3] — 2026-11-30
 
 ### Security

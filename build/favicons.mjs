@@ -1,93 +1,20 @@
-// Site icons from the favicon.svg shapes: favicon.ico (16, 32, 48), apple-touch-icon.png, icon-192/512.png → docs/public/.
-// node build/favicons.mjs — after changing favicon.svg, update the shapes below.
-import { writeFileSync } from 'node:fs';
+// Site icons rendered from docs/public/favicon.svg: favicon.ico (16, 32, 48), apple-touch-icon.png,
+// icon-192/512.png, icon-maskable-512.png → docs/public/. Run: node build/favicons.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deflateSync } from 'node:zlib';
+import sharp from 'sharp';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'public');
 
-// Shapes on a 32×32 grid, as in favicon.svg.
-const shapes = (bleed) => [
-  { rect: [0, 0, 32, 32], r: bleed ? 0 : 9, color: [0x1f, 0x1d, 0x1a] },
-  { rect: [9, 7, 14, 25], r: 2.5, color: [0xf7, 0xf5, 0xf1] },
-  { circle: [20.5, 13.5, 4.5], color: [0xc6, 0xf2, 0x4e] },
-];
+const rounded = readFileSync(join(out, 'favicon.svg'), 'utf8');
+const bleed = rounded.replace('rx="9"', 'rx="0"');
+const maskable = bleed.replace('<g ', '<g transform="translate(16 16) scale(0.72) translate(-16 -16)"><g ').replace('</g>', '</g></g>');
 
-const inside = (shape, x, y) => {
-  if (shape.circle) {
-    const [cx, cy, r] = shape.circle;
-    return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
-  }
-  const [x0, y0, x1, y1] = shape.rect;
-  if (x < x0 || x > x1 || y < y0 || y > y1) return false;
-  const dx = Math.max(x0 + shape.r - x, 0, x - (x1 - shape.r));
-  const dy = Math.max(y0 + shape.r - y, 0, y - (y1 - shape.r));
-  return dx * dx + dy * dy <= shape.r * shape.r;
-};
+const png = (svg, size) => sharp(Buffer.from(svg), { density: (72 * size) / 32 }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
 
-/** RGBA pixels with antialiasing (4×4 samples per pixel). */
-function render(size, bleed = false) {
-  const list = shapes(bleed);
-  const pixels = Buffer.alloc(size * size * 4);
-  const n = 4;
-  for (let py = 0; py < size; py++) {
-    for (let px = 0; px < size; px++) {
-      let r = 0, g = 0, b = 0, a = 0;
-      for (let sy = 0; sy < n; sy++) {
-        for (let sx = 0; sx < n; sx++) {
-          const x = ((px + (sx + 0.5) / n) / size) * 32;
-          const y = ((py + (sy + 0.5) / n) / size) * 32;
-          const hit = list.findLast((shape) => inside(shape, x, y));
-          if (!hit) continue;
-          r += hit.color[0]; g += hit.color[1]; b += hit.color[2]; a++;
-        }
-      }
-      const i = (py * size + px) * 4;
-      if (a) [pixels[i], pixels[i + 1], pixels[i + 2]] = [r / a, g / a, b / a].map(Math.round);
-      pixels[i + 3] = Math.round((a / (n * n)) * 255);
-    }
-  }
-  return pixels;
-}
-
-const crcTable = Array.from({ length: 256 }, (_, k) => {
-  let c = k;
-  for (let j = 0; j < 8; j++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-const crc32 = (buf) => {
-  let c = 0xffffffff;
-  for (const byte of buf) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-};
-const chunk = (type, data) => {
-  const head = Buffer.alloc(8);
-  head.writeUInt32BE(data.length);
-  head.write(type, 4, 'ascii');
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])));
-  return Buffer.concat([head, data, crc]);
-};
-
-function png(size, bleed = false) {
-  const pixels = render(size, bleed);
-  const raw = Buffer.alloc(size * (size * 4 + 1));
-  for (let y = 0; y < size; y++) pixels.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr.set([8, 6, 0, 0, 0], 8);
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-function ico(sizes) {
-  const images = sizes.map((size) => png(size));
+async function ico(sizes) {
+  const images = await Promise.all(sizes.map((size) => png(rounded, size)));
   const header = Buffer.alloc(6 + 16 * sizes.length);
   header.writeUInt16LE(1, 2);
   header.writeUInt16LE(sizes.length, 4);
@@ -105,8 +32,9 @@ function ico(sizes) {
   return Buffer.concat([header, ...images]);
 }
 
-writeFileSync(join(out, 'favicon.ico'), ico([16, 32, 48]));
-writeFileSync(join(out, 'apple-touch-icon.png'), png(180, true));
-writeFileSync(join(out, 'icon-192.png'), png(192));
-writeFileSync(join(out, 'icon-512.png'), png(512));
+writeFileSync(join(out, 'favicon.ico'), await ico([16, 32, 48]));
+writeFileSync(join(out, 'apple-touch-icon.png'), await png(bleed, 180));
+writeFileSync(join(out, 'icon-192.png'), await png(rounded, 192));
+writeFileSync(join(out, 'icon-512.png'), await png(rounded, 512));
+writeFileSync(join(out, 'icon-maskable-512.png'), await png(maskable, 512));
 console.log('Ikony zapisane w docs/public/');

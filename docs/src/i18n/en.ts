@@ -70,7 +70,7 @@ const en: Record<keyof typeof pl, string> = {
   // ── Footer ──
   'footer.license': 'Plossy™ · MIT license',
   'footer.contact': 'Contact',
-  'footer.credits': 'Icons: Lucide · Fonts: Geist, Bricolage Grotesque',
+  'footer.credits': 'Icons: Lucide · Fonts: Bricolage Grotesque, Baloo Tamma 2, Geist Mono',
 
   // ── Home ──
   'home.pill': 'Version {version} · {count} components',

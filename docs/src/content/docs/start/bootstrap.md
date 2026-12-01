@@ -140,8 +140,8 @@ Warstwa zgodności jest częścią pełnego arkusza, więc z `plossy.min.css` ws
 
 | Plik | Klasy Bootstrapa | Style | Po gzip |
 | --- | --- | --- | --- |
-| `plossy.min.css` | tak | wszystkie dziesięć | 88 kB |
-| `plossy.pure.min.css` | nie | wszystkie dziesięć | 74 kB |
-| `plossy.core.min.css` | nie | tylko domyślny | 67 kB |
+| `plossy.min.css` | tak | wszystkie dziesięć | <!-- size:css -->86 kB<!-- /size --> |
+| `plossy.pure.min.css` | nie | wszystkie dziesięć | <!-- size:pure -->72 kB<!-- /size --> |
+| `plossy.core.min.css` | nie | tylko domyślny | <!-- size:core -->67 kB<!-- /size --> |
 
 Warstwę możesz też dołożyć do rdzenia samodzielnie: załaduj `plossy.bootstrap.min.css` po `plossy.core.min.css` — zob. [Tylko to, czego używasz](/docs/start/wprowadzenie/#tylko-to-czego-używasz).

@@ -4,6 +4,8 @@ import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/bricolage-grotesque';
+import balooFont from '@fontsource-variable/baloo-tamma-2/files/baloo-tamma-2-latin-wght-normal.woff2?url';
+import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 // Kroje presetów stylu
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/jost';
@@ -56,6 +58,8 @@ const image = new URL('/og.png?v=3', Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <link rel="preload" href={balooFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {alternates.map(([code, href]) => <link rel="alternate" hreflang={code} href={href} />)}

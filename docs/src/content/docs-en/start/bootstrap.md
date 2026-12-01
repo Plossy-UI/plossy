@@ -139,8 +139,8 @@ The compatibility layer is part of the full stylesheet, so with `plossy.min.css`
 
 | File | Bootstrap classes | Styles | Gzipped |
 | --- | --- | --- | --- |
-| `plossy.min.css` | yes | all ten | 88 kB |
-| `plossy.pure.min.css` | no | all ten | 74 kB |
-| `plossy.core.min.css` | no | default only | 67 kB |
+| `plossy.min.css` | yes | all ten | <!-- size:css -->86 kB<!-- /size --> |
+| `plossy.pure.min.css` | no | all ten | <!-- size:pure -->72 kB<!-- /size --> |
+| `plossy.core.min.css` | no | default only | <!-- size:core -->67 kB<!-- /size --> |
 
 You can also add the layer to the core yourself: load `plossy.bootstrap.min.css` after `plossy.core.min.css` — see [Only what you use](/docs/start/wprowadzenie/#only-what-you-use).

@@ -107,7 +107,7 @@ Te linijki wygeneruje [kreator motywu](/kreator/), a cały charakter strony zmie
 
 ## Krok 4 (opcjonalny): usuń warstwę zgodności
 
-Gdy szablony używają już klas `pl-*`, ładuj sam rdzeń zamiast pełnego pliku — to około 25 kB mniej po kompresji gzip:
+Gdy szablony używają już klas `pl-*`, ładuj sam rdzeń zamiast pełnego pliku — to około <!-- size:saving -->19 kB<!-- /size --> mniej po kompresji gzip:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">

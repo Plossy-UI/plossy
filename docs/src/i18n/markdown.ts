@@ -15,6 +15,7 @@ export function pageMarkdown(page: Page, lang: Lang) {
   const note = scssNoteMarkdown(page.id, lang);
   const body = (page.entry.body ?? '')
     .replace(/^## API[ \t]*$/m, (heading) => (note ? `${heading}\n\n${note}` : heading))
+    .replace(/<!-- \/?size(?::[\w-]+)? -->/g, '')
     .replace(/plossy@\d+\.\d+(?:\.\d+)?/g, version)
     .replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${SITE}${localize(href, lang)})`)
     .trim();

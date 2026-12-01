@@ -174,7 +174,7 @@ The same HTML in ten styles:
 
 | Style | Character | Fonts |
 | --- | --- | --- |
-| *soft* (default) | Soft shadows, rounded corners, springy motion. | Bricolage Grotesque, Geist |
+| *soft* (default) | Soft shadows, rounded corners, springy motion. | Bricolage Grotesque, Baloo Tamma 2 |
 | `flat` | The clean minimalism of a fashion store: black, white, sharp corners, hairlines, uppercase buttons. | Baloo Tamma 2 |
 | `elegant` | Refined: serif, cream and gold, sharp corners, letter-spaced capitals, slow motion. | Cormorant Garamond, Jost |
 | `tender` | Gentle: warm pastels, blobs of color in the background, glowing pills. | Playfair Display, Nunito |

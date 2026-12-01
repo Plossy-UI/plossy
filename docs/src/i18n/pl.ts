@@ -69,7 +69,7 @@ export default {
   // ── Stopka ──
   'footer.license': 'Plossy™ · licencja MIT',
   'footer.contact': 'Kontakt',
-  'footer.credits': 'Ikony: Lucide · Kroje: Geist, Bricolage Grotesque',
+  'footer.credits': 'Ikony: Lucide · Kroje: Bricolage Grotesque, Baloo Tamma 2, Geist Mono',
 
   // ── Strona główna ──
   'home.pill': 'Wersja {version} · {count} komponentów',

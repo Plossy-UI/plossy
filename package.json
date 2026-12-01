@@ -1,6 +1,6 @@
 {
   "name": "plossy",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "description": "One framework, many personalities. A modular, runtime-themable UI framework: 96 components, 10 complete styles, an OKLCH design-token engine and vanilla JS with automatic lifecycle management — zero runtime dependencies.",
   "keywords": [
     "ui",

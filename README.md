@@ -34,7 +34,7 @@ Powered by native web APIs (`<dialog>`, the Popover API, `:has()`, CSS logical p
 - **Declarative and reactive to the DOM.** Add `data-pl-modal`, `data-pl-combobox` or `data-pl-datepicker` and the component starts on its own — also for HTML inserted later by AJAX, a router, a CMS or a micro-frontend.
 - **Automatic resource management.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically — covered by lifecycle tests that check for leftover listeners, timers and requests. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive.
 - **One consistent API.** Options from attributes or JSON, `Plossy.{component}(el)` in code, bubbling `pl:*` events (with cancelable `pl:before*` events), and a public `Component` base class for your own components with the same lifecycle.
-- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~11 kB gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
+- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~<!-- size:module -->11 kB<!-- /size --> gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
 
 ### Accessible, international, verified
 
@@ -65,7 +65,7 @@ import Plossy from 'plossy';
 Or import only the components you use — they share one core:
 
 ```js
-import { modal } from 'plossy/modal';     // ~11 kB gzipped with the core
+import { modal } from 'plossy/modal';     // one component with the shared core
 import { tooltip } from 'plossy/tooltip';
 ```
 
@@ -117,8 +117,8 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 624 kB | 86 kB | 62 kB |
-| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 504 kB | 72 kB | 55 kB |
-| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 55 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 505 kB | 72 kB | 55 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 56 kB |
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 457 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |

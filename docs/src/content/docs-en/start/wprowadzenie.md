@@ -57,8 +57,8 @@ The script exposes a global `window.Plossy` object.
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 624 kB | 86 kB | 62 kB |
-| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 504 kB | 72 kB | 55 kB |
-| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 55 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 505 kB | 72 kB | 55 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 56 kB |
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 457 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
@@ -78,7 +78,7 @@ For the smallest result, load just the core and add only the parts you need — 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.bootstrap.min.css" />
 ```
 
-The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about 25 kB.
+The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about <!-- size:bootstrap -->25 kB<!-- /size -->.
 
 ### Individual JavaScript components
 
@@ -90,7 +90,7 @@ import { Drop } from 'plossy/drop';          // the class — e.g. for instanceo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about 11 kB gzipped, while the whole library is about 79 kB.
+The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->11 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->83 kB<!-- /size -->.
 
 All imports share one core, so you can mix them with `import Plossy from 'plossy'` — no element starts twice. `plossy/core` gives you just the core: `register`, `Component`, `config`, `api` — for [your own components](/docs/start/javascript/#your-own-component). Importing single components doesn't create the global `window.Plossy`.
 
@@ -130,7 +130,7 @@ Every CSS file and `plossy.js` also comes in a readable version, without `.min`.
 
 The JavaScript sources aren't part of the NPM package. If you want to build your own version, grab the [GitHub repository](https://github.com/plossy-ui/plossy), run `npm install`, then `npm run dist`.
 
-The library doesn't ship any fonts. The default tokens point to **Geist** (body text), **Bricolage Grotesque** (headings) and **Geist Mono** (code), with safe system fallbacks — swap them via `--pl-font-sans`, `--pl-font-display` and `--pl-font-mono`.
+The library doesn't ship any fonts. The default tokens point to **Baloo Tamma 2** (body text), **Bricolage Grotesque** (headings) and **Geist Mono** (code), with safe system fallbacks — swap them via `--pl-font-sans`, `--pl-font-display` and `--pl-font-mono`.
 
 ## First example
 
