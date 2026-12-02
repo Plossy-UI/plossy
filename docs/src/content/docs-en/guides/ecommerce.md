@@ -103,4 +103,4 @@ Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting **1,00
 
 - **Not a store platform.** Plossy is the UI layer: it doesn't render products, manage a cart or talk to your API — your platform does, Plossy makes the result interactive.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari). If your analytics show a meaningful share of very old browsers, test first.
-- **Sizes:** the full CSS is <!-- size:css -->86 kB<!-- /size --> gzipped, the core <!-- size:core -->67 kB<!-- /size --> and the JavaScript <!-- size:js -->83 kB<!-- /size --> (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.
+- **Sizes:** the full CSS is <!-- size:css -->86 kB<!-- /size --> gzipped, the core <!-- size:core -->67 kB<!-- /size --> and the JavaScript <!-- size:js -->84 kB<!-- /size --> (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.

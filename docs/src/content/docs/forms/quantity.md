@@ -63,7 +63,9 @@ Strzałki <kbd>↑</kbd> / <kbd>↓</kbd> zmieniają wartość, przytrzymanie pr
 
 ## Reakcja na zmianę
 
-Zdarzenie `pl:change` niesie nową i poprzednią wartość.
+Zdarzenie `pl:change` niesie nową i poprzednią wartość. Pojawia się przy każdym kroku.
+
+Samo pole wysyła też natywne zdarzenia, jak zwykłe `<input type="number">`: `input` przy każdym kroku i `change` raz, gdy użytkownik skończy — po puszczeniu przycisku lub strzałki albo po wpisaniu liczby i wyjściu z pola. Zapytania (aktualizacja koszyka, odświeżenie ceny) wysyłaj na `change`: przytrzymanie przycisku da wtedy jedno zapytanie, a nie kilkanaście. Kod nasłuchujący `change` na polu — także przez jQuery — działa bez zmian.
 
 ```html example column center
 <div class="pl-quantity" id="demo-quantity" data-pl-quantity>
@@ -112,13 +114,16 @@ quantity.step(-1);
 | `value` | Getter / setter wartości. |
 | `set(wartość)` | Ustawia wartość (przycina do zakresu). |
 | `step(kierunek)` | Zmienia wartość o krok: `1` w górę, `-1` w dół. |
+| `refresh()` | Odczytuje pole ponownie, gdy inny skrypt zmienił je bez zdarzenia (np. jQuery `.val()`). |
 | `disable(stan)` | Wyłącza (`true`) lub włącza (`false`) licznik. |
 
 ### Zdarzenia
 
 | Zdarzenie | Opis |
 | --- | --- |
-| `pl:change` | Zmiana przez użytkownika. `detail.value`, `detail.previous`. |
+| `pl:change` | Zmiana przez użytkownika, przy każdym kroku. `detail.value`, `detail.previous`. |
+| `input` (natywne, na polu) | Każdy krok. |
+| `change` (natywne, na polu) | Raz na zakończoną interakcję: puszczenie przycisku lub strzałki albo zatwierdzenie wpisanej liczby. |
 
 ### Klasy
 

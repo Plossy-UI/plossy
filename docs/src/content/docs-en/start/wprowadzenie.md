@@ -58,11 +58,11 @@ The script exposes a global `window.Plossy` object.
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 624 kB | 86 kB | 62 kB |
 | `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 505 kB | 72 kB | 55 kB |
-| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 56 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 55 kB |
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 457 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
-| `plossy.min.js` | All components, icons included | 279 kB | 83 kB | 70 kB |
+| `plossy.min.js` | All components, icons included | 282 kB | 84 kB | 71 kB |
 | `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 28 kB | 11 kB | 9 kB |
 <!-- /sizes -->
 
@@ -90,7 +90,7 @@ import { Drop } from 'plossy/drop';          // the class — e.g. for instanceo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->11 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->83 kB<!-- /size -->.
+The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->11 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->84 kB<!-- /size -->.
 
 All imports share one core, so you can mix them with `import Plossy from 'plossy'` — no element starts twice. `plossy/core` gives you just the core: `register`, `Component`, `config`, `api` — for [your own components](/docs/start/javascript/#your-own-component). Importing single components doesn't create the global `window.Plossy`.
 

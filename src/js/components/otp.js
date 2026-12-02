@@ -34,6 +34,7 @@ class Otp extends Component {
       el.append(this.input);
       this.ownInput = true;
     } else {
+      this.inputBefore = { tabindex: this.input.getAttribute('tabindex'), 'aria-hidden': this.input.getAttribute('aria-hidden') };
       this.input.classList.add('pl-otp-value');
       this.input.tabIndex = -1;
       this.input.setAttribute('aria-hidden', 'true');
@@ -172,8 +173,12 @@ class Otp extends Component {
 
     this.onDestroy(() => {
       this.generated.forEach((node) => node.remove());
-      if (this.ownInput) this.input.remove();
-      else this.input.classList.remove('pl-otp-value');
+      if (this.ownInput) return this.input.remove();
+      this.input.classList.remove('pl-otp-value');
+      for (const [name, value] of Object.entries(this.inputBefore)) {
+        if (value === null) this.input.removeAttribute(name);
+        else this.input.setAttribute(name, value);
+      }
     });
 
     if (initial) this.write(initial, true);

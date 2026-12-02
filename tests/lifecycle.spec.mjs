@@ -460,7 +460,7 @@ test.describe('remounting on component pages', () => {
         const shape = () =>
           [...content.querySelectorAll('*')]
             .filter((el) => !el.parentElement.closest('[data-pl-countdown]'))
-            .map((el) => el.tagName)
+            .map((el) => el.tagName + (el.getAttribute('aria-describedby')?.split(' ').length ?? ''))
             .join(' ');
         await wait(300);
         const before = shape();

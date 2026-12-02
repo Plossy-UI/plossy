@@ -122,6 +122,7 @@ export default {
   'upload.failed': 'Nie udało się przesłać pliku.',
   'upload.failedStatus': 'Nie udało się przesłać pliku (błąd {status}).',
   'upload.failedNetwork': 'Nie udało się przesłać pliku — sprawdź połączenie.',
+  'upload.failedTimeout': 'Nie udało się przesłać pliku — serwer przestał odpowiadać.',
 
   'sortable.help': 'Naciśnij spację, aby podnieść element. Strzałkami zmień jego pozycję, spacją lub Enterem upuść, klawiszem Escape anuluj.',
   'sortable.role': 'element sortowalny',

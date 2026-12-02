@@ -75,7 +75,13 @@ class Strength extends Component {
 
     this.on(this.input, 'input', () => this.update());
     this.on(this.input?.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.update()));
-    this.onDestroy(() => this.created.forEach((node) => node.remove()));
+    this.onDestroy(() => {
+      this.created.forEach((node) => node.remove());
+      if (!this.input || !this.created.includes(this.rulesEl)) return;
+      const ids = (this.input.getAttribute('aria-describedby') || '').split(' ').filter((id) => id && id !== this.rulesEl.id);
+      if (ids.length) this.input.setAttribute('aria-describedby', ids.join(' '));
+      else this.input.removeAttribute('aria-describedby');
+    });
     this.update(true);
   }
 

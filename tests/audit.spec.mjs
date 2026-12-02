@@ -1,33 +1,6 @@
 // Regressions from the pre-1.0 audit, run against dist/plossy.min.js on a bare page.
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ORIGIN = 'http://audit.test';
-
-async function open(page, body, { lang = 'en', hash = '' } = {}) {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/') {
-      return route.fulfill({
-        contentType: 'text/html',
-        body: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/plossy.min.css"></head><body>${body}<script src="/dist/plossy.min.js"></script></body></html>`,
-      });
-    }
-    try {
-      return route.fulfill({ body: readFileSync(join(root, path)), contentType: path.endsWith('.css') ? 'text/css' : 'text/javascript' });
-    } catch {
-      return route.fulfill({ status: 404, body: '' });
-    }
-  });
-  await page.goto(`${ORIGIN}/${hash}`);
-  return errors;
-}
+import { BARE_ORIGIN as ORIGIN, bare as open } from './helpers.mjs';
 
 const SLIDER = (controls) =>
   `<div class="pl-slider" id="s" data-pl-slider><div class="pl-slider-container"><ul class="pl-slider-items"><li>1</li><li>2</li><li>3</li></ul></div>${controls}</div>`;
@@ -242,4 +215,217 @@ test('datepicker: ISO dates with trailing text are rejected, date-time values ac
     });
   });
   expect(result).toEqual(['2026-11-30', '2026-11-30', '', '', '']);
+});
+
+const QUANTITY = '<div class="pl-quantity" id="q" data-pl-quantity><input type="number" value="1" min="1" max="9" aria-label="Quantity"></div><button id="away">away</button>';
+
+async function watchQuantity(page) {
+  await page.evaluate(() => {
+    window.log = [];
+    for (const type of ['input', 'change']) {
+      document.body.addEventListener(type, (event) => event.target.matches('#q input') && window.log.push(`${type}:${event.target.value}`));
+    }
+    document.body.addEventListener('pl:change', (event) => window.log.push(`pl:${event.detail.previous}>${event.detail.value}`));
+  });
+  return () => page.evaluate(() => window.log.splice(0));
+}
+
+test('quantity: a button click sends input and one native change; leaving the field adds nothing', async ({ page }) => {
+  await open(page, QUANTITY);
+  const log = await watchQuantity(page);
+  await page.locator('#q .pl-quantity-plus').click();
+  await page.locator('#away').focus();
+  expect(await log()).toEqual(['input:2', 'pl:1>2', 'change:2']);
+});
+
+test('quantity: holding a button sends many inputs and a single change after release', async ({ page }) => {
+  await open(page, QUANTITY.replace('max="9"', 'max="999"'));
+  const log = await watchQuantity(page);
+  await page.locator('#q .pl-quantity-plus').hover();
+  await page.mouse.down();
+  await expect.poll(async () => Number(await page.locator('#q input').inputValue())).toBeGreaterThan(3);
+  const held = await page.evaluate(() => window.log.filter((entry) => entry.startsWith('change')));
+  await page.mouse.up();
+  const value = await page.locator('#q input').inputValue();
+  const entries = await log();
+  expect(held).toEqual([]);
+  expect(entries.filter((entry) => entry.startsWith('input')).length).toBe(Number(value) - 1);
+  expect(entries.filter((entry) => entry.startsWith('change'))).toEqual([`change:${value}`]);
+});
+
+test('quantity: reaching the range end sends the change at once, and only once', async ({ page }) => {
+  await open(page, QUANTITY.replace('value="1"', 'value="8"'));
+  const log = await watchQuantity(page);
+  await page.locator('#q .pl-quantity-plus').click();
+  await page.locator('#away').focus();
+  expect(await log()).toEqual(['input:9', 'pl:8>9', 'change:9']);
+});
+
+test('quantity: arrow keys send input per step and one change when the key is released', async ({ page }) => {
+  await open(page, QUANTITY);
+  const log = await watchQuantity(page);
+  await page.locator('#q input').focus();
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.up('ArrowUp');
+  expect(await log()).toEqual(['input:2', 'pl:1>2', 'input:3', 'pl:2>3', 'change:3']);
+});
+
+test('quantity: a typed value is corrected before change listeners read it and is announced once', async ({ page }) => {
+  await open(page, QUANTITY);
+  const log = await watchQuantity(page);
+  const input = page.locator('#q input');
+  await input.focus();
+  await input.selectText();
+  await page.keyboard.type('99');
+  await page.locator('#away').focus();
+  const entries = await log();
+  expect(entries.filter((entry) => entry.startsWith('change'))).toEqual(['change:9']);
+  expect(entries.at(-2)).toBe('pl:1>9');
+  await input.focus();
+  await input.selectText();
+  await page.keyboard.type('5');
+  await page.keyboard.press('ArrowUp');
+  await page.locator('#away').focus();
+  expect((await log()).filter((entry) => entry.startsWith('change'))).toEqual(['change:6']);
+});
+
+test('quantity: a value set by another script is respected; programmatic changes send no native events; readonly blocks the buttons', async ({ page }) => {
+  await open(page, QUANTITY);
+  const log = await watchQuantity(page);
+  await page.evaluate(() => (document.querySelector('#q input').value = '5'));
+  await page.locator('#q .pl-quantity-plus').click();
+  expect(await log()).toEqual(['input:6', 'pl:5>6', 'change:6']);
+  const result = await page.evaluate(() => {
+    const quantity = window.Plossy.getInstance(document.getElementById('q'), 'quantity');
+    quantity.value = 3;
+    quantity.step(1);
+    quantity.input.value = '9';
+    quantity.refresh();
+    const plusOff = quantity.plus.disabled;
+    quantity.input.readOnly = true;
+    quantity.refresh();
+    return { value: quantity.value, plusOff, locked: quantity.minus.disabled, log: window.log.splice(0) };
+  });
+  expect(result).toEqual({ value: 9, plusOff: true, locked: true, log: [] });
+});
+
+test('a cancelable event whose listener destroys the instance stops the action', async ({ page }) => {
+  const errors = await open(page, '<button id="b" data-pl-tooltip="Hi">Button</button>');
+  const shown = await page.evaluate(async () => {
+    const el = document.getElementById('b');
+    const tooltip = window.Plossy.getInstance(el, 'tooltip');
+    el.addEventListener('pl:beforeshow', () => tooltip.destroy());
+    tooltip.show(true);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return Boolean(document.querySelector('#pl-tooltip.pl-open'));
+  });
+  expect(shown).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('destroy(): password hidden again, OTP field usable, no stale aria ids, generated parts removed', async ({ page }) => {
+  const errors = await open(
+    page,
+    `<div class="pl-form-field"><input id="p" type="password"><button id="pt" type="button" data-pl-password-toggle="#p">Show</button></div>
+     <div id="o" data-pl-otp><input id="oi" name="code" tabindex="3"></div>
+     <textarea id="c" maxlength="20" data-pl-char-count></textarea>
+     <div id="st" data-pl-strength="rules: true"><input id="si" type="password"></div>
+     <span id="tip" title="Info" data-pl-tooltip></span>
+     <div class="pl-slideshow" id="sl" data-pl-slideshow="autoplay: true; progress: true"><ul class="pl-slideshow-items"><li>1</li><li>2</li></ul></div>`,
+  );
+  const result = await page.evaluate(() => {
+    const get = (id, name) => window.Plossy.getInstance(document.getElementById(id), name);
+    const attr = (id, name) => document.getElementById(id).getAttribute(name);
+    const live = (id) => (attr(id, 'aria-describedby') || '').split(' ').filter(Boolean).map((ref) => Boolean(document.getElementById(ref)));
+
+    get('pt', 'password-toggle').show();
+    const visible = document.getElementById('p').type;
+    get('pt', 'password-toggle').destroy();
+
+    get('o', 'otp').destroy();
+
+    get('c', 'char-count').configure({ warn: 0.5 }).configure({ warn: 0.6 });
+    get('st', 'strength').configure({ minLength: 10 }).configure({ minLength: 12 });
+    const described = { count: live('c'), strength: live('si') };
+    get('c', 'char-count').destroy();
+    get('st', 'strength').destroy();
+
+    const labelled = attr('tip', 'aria-label');
+    get('tip', 'tooltip').destroy();
+
+    const bars = () => document.querySelectorAll('#sl .pl-slideshow-progress').length;
+    const withBar = bars();
+    get('sl', 'slideshow').configure({ progress: false });
+
+    return {
+      visible,
+      password: document.getElementById('p').type,
+      otp: { tabindex: attr('oi', 'tabindex'), hidden: attr('oi', 'aria-hidden'), boxes: document.querySelectorAll('#o .pl-otp-box').length },
+      described,
+      after: { count: attr('c', 'aria-describedby'), strength: attr('si', 'aria-describedby') },
+      tip: { labelled, label: attr('tip', 'aria-label'), title: attr('tip', 'title') },
+      bars: [withBar, bars()],
+    };
+  });
+  expect(result).toEqual({
+    visible: 'text',
+    password: 'password',
+    otp: { tabindex: '3', hidden: null, boxes: 0 },
+    described: { count: [true], strength: [true] },
+    after: { count: null, strength: null },
+    tip: { labelled: 'Info', label: null, title: 'Info' },
+    bars: [1, 0],
+  });
+  expect(errors).toEqual([]);
+});
+
+test('upload: a request with no progress fails after the timeout', async ({ page }) => {
+  await open(page, '<div id="u" class="pl-upload"></div>');
+  await page.route(`${ORIGIN}/hang`, () => {});
+  const failure = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const el = document.getElementById('u');
+        el.addEventListener('pl:error', (event) => resolve({ type: event.detail.type, message: event.detail.message }));
+        window.Plossy.upload(el, { url: '/hang', timeout: 0.3 }).add([new File(['a'], 'a.txt', { type: 'text/plain' })]);
+      }),
+  );
+  expect(failure).toEqual({ type: 'upload', message: 'Couldn’t upload the file — the server stopped responding.' });
+});
+
+test('AJAX: repeatedly replacing tabs and an accordion leaves working components and no old instances', async ({ page }) => {
+  const errors = await open(page, '<div id="box"></div>');
+  const fragment = (i) => `
+    <ul class="pl-tab" id="tabs-${i}" data-pl-switcher><li class="pl-active"><a href="#">One</a></li><li><a href="#">Two</a></li></ul>
+    <div class="pl-switcher"><div>A${i}</div><div>B${i}</div></div>
+    <div class="pl-accordion" id="acc-${i}" data-pl-accordion="duration: 0">
+      <div class="pl-accordion-item pl-open"><button class="pl-accordion-title" type="button">First</button><div class="pl-accordion-content">X${i}</div></div>
+      <div class="pl-accordion-item"><button class="pl-accordion-title" type="button">Second</button><div class="pl-accordion-content">Y${i}</div></div>
+    </div>`;
+  await page.evaluate(() => (window.old = []));
+  for (let i = 0; i < 5; i++) {
+    await page.evaluate((html) => (document.getElementById('box').innerHTML = html), fragment(i));
+    await page.locator(`#tabs-${i} a`).nth(1).click();
+    await expect(page.locator('#box .pl-switcher > div').nth(1)).toBeVisible();
+    await expect(page.locator('#box .pl-switcher > div').nth(0)).toBeHidden();
+    await page.locator(`#acc-${i} .pl-accordion-title`).nth(1).click();
+    await expect(page.locator(`#acc-${i} .pl-accordion-content`).nth(1)).toBeVisible();
+    await expect(page.locator(`#acc-${i} .pl-accordion-content`).nth(0)).toBeHidden();
+    await page.evaluate((i) => {
+      window.old.push(
+        window.Plossy.getInstance(document.getElementById(`tabs-${i}`), 'switcher'),
+        window.Plossy.getInstance(document.getElementById(`acc-${i}`), 'accordion'),
+      );
+    }, i);
+  }
+  await page.evaluate(() => (document.getElementById('box').innerHTML = ''));
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 60)));
+  const result = await page.evaluate(() => ({
+    created: window.old.filter(Boolean).length,
+    alive: window.old.filter((instance) => instance._cleanup.length).length,
+    tabs: document.querySelectorAll('[role="tab"]').length,
+  }));
+  expect(result).toEqual({ created: 10, alive: 0, tabs: 0 });
+  expect(errors).toEqual([]);
 });

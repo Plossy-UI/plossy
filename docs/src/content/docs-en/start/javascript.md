@@ -72,6 +72,7 @@ When a component's element is removed from the document (content swapped via AJA
 - **Moving doesn't destroy.** An element moved somewhere else (`append`, sorting, filtering) keeps its instance. The same goes for an element detached and reinserted within the same task — even after `await` on a promise that's already resolved. If you wait for the network, a timer, an animation frame or an event between detaching and reinserting, the instance is destroyed and then restored (see below) — unless you use `data-pl-persist`.
 - **Back in the document.** An element detached for longer (e.g. during an AJAX request) and inserted again gets the same instance back, with its original options — a reference held in your code keeps working. The instance does start fresh, though: whatever is in your HTML (field values, checked boxes) stays, but the component's own state resets — a carousel goes back to the first slide, an upload's list of selected files is cleared.
 - **An explicit `destroy()`** is final: after reinsertion the element won't get its code-created instance back (a component from a `data-pl-…` attribute will start over). Further `destroy()` calls do nothing.
+- **What `destroy()` leaves.** It removes behavior, listeners and the elements the component created. The state the user reached (an open section, the active tab) and the accessibility attributes on your own elements (`role`, `aria-expanded`, `tabindex`) stay as they are.
 
 ```js
 const slider = Plossy.slider('#featured');
@@ -99,7 +100,7 @@ cart.removeAttribute('data-pl-persist');
 
 ## Events
 
-Components dispatch events prefixed with `pl:`. They bubble, so you can listen higher up the tree; `event.detail.component` points to the instance. `before…` events can be canceled.
+Components dispatch events prefixed with `pl:`. They bubble, so you can listen higher up the tree; `event.detail.component` points to the instance. `before…` events can be canceled; destroying or reconfiguring the component in such a listener cancels the action too.
 
 ```js
 document.querySelector('#terms').addEventListener('pl:beforehide', (event) => {

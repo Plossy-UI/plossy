@@ -126,5 +126,5 @@ If you'd like shorter markup in some places:
 
 - **Plossy styles plain elements.** Its core includes base styles for headings, links, lists and form fields — in a Tailwind project, an `<h1>` without classes gets Plossy's size instead of Tailwind's reset. Override them with utilities, or keep such elements inside your own components.
 - **Two systems, two sets of tokens.** Spacing and typography scales differ; keep the brand color, radius and font in sync as shown above.
-- **Bundle size:** Tailwind generates only what you use, while Plossy's core is a fixed <!-- size:core -->67 kB<!-- /size --> of CSS plus <!-- size:js -->83 kB<!-- /size --> of JavaScript (less with single-component imports) (gzipped). Worth it when you'd otherwise add a separate component library; not if you only need a button and a card.
+- **Bundle size:** Tailwind generates only what you use, while Plossy's core is a fixed <!-- size:core -->67 kB<!-- /size --> of CSS plus <!-- size:js -->84 kB<!-- /size --> of JavaScript (less with single-component imports) (gzipped). Worth it when you'd otherwise add a separate component library; not if you only need a button and a card.
 - **Not a migration tool** — Tailwind markup isn't converted to Plossy automatically; adopt components where they save you work.

@@ -111,6 +111,9 @@ class PasswordToggle extends Component {
     });
     // Hide the password again before the form is submitted.
     this.on(this.input.form, 'submit', () => this.hide());
+    this.onDestroy(() => {
+      if (this.visible) this.input.type = 'password';
+    });
     this.sync();
   }
 
@@ -155,6 +158,12 @@ class PasswordToggle extends Component {
 
 register('password-toggle', PasswordToggle);
 
+function undescribe(field, id) {
+  const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter((item) => item && item !== id);
+  if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+  else field.removeAttribute('aria-describedby');
+}
+
 /**
  * Char count: live character counter.
  */
@@ -177,7 +186,10 @@ class CharCount extends Component {
       this.counter = document.createElement('span');
       this.counter.className = 'pl-form-help pl-form-count';
       (el.closest('.pl-form-icon, .pl-form-affix, .pl-input-group, .pl-form-floating') || el).after(this.counter);
-      this.onDestroy(() => this.counter.remove());
+      this.onDestroy(() => {
+        this.counter.remove();
+        undescribe(el, this.counter.id);
+      });
     }
     this.counter.id ||= uid('pl-count');
     const described = el.getAttribute('aria-describedby');

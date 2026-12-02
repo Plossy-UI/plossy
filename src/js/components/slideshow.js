@@ -83,6 +83,8 @@ class Slideshow extends Carousel {
         slide.classList.remove('pl-transition-active');
       }
       el.classList.remove('pl-slideshow-dragging');
+      this.ownBar?.remove();
+      this.ownBar = null;
     });
     this.tick(true);
   }
@@ -101,6 +103,7 @@ class Slideshow extends Carousel {
       bar = document.createElement('div');
       bar.className = 'pl-slideshow-progress';
       this.el.append(bar);
+      this.ownBar = bar;
     }
     if (bar) {
       bar.setAttribute('aria-hidden', 'true');

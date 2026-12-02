@@ -187,6 +187,7 @@ Pass options in the attribute: `data-pl-upload="multiple: true; max-size: 5"`.
 | `thumbnails` | boolean | `true` | Thumbnails for images. |
 | `list` | string | `''` | Selector of your own file list (by default one is created after the zone). |
 | `messages` | boolean | `true` | Shows error messages under the zone. |
+| `timeout` | number | `120` | Seconds without progress or a response before the upload fails (`0` = no limit). |
 
 ### Methods
 

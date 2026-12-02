@@ -690,6 +690,8 @@ export interface UploadOptions {
   auto?: boolean;
   /** Image thumbnails. */
   thumbnails?: boolean;
+  /** Seconds without progress or a response before the upload fails, 0 = no limit. */
+  timeout?: number;
   /** Selector of a custom file list. */
   list?: string;
   /** Show error messages under the drop zone. */
@@ -914,6 +916,8 @@ export class Quantity extends Component<QuantityOptions> {
   set(value: number | string): void;
   /** Changes the value by one step: `1` up, `-1` down. */
   step(direction?: number): void;
+  /** Re-reads the field after another script changed it without an event (e.g. jQuery `.val()`). */
+  refresh(): void;
   disable(state?: boolean): void;
 }
 
@@ -1119,7 +1123,7 @@ export interface PlossyUtil {
 export interface PlossyCustomComponents {}
 
 export interface PlossyApi extends PlossyCustomComponents {
-  /** Library version, e.g. `'0.7.4'` — useful in bug reports. */
+  /** Library version, e.g. `'0.8.0'` — useful in bug reports. */
   readonly version: string;
   accordion: Factory<Accordion, AccordionOptions>;
   alert: Factory<Alert, AlertOptions>;
@@ -1207,7 +1211,7 @@ export const t: PlossyUtil['t'];
 export const langOf: PlossyUtil['langOf'];
 /** Locale code used for an element's UI texts: exact ('pt-br'), then base ('pt'), then 'en'. */
 export function localeOf(el?: Element | null): string;
-/** Library version, e.g. '0.7.4'. */
+/** Library version, e.g. '0.8.0'. */
 export const version: string;
 /** Starts auto-initialization (happens automatically on import in the browser). */
 export function start(): void;

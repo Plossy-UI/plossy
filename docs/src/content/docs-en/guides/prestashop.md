@@ -1,6 +1,6 @@
 ---
 title: Plossy for PrestaShop
-description: Adding Plossy to a PrestaShop 1.7 / 8 theme — through theme.yml or a module — and why it works well with the platform's AJAX (cart, product variants, faceted search). With the real limits of mixing it into the Classic theme.
+description: Adding Plossy to a PrestaShop 1.7 / 8 / 9 theme — through theme.yml or a module — and why it works well with the platform's AJAX (cart, product variants, faceted search). With the real limits of mixing it into the Classic theme.
 ---
 
 ## Why it works with PrestaShop
@@ -89,15 +89,32 @@ A product miniature with a quick-view modal and a tooltip — in a `.tpl` file i
 </dialog>
 ```
 
-When you need to react to Plossy from PrestaShop's scripts (or the other way round), events meet on `document`:
+## Quantity fields
 
-```js
-// Quantity changed in a Plossy field → update PrestaShop's own input
-document.addEventListener('pl:change', (event) => {
-  const input = event.target.closest('.product-quantities')?.querySelector('#quantity_wanted');
-  if (input) input.value = event.detail.value;
-});
+Put Plossy on the shop's own field instead of mirroring values between two inputs. On the product page keep the `id` PrestaShop's core reads the quantity from:
+
+```html
+<div class="pl-quantity" data-pl-quantity>
+  <input type="number" id="quantity_wanted" name="qty" value="1" min="1" aria-label="Quantity">
+</div>
 ```
+
+The field sends the native `input` and `change` events like a plain number input, so the theme's script reacts to the − / + buttons without extra code: Classic listens to `change` through jQuery, Hummingbird to `input`, `change` and `blur`. `change` comes once per finished interaction — holding a button makes one request, not a dozen.
+
+- **One handler per field.** Remove the theme's own steppers from the template: Bootstrap TouchSpin in Classic, the `js-increment-button` / `js-decrement-button` buttons in Hummingbird. With both in place the field gets two sets of buttons.
+- **Values set by the core are respected.** After "Add to cart" the core resets the field with jQuery `.val(1)`, which sends no event. Plossy counts the next step from what the field shows; call `Plossy.quantity(field).refresh()` if the buttons should update right away.
+- **In the cart**, send the update on the field's `change` event. The core then replaces the whole cart list with new HTML, and the quantity fields in it start on their own.
+
+To react to every step (e.g. a live subtotal), listen to `pl:change` — see [Quantity](/docs/forms/quantity/).
+
+## PrestaShop 9 and Hummingbird
+
+PrestaShop 9.2 ships two themes: Classic (Bootstrap 4 with jQuery widgets) and Hummingbird (Bootstrap 5.3). What this guide says about Classic applies to Hummingbird as well:
+
+- **Load `plossy.core.min.css` or `plossy.pure.min.css`, not `plossy.min.css`.** Hummingbird uses Bootstrap's class names too, so the Bootstrap layer would restyle its `.btn`, `.card` and `.form-control`.
+- **Hummingbird's own widgets stay** — its modals, dropdowns and offcanvas are Bootstrap 5. Replace them with Plossy components template by template.
+- **Language works the same** — Hummingbird renders `<html lang="{$language.locale}">`.
+- **Quantity fields** have their own markup and script in Hummingbird (`components/qty-input.tpl`) — see [Quantity fields](#quantity-fields) above.
 
 ## Honest limits
 

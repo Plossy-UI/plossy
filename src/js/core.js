@@ -247,7 +247,8 @@ export class Component {
   }
 
   /**
-   * Dispatches a bubbling `pl:{type}`. Returns false if cancelled.
+   * Dispatches a bubbling `pl:{type}`. Returns false if cancelled —
+   * also when a listener of a cancelable event destroyed or reconfigured the instance.
    */
   emit(type, detail = {}, cancelable = false) {
     const event = new CustomEvent(`pl:${type}`, {
@@ -255,8 +256,9 @@ export class Component {
       cancelable,
       detail: { ...detail, component: this },
     });
+    const signal = this._life?.signal;
     this.el.dispatchEvent(event);
-    return !event.defaultPrevented;
+    return !event.defaultPrevented && !(cancelable && signal?.aborted);
   }
 
   /**

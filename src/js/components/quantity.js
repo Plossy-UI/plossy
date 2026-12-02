@@ -30,6 +30,9 @@ class Quantity extends Component {
     this.input.classList.add('pl-quantity-input');
     if (!this.input.hasAttribute('inputmode')) this.input.inputMode = 'numeric';
     if (!this.input.hasAttribute('aria-label') && !this.input.labels?.length) this.input.setAttribute('aria-label', t('quantity.label', {}, el));
+    if (this.input.closest('.bootstrap-touchspin')) console.warn('[Plossy] quantity: this field is also handled by Bootstrap TouchSpin — keep only one of them.', el);
+    this.pressing = false;
+    this.own = false;
 
     const make = (dir) => {
       const button = document.createElement('button');
@@ -38,9 +41,10 @@ class Quantity extends Component {
       button.setAttribute('aria-label', dir < 0 ? options.minusLabel ?? t('quantity.minus', {}, el) : options.plusLabel ?? t('quantity.plus', {}, el));
       button.tabIndex = -1; // the field handles arrow keys; buttons are for mouse and touch
       this.on(button, 'pointerdown', (event) => {
-        if (event.button) return;
+        if (event.button || this.locked) return;
         event.preventDefault();
         this.input.focus({ preventScroll: true });
+        this.pressing = true;
         this.step(dir, true);
         if (!options.repeat) return;
         this.stopRepeat();
@@ -50,7 +54,9 @@ class Quantity extends Component {
       });
       // Activation from keyboard / assistive tech (no pointerdown).
       this.on(button, 'click', (event) => {
-        if (event.detail === 0) this.step(dir, true);
+        if (event.detail !== 0) return;
+        this.step(dir, true);
+        this.commit();
       });
       return button;
     };
@@ -59,17 +65,33 @@ class Quantity extends Component {
     this.input.before(this.minus);
     this.input.after(this.plus);
 
-    this.on(document, 'pointerup', () => this.stopRepeat());
-    this.on(document, 'pointercancel', () => this.stopRepeat());
+    this.on(document, 'pointerup', () => this.release());
+    this.on(document, 'pointercancel', () => this.release());
+    const arrow = (event) => event.key === 'ArrowUp' || event.key === 'ArrowDown';
     this.on(this.input, 'keydown', (event) => {
-      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      if (!arrow(event)) return;
       event.preventDefault();
       this.step(event.key === 'ArrowUp' ? 1 : -1, true);
     });
+    this.on(this.input, 'keyup', (event) => arrow(event) && this.commit());
+    this.on(this.input, 'blur', () => this.commit());
+    this.on(this.input, 'focus', () => this.adopt());
+    this.on(el, 'pointerenter', () => this.adopt());
+    this.on(this.input.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.refresh()));
     this.on(this.input, 'input', () => this.sync());
-    this.on(this.input, 'change', (event) => {
-      this.set(this.input.value, true, true);
-    });
+    // Capture on the container: the value is corrected before any other listener reads it.
+    this.on(
+      el,
+      'change',
+      (event) => {
+        if (event.target !== this.input || this.own) return;
+        this.write(this.input.value, { user: true });
+        // Nothing new to announce: the browser repeats a change already sent after stepping.
+        if (this.last === this.committed) event.stopPropagation();
+        else this.committed = this.last;
+      },
+      true,
+    );
 
     this.onDestroy(() => {
       this.stopRepeat();
@@ -113,10 +135,14 @@ class Quantity extends Component {
     this.timer = null;
   }
 
+  get locked() {
+    return this.input.disabled || this.input.readOnly;
+  }
+
   /** Disables buttons at the range ends. */
   sync() {
     const value = this.parse(this.input.value);
-    const off = this.input.disabled;
+    const off = this.locked;
     this.minus.disabled = off || value <= this.min;
     this.plus.disabled = off || value >= this.max;
     if (this.minus.disabled || this.plus.disabled) this.stopRepeat();
@@ -131,28 +157,67 @@ class Quantity extends Component {
   }
 
   set(value, user = false, silentAnimation = false) {
+    this.write(value, { user, animate: user && !silentAnimation });
+  }
+
+  write(value, { user = false, animate = false } = {}) {
     const step = this.stepSize;
     const decimals = (String(step).split('.')[1] || '').length;
     const next = Number(clamp(this.parse(value), this.min, this.max).toFixed(decimals));
     const previous = this.last;
+    const shown = this.input.value;
     this.last = next;
-    this.input.value = String(next);
+    if (shown !== String(next)) this.input.value = String(next);
     this.sync();
+    if (!user) this.committed = next;
     if (next === previous) return;
-    if (user && !silentAnimation) {
+    if (animate) {
       const cls = next > previous ? 'pl-quantity-up' : 'pl-quantity-down';
       this.input.classList.remove('pl-quantity-up', 'pl-quantity-down');
       void this.input.offsetWidth;
       this.input.classList.add(cls);
     }
-    if (user) {
-      this.input.dispatchEvent(new Event('input', { bubbles: true }));
-      this.emit('change', { value: next, previous });
+    if (!user) return;
+    if (shown !== String(next)) this.input.dispatchEvent(new Event('input', { bubbles: true }));
+    this.emit('change', { value: next, previous });
+  }
+
+  commit() {
+    if (this.last === this.committed) return;
+    this.committed = this.last;
+    this.own = true;
+    try {
+      this.input.dispatchEvent(new Event('change', { bubbles: true }));
+    } finally {
+      this.own = false;
     }
   }
 
+  release() {
+    this.stopRepeat();
+    if (!this.pressing) return;
+    this.pressing = false;
+    this.commit();
+  }
+
+  adopt() {
+    const shown = this.parse(this.input.value);
+    if (shown === this.last) return;
+    this.last = this.committed = shown;
+    this.sync();
+  }
+
+  /** Re-reads the field after another script changed it. */
+  refresh() {
+    this.write(this.input.value);
+  }
+
   step(direction = 1, user = false) {
-    this.set(this.last + direction * this.stepSize, user);
+    if (user && this.locked) return;
+    this.adopt();
+    this.write(this.last + direction * this.stepSize, { user, animate: user });
+    // A button disabled at the range end may never get its pointerup.
+    if (this.pressing && (direction < 0 ? this.minus : this.plus).disabled) this.release();
   }
 
   disable(state = true) {

@@ -61,9 +61,10 @@ class Upload extends Component {
     thumbnails: true,
     list: '', // selector of a custom file list
     messages: true, // show error messages under the zone
+    timeout: 120, // seconds without progress or a response, 0 = no limit
   };
   static sameOrigin = ['url'];
-  static schema = { maxSize: { type: 'number', min: 0 }, maxFiles: { type: 'number', min: 0, integer: true } };
+  static schema = { maxSize: { type: 'number', min: 0 }, maxFiles: { type: 'number', min: 0, integer: true }, timeout: { type: 'number', min: 0 } };
 
   init() {
     const { el, options } = this;
@@ -332,7 +333,22 @@ class Upload extends Component {
       this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);
       return;
     }
+    const limit = Number(options.timeout) * 1000;
+    let stall = 0;
+    const watch = () => {
+      clearTimeout(stall);
+      if (!(limit > 0)) return;
+      stall = setTimeout(() => {
+        if (entry.xhr !== xhr) return;
+        entry.xhr = null;
+        xhr.abort();
+        this.fail(entry, t('upload.failedTimeout', {}, this.el), xhr);
+      }, limit);
+    };
+    xhr.addEventListener('loadend', () => clearTimeout(stall));
+    xhr.addEventListener('progress', watch);
     xhr.upload.addEventListener('progress', (event) => {
+      watch();
       if (event.lengthComputable) {
         this.setProgress(entry, (event.loaded / event.total) * 100, { loaded: event.loaded, total: event.total });
       }
@@ -362,6 +378,7 @@ class Upload extends Component {
     this.setProgress(entry, 0);
     try {
       xhr.send(data);
+      watch();
     } catch {
       entry.xhr = null;
       this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);

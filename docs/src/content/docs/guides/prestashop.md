@@ -1,6 +1,6 @@
 ---
 title: Plossy w PrestaShop
-description: Dodanie Plossy do motywu PrestaShop 1.7 / 8 — przez theme.yml albo moduł — i dlaczego dobrze współpracuje z AJAX-em platformy (koszyk, warianty produktu, wyszukiwanie fasetowe). Z prawdziwymi ograniczeniami łączenia go z motywem Classic.
+description: Dodanie Plossy do motywu PrestaShop 1.7 / 8 / 9 — przez theme.yml albo moduł — i dlaczego dobrze współpracuje z AJAX-em platformy (koszyk, warianty produktu, wyszukiwanie fasetowe). Z prawdziwymi ograniczeniami łączenia go z motywem Classic.
 order: 3
 badge: Nowy
 ---
@@ -91,15 +91,32 @@ Miniatura produktu z modalem szybkiego podglądu i tooltipem — w pliku `.tpl` 
 </dialog>
 ```
 
-Gdy skrypty PrestaShopa mają reagować na Plossy (albo odwrotnie), zdarzenia spotykają się na `document`:
+## Pola ilości
 
-```js
-// Zmiana ilości w polu Plossy → zaktualizuj własne pole PrestaShopa
-document.addEventListener('pl:change', (event) => {
-  const input = event.target.closest('.product-quantities')?.querySelector('#quantity_wanted');
-  if (input) input.value = event.detail.value;
-});
+Uruchom Plossy na własnym polu sklepu, zamiast przepisywać wartość między dwoma polami. Na stronie produktu zachowaj `id`, z którego rdzeń PrestaShopa odczytuje ilość:
+
+```html
+<div class="pl-quantity" data-pl-quantity>
+  <input type="number" id="quantity_wanted" name="qty" value="1" min="1" aria-label="Ilość">
+</div>
 ```
+
+Pole wysyła natywne zdarzenia `input` i `change` jak zwykłe pole liczbowe, więc skrypt motywu reaguje na przyciski − / + bez dodatkowego kodu: Classic nasłuchuje `change` przez jQuery, Hummingbird — `input`, `change` i `blur`. `change` pojawia się raz na zakończoną interakcję: przytrzymanie przycisku to jedno zapytanie, a nie kilkanaście.
+
+- **Jedna obsługa na pole.** Usuń z szablonu własne przyciski motywu: Bootstrap TouchSpin w Classic, przyciski `js-increment-button` / `js-decrement-button` w Hummingbird. Z obiema obsługami pole dostanie dwa komplety przycisków.
+- **Wartości ustawione przez rdzeń są respektowane.** Po „Dodaj do koszyka” rdzeń resetuje pole przez jQuery `.val(1)`, bez zdarzenia. Plossy liczy następny krok od tego, co pole pokazuje; wywołaj `Plossy.quantity(pole).refresh()`, jeśli przyciski mają odświeżyć się od razu.
+- **W koszyku** wysyłaj aktualizację na zdarzenie `change` pola. Rdzeń podmienia potem całą listę koszyka nowym HTML, a pola ilości w niej uruchamiają się same.
+
+Żeby reagować na każdy krok (np. suma na żywo), nasłuchuj `pl:change` — zob. [Quantity](/docs/forms/quantity/).
+
+## PrestaShop 9 i Hummingbird
+
+PrestaShop 9.2 ma dwa motywy: Classic (Bootstrap 4 z widżetami jQuery) i Hummingbird (Bootstrap 5.3). To, co ten przewodnik mówi o Classic, dotyczy też Hummingbird:
+
+- **Ładuj `plossy.core.min.css` albo `plossy.pure.min.css`, nie `plossy.min.css`.** Hummingbird też używa nazw klas Bootstrapa, więc warstwa zgodności zmieniłaby wygląd jego `.btn`, `.card` i `.form-control`.
+- **Własne widżety Hummingbird zostają** — jego modale, dropdowny i offcanvas to Bootstrap 5. Zastępuj je komponentami Plossy szablon po szablonie.
+- **Język działa tak samo** — Hummingbird wypisuje `<html lang="{$language.locale}">`.
+- **Pola ilości** mają w Hummingbird własne znaczniki i skrypt (`components/qty-input.tpl`) — zob. [Pola ilości](#pola-ilości) wyżej.
 
 ## Uczciwie o ograniczeniach
 

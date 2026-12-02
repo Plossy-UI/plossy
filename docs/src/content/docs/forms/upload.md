@@ -188,6 +188,7 @@ Opcje przekazujesz w atrybucie: `data-pl-upload="multiple: true; max-size: 5"`.
 | `thumbnails` | boolean | `true` | Miniatury dla obrazów. |
 | `list` | string | `''` | Selektor własnej listy plików (domyślnie tworzona za strefą). |
 | `messages` | boolean | `true` | Pokazuje komunikaty błędów pod strefą. |
+| `timeout` | number | `120` | Liczba sekund bez postępu lub odpowiedzi, po której wysyłanie kończy się błędem (`0` = bez limitu). |
 
 ### Metody
 

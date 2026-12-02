@@ -74,8 +74,8 @@ SCSS sources are included too: `@use 'pkg:plossy/scss/components/modal';` (Sass 
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.8/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.8/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -118,11 +118,11 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 | --- | --- | --- | --- | --- |
 | `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 624 kB | 86 kB | 62 kB |
 | `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 505 kB | 72 kB | 55 kB |
-| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 56 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 497 kB | 72 kB | 55 kB |
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 457 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 193 kB | 25 kB | 18 kB |
-| `plossy.min.js` | All components, icons included | 279 kB | 83 kB | 70 kB |
+| `plossy.min.js` | All components, icons included | 282 kB | 84 kB | 71 kB |
 | `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 28 kB | 11 kB | 9 kB |
 <!-- /sizes -->
 
@@ -158,7 +158,7 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
 - **patch** releases (`0.4.0 → 0.4.1`) contain fixes and backward-compatible additions — existing code keeps working. TypeScript types may get stricter when that catches real mistakes (like a typo in a component name); such changes are listed in the changelog.
 
-The CDN links above use `plossy@0.7`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.8`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
 The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
 

@@ -62,7 +62,9 @@ The <kbd>↑</kbd> / <kbd>↓</kbd> arrows change the value, holding a button re
 
 ## Reacting to changes
 
-The `pl:change` event carries the new and previous value.
+The `pl:change` event carries the new and previous value. It fires on every step.
+
+The field itself also sends the native events, like a plain `<input type="number">`: `input` on every step and `change` once the user is done — after releasing a button or an arrow key, or after typing and leaving the field. Send requests (cart update, price refresh) on `change`, so holding a button makes one request, not a dozen. Code that listens to `change` on the field — also through jQuery — works without changes.
 
 ```html example column center
 <div class="pl-quantity" id="demo-quantity" data-pl-quantity>
@@ -111,13 +113,16 @@ quantity.step(-1);
 | `value` | Getter / setter for the value. |
 | `set(value)` | Sets the value (clamped to the range). |
 | `step(direction)` | Changes the value by one step: `1` up, `-1` down. |
+| `refresh()` | Re-reads the field after another script changed it without an event (e.g. jQuery `.val()`). |
 | `disable(state)` | Disables (`true`) or enables (`false`) the stepper. |
 
 ### Events
 
 | Event | Description |
 | --- | --- |
-| `pl:change` | Changed by the user. `detail.value`, `detail.previous`. |
+| `pl:change` | Changed by the user, on every step. `detail.value`, `detail.previous`. |
+| `input` (native, on the field) | Every step. |
+| `change` (native, on the field) | Once per finished interaction: button or arrow key released, or a typed value confirmed. |
 
 ### Classes
 

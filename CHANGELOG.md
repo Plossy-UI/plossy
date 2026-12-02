@@ -3,6 +3,21 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.0] — 2026-12-02
+
+### Changed
+
+- **Quantity sends the native `change` event** on its field, like a plain `<input type="number">`: once per finished interaction — a button or arrow key released, or a typed value confirmed. Shop scripts that listen to `change` (also through jQuery) now react to the − / + buttons. **This changes behavior:** a `change` listener that so far ran only after typing now also runs after stepping. `input` and `pl:change` still fire on every step.
+- Quantity: a typed value outside the range is corrected before other `change` listeners read it; a repeated `change` with the same value is not sent.
+- Quantity: stepping counts from what the field shows, so a value set by another script (jQuery `.val()`) is respected; `refresh()` re-reads the field on demand, and a form reset is picked up.
+- Quantity: the buttons do nothing on a `readonly` field, and the console warns when the field is also handled by Bootstrap TouchSpin.
+- **Upload gives up when the server stops responding:** new `timeout` option, 120 seconds without progress or a response by default (`0` = no limit). **This changes behavior:** such an upload used to wait forever; now it fails with `pl:error` and can be retried.
+- A listener of a cancelable event (`pl:beforeshow`, `pl:beforehide`, …) that destroys or reconfigures the component now stops the action — it no longer continues on a dead instance.
+
+### Fixed
+
+- `destroy()` now also: hides a password revealed by the password toggle, gives the OTP source field back its `tabindex` and `aria-hidden`, removes the slideshow progress bar the component created, removes the `aria-label` a tooltip copied from `title`, and removes its own ids from `aria-describedby` (character counter, password strength).
+
 ## [0.7.4] — 2026-12-01
 
 ### Changed

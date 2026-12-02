@@ -1,5 +1,5 @@
 // Shared test helpers: page list, styles, opening a page with a given look.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,3 +66,30 @@ export async function open(page, path, { style = 'soft', theme = 'light' } = {})
 /** How many pixels the page overflows horizontally (0 = fits). */
 export const overflowX = (page) =>
   page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
+
+const distRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const BARE_ORIGIN = 'http://audit.test';
+
+/** A bare page with only dist/plossy.min.css and dist/plossy.min.js; returns collected errors. */
+export async function bare(page, body, { lang = 'en', hash = '' } = {}) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  await page.route(`${BARE_ORIGIN}/**`, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/') {
+      return route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/plossy.min.css"></head><body>${body}<script src="/dist/plossy.min.js"></script></body></html>`,
+      });
+    }
+    try {
+      return route.fulfill({ body: readFileSync(join(distRoot, path)), contentType: path.endsWith('.css') ? 'text/css' : 'text/javascript' });
+    } catch {
+      return route.fulfill({ status: 404, body: '' });
+    }
+  });
+  await page.goto(`${BARE_ORIGIN}/${hash}`);
+  return errors;
+}
+

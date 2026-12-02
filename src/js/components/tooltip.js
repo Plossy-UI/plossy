@@ -100,6 +100,7 @@ class Tooltip extends Component {
         this.onDestroy(() => el.removeAttribute('role'));
       }
       el.setAttribute('aria-label', String(options.title));
+      this.onDestroy(() => el.removeAttribute('aria-label'));
       this.labelled = true;
     }
 

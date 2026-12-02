@@ -73,6 +73,7 @@ Gdy element komponentu zostanie usunięty z dokumentu (podmiana treści z AJAX-a
 - **Przeniesienie nie niszczy.** Element przeniesiony w inne miejsce (`append`, sortowanie, filtrowanie) zachowuje instancję. Dotyczy to także elementu odłączonego i wstawionego z powrotem w tym samym zadaniu — również po `await` na obietnicy, która jest już rozwiązana. Jeśli między odłączeniem a powrotem czekasz na sieć, timer, klatkę animacji lub zdarzenie, instancja zostanie zniszczona i przywrócona (patrz niżej) — chyba że użyjesz `data-pl-persist`.
 - **Powrót do dokumentu.** Element odłączony na dłużej (np. na czas zapytania AJAX) i wstawiony ponownie odzyskuje tę samą instancję z pierwotnymi opcjami — referencja trzymana w kodzie dalej działa. Instancja uruchamia się jednak od nowa: to, co jest w Twoim HTML-u (wartości pól, zaznaczenia), zostaje, ale stan samego komponentu wraca do początkowego — karuzela do pierwszego slajdu, lista wybranych plików uploadu znika.
 - **Jawne `destroy()`** jest ostateczne: element po ponownym wstawieniu nie odzyska instancji z kodu (komponent z atrybutu `data-pl-…` uruchomi się od nowa). Kolejne wywołania `destroy()` nic nie robią.
+- **Co zostaje po `destroy()`.** Znika zachowanie, nasłuchiwanie i elementy utworzone przez komponent. Stan, do którego doszedł użytkownik (otwarta sekcja, aktywna zakładka), oraz atrybuty dostępności na Twoich elementach (`role`, `aria-expanded`, `tabindex`) zostają bez zmian.
 
 ```js
 const slider = Plossy.slider('#polecane');
@@ -100,7 +101,7 @@ koszyk.removeAttribute('data-pl-persist');
 
 ## Zdarzenia
 
-Komponenty wysyłają zdarzenia z prefiksem `pl:`. Bąbelkują, więc można nasłuchiwać wyżej w drzewie; `event.detail.component` wskazuje instancję. Zdarzenia `before…` można anulować.
+Komponenty wysyłają zdarzenia z prefiksem `pl:`. Bąbelkują, więc można nasłuchiwać wyżej w drzewie; `event.detail.component` wskazuje instancję. Zdarzenia `before…` można anulować; zniszczenie lub przekonfigurowanie komponentu w takim nasłuchiwaniu też anuluje akcję.
 
 ```js
 document.querySelector('#regulamin').addEventListener('pl:beforehide', (event) => {

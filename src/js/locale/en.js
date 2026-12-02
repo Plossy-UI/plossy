@@ -120,6 +120,7 @@ export default {
   'upload.failed': 'Couldn’t upload the file.',
   'upload.failedStatus': 'Couldn’t upload the file (error {status}).',
   'upload.failedNetwork': 'Couldn’t upload the file — check your connection.',
+  'upload.failedTimeout': 'Couldn’t upload the file — the server stopped responding.',
 
   // Sortable (screen reader announcements)
   'sortable.help': 'Press space to pick up an item. Use the arrow keys to move it, space or Enter to drop it, and Escape to cancel.',
