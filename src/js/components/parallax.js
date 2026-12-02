@@ -1,13 +1,4 @@
-import { Component, register, queryTargets, clamp, rafThrottle, prefersReducedMotion } from '../core.js';
-
-const BREAKPOINTS = { s: 640, m: 960, l: 1200, xl: 1600 };
-
-function toMedia(value) {
-  if (value === false || value === null || value === undefined || value === '') return null;
-  if (typeof value === 'string' && value.startsWith('@')) value = BREAKPOINTS[value.slice(1)] ?? 0;
-  if (typeof value === 'number' || /^\d+$/.test(value)) return matchMedia(`(min-width: ${value}px)`);
-  return matchMedia(value);
-}
+import { Component, register, mediaQuery, queryTargets, clamp, rafThrottle, prefersReducedMotion } from '../core.js';
 
 // Property → [rest value, default unit].
 const PROPS = {
@@ -101,7 +92,7 @@ class Parallax extends Component {
     for (const name of Object.keys(PROPS)) {
       if (options[name] !== null && options[name] !== '') this.props[name] = parseStops(options[name], name);
     }
-    this.media = toMedia(options.media);
+    this.media = mediaQuery(options.media);
     this.visible = true;
     this.progress = -1;
     this.applied = false;

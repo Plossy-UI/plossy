@@ -108,6 +108,8 @@ export interface AccordionOptions {
   collapsible?: boolean;
   /** Index of the item open at start. */
   active?: number | null;
+  /** Works as an accordion only when this matches (px, '@m' or a media query); otherwise all content is shown. */
+  media?: number | string | false;
   duration?: number;
 }
 
@@ -718,6 +720,8 @@ export type ItemRef = number | Element;
 
 export class Accordion extends Component<AccordionOptions> {
   readonly items: HTMLElement[];
+  /** False while the `media` option does not match. */
+  readonly enabled: boolean;
   toggle(item: ItemRef): void;
   show(item: ItemRef): Promise<void>;
   hide(item: ItemRef): Promise<void>;
@@ -1123,7 +1127,7 @@ export interface PlossyUtil {
 export interface PlossyCustomComponents {}
 
 export interface PlossyApi extends PlossyCustomComponents {
-  /** Library version, e.g. `'0.8.1'` — useful in bug reports. */
+  /** Library version, e.g. `'0.8.2'` — useful in bug reports. */
   readonly version: string;
   accordion: Factory<Accordion, AccordionOptions>;
   alert: Factory<Alert, AlertOptions>;
@@ -1211,7 +1215,7 @@ export const t: PlossyUtil['t'];
 export const langOf: PlossyUtil['langOf'];
 /** Locale code used for an element's UI texts: exact ('pt-br'), then base ('pt'), then 'en'. */
 export function localeOf(el?: Element | null): string;
-/** Library version, e.g. '0.8.1'. */
+/** Library version, e.g. '0.8.2'. */
 export const version: string;
 /** Starts auto-initialization (happens automatically on import in the browser). */
 export function start(): void;
@@ -1236,6 +1240,8 @@ export const unlockScroll: PlossyUtil['unlockScroll'];
 export const rafThrottle: PlossyUtil['rafThrottle'];
 export const debounce: PlossyUtil['debounce'];
 export const prefersReducedMotion: PlossyUtil['prefersReducedMotion'];
+/** @internal Used by Plossy components; may change in any release. */
+export function mediaQuery(value: number | string | false | null | undefined): MediaQueryList | null;
 export const isRtl: PlossyUtil['isRtl'];
 
 // ── Events and global object ────────────────────────────────────────────────

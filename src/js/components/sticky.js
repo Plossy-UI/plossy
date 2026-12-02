@@ -1,13 +1,4 @@
-import { Component, register, $, rafThrottle, animationsDone, prefersReducedMotion } from '../core.js';
-
-const BREAKPOINTS = { s: 640, m: 960, l: 1200, xl: 1600 };
-
-function toMedia(value) {
-  if (value === false || value === null || value === undefined || value === '') return null;
-  if (typeof value === 'string' && value.startsWith('@')) value = BREAKPOINTS[value.slice(1)] ?? 0;
-  if (typeof value === 'number' || /^\d+$/.test(value)) return matchMedia(`(min-width: ${value}px)`);
-  return matchMedia(value);
-}
+import { Component, register, mediaQuery, $, rafThrottle, animationsDone, prefersReducedMotion } from '../core.js';
 
 const classList = (value) => String(value || '').split(/[\s,]+/).filter(Boolean);
 
@@ -47,7 +38,7 @@ class Sticky extends Component {
     this.direction = 'down';
     this.leaving = 0;
     this.metrics = null;
-    this.media = toMedia(options.media);
+    this.media = mediaQuery(options.media);
 
     this.placeholder = document.createElement('div');
     this.placeholder.className = 'pl-sticky-placeholder';

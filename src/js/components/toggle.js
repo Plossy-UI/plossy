@@ -1,14 +1,4 @@
-import { Component, register, api, getInstance, queryTargets, toggleHeight, animationsDone, uid, prefersReducedMotion } from '../core.js';
-
-const BREAKPOINTS = { s: 640, m: 960, l: 1200, xl: 1600 };
-
-/** `media` option (px number, '@m', media query) → MediaQueryList. */
-function toMedia(value) {
-  if (value === false || value === null || value === undefined || value === '') return null;
-  if (typeof value === 'string' && value.startsWith('@')) value = BREAKPOINTS[value.slice(1)] ?? 0;
-  if (typeof value === 'number' || /^\d+$/.test(value)) return matchMedia(`(min-width: ${value}px)`);
-  return matchMedia(value);
-}
+import { Component, register, mediaQuery, api, getInstance, queryTargets, toggleHeight, animationsDone, uid, prefersReducedMotion } from '../core.js';
 
 const fire = (target, type, detail, cancelable = false) => {
   const event = new CustomEvent(`pl:${type}`, { bubbles: true, cancelable, detail });
@@ -35,7 +25,7 @@ class Toggle extends Component {
 
   init() {
     const { el, options } = this;
-    this.media = toMedia(options.media);
+    this.media = mediaQuery(options.media);
     this.hoverTimer = 0;
     this.busy = false;
     const modes = String(options.mode).split(',').map((mode) => mode.trim());

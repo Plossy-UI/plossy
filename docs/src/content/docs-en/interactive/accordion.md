@@ -68,6 +68,25 @@ The `collapsible: false` option won't let you close the last open item.
 </div>
 ```
 
+## Only below a width
+
+The `media` option makes the accordion work only while the condition is met — a number of pixels or a breakpoint shortcut (`@s`, `@m`, `@l`, `@xl`) means "from this width up", a full media query covers the rest. Outside of it every item is shown, the titles stop reacting and lose their icon; the container gets the `.pl-accordion-off` class. Typical use: footer columns that collapse on phones. Titles that are headings (not buttons) read as plain headings then.
+
+```html example
+<div class="pl-accordion" data-pl-accordion="media: (max-width: 959px)">
+  <div class="pl-accordion-item">
+    <h3 class="pl-accordion-title">Products</h3>
+    <div class="pl-accordion-content">New arrivals, bestsellers, sale.</div>
+  </div>
+  <div class="pl-accordion-item">
+    <h3 class="pl-accordion-title">Company</h3>
+    <div class="pl-accordion-content">About us, contact, terms.</div>
+  </div>
+</div>
+```
+
+When the window crosses the threshold, the accordion switches by itself and remembers which items were open.
+
 ## Variants
 
 ### Cards
@@ -174,7 +193,8 @@ Pass options in the attribute: `data-pl-accordion="multiple: true; duration: 200
 | `multiple` | boolean | `false` | Lets multiple items be open at once. |
 | `collapsible` | boolean | `true` | Lets all items be closed. |
 | `active` | number | `null` | Index of the item open on start. |
-| `duration` | number | `320` | Animation duration in milliseconds. |
+| `media` | number \| string \| false | `false` | Works as an accordion only while this matches (px, `@m` or a media query); otherwise everything is shown. |
+| `duration` | number | `380` | Animation duration in milliseconds. |
 
 ### Methods
 
@@ -203,6 +223,7 @@ Pass options in the attribute: `data-pl-accordion="multiple: true; duration: 200
 | `.pl-accordion-item` | A single item; `.pl-open` marks it as open. |
 | `.pl-accordion-title` | Clickable title. |
 | `.pl-accordion-content` | Collapsible content. |
+| `.pl-accordion-off` | Added by JS while the `media` option does not match. |
 | `.pl-accordion-card` | Card variant. |
 | `.pl-accordion-muted` | Filled variant. |
 | `.pl-accordion-small` | Smaller size. |

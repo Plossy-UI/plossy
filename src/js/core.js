@@ -102,6 +102,16 @@ export const camel = (str) => str.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCas
 
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const BREAKPOINTS = { s: 640, m: 960, l: 1200, xl: 1600 };
+
+/** `media` option (px number, '@m', media query) → MediaQueryList or null. */
+export function mediaQuery(value) {
+  if (value === false || value === null || value === undefined || value === '') return null;
+  if (typeof value === 'string' && value.startsWith('@')) value = BREAKPOINTS[value.slice(1)] ?? 0;
+  if (typeof value === 'number' || /^\d+$/.test(value)) return matchMedia(`(min-width: ${value}px)`);
+  return matchMedia(value);
+}
+
 export const isRtl = (el) => getComputedStyle(el).direction === 'rtl';
 
 /**

@@ -1,5 +1,5 @@
 # Publishes to npm when a GitHub Release is published (tag vX.Y.Z), with provenance.
-# Requires the NPM_TOKEN repository secret.
+# Requires the NPM_TOKEN repository secret. Skips publishing when the version is already on npm.
 name: Release
 
 on:
@@ -23,6 +23,13 @@ jobs:
       - run: npm ci
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+      - name: Already on npm?
+        id: npm
+        run: |
+          if npm view "plossy@$(node -p 'require("./package.json").version')" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: npm publish --provenance --access public
+        if: steps.npm.outputs.published != 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

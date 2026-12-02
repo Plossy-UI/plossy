@@ -3,6 +3,12 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.2] — 2026-12-02
+
+### Added
+
+- Accordion: `media` option — the accordion works only while the condition matches (px, `@m` or a media query such as `(max-width: 959px)`); outside of it all items are shown, titles do not react and the container has `.pl-accordion-off`. Made for footer columns that collapse on phones.
+
 ## [0.8.1] — 2026-12-02
 
 ### Fixed

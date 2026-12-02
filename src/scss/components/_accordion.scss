@@ -88,6 +88,21 @@
   color: var(--pl-text-muted);
 }
 
+.pl-accordion-off > .pl-accordion-item > .pl-accordion-title {
+  padding-inline: var(--pl-accordion-px);
+  color: var(--pl-text);
+  cursor: default;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+.pl-accordion-off > .pl-accordion-item > .pl-accordion-content {
+  padding-inline-end: var(--pl-accordion-px);
+}
+
 // ── Variant: cards
 .pl-accordion-card {
   --pl-accordion-px: 1.25rem;

@@ -394,6 +394,38 @@ test('upload: a request with no progress fails after the timeout', async ({ page
   expect(failure).toEqual({ type: 'upload', message: 'Couldn’t upload the file — the server stopped responding.' });
 });
 
+test('accordion: the media option turns it off outside the condition and keeps the open items', async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 700 });
+  const errors = await open(
+    page,
+    `<div class="pl-accordion" id="acc" data-pl-accordion="media: (max-width: 959px); duration: 0">
+      <div class="pl-accordion-item pl-open"><h3 class="pl-accordion-title">One</h3><div class="pl-accordion-content">A</div></div>
+      <div class="pl-accordion-item"><h3 class="pl-accordion-title">Two</h3><div class="pl-accordion-content">B</div></div>
+    </div>`,
+  );
+  const titles = page.locator('#acc .pl-accordion-title');
+  const contents = page.locator('#acc .pl-accordion-content');
+  await titles.nth(1).click();
+  await expect(contents.nth(1)).toBeVisible();
+  await expect(contents.nth(0)).toBeHidden();
+
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await expect(page.locator('#acc')).toHaveClass(/pl-accordion-off/);
+  await expect(contents.nth(0)).toBeVisible();
+  await expect(contents.nth(1)).toBeVisible();
+  await expect(titles.nth(0)).not.toHaveAttribute('role', 'button');
+  await expect(titles.nth(0)).not.toHaveAttribute('aria-expanded', /.*/);
+  await titles.nth(1).click();
+  await expect(contents.nth(1)).toBeVisible();
+
+  await page.setViewportSize({ width: 500, height: 700 });
+  await expect(page.locator('#acc')).not.toHaveClass(/pl-accordion-off/);
+  await expect(contents.nth(0)).toBeHidden();
+  await expect(contents.nth(1)).toBeVisible();
+  await expect(titles.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  expect(errors).toEqual([]);
+});
+
 test('AJAX: repeatedly replacing tabs and an accordion leaves working components and no old instances', async ({ page }) => {
   const errors = await open(page, '<div id="box"></div>');
   const fragment = (i) => `

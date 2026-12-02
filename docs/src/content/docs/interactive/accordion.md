@@ -69,6 +69,25 @@ Opcja `collapsible: false` nie pozwala zamknąć ostatniej otwartej pozycji.
 </div>
 ```
 
+## Tylko poniżej szerokości
+
+Opcja `media` sprawia, że akordeon działa tylko wtedy, gdy warunek jest spełniony — liczba pikseli albo skrót breakpointu (`@s`, `@m`, `@l`, `@xl`) oznacza „od tej szerokości w górę”, resztę załatwia pełne zapytanie media. Poza warunkiem wszystkie pozycje są pokazane, tytuły przestają reagować i tracą ikonę, a kontener dostaje klasę `.pl-accordion-off`. Typowe użycie: kolumny stopki zwijane na telefonach. Tytuły będące nagłówkami (nie przyciskami) są wtedy zwykłymi nagłówkami.
+
+```html example
+<div class="pl-accordion" data-pl-accordion="media: (max-width: 959px)">
+  <div class="pl-accordion-item">
+    <h3 class="pl-accordion-title">Produkty</h3>
+    <div class="pl-accordion-content">Nowości, bestsellery, wyprzedaż.</div>
+  </div>
+  <div class="pl-accordion-item">
+    <h3 class="pl-accordion-title">Firma</h3>
+    <div class="pl-accordion-content">O nas, kontakt, regulamin.</div>
+  </div>
+</div>
+```
+
+Gdy okno przekracza próg, akordeon przełącza się sam i pamięta, które pozycje były otwarte.
+
 ## Warianty
 
 ### Karty
@@ -175,7 +194,8 @@ Opcje przekazujesz w atrybucie: `data-pl-accordion="multiple: true; duration: 20
 | `multiple` | boolean | `false` | Pozwala otworzyć wiele pozycji jednocześnie. |
 | `collapsible` | boolean | `true` | Pozwala zamknąć wszystkie pozycje. |
 | `active` | number | `null` | Indeks pozycji otwartej na starcie. |
-| `duration` | number | `320` | Czas animacji w milisekundach. |
+| `media` | number \| string \| false | `false` | Działa jak akordeon tylko, gdy warunek jest spełniony (px, `@m` albo zapytanie media); poza nim wszystko jest pokazane. |
+| `duration` | number | `380` | Czas animacji w milisekundach. |
 
 ### Metody
 
@@ -204,6 +224,7 @@ Opcje przekazujesz w atrybucie: `data-pl-accordion="multiple: true; duration: 20
 | `.pl-accordion-item` | Pojedyncza pozycja; `.pl-open` oznacza otwartą. |
 | `.pl-accordion-title` | Klikalny tytuł. |
 | `.pl-accordion-content` | Zwijana treść. |
+| `.pl-accordion-off` | Dodawana przez JS, gdy warunek z opcji `media` nie jest spełniony. |
 | `.pl-accordion-card` | Wariant kart. |
 | `.pl-accordion-muted` | Wariant wypełniony. |
 | `.pl-accordion-small` | Mniejszy rozmiar. |
