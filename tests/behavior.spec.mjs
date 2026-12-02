@@ -423,8 +423,19 @@ test('tooltip on touch: tap on an element without an action, long press on a but
   });
   const tip = page.locator('#pl-tooltip');
 
-  await page.evaluate(() => window.__tap('t-hint'));
-  await expect(tip).toHaveClass(/pl-open/);
+  // A scroll or resize still pending from page load closes the tooltip by design — tap again then.
+  await page.evaluate(() => {
+    window.__closers = [];
+    for (const type of ['scroll', 'resize', 'focusout', 'keydown']) {
+      window.addEventListener(type, (event) => window.__closers.push(`${type}:${event.target?.id || event.target?.nodeName || 'window'}`), true);
+    }
+  });
+  await expect(async () => {
+    await page.evaluate(() => window.__tap('t-hint'));
+    await expect(tip).toHaveClass(/pl-open/, { timeout: 600 });
+  }).toPass({ timeout: 10_000 });
+  const closers = await page.evaluate(() => window.__closers);
+  if (closers.length) test.info().annotations.push({ type: 'tooltip closed by', description: closers.join(', ') });
   await expect(tip).toHaveText('Explanation');
   await page.evaluate(() => window.__tap('t-out'));
   await expect(tip).not.toHaveClass(/pl-open/);
