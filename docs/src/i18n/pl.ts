@@ -133,6 +133,7 @@ export default {
   'home.codeAnswer': 'Odpowiedź',
   'home.library': 'Biblioteka',
   'home.libraryTitle': '{count} komponentów w {groups} grupach.',
+  'home.live': 'Zobacz na żywo — sklep na PrestaShop 9.2',
   'home.ctaTitle': 'Zbuduj coś ładnego.',
   'home.ctaText': 'Dołącz dwa pliki i zacznij od pierwszego komponentu.',
   'home.ctaButton': 'Otwórz dokumentację',

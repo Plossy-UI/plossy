@@ -221,12 +221,30 @@
   }
 }
 
+.home-live {
+  margin: 1rem 0 0;
+  font-size: var(--pl-text-sm);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    color: var(--pl-text-muted);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--pl-primary-text);
+    }
+  }
+}
+
 // Wejście elementów hero.
 @media (prefers-reduced-motion: no-preference) {
   .home-hero .home-container:first-of-type > * {
     animation: home-rise 0.9s var(--pl-ease) both;
 
-    @for $i from 1 through 5 {
+    @for $i from 1 through 6 {
       &:nth-child(#{$i}) {
         animation-delay: #{($i - 1) * 80}ms;
       }

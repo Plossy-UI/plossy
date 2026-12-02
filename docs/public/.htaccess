@@ -29,9 +29,12 @@ AddCharset utf-8 .md .txt
 
 # Od wersji wielojęzycznej angielski jest pod głównym adresem, polski pod /pl/.
 # Strony, których dawne polskie adresy mają teraz angielskie odpowiedniki pod inną nazwą, prowadzą do wersji polskiej.
+<If "%{HTTP_HOST} =~ /^(www\.)?plossyui\.com$/">
 RedirectMatch 301 ^/docs/start/wprowadzenie/?$ /pl/docs/start/wprowadzenie/
 RedirectMatch 301 ^/docs/start/motywy/?$ /pl/docs/start/motywy/
 RedirectMatch 301 ^/kreator/?$ /pl/kreator/
 RedirectMatch 301 ^/kontakt/?$ /pl/kontakt/
+</If>
+
 # Przykłady: dawne polskie adresy → wersja polska (angielskie mają inne nazwy, np. /examples/shop/).
 RedirectMatch 301 ^/examples/(sklep|kategoria|produkt|koszyk|kontakt|wpis|blad-404|logowanie|karty|slidery)/?$ /pl/examples/$1/

@@ -134,6 +134,7 @@ const en: Record<keyof typeof pl, string> = {
   'home.codeAnswer': 'Answer',
   'home.library': 'Library',
   'home.libraryTitle': '{count} components in {groups} groups.',
+  'home.live': 'See it live — a PrestaShop 9.2 store',
   'home.ctaTitle': 'Build something lovely.',
   'home.ctaText': 'Add two files and start with your first component.',
   'home.ctaButton': 'Open the docs',
