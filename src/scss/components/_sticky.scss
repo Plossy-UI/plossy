@@ -6,6 +6,10 @@
   @include transition('background-color, box-shadow, border-color, backdrop-filter', var(--pl-dur-3));
 }
 
+:is(.pl-navbar-container, .pl-navbar).pl-sticky {
+  --pl-sticky-z: var(--pl-z-navbar);
+}
+
 .pl-sticky-fixed {
   position: fixed !important;
   z-index: var(--pl-sticky-z);

@@ -69,6 +69,7 @@ export default {
   // ── Stopka ──
   'footer.license': 'Plossy™ · licencja MIT',
   'footer.contact': 'Kontakt',
+  'link.newTab': 'otwiera się w nowej karcie',
   'footer.credits': 'Ikony: Lucide · Kroje: Bricolage Grotesque, Baloo Tamma 2, Geist Mono',
 
   // ── Strona główna ──

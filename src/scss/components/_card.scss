@@ -71,14 +71,19 @@
   position: relative;
   overflow: hidden;
   margin: 0;
-  border-radius: calc(var(--pl-card-radius) - 1px) calc(var(--pl-card-radius) - 1px) 0 0;
+  --pl-card-media-radius: calc(var(--pl-card-radius) - 1px) calc(var(--pl-card-radius) - 1px) 0 0;
+  border-radius: var(--pl-card-media-radius);
 
   &:last-child {
-    border-radius: 0 0 calc(var(--pl-card-radius) - 1px) calc(var(--pl-card-radius) - 1px);
+    --pl-card-media-radius: 0 0 calc(var(--pl-card-radius) - 1px) calc(var(--pl-card-radius) - 1px);
   }
 
   &:only-child {
-    border-radius: calc(var(--pl-card-radius) - 1px);
+    --pl-card-media-radius: calc(var(--pl-card-radius) - 1px);
+  }
+
+  &.pl-image {
+    border-radius: var(--pl-card-media-radius);
   }
 
   > img,
@@ -115,10 +120,10 @@
 
   > .pl-card-media {
     flex: 0 0 38%;
-    border-radius: calc(var(--pl-card-radius) - 1px) 0 0 calc(var(--pl-card-radius) - 1px);
+    --pl-card-media-radius: calc(var(--pl-card-radius) - 1px) 0 0 calc(var(--pl-card-radius) - 1px);
 
     &:last-child {
-      border-radius: 0 calc(var(--pl-card-radius) - 1px) calc(var(--pl-card-radius) - 1px) 0;
+      --pl-card-media-radius: 0 calc(var(--pl-card-radius) - 1px) calc(var(--pl-card-radius) - 1px) 0;
     }
   }
 }

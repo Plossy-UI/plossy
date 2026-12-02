@@ -76,7 +76,9 @@ const features = [
           <a class="pl-button pl-button-large" href={pathFor(lang, 'docs/elements/button')}>{t('home.browse')}</a>
         </div>
         <p class="home-install">
-          <code>npm install plossy</code>
+          <a href="https://www.npmjs.com/package/plossy" target="_blank" rel="noopener">
+            <code>npm install plossy</code><span class="pl-visually-hidden"> — npm, {t('link.newTab')}</span>
+          </a>
         </p>
       </div>
 
@@ -263,7 +265,7 @@ const features = [
     </section>
 
     <footer class="home-footer home-container">
-      <span>{t('footer.license')} · <a href={pathFor(lang, 'kontakt')}>{t('footer.contact')}</a></span>
+      <span>{t('footer.license')} · <a href={pathFor(lang, 'kontakt')}>{t('footer.contact')}</a> · <a href="https://github.com/plossy-ui/plossy" target="_blank" rel="noopener">GitHub<span class="pl-visually-hidden"> — {t('link.newTab')}</span></a></span>
       <span>{t('footer.credits')}</span>
     </footer>
   </main>

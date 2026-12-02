@@ -198,6 +198,15 @@
   margin: 1.75rem 0 0;
   font-size: var(--pl-text-sm);
 
+  a {
+    text-decoration: none;
+
+    &:hover code,
+    &:focus-visible code {
+      color: var(--pl-text);
+    }
+  }
+
   code {
     padding: 0.4em 0.8em;
     border-radius: var(--pl-radius-pill);

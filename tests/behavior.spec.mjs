@@ -423,7 +423,6 @@ test('tooltip on touch: tap on an element without an action, long press on a but
   });
   const tip = page.locator('#pl-tooltip');
 
-  // A scroll or resize still pending from page load closes the tooltip by design — tap again then.
   await page.evaluate(() => {
     window.__closers = [];
     for (const type of ['scroll', 'resize', 'focusout', 'keydown']) {

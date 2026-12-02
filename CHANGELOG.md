@@ -3,6 +3,13 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.1] — 2026-12-02
+
+### Fixed
+
+- Card: media that is also a `.pl-image` (`<div class="pl-card-media pl-image">`) keeps the card's rounded corners — the image's own radius of 0 used to win, leaving square corners sticking out.
+- Sticky: a navbar stuck with `data-pl-sticky` stays above other stuck elements (it uses `--pl-z-navbar`); a stuck sidebar leaving at the end of its parent no longer slides over the header.
+
 ## [0.8.0] — 2026-12-02
 
 ### Changed

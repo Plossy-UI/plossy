@@ -1123,7 +1123,7 @@ export interface PlossyUtil {
 export interface PlossyCustomComponents {}
 
 export interface PlossyApi extends PlossyCustomComponents {
-  /** Library version, e.g. `'0.8.0'` — useful in bug reports. */
+  /** Library version, e.g. `'0.8.1'` — useful in bug reports. */
   readonly version: string;
   accordion: Factory<Accordion, AccordionOptions>;
   alert: Factory<Alert, AlertOptions>;
@@ -1211,7 +1211,7 @@ export const t: PlossyUtil['t'];
 export const langOf: PlossyUtil['langOf'];
 /** Locale code used for an element's UI texts: exact ('pt-br'), then base ('pt'), then 'en'. */
 export function localeOf(el?: Element | null): string;
-/** Library version, e.g. '0.8.0'. */
+/** Library version, e.g. '0.8.1'. */
 export const version: string;
 /** Starts auto-initialization (happens automatically on import in the browser). */
 export function start(): void;

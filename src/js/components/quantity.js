@@ -79,14 +79,12 @@ class Quantity extends Component {
     this.on(el, 'pointerenter', () => this.adopt());
     this.on(this.input.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.refresh()));
     this.on(this.input, 'input', () => this.sync());
-    // Capture on the container: the value is corrected before any other listener reads it.
     this.on(
       el,
       'change',
       (event) => {
         if (event.target !== this.input || this.own) return;
         this.write(this.input.value, { user: true });
-        // Nothing new to announce: the browser repeats a change already sent after stepping.
         if (this.last === this.committed) event.stopPropagation();
         else this.committed = this.last;
       },
@@ -207,7 +205,6 @@ class Quantity extends Component {
     this.sync();
   }
 
-  /** Re-reads the field after another script changed it. */
   refresh() {
     this.write(this.input.value);
   }
@@ -216,7 +213,6 @@ class Quantity extends Component {
     if (user && this.locked) return;
     this.adopt();
     this.write(this.last + direction * this.stepSize, { user, animate: user });
-    // A button disabled at the range end may never get its pointerup.
     if (this.pressing && (direction < 0 ? this.minus : this.plus).disabled) this.release();
   }
 
