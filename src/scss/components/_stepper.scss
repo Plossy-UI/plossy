@@ -130,6 +130,8 @@
   line-height: 1.3;
   letter-spacing: -0.006em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: color var(--pl-dur-2) var(--pl-ease);
 }
 
@@ -420,5 +422,16 @@
 @include down(s) {
   .pl-stepper:not(.pl-stepper-vertical, .pl-stepper-stacked, .pl-stepper-dots) > li:not(.pl-active) .pl-stepper-content {
     @include visually-hidden;
+  }
+
+  .pl-stepper:not(.pl-stepper-vertical, .pl-stepper-stacked, .pl-stepper-dots) > li {
+    &.pl-active:not(:last-child) {
+      flex: 1 1 auto;
+    }
+
+    &::after {
+      flex-basis: 0.75rem;
+      min-width: 0.75rem;
+    }
   }
 }

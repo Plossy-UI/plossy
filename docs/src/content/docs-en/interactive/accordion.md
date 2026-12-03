@@ -148,6 +148,10 @@ The `.pl-accordion-small` and `.pl-accordion-icon-left` modifiers combine with a
 </div>
 ```
 
+## Items added later
+
+The accordion watches its own items: an item added or replaced after the start (for example by an AJAX update of one section) works straight away, without calling anything. An item that replaces an open one stays open.
+
 ## Controlling from JavaScript
 
 Get the instance with `Plossy.accordion(element)`. Events are prefixed with `pl:` and bubble.

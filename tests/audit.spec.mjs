@@ -394,6 +394,37 @@ test('upload: a request with no progress fails after the timeout', async ({ page
   expect(failure).toEqual({ type: 'upload', message: 'Couldn’t upload the file — the server stopped responding.' });
 });
 
+test('accordion: an item replaced later is set up and keeps the open state', async ({ page }) => {
+  const errors = await open(
+    page,
+    `<div class="pl-accordion" id="acc" data-pl-accordion="duration: 0">
+      <div class="pl-accordion-item pl-open" id="one"><button class="pl-accordion-title" type="button">One</button><div class="pl-accordion-content">A</div></div>
+      <div class="pl-accordion-item" id="two"><button class="pl-accordion-title" type="button">Two</button><div class="pl-accordion-content">B</div></div>
+    </div>`,
+  );
+  const swap = (id, text) =>
+    page.evaluate(
+      ([id, text]) => {
+        const next = document.createElement('div');
+        next.className = 'pl-accordion-item';
+        next.id = id;
+        next.innerHTML = `<button class="pl-accordion-title" type="button">New</button><div class="pl-accordion-content">${text}</div>`;
+        document.getElementById(id).replaceWith(next);
+      },
+      [id, text],
+    );
+  await swap('two', 'B2');
+  await expect(page.locator('#two .pl-accordion-title')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#two .pl-accordion-content')).toBeHidden();
+  await swap('one', 'A2');
+  await expect(page.locator('#one .pl-accordion-title')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#one .pl-accordion-content')).toBeVisible();
+  await page.locator('#two .pl-accordion-title').click();
+  await expect(page.locator('#two .pl-accordion-content')).toBeVisible();
+  await expect(page.locator('#one .pl-accordion-content')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('sticky: a stuck element that gets lower does not shorten the page', async ({ page }) => {
   const errors = await open(
     page,

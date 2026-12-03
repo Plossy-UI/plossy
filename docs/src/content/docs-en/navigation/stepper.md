@@ -7,6 +7,8 @@ description: A step indicator for multi-step flows — checkouts, sign-ups, wiza
 
 Add the `.pl-stepper` class to an `<ol>` list. Each step is an `<li>` with a `.pl-stepper-marker` and a `.pl-stepper-content` (a `.pl-stepper-title` title and an optional `.pl-stepper-description`). An empty marker numbers itself. Set states with classes on the `<li>`: `.pl-complete` (done) and `.pl-active` (current).
 
+Below 640 px the horizontal stepper shows only the active step's title and gives that step the room it needs; the other steps keep their markers. A title that still does not fit is cut with an ellipsis.
+
 ```html example
 <ol class="pl-stepper">
   <li class="pl-complete">

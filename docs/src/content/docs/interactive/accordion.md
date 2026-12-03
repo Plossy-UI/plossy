@@ -149,6 +149,10 @@ Modyfikatory `.pl-accordion-small` i `.pl-accordion-icon-left` można łączyć 
 </div>
 ```
 
+## Pozycje dodane później
+
+Akordeon obserwuje swoje pozycje: pozycja dodana albo podmieniona po starcie (np. przez aktualizację jednej sekcji po AJAX-ie) działa od razu, bez wywoływania czegokolwiek. Pozycja, która zastępuje otwartą, zostaje otwarta.
+
 ## Sterowanie z JavaScript
 
 Instancję pobierzesz przez `Plossy.accordion(element)`. Zdarzenia mają prefiks `pl:` i bąbelkują.

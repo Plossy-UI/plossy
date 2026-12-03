@@ -3,6 +3,14 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.6] — 2026-12-03
+
+### Fixed
+
+- Sticky: the page no longer jumps by the height of the stuck element on phones. While sticking, the element and the space kept for it were briefly both in the layout, and the browser's scroll anchoring answered by moving the page; the element is now taken out first. Sticky also no longer re-measures when only the window height changes (the address bar hiding during scrolling).
+- Accordion: an item added or replaced later (a shop swapping one item over AJAX) is set up on its own — it used to stay without `aria-expanded` and with its content shown. An item that replaces an open one stays open.
+- Stepper on narrow screens: the active step takes the room its title needs instead of an equal share, so the title no longer runs under the connector and the next marker; a title that still does not fit is cut with an ellipsis.
+
 ## [0.8.5] — 2026-12-03
 
 ### Fixed

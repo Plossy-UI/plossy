@@ -57,13 +57,13 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 <!-- sizes -->
 | Plik | Co to jest | Zminifikowany | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa | 625 kB | 86 kB | 62 kB |
+| `plossy.min.css` | Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa | 626 kB | 86 kB | 62 kB |
 | `plossy.pure.min.css` | Rdzeń i wszystkie style, bez warstwy Bootstrapa | 506 kB | 72 kB | 56 kB |
 | `plossy.layered.min.css` | To samo co pure, w warstwach CSS — do istniejących motywów | 499 kB | 72 kB | 56 kB |
 | `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 458 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Klasy narzędziowe i siatka Bootstrapa | 194 kB | 25 kB | 18 kB |
-| `plossy.min.js` | Wszystkie komponenty z ikonami | 282 kB | 84 kB | 71 kB |
+| `plossy.min.js` | Wszystkie komponenty z ikonami | 283 kB | 84 kB | 71 kB |
 | `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 28 kB | 11 kB | 9 kB |
 <!-- /sizes -->
 

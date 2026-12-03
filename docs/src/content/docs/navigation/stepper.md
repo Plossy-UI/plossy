@@ -7,6 +7,8 @@ description: Wskaźnik kroków dla procesów wieloetapowych — zamówień, reje
 
 Dodaj klasę `.pl-stepper` do listy `<ol>`. Każdy krok to `<li>` ze znacznikiem `.pl-stepper-marker` i treścią `.pl-stepper-content` (tytuł `.pl-stepper-title`, opcjonalny opis `.pl-stepper-description`). Pusty znacznik numeruje się sam. Stany ustawiasz klasami na `<li>`: `.pl-complete` (ukończony), `.pl-active` (bieżący).
 
+Poniżej 640 px poziomy stepper pokazuje tylko tytuł bieżącego kroku i daje temu krokowi tyle miejsca, ile potrzebuje; pozostałe kroki zostają jako same znaczniki. Tytuł, który mimo to się nie mieści, jest ucinany wielokropkiem.
+
 ```html example
 <ol class="pl-stepper">
   <li class="pl-complete">

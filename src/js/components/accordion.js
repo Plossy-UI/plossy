@@ -19,6 +19,17 @@ class Accordion extends Component {
     if (active) active.classList.add('pl-open');
     this.apply();
     this.on(this.media, 'change', () => this.apply(true));
+    const observer = new MutationObserver((records) => {
+      const item = (node) => node.nodeType === 1 && node.matches('.pl-accordion-item');
+      for (const record of records) {
+        const added = [...record.addedNodes].filter(item);
+        const removed = [...record.removedNodes].filter(item);
+        if (added.length === 1 && removed.length === 1 && removed[0].classList.contains('pl-open')) added[0].classList.add('pl-open');
+        added.forEach((node) => this.setup(node));
+      }
+    });
+    observer.observe(this.el, { childList: true });
+    this.onDestroy(() => observer.disconnect());
     this.onDestroy(() => {
       this.el.classList.remove('pl-accordion-off');
       for (const item of this.items) this.parts(item).title?.removeAttribute('aria-disabled');
@@ -55,33 +66,36 @@ class Accordion extends Component {
   apply(live = false) {
     const on = this.enabled;
     this.el.classList.toggle('pl-accordion-off', !on);
-    for (const item of this.items) {
-      const { title, content } = this.parts(item);
-      if (!title || !content) continue;
-      const open = !on || item.classList.contains('pl-open');
-      if (live) toggleHeight(content, open, { duration: 0 });
-      else content.hidden = !open;
-      content.id ||= uid('pl-accordion');
-      title.id ||= uid('pl-accordion-title');
-      content.setAttribute('role', 'region');
-      content.setAttribute('aria-labelledby', title.id);
-      const native = title.matches('button, a[href]');
-      if (on) {
-        title.setAttribute('aria-controls', content.id);
-        title.setAttribute('aria-expanded', String(open));
-        title.removeAttribute('aria-disabled');
-        if (!native) {
-          title.setAttribute('role', 'button');
-          title.tabIndex = 0;
-        }
-      } else {
-        title.removeAttribute('aria-controls');
-        title.removeAttribute('aria-expanded');
-        if (title.matches('button')) title.setAttribute('aria-disabled', 'true');
-        if (!native) {
-          title.removeAttribute('role');
-          title.removeAttribute('tabindex');
-        }
+    for (const item of this.items) this.setup(item, live);
+  }
+
+  setup(item, live = false) {
+    const on = this.enabled;
+    const { title, content } = this.parts(item);
+    if (!title || !content) return;
+    const open = !on || item.classList.contains('pl-open');
+    if (live) toggleHeight(content, open, { duration: 0 });
+    else content.hidden = !open;
+    content.id ||= uid('pl-accordion');
+    title.id ||= uid('pl-accordion-title');
+    content.setAttribute('role', 'region');
+    content.setAttribute('aria-labelledby', title.id);
+    const native = title.matches('button, a[href]');
+    if (on) {
+      title.setAttribute('aria-controls', content.id);
+      title.setAttribute('aria-expanded', String(open));
+      title.removeAttribute('aria-disabled');
+      if (!native) {
+        title.setAttribute('role', 'button');
+        title.tabIndex = 0;
+      }
+    } else {
+      title.removeAttribute('aria-controls');
+      title.removeAttribute('aria-expanded');
+      if (title.matches('button')) title.setAttribute('aria-disabled', 'true');
+      if (!native) {
+        title.removeAttribute('role');
+        title.removeAttribute('tabindex');
       }
     }
   }

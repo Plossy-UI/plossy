@@ -55,7 +55,17 @@ class Sticky extends Component {
     });
 
     this.on(window, 'scroll', this.update, { passive: true });
-    this.on(window, 'resize', remeasure, { passive: true });
+    let width = window.innerWidth;
+    this.on(
+      window,
+      'resize',
+      () => {
+        if (window.innerWidth === width) return this.update();
+        width = window.innerWidth;
+        remeasure();
+      },
+      { passive: true },
+    );
     this.on(window, 'load', remeasure);
     this.on(this.media, 'change', remeasure);
     const { signal } = this;
@@ -212,6 +222,7 @@ class Sticky extends Component {
       alignSelf: metrics.alignSelf,
       gridArea: metrics.gridArea,
     });
+    el.classList.add('pl-sticky-fixed');
     el.after(placeholder);
     placeholder.hidden = false;
     // Block elements follow the parent's width.
@@ -220,7 +231,6 @@ class Sticky extends Component {
       placeholder.style.width = '';
       if (Math.abs(placeholder.getBoundingClientRect().width - metrics.width) > 1) placeholder.style.width = `${metrics.width}px`;
     }
-    el.classList.add('pl-sticky-fixed');
     if (options.zIndex !== null && options.zIndex !== '') el.style.zIndex = options.zIndex;
     this.fixed = true;
     if (!silent) this.refreshPosition();
