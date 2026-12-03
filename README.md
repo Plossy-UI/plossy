@@ -11,7 +11,7 @@ Powered by native web APIs (`<dialog>`, the Popover API, `:has()`, CSS logical p
 [![license: MIT](https://img.shields.io/badge/license-MIT-5b4fd9)](./LICENSE)
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-5b4fd9)
 
-**[Documentation](https://plossyui.com/docs/start/introduction/)** · **[Guides](https://plossyui.com/docs/guides/migration/)** · **[Components](https://plossyui.com/docs/elements/button/)** · **[Examples](https://plossyui.com/examples/)** · **[Theme builder](https://plossyui.com/builder/)** · [Dokumentacja po polsku](https://plossyui.com/pl/)
+**[Documentation](https://plossyui.com/docs/start/introduction/)** · **[Guides](https://plossyui.com/docs/guides/migration/)** · **[Components](https://plossyui.com/docs/elements/button/)** · **[Examples](https://plossyui.com/examples/)** · **[Theme builder](https://plossyui.com/builder/)** · **[Live store (PrestaShop 9.2)](https://ecommerce.plossyui.com/)** · [Dokumentacja po polsku](https://plossyui.com/pl/)
 
 ![Plossy — One framework. Many personalities.](https://plossyui.com/og.png?v=3)
 
