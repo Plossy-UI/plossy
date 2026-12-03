@@ -3,6 +3,12 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.5] — 2026-12-03
+
+### Fixed
+
+- Sticky + Navbar: a stuck navbar that gets lower after scrolling (`pl-navbar-scrolled`) no longer shortens the page — the content used to creep up by 12 px under the finger. The space the navbar leaves behind keeps its original height; it still grows when the stuck element grows (an opened menu) and returns afterwards.
+
 ## [0.8.4] — 2026-12-03
 
 ### Changed

@@ -394,6 +394,24 @@ test('upload: a request with no progress fails after the timeout', async ({ page
   expect(failure).toEqual({ type: 'upload', message: 'Couldn’t upload the file — the server stopped responding.' });
 });
 
+test('sticky: a stuck element that gets lower does not shorten the page', async ({ page }) => {
+  const errors = await open(
+    page,
+    `<div id="bar" data-pl-sticky style="height: 64px; background: #ccc"></div><div style="height: 3000px"></div>`,
+  );
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(page.locator('#bar')).toHaveClass(/pl-sticky-fixed/);
+  const before = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.evaluate(() => (document.getElementById('bar').style.height = '52px'));
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
+  await page.evaluate(() => (document.getElementById('bar').style.height = '120px'));
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBe(before + 56);
+  await page.evaluate(() => (document.getElementById('bar').style.height = '52px'));
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
+  expect(errors).toEqual([]);
+});
+
 test('accordion: the media option turns it off outside the condition and keeps the open items', async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 700 });
   const errors = await open(

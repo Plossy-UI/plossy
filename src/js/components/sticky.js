@@ -66,7 +66,7 @@ class Sticky extends Component {
       const observer = new ResizeObserver(() => {
         if (this.fixed && this.metrics && Math.abs(el.offsetHeight - this.metrics.height) > 0.5) {
           this.metrics.height = el.offsetHeight;
-          this.placeholder.style.height = `${el.offsetHeight}px`;
+          this.placeholder.style.height = `${Math.max(el.offsetHeight, this.base)}px`;
           this.update();
         } else if (!this.fixed) this.update();
       });
@@ -203,6 +203,7 @@ class Sticky extends Component {
     const { el, placeholder, metrics, options } = this;
     if (this.fixed) return;
     this.cancelLeave();
+    this.base = metrics.height;
     Object.assign(placeholder.style, {
       width: `${metrics.width}px`,
       height: `${metrics.height}px`,
