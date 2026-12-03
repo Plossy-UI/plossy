@@ -617,27 +617,24 @@ const restoreOverflow = (el) => {
   savedOverflow.delete(el);
 };
 
+const HEIGHT_PROPS = ['height', 'minHeight', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom', 'borderTopWidth', 'borderBottomWidth'];
+
 /**
- * Smoothly expands / collapses (height, padding, opacity); sets `hidden` when collapsed.
+ * Smoothly expands / collapses (height, padding, margin, border, opacity); sets `hidden` when collapsed.
  */
 export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(0.33, 0.5, 0.2, 1)' } = {}) {
+  const frame = (cs, height, opacity) => {
+    const out = { opacity };
+    for (const prop of HEIGHT_PROPS) out[prop] = cs ? cs[prop] : '0px';
+    if (height) out.height = height;
+    return out;
+  };
   const running = heightAnimations.get(el);
   const from = running ? getComputedStyle(el) : null;
-  const startFrame = from
-    ? { height: from.height, paddingTop: from.paddingTop, paddingBottom: from.paddingBottom, opacity: from.opacity }
-    : null;
+  const startFrame = from ? frame(from, null, from.opacity) : null;
   running?.cancel();
 
-  const collapsed = { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
-
-  if (show) el.hidden = false;
-  const cs = getComputedStyle(el);
-  const expanded = {
-    height: `${el.offsetHeight}px`,
-    paddingTop: cs.paddingTop,
-    paddingBottom: cs.paddingBottom,
-    opacity: 1,
-  };
+  const collapsed = frame(null, null, 0);
 
   if (prefersReducedMotion() || !duration) {
     el.hidden = !show;
@@ -646,11 +643,13 @@ export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(
     return Promise.resolve();
   }
 
-  const frames = show ? [startFrame || collapsed, expanded] : [startFrame || expanded, collapsed];
   // Keep the element's own overflow (an interrupted animation already replaced it).
   if (!savedOverflow.has(el)) savedOverflow.set(el, el.style.overflow);
   el.style.overflow = 'hidden';
-  const animation = el.animate(frames, { duration, easing });
+  if (show) el.hidden = false;
+  const expanded = frame(getComputedStyle(el), `${el.offsetHeight}px`, 1);
+  const frames = show ? [startFrame || collapsed, expanded] : [startFrame || expanded, collapsed];
+  const animation = el.animate(frames, { duration, easing, fill: 'forwards' });
   heightAnimations.set(el, animation);
 
   return animation.finished
@@ -658,6 +657,7 @@ export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(
       if (!show) el.hidden = true;
       restoreOverflow(el);
       heightAnimations.delete(el);
+      animation.cancel();
     })
     .catch(() => {});
 }

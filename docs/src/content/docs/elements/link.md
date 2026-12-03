@@ -146,3 +146,4 @@ Warianty kolorystyczne można łączyć z animowanymi.
 | Zmienna | Domyślnie | Opis |
 | --- | --- | --- |
 | `--pl-link-line` | `1.5px` | Grubość kreski w `.pl-link-underline`. |
+| `--pl-link-gap` | `0.25em` | Odległość kreski pod tekstem w `.pl-link-underline`. |

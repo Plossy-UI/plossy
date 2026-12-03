@@ -8,7 +8,8 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 .pl-link-underline,
 .pl-link-toggle .pl-link-underline {
   --pl-link-line: 1.5px;
-  padding-bottom: 0.12em;
+  --pl-link-gap: 0.25em;
+  padding-bottom: var(--pl-link-gap);
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   // At rest the line retracts to the end; on hover it grows from the start.

@@ -146,3 +146,4 @@ Color variants can be combined with the animated ones.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `--pl-link-line` | `1.5px` | Line thickness in `.pl-link-underline`. |
+| `--pl-link-gap` | `0.25em` | Distance of the line below the text in `.pl-link-underline`. |

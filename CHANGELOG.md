@@ -3,6 +3,16 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.4] — 2026-12-03
+
+### Changed
+
+- Link: the animated underline (`.pl-link-underline`) sits lower, clear of the letters — `0.25em` below the text instead of `0.12em`; adjustable with the new `--pl-link-gap`.
+
+### Fixed
+
+- Everything that expands and collapses by height (accordion, toggle, nav sub-menus…): no jump at the end of collapsing or the start of expanding when the element has its own margin, border or `min-height` — these now animate together with the height. A top margin of the first child inside the panel no longer causes a jump either.
+
 ## [0.8.3] — 2026-12-03
 
 ### Added
