@@ -11,6 +11,8 @@ Front PrestaShopa odświeża AJAX-em duże części strony: podgląd koszyka po 
 
 Plossy nie obchodzi, skąd przyszedł HTML. Komponenty w odświeżonym fragmencie uruchamiają się same, a podmienione są sprzątane — **nie potrzeba obsługi `updateCart`, `updatedProduct` ani `updateProductList`** tylko po to, żeby ponownie zainicjalizować slidery, pola ilości czy tooltipy.
 
+> **Zobacz na żywo:** [ecommerce.plossyui.com](https://ecommerce.plossyui.com/) to działający sklep na PrestaShop 9.2 z motywem zbudowanym na Plossy — z koszykiem, wariantami produktu, filtrowaniem i zamówieniem.
+
 Inne mocne strony:
 
 - **Szablony Smarty zostają czytelne** — zachowanie to atrybut (`data-pl-slider`, `data-pl-quantity="min: 1"`), a nie skrypt w każdym szablonie.
@@ -124,4 +126,3 @@ PrestaShop 9.2 ma dwa motywy: Classic (Bootstrap 4 z widżetami jQuery) i Hummin
 - **Nie ładuj `plossy.min.css` (z warstwą zgodności z Bootstrapem) do Classic** — Classic ma Bootstrapa 4, a warstwa przestylowałaby jego `.btn`, `.card` i `.form-control`. Użyj `plossy.core.min.css`, `plossy.pure.min.css`, jeśli chcesz mieć wszystkie dziesięć stylów, albo `plossy.layered.min.css`, jeśli Classic ma zawsze wygrywać.
 - **Widżety JavaScript z Classic zostają** — zdjęcia produktu, modale i dropdowny to Bootstrap 4 + jQuery. Zamieniaj je na komponenty Plossy szablon po szablonie albo zostaw w spokoju.
 - **Panel administracyjny (back office) nie jest celem** — Plossy służy do frontu sklepu.
-- **Demo w przygotowaniu** — pełny motyw Classic przebudowany na klasach Plossy jest planowany jako przykład z prawdziwego życia; do tego czasu zajrzyj do [przykładów sklepu](/examples/sklep/).

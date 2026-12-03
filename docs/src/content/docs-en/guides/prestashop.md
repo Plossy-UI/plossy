@@ -9,6 +9,8 @@ PrestaShop's front office refreshes large parts of the page with AJAX: the cart 
 
 Plossy doesn't care where the HTML came from. Components inside a refreshed fragment start on their own, and the replaced ones are cleaned up — **no handlers for `updateCart`, `updatedProduct` or `updateProductList` are needed** just to re-initialize sliders, quantity fields or tooltips.
 
+> **See it live:** [ecommerce.plossyui.com](https://ecommerce.plossyui.com/) is a working PrestaShop 9.2 store with a theme built on Plossy — cart, product variants, filtering and checkout included.
+
 Other good fits:
 
 - **Smarty templates stay readable** — behavior is an attribute (`data-pl-slider`, `data-pl-quantity="min: 1"`), not a script per template.
@@ -122,4 +124,3 @@ PrestaShop 9.2 ships two themes: Classic (Bootstrap 4 with jQuery widgets) and H
 - **Don't load `plossy.min.css` (with the Bootstrap layer) into Classic** — Classic ships Bootstrap 4, and the layer would restyle its `.btn`, `.card` and `.form-control`. Use `plossy.core.min.css`, `plossy.pure.min.css` if you want all ten styles, or `plossy.layered.min.css` if Classic should always win.
 - **Classic's own JavaScript widgets stay** — its product images, modals and dropdowns are Bootstrap 4 + jQuery. Replace them with Plossy components template by template, or leave them be.
 - **Admin (back office) isn't a target** — Plossy is for the shop front.
-- **Live demo coming** — a full Classic theme rebuilt with Plossy classes is planned as a real-world example; until then, see the [shop examples](/examples/sklep/).

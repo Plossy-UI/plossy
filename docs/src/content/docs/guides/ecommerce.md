@@ -95,7 +95,7 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 
 5. **Podepnij się pod zdarzenia** tam, gdzie platforma musi wiedzieć o zmianach: `pl:change` z quantity, `pl:valid` z walidacji, `pl:shown` z modali.
 
-O PrestaShopie piszemy osobno w przewodniku [Plossy w PrestaShop](/docs/guides/prestashop/).
+O PrestaShopie piszemy osobno w przewodniku [Plossy w PrestaShop](/docs/guides/prestashop/). Działający sklep na PrestaShop 9.2 z motywem zbudowanym na Plossy: [ecommerce.plossyui.com](https://ecommerce.plossyui.com/).
 
 ## Wydajność
 

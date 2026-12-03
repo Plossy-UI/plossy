@@ -44,7 +44,7 @@ Every documentation page is available as Markdown by replacing the trailing slas
 
 Plossy is particularly suitable for:
 
-- E-commerce storefronts and PrestaShop themes with dynamic AJAX content.
+- E-commerce storefronts and PrestaShop themes with dynamic AJAX content (live PrestaShop 9.2 store: https://ecommerce.plossyui.com/).
 - SaaS applications, dashboards and administration panels.
 - Server-rendered applications built with PHP, Laravel or plain HTML.
 - Applications requiring interactive UI components without external JavaScript dependencies.

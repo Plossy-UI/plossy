@@ -93,7 +93,7 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
 
 5. **Hook into events** where the platform needs to know about changes: `pl:change` from quantity, `pl:valid` from validation, `pl:shown` from modals.
 
-For PrestaShop specifically, see [Plossy for PrestaShop](/docs/guides/prestashop/).
+For PrestaShop specifically, see [Plossy for PrestaShop](/docs/guides/prestashop/). A working PrestaShop 9.2 store with a theme built on Plossy: [ecommerce.plossyui.com](https://ecommerce.plossyui.com/).
 
 ## Performance
 
