@@ -59,7 +59,7 @@ Opcja `target` wskazuje element, który staje się treścią popovera — może 
   <div class="pl-flex pl-flex-middle" style="gap: .75rem">
     <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-2.svg" alt=""></span>
     <div>
-      <div class="pl-popover-title">Marta Wiśniewska</div>
+      <div class="pl-popover-title">Grażyna Kowalska</div>
       <div>Projektantka produktu · Gdańsk</div>
     </div>
   </div>
@@ -106,7 +106,7 @@ document.querySelector('#demo-popover-confirm-yes').addEventListener('click', ()
 <div id="demo-popover-form" hidden>
   <label class="pl-form-label" for="demo-popover-email">Adres e-mail</label>
   <div class="pl-flex" style="gap: .5rem">
-    <input class="pl-input" id="demo-popover-email" type="email" placeholder="jan@firma.pl">
+    <input class="pl-input" id="demo-popover-email" type="email" placeholder="janusz@firma.pl">
     <button class="pl-button pl-button-primary" type="button" data-pl-popover-close>Zaproś</button>
   </div>
   <p class="pl-margin-small-top">Zaproszona osoba dostanie dostęp tylko do odczytu.</p>

@@ -231,7 +231,7 @@ Jako oś czasu w układzie pionowym:
   <li class="pl-complete">
     <span class="pl-stepper-marker"></span>
     <div class="pl-stepper-content">
-      <span class="pl-stepper-title">Przypisano do Oli</span>
+      <span class="pl-stepper-title">Przypisano do Grażyny</span>
       <span class="pl-stepper-description">Dziś, 9:32</span>
     </div>
   </li>

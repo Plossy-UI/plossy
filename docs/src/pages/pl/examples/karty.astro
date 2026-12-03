@@ -24,9 +24,9 @@ const products = [
 ];
 
 const posts = [
-  { img: 5, cat: 'Poradnik', time: '6 min', title: 'Jak dobrać światło do małego salonu', text: 'Trzy warstwy oświetlenia, które sprawią, że wnętrze wyda się większe i cieplejsze.', author: 'Marta Wolska', av: 2, date: '18 lis 2026' },
-  { img: 6, cat: 'Inspiracje', time: '4 min', title: 'Ceramika, która starzeje się pięknie', text: 'O szkliwach reaktywnych, drobnych niedoskonałościach i naczyniach na lata.', author: 'Piotr Lis', av: 3, date: '12 lis 2026' },
-  { img: 7, cat: 'Za kulisami', time: '8 min', title: 'Z wizytą w tkalni pod Bergen', text: 'Jak powstaje pled Skog — od runa po ostatni ścieg wykańczający brzeg.', author: 'Ewa Maj', av: 4, date: '3 lis 2026' },
+  { img: 5, cat: 'Poradnik', time: '6 min', title: 'Jak dobrać światło do małego salonu', text: 'Trzy warstwy oświetlenia, które sprawią, że wnętrze wyda się większe i cieplejsze.', author: 'Grażyna Nowak', av: 2, date: '18 lis 2026' },
+  { img: 6, cat: 'Inspiracje', time: '4 min', title: 'Ceramika, która starzeje się pięknie', text: 'O szkliwach reaktywnych, drobnych niedoskonałościach i naczyniach na lata.', author: 'Janusz Nowak', av: 3, date: '12 lis 2026' },
+  { img: 7, cat: 'Za kulisami', time: '8 min', title: 'Z wizytą w tkalni pod Bergen', text: 'Jak powstaje pled Skog — od runa po ostatni ścieg wykańczający brzeg.', author: 'Grażyna Nowak', av: 4, date: '3 lis 2026' },
 ];
 
 const plans = [
@@ -36,10 +36,10 @@ const plans = [
 ];
 
 const team = [
-  { av: 1, name: 'Anna Kowalska', role: 'Projektantka produktu', status: 'online', tags: ['Figma', 'Badania'] },
-  { av: 2, name: 'Marek Nowak', role: 'Lider inżynierii', status: 'busy', tags: ['TypeScript', 'API'] },
-  { av: 3, name: 'Ewa Maj', role: 'Menedżerka produktu', status: 'away', tags: ['Strategia', 'Dane'] },
-  { av: 5, name: 'Tomasz Zieliński', role: 'Inżynier frontendu', status: 'online', tags: ['CSS', 'A11y'] },
+  { av: 1, name: 'Grażyna Kowalska', role: 'Projektantka produktu', status: 'online', tags: ['Figma', 'Badania'] },
+  { av: 2, name: 'Janusz Nowak', role: 'Lider inżynierii', status: 'busy', tags: ['TypeScript', 'API'] },
+  { av: 3, name: 'Grażyna Nowak', role: 'Menedżerka produktu', status: 'away', tags: ['Strategia', 'Dane'] },
+  { av: 5, name: 'Janusz Kowalski', role: 'Inżynier frontendu', status: 'online', tags: ['CSS', 'A11y'] },
 ];
 
 const stats = [
@@ -50,9 +50,9 @@ const stats = [
 ];
 
 const quotes = [
-  { av: 4, name: 'Karolina Bąk', role: 'Architektka wnętrz, Gdynia', text: 'Lampa Arko dotarła w dwa dni, zapakowana jak prezent. Światło jest ciepłe i miękkie — dokładnie takie, jak na zdjęciach.', stars: 5 },
-  { av: 5, name: 'Jakub Sowa', role: 'Właściciel kawiarni Mielone', text: 'Zamówiliśmy czterdzieści kubków z serii Fjell. Po roku codziennego zmywania wyglądają jak nowe. Goście pytają, skąd są.', stars: 5 },
-  { av: 6, name: 'Zofia Rak', role: 'Stała klientka', text: 'Wymiana pledu na inny kolor zajęła jedną wiadomość. Rzadko spotyka się tak ludzką obsługę w sklepie internetowym.', stars: 4 },
+  { av: 4, name: 'Grażyna Nowak', role: 'Architektka wnętrz, Gdynia', text: 'Lampa Arko dotarła w dwa dni, zapakowana jak prezent. Światło jest ciepłe i miękkie — dokładnie takie, jak na zdjęciach.', stars: 5 },
+  { av: 5, name: 'Janusz Kowalski', role: 'Właściciel kawiarni Mielone', text: 'Zamówiliśmy czterdzieści kubków z serii Fjell. Po roku codziennego zmywania wyglądają jak nowe. Goście pytają, skąd są.', stars: 5 },
+  { av: 6, name: 'Grażyna Kowalska', role: 'Stała klientka', text: 'Wymiana pledu na inny kolor zajęła jedną wiadomość. Rzadko spotyka się tak ludzką obsługę w sklepie internetowym.', stars: 4 },
 ];
 
 const features = [
@@ -72,7 +72,7 @@ const gallery = [
 
 const activity = [
   { icon: 'shopping-bag', tone: 'primary', title: 'Nowe zamówienie #10482', text: 'Lampa Arko × 1, Wazon Fjell × 2', time: '2 min' },
-  { icon: 'message-circle', tone: 'info', title: 'Karolina dodała opinię', text: '„Światło jest ciepłe i miękkie…"', time: '14 min' },
+  { icon: 'message-circle', tone: 'info', title: 'Grażyna dodała opinię', text: '„Światło jest ciepłe i miękkie…"', time: '14 min' },
   { icon: 'truck', tone: 'success', title: 'Paczka #10471 doręczona', text: 'Odebrana w punkcie w Gdyni', time: '1 godz.' },
   { icon: 'triangle-alert', tone: 'warning', title: 'Niski stan magazynowy', text: 'Pled Skog, kolor mech — zostały 3 szt.', time: '3 godz.' },
 ];
@@ -571,7 +571,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
                     <span class="pl-badge pl-badge-primary"><span class="pl-icon-small" data-pl-icon="user-plus"></span></span>
                   </span>
                   <span class="pl-avatar-text">
-                    <span class="pl-avatar-name">Zofia Rak zaprasza Cię do projektu</span>
+                    <span class="pl-avatar-name">Grażyna Kowalska zaprasza Cię do projektu</span>
                     <span class="pl-avatar-meta">„Katalog wiosna 2027" · 8 osób</span>
                   </span>
                 </div>
@@ -681,7 +681,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
                 <div class="pl-flex pl-flex-middle pl-flex-between pl-margin-top">
                   <div class="pl-avatar-item">
                     <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-4.svg" alt="" /></span>
-                    <span class="pl-avatar-text"><span class="pl-avatar-name">Karolina Bąk</span><span class="pl-avatar-meta">w klubie od 2023</span></span>
+                    <span class="pl-avatar-text"><span class="pl-avatar-name">Grażyna Nowak</span><span class="pl-avatar-meta">w klubie od 2023</span></span>
                   </div>
                   <span class="pl-text-mono pl-text-small pl-text-muted">•••• 4821</span>
                 </div>

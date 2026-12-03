@@ -231,7 +231,7 @@ As a timeline in the vertical layout:
   <li class="pl-complete">
     <span class="pl-stepper-marker"></span>
     <div class="pl-stepper-content">
-      <span class="pl-stepper-title">Assigned to Olivia</span>
+      <span class="pl-stepper-title">Assigned to Grażyna</span>
       <span class="pl-stepper-description">Today, 9:32 AM</span>
     </div>
   </li>

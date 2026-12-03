@@ -10,7 +10,7 @@ Opakuj pole w `.pl-form-floating` i umieść `<label>` **po** kontrolce. Pole mu
 
 ```html example column narrow
 <div class="pl-form-floating">
-  <input class="pl-input" id="demo-fl-email" type="email" placeholder="anna@example.com" autocomplete="email">
+  <input class="pl-input" id="demo-fl-email" type="email" placeholder="grazyna@example.com" autocomplete="email">
   <label for="demo-fl-email">Adres e-mail</label>
 </div>
 <div class="pl-form-floating">

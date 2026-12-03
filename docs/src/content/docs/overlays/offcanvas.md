@@ -145,9 +145,9 @@ Klasa `.pl-offcanvas-floating` odkleja panel od krawędzi: dostaje margines, zao
       <button class="pl-close" type="button" aria-label="Zamknij" data-pl-offcanvas-close></button>
     </div>
     <div class="pl-offcanvas-body">
-      <p><strong>Ola Nowak</strong> skomentowała projekt „Katalog 2027”.<br><small style="color: var(--pl-text-muted)">5 minut temu</small></p>
+      <p><strong>Grażyna Nowak</strong> skomentowała projekt „Katalog 2027”.<br><small style="color: var(--pl-text-muted)">5 minut temu</small></p>
       <p><strong>Eksport zakończony.</strong> Plik PDF jest gotowy do pobrania.<br><small style="color: var(--pl-text-muted)">godzinę temu</small></p>
-      <p><strong>Tomasz Lis</strong> zaprosił Cię do zespołu „Marketing”.<br><small style="color: var(--pl-text-muted)">wczoraj</small></p>
+      <p><strong>Janusz Kowalski</strong> zaprosił Cię do zespołu „Marketing”.<br><small style="color: var(--pl-text-muted)">wczoraj</small></p>
     </div>
     <div class="pl-offcanvas-footer">
       <button class="pl-button" type="button" data-pl-offcanvas-close>Oznacz jako przeczytane</button>

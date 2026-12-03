@@ -134,7 +134,7 @@ Użyj `<figure class="pl-figure">` z `<figcaption>`. `.pl-figure-label` to mała
   <div>
     <figure class="pl-image pl-image-rounded pl-ratio-4-3">
       <img src="/img/photo-6.svg" alt="Winnica w słońcu" loading="lazy">
-      <figcaption class="pl-image-caption pl-image-caption-chip">Fot. Marta Wilk</figcaption>
+      <figcaption class="pl-image-caption pl-image-caption-chip">Fot. Grażyna Nowak</figcaption>
     </figure>
   </div>
 </div>

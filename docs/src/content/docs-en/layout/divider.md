@@ -49,7 +49,7 @@ Add `.pl-divider` to an `<hr>` element (or a `<div>`).
 <button class="pl-button pl-width-1-1" type="button">Continue with Google</button>
 
 <div class="pl-divider-label pl-divider-label-left" role="separator">Today</div>
-<p>Anna added 3 files to the "Spring catalog" project.</p>
+<p>Grażyna added 3 files to the "Spring catalog" project.</p>
 <div class="pl-divider-label pl-divider-label-right pl-divider-dashed" role="separator">End of list</div>
 ```
 

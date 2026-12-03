@@ -8,7 +8,7 @@ description: A user's photo, initials or icon — in several sizes and shapes, w
 The `.pl-avatar` class takes three kinds of content: an `<img>`, text (initials) or an icon.
 
 ```html example center
-<span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Anna Smith"></span>
+<span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Grażyna Kowalska"></span>
 <span class="pl-avatar">MK</span>
 <span class="pl-avatar"><span data-pl-icon="user-round"></span></span>
 ```
@@ -74,27 +74,27 @@ Tones give initials and icons a soft, tinted background. With `.pl-avatar-solid`
 Add a status dot as `.pl-avatar-status` inside the avatar. The `-online` state is a pulsing lime spark; the others are `-busy`, `-away` and `-offline`. Add text for screen readers, e.g. with `aria-label` on the avatar.
 
 ```html example center
-<span class="pl-avatar pl-avatar-large" role="img" aria-label="Anna Smith, available">
+<span class="pl-avatar pl-avatar-large" role="img" aria-label="Grażyna Kowalska, available">
   <img src="/img/avatar-1.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-online"></span>
 </span>
-<span class="pl-avatar pl-avatar-large" role="img" aria-label="Mark Newman, busy">
+<span class="pl-avatar pl-avatar-large" role="img" aria-label="Janusz Nowak, busy">
   <img src="/img/avatar-5.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-busy"></span>
 </span>
-<span class="pl-avatar pl-avatar-large pl-avatar-warning" role="img" aria-label="Olga Lee, be right back">
-  OL
+<span class="pl-avatar pl-avatar-large pl-avatar-warning" role="img" aria-label="Grażyna Nowak, be right back">
+  GN
   <span class="pl-avatar-status pl-avatar-status-away"></span>
 </span>
-<span class="pl-avatar pl-avatar-large" role="img" aria-label="Peter Zane, offline">
+<span class="pl-avatar pl-avatar-large" role="img" aria-label="Janusz Nowak, offline">
   <img src="/img/avatar-6.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-offline"></span>
 </span>
-<span class="pl-avatar pl-avatar-large pl-avatar-rounded" role="img" aria-label="Eva May, available">
+<span class="pl-avatar pl-avatar-large pl-avatar-rounded" role="img" aria-label="Grażyna Nowak, available">
   <img src="/img/avatar-3.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-online"></span>
 </span>
-<span class="pl-avatar pl-avatar-small" role="img" aria-label="John Kane, available">
+<span class="pl-avatar pl-avatar-small" role="img" aria-label="Janusz Kowalski, available">
   <img src="/img/avatar-2.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-online pl-avatar-status-top"></span>
 </span>
@@ -116,7 +116,7 @@ Add a status dot as `.pl-avatar-status` inside the avatar. The `-online` state i
 An avatar on an `<a>` or `<button>` element springs up in size on hover and has a visible focus ring.
 
 ```html example center
-<a class="pl-avatar pl-avatar-large" href="#" aria-label="Profile: Anna Smith"><img src="/img/avatar-1.svg" alt=""></a>
+<a class="pl-avatar pl-avatar-large" href="#" aria-label="Profile: Grażyna Kowalska"><img src="/img/avatar-1.svg" alt=""></a>
 <button class="pl-avatar pl-avatar-large pl-avatar-primary" type="button" aria-label="TW — user menu">TW</button>
 <button class="pl-avatar pl-avatar-large" type="button" aria-label="Add person"><span data-pl-icon="plus"></span></button>
 ```
@@ -127,17 +127,17 @@ An avatar on an `<a>` or `<button>` element springs up in size on hover and has 
 
 ```html example center
 <div class="pl-avatar-group">
-  <span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Anna"></span>
-  <span class="pl-avatar"><img src="/img/avatar-2.svg" alt="Bart"></span>
+  <span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Grażyna"></span>
+  <span class="pl-avatar"><img src="/img/avatar-2.svg" alt="Janusz"></span>
   <span class="pl-avatar pl-avatar-primary">CK</span>
-  <span class="pl-avatar"><img src="/img/avatar-4.svg" alt="Daria"></span>
+  <span class="pl-avatar"><img src="/img/avatar-4.svg" alt="Grażyna"></span>
   <span class="pl-avatar pl-avatar-more">+5</span>
 </div>
 
 <div class="pl-avatar-group pl-avatar-group-expand">
-  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-3.svg" alt="Eva"></a>
-  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-5.svg" alt="Philip"></a>
-  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-6.svg" alt="Maggie"></a>
+  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-3.svg" alt="Grażyna"></a>
+  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-5.svg" alt="Janusz"></a>
+  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-6.svg" alt="Grażyna"></a>
   <a class="pl-avatar pl-avatar-large pl-avatar-more" href="#">+12</a>
 </div>
 
@@ -179,15 +179,15 @@ Avatars in a group get an outline in the page background color. On a different b
     <span class="pl-avatar-status pl-avatar-status-online"></span>
   </span>
   <span class="pl-avatar-text">
-    <span class="pl-avatar-name">Anna Smith</span>
+    <span class="pl-avatar-name">Grażyna Kowalska</span>
     <span class="pl-avatar-meta">Product designer</span>
   </span>
 </div>
 <a class="pl-avatar-item" href="#">
-  <span class="pl-avatar pl-avatar-rounded pl-avatar-primary">NS</span>
+  <span class="pl-avatar pl-avatar-rounded pl-avatar-primary">JN</span>
   <span class="pl-avatar-text">
-    <span class="pl-avatar-name">Nathan Sykes</span>
-    <span class="pl-avatar-meta">nathan@studio.example</span>
+    <span class="pl-avatar-name">Janusz Nowak</span>
+    <span class="pl-avatar-meta">janusz@studio.example</span>
   </span>
 </a>
 ```

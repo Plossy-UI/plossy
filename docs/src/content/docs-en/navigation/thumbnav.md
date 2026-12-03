@@ -68,10 +68,10 @@ Thumbnav works with Switcher, Slider and Slideshow. Below, the thumbnails switch
   <li><a href="#"><img src="/img/photo-3.svg" alt="Variant 3"></a></li>
 </ul>
 <ul class="pl-thumbnav pl-thumbnav-circle">
-  <li class="pl-active"><a href="#"><img src="/img/avatar-1.svg" alt="Anna"></a></li>
-  <li><a href="#"><img src="/img/avatar-2.svg" alt="Mark"></a></li>
-  <li><a href="#"><img src="/img/avatar-3.svg" alt="Julia"></a></li>
-  <li><a href="#"><img src="/img/avatar-4.svg" alt="Peter"></a></li>
+  <li class="pl-active"><a href="#"><img src="/img/avatar-1.svg" alt="Grażyna"></a></li>
+  <li><a href="#"><img src="/img/avatar-2.svg" alt="Janusz"></a></li>
+  <li><a href="#"><img src="/img/avatar-3.svg" alt="Grażyna"></a></li>
+  <li><a href="#"><img src="/img/avatar-4.svg" alt="Janusz"></a></li>
 </ul>
 ```
 

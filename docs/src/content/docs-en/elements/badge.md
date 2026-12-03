@@ -113,11 +113,11 @@ For round elements (avatars), add `.pl-badge-anchor-circle` — the badge will s
 
 ```html example center
 <span class="pl-badge-anchor pl-badge-anchor-circle">
-  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-1.svg" alt="Anna Smith"></span>
+  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-1.svg" alt="Grażyna Kowalska"></span>
   <span class="pl-badge pl-badge-danger">3</span>
 </span>
 <span class="pl-badge-anchor pl-badge-anchor-circle">
-  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-4.svg" alt="Daria Lee"></span>
+  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-4.svg" alt="Grażyna Nowak"></span>
   <span class="pl-badge pl-badge-dot pl-badge-large pl-badge-spark pl-badge-bottom-right"></span>
 </span>
 <span class="pl-badge-anchor pl-badge-anchor-circle">

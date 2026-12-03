@@ -65,9 +65,9 @@ Dodaj klasę `.pl-table` do elementu `<table>`. Nagłówek dostaje wygląd małe
     <tr><th>Zadanie</th><th>Osoba</th><th>Termin</th></tr>
   </thead>
   <tbody>
-    <tr><td>Makiety strony głównej</td><td>Anna Kowalczyk</td><td>Pon., 30 lis</td></tr>
-    <tr class="pl-active"><td>Przegląd dostępności</td><td>Julia Nowak</td><td>Śr., 2 gru</td></tr>
-    <tr><td>Integracja płatności</td><td>Piotr Zieliński</td><td>Pt., 4 gru</td></tr>
+    <tr><td>Makiety strony głównej</td><td>Grażyna Kowalska</td><td>Pon., 30 lis</td></tr>
+    <tr class="pl-active"><td>Przegląd dostępności</td><td>Grażyna Nowak</td><td>Śr., 2 gru</td></tr>
+    <tr><td>Integracja płatności</td><td>Janusz Kowalski</td><td>Pt., 4 gru</td></tr>
   </tbody>
 </table>
 ```
@@ -129,17 +129,17 @@ Dodaj klasę `.pl-table` do elementu `<table>`. Nagłówek dostaje wygląd małe
   </thead>
   <tbody>
     <tr>
-      <td><img src="/img/avatar-1.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Anna Kowalczyk</td>
+      <td><img src="/img/avatar-1.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Grażyna Kowalska</td>
       <td>Projektantka produktu</td>
       <td class="pl-table-numeric">128</td>
     </tr>
     <tr>
-      <td><img src="/img/avatar-2.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Piotr Zieliński</td>
+      <td><img src="/img/avatar-2.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Janusz Kowalski</td>
       <td>Inżynier frontend</td>
       <td class="pl-table-numeric">1 042</td>
     </tr>
     <tr>
-      <td><img src="/img/avatar-3.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Julia Nowak</td>
+      <td><img src="/img/avatar-3.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Grażyna Nowak</td>
       <td>Badaczka UX</td>
       <td class="pl-table-numeric">76</td>
     </tr>
@@ -183,9 +183,9 @@ Dodaj klasę `.pl-table` do elementu `<table>`. Nagłówek dostaje wygląd małe
     <tr><th>Dokument</th><th>Autor</th><th>Zmieniono</th></tr>
   </thead>
   <tbody>
-    <tr><td class="pl-table-link"><a href="#">Strategia marki 2027</a></td><td>Marta Wiśniewska</td><td>dzisiaj</td></tr>
-    <tr><td class="pl-table-link"><a href="#">Plan kampanii zimowej</a></td><td>Tomasz Lis</td><td>wczoraj</td></tr>
-    <tr><td class="pl-table-link"><a href="#">Notatki z warsztatów</a></td><td>Julia Nowak</td><td>3 dni temu</td></tr>
+    <tr><td class="pl-table-link"><a href="#">Strategia marki 2027</a></td><td>Grażyna Kowalska</td><td>dzisiaj</td></tr>
+    <tr><td class="pl-table-link"><a href="#">Plan kampanii zimowej</a></td><td>Janusz Kowalski</td><td>wczoraj</td></tr>
+    <tr><td class="pl-table-link"><a href="#">Notatki z warsztatów</a></td><td>Grażyna Nowak</td><td>3 dni temu</td></tr>
   </tbody>
 </table>
 ```
@@ -334,19 +334,19 @@ Szeroką tabelę owiń w `.pl-overflow-auto` — na wąskich ekranach przewinie 
   <tbody>
     <tr>
       <td data-label="Zamówienie">#10482</td>
-      <td data-label="Klient">Anna Kowalczyk</td>
+      <td data-label="Klient">Grażyna Kowalska</td>
       <td data-label="Status"><span class="pl-label pl-label-dot pl-label-success">Wysłane</span></td>
       <td data-label="Kwota">421,99 zł</td>
     </tr>
     <tr>
       <td data-label="Zamówienie">#10481</td>
-      <td data-label="Klient">Piotr Zieliński</td>
+      <td data-label="Klient">Janusz Kowalski</td>
       <td data-label="Status"><span class="pl-label pl-label-dot pl-label-warning">Pakowanie</span></td>
       <td data-label="Kwota">529,00 zł</td>
     </tr>
     <tr>
       <td data-label="Zamówienie">#10479</td>
-      <td data-label="Klient">Julia Nowak</td>
+      <td data-label="Klient">Grażyna Nowak</td>
       <td data-label="Status"><span class="pl-label pl-label-dot pl-label-danger">Anulowane</span></td>
       <td data-label="Kwota">890,00 zł</td>
     </tr>

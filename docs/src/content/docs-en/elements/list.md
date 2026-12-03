@@ -204,15 +204,15 @@ An item can hold any layout, e.g. an avatar with a description.
 <ul class="pl-list pl-list-divider pl-list-large">
   <li class="pl-flex pl-flex-middle" style="gap: 0.75rem">
     <img src="/img/avatar-1.svg" alt="" width="40" height="40" style="border-radius: 50%">
-    <div><strong>Anna Collins</strong><br><small class="pl-text-muted">Product designer</small></div>
+    <div><strong>Grażyna Kowalska</strong><br><small class="pl-text-muted">Product designer</small></div>
   </li>
   <li class="pl-flex pl-flex-middle" style="gap: 0.75rem">
     <img src="/img/avatar-2.svg" alt="" width="40" height="40" style="border-radius: 50%">
-    <div><strong>Peter Green</strong><br><small class="pl-text-muted">Frontend engineer</small></div>
+    <div><strong>Janusz Kowalski</strong><br><small class="pl-text-muted">Frontend engineer</small></div>
   </li>
   <li class="pl-flex pl-flex-middle" style="gap: 0.75rem">
     <img src="/img/avatar-3.svg" alt="" width="40" height="40" style="border-radius: 50%">
-    <div><strong>Julia Newman</strong><br><small class="pl-text-muted">UX researcher</small></div>
+    <div><strong>Grażyna Nowak</strong><br><small class="pl-text-muted">UX researcher</small></div>
   </li>
 </ul>
 ```

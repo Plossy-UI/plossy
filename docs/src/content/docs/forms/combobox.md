@@ -81,10 +81,10 @@ Dla `<select multiple>` wybrane pozycje pojawiają się w polu jako znaczniki. L
 ```html example narrow tall
 <select class="pl-select" aria-label="Opiekun zgłoszenia" data-pl-combobox="clearable: true">
   <option value="">Nie przypisano</option>
-  <option value="1" selected>Marta Wiśniewska</option>
-  <option value="2">Tomasz Zieliński</option>
-  <option value="3">Agnieszka Nowak</option>
-  <option value="4">Paweł Kamiński</option>
+  <option value="1" selected>Grażyna Kowalska</option>
+  <option value="2">Janusz Kowalski</option>
+  <option value="3">Grażyna Nowak</option>
+  <option value="4">Janusz Nowak</option>
 </select>
 ```
 
@@ -105,10 +105,10 @@ Atrybuty `data-icon`, `data-image` i `data-description` na elementach `<option>`
   <div>
     <select class="pl-select" aria-label="Osoba" data-pl-combobox="clearable: true">
       <option value="">Przypisz osobę…</option>
-      <option value="1" data-image="/img/avatar-1.svg" data-description="Projektantka produktu">Julia Maj</option>
-      <option value="2" data-image="/img/avatar-2.svg" data-description="Programista frontend">Kacper Lis</option>
-      <option value="3" data-image="/img/avatar-3.svg" data-description="Analityczka danych">Ewa Sowa</option>
-      <option value="4" data-image="/img/avatar-4.svg" data-description="Kierownik projektu">Adam Wilk</option>
+      <option value="1" data-image="/img/avatar-1.svg" data-description="Projektantka produktu">Grażyna Nowak</option>
+      <option value="2" data-image="/img/avatar-2.svg" data-description="Programista frontend">Janusz Nowak</option>
+      <option value="3" data-image="/img/avatar-3.svg" data-description="Analityczka danych">Grażyna Kowalska</option>
+      <option value="4" data-image="/img/avatar-4.svg" data-description="Kierownik projektu">Janusz Kowalski</option>
     </select>
   </div>
 </div>

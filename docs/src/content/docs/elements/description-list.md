@@ -40,11 +40,11 @@ Dodaj klasę `.pl-description-list` do elementu `<dl>`. Terminy (`<dt>`) stają 
 ```html example
 <dl class="pl-description-list pl-description-list-horizontal">
   <dt>Imię i nazwisko</dt>
-  <dd>Karolina Dąbrowska</dd>
+  <dd>Grażyna Kowalska</dd>
   <dt>Stanowisko</dt>
   <dd>Kierowniczka projektu</dd>
   <dt>E-mail</dt>
-  <dd><a href="#">karolina@studio.example</a></dd>
+  <dd><a href="#">grazyna@studio.example</a></dd>
   <dt>Biuro</dt>
   <dd>ul. Ogrodowa 12, 61-820 Poznań<br>poniedziałek – piątek, 9:00 – 17:00</dd>
 </dl>
@@ -61,7 +61,7 @@ Dodaj klasę `.pl-description-list` do elementu `<dl>`. Terminy (`<dt>`) stają 
   <dt>Płatność</dt>
   <dd>Karta •••• 4421</dd>
   <dt>Adres dostawy</dt>
-  <dd>Anna Kowalska, ul. Lipowa 7/3, 30-702 Kraków</dd>
+  <dd>Grażyna Kowalska, ul. Lipowa 7/3, 30-702 Kraków</dd>
 </dl>
 ```
 
@@ -121,7 +121,7 @@ Dodaj klasę `.pl-description-list` do elementu `<dl>`. Terminy (`<dt>`) stają 
   <dt>Utworzono</dt>
   <dd>12 listopada 2026, 14:08</dd>
   <dt>Ostatnia zmiana</dt>
-  <dd>dzisiaj, 9:41 — Marek Nowak</dd>
+  <dd>dzisiaj, 9:41 — Janusz Nowak</dd>
   <dt>Rozmiar</dt>
   <dd>4,2 MB</dd>
 </dl>

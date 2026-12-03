@@ -20,7 +20,7 @@ document.querySelector('#demo-notification-basic').addEventListener('click', () 
 document.querySelector('#demo-notification-title').addEventListener('click', () => {
   Plossy.notification({
     title: 'New message',
-    message: 'Olivia Cooper commented on your "Homepage" project.',
+    message: 'Grażyna Kowalska commented on your "Homepage" project.',
     icon: 'message-circle',
   });
 });
@@ -142,7 +142,7 @@ Every call returns an object with a `close()` method. `Plossy.notification.close
 ```
 
 ```js example-js
-const people = ['Olivia', 'Tom', 'Kate', 'Michael'];
+const people = ['Grażyna', 'Janusz'];
 let index = 0;
 
 document.querySelector('#demo-notification-chat').addEventListener('click', () => {

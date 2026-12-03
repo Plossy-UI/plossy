@@ -239,8 +239,8 @@ A drop is just a card — it can hold a form, a list or buttons. Clicks inside d
   <div class="pl-flex pl-flex-middle" style="gap: .75rem; padding: .5rem .625rem .625rem">
     <span class="pl-avatar"><img src="/img/avatar-2.svg" alt=""></span>
     <div>
-      <strong>Martha Wilson</strong><br>
-      <small style="color: var(--pl-text-muted)">martha@birch.studio</small>
+      <strong>Grażyna Kowalska</strong><br>
+      <small style="color: var(--pl-text-muted)">grazyna@birch.studio</small>
     </div>
   </div>
   <ul class="pl-dropdown-nav">

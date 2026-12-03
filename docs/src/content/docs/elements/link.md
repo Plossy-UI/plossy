@@ -26,7 +26,7 @@ Zwykły element `<a>` ma kolor akcentu i cienkie podkreślenie, które wzmacnia 
 `.pl-link-text` ma kolor zwykłego tekstu; akcent pojawia się dopiero przy hoverze.
 
 ```html example
-<p>Autor: <a class="pl-link-text" href="#">Marta Wiśniewska</a> · 6 min czytania</p>
+<p>Autor: <a class="pl-link-text" href="#">Grażyna Kowalska</a> · 6 min czytania</p>
 ```
 
 ## Nagłówkowy

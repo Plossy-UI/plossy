@@ -25,7 +25,7 @@ Podpis pochodzi z atrybutu `data-caption` odnośnika, a gdy go brak — z atrybu
 
 ```html example
 <div class="pl-grid pl-grid-small pl-child-width-1-3" data-pl-lightbox>
-  <div><a href="/img/photo-5.svg" data-caption="Tatry Zachodnie, wrzesień 2026 — fot. Marta Wilk"><img src="/img/photo-5.svg" alt="Górski szlak" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
+  <div><a href="/img/photo-5.svg" data-caption="Tatry Zachodnie, wrzesień 2026 — fot. Grażyna Nowak"><img src="/img/photo-5.svg" alt="Górski szlak" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
   <div><a href="/img/photo-6.svg" data-caption="Dolina Chochołowska o świcie"><img src="/img/photo-6.svg" alt="Dolina" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
   <div><a href="/img/photo-7.svg"><img src="/img/photo-7.svg" alt="Ten podpis pochodzi z atrybutu alt miniatury" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
 </div>

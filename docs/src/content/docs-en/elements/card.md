@@ -332,7 +332,7 @@ Cards in a [grid](/docs/layout/grid/) have equal heights — the content stretch
       </div>
       <div class="pl-card-footer">
         <img src="/img/avatar-1.svg" alt="" width="28" height="28" style="border-radius: 50%">
-        <span>Anna Collins</span>
+        <span>Grażyna Kowalska</span>
         <span style="margin-left: auto">Nov 12</span>
       </div>
     </div>
@@ -347,7 +347,7 @@ Cards in a [grid](/docs/layout/grid/) have equal heights — the content stretch
       </div>
       <div class="pl-card-footer">
         <img src="/img/avatar-2.svg" alt="" width="28" height="28" style="border-radius: 50%">
-        <span>Peter Green</span>
+        <span>Janusz Kowalski</span>
         <span style="margin-left: auto">Nov 8</span>
       </div>
     </div>
@@ -362,7 +362,7 @@ Cards in a [grid](/docs/layout/grid/) have equal heights — the content stretch
       </div>
       <div class="pl-card-footer">
         <img src="/img/avatar-3.svg" alt="" width="28" height="28" style="border-radius: 50%">
-        <span>Julia Newman</span>
+        <span>Grażyna Nowak</span>
         <span style="margin-left: auto">Nov 2</span>
       </div>
     </div>

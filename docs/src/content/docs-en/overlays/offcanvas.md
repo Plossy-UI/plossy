@@ -144,9 +144,9 @@ The `.pl-offcanvas-floating` class lifts the panel off the edge: it gets a margi
       <button class="pl-close" type="button" aria-label="Close" data-pl-offcanvas-close></button>
     </div>
     <div class="pl-offcanvas-body">
-      <p><strong>Olivia Brooks</strong> commented on the "Catalog 2027" project.<br><small style="color: var(--pl-text-muted)">5 minutes ago</small></p>
+      <p><strong>Grażyna Nowak</strong> commented on the "Catalog 2027" project.<br><small style="color: var(--pl-text-muted)">5 minutes ago</small></p>
       <p><strong>Export finished.</strong> The PDF file is ready to download.<br><small style="color: var(--pl-text-muted)">an hour ago</small></p>
-      <p><strong>Thomas Fox</strong> invited you to the "Marketing" team.<br><small style="color: var(--pl-text-muted)">yesterday</small></p>
+      <p><strong>Janusz Kowalski</strong> invited you to the "Marketing" team.<br><small style="color: var(--pl-text-muted)">yesterday</small></p>
     </div>
     <div class="pl-offcanvas-footer">
       <button class="pl-button" type="button" data-pl-offcanvas-close>Mark as read</button>

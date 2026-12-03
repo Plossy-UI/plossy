@@ -49,7 +49,7 @@ Dodaj `.pl-divider` do elementu `<hr>` (lub `<div>`).
 <button class="pl-button pl-width-1-1" type="button">Kontynuuj przez Google</button>
 
 <div class="pl-divider-label pl-divider-label-left" role="separator">Dzisiaj</div>
-<p>Anna dodała 3 pliki do projektu „Katalog wiosna".</p>
+<p>Grażyna dodała 3 pliki do projektu „Katalog wiosna".</p>
 <div class="pl-divider-label pl-divider-label-right pl-divider-dashed" role="separator">Koniec listy</div>
 ```
 

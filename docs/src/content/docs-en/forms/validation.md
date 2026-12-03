@@ -10,8 +10,8 @@ The `.pl-form-danger` or `.pl-form-success` class on a control changes the color
 ```html example column narrow
 <div class="pl-width-1-1 pl-form-field">
   <label class="pl-form-label" for="demo-v-email">Email</label>
-  <input class="pl-input pl-form-danger" id="demo-v-email" type="email" value="anna@example" aria-invalid="true" aria-describedby="demo-v-email-msg">
-  <p class="pl-form-help pl-form-help-danger" id="demo-v-email-msg"><span data-pl-icon="circle-alert"></span>Enter a full address, e.g. anna@example.com.</p>
+  <input class="pl-input pl-form-danger" id="demo-v-email" type="email" value="grazyna@example" aria-invalid="true" aria-describedby="demo-v-email-msg">
+  <p class="pl-form-help pl-form-help-danger" id="demo-v-email-msg"><span data-pl-icon="circle-alert"></span>Enter a full address, e.g. grazyna@example.com.</p>
 </div>
 <div class="pl-width-1-1 pl-form-field">
   <label class="pl-form-label" for="demo-v-user">Username</label>
@@ -57,7 +57,7 @@ The `.pl-form-validate` class on a form turns on styles based on the `:user-inva
 <form class="pl-form-validate" id="demo-native">
   <div class="pl-form-field">
     <label class="pl-form-label pl-form-required" for="demo-n-email">Email</label>
-    <input class="pl-input" id="demo-n-email" type="email" placeholder="anna@example.com" required>
+    <input class="pl-input" id="demo-n-email" type="email" placeholder="grazyna@example.com" required>
     <p class="pl-form-feedback">Enter a valid email address.</p>
   </div>
   <div class="pl-form-field">

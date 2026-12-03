@@ -57,11 +57,11 @@ The column layout also works well for a "masonry" list of cards. `.pl-column-avo
 
 ```html example
 <div class="pl-column-1-2 pl-column-1-3@m">
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Setting it up took us one afternoon." <small>— Martha, design studio</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Finally, a library that doesn't look like all the others. Clients ask who built our interface, and all we did was swap the color tokens." <small>— Paul, online store</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Dark mode just works out of the box." <small>— Alex, SaaS app</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Docs with live examples save a ton of time. Copy, paste, done." <small>— Tom, freelancer</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Light and fast." <small>— Kate, agency</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Setting it up took us one afternoon." <small>— Grażyna, design studio</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Finally, a library that doesn't look like all the others. Clients ask who built our interface, and all we did was swap the color tokens." <small>— Janusz, online store</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Dark mode just works out of the box." <small>— Grażyna, SaaS app</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Docs with live examples save a ton of time. Copy, paste, done." <small>— Janusz, freelancer</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">"Light and fast." <small>— Grażyna, agency</small></div></div>
 </div>
 ```
 

@@ -11,7 +11,7 @@ description: Narzędzia typograficzne — style, rozmiary, wagi, kolory, wyrówn
 <p class="pl-text-eyebrow">Poradnik · 6 min czytania</p>
 <h2>Jak zaplanować pierwszy sprint</h2>
 <p class="pl-text-lead">Krótki plan, jasny cel i tablica, na którą zespół naprawdę zagląda — to wystarczy, żeby zacząć.</p>
-<p class="pl-text-meta">Opublikowano 14 marca · <a href="#">Marta Zielińska</a></p>
+<p class="pl-text-meta">Opublikowano 14 marca · <a href="#">Grażyna Kowalska</a></p>
 ```
 
 ## Efekty

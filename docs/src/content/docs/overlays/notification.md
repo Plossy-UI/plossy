@@ -21,7 +21,7 @@ document.querySelector('#demo-notification-basic').addEventListener('click', () 
 document.querySelector('#demo-notification-title').addEventListener('click', () => {
   Plossy.notification({
     title: 'Nowa wiadomość',
-    message: 'Ola Kowalczyk skomentowała Twój projekt „Strona główna".',
+    message: 'Grażyna Kowalska skomentowała Twój projekt „Strona główna".',
     icon: 'message-circle',
   });
 });
@@ -143,7 +143,7 @@ Każde wywołanie zwraca obiekt z metodą `close()`. `Plossy.notification.closeA
 ```
 
 ```js example-js
-const people = ['Ola', 'Tomek', 'Kasia', 'Michał'];
+const people = ['Grażyna', 'Janusz'];
 let index = 0;
 
 document.querySelector('#demo-notification-chat').addEventListener('click', () => {

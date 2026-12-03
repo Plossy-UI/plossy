@@ -257,7 +257,7 @@ The `.pl-modal-media` class removes the panel's padding and background — an im
   <div class="pl-modal-dialog">
     <button class="pl-close pl-modal-close-outside" type="button" aria-label="Close" data-pl-modal-close></button>
     <img src="/img/photo-3.svg" alt="Landscape at sunset" width="1200" height="800">
-    <p class="pl-modal-caption">Sunset over a valley — photo by Martha Wolf</p>
+    <p class="pl-modal-caption">Sunset over a valley — photo by Grażyna Nowak</p>
   </div>
 </dialog>
 

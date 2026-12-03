@@ -82,7 +82,7 @@ The `-top`, `-bottom`, `-left`, `-right` suffixes set the margin on one side onl
 `.pl-margin-remove` resets all margins to zero, and the `-top`, `-bottom`, `-left`, `-right`, `-vertical`, `-horizontal` variants do it for chosen sides. Handy for headings and paragraphs that come with their own spacing.
 
 ```html example
-<h4 class="pl-margin-remove-bottom">Anna Clarke</h4>
+<h4 class="pl-margin-remove-bottom">Grażyna Kowalska</h4>
 <p class="pl-text-meta pl-margin-remove-top">Product designer · Seattle</p>
 ```
 

@@ -11,23 +11,23 @@ const categories = [
 ];
 
 const authors = {
-  ida: { name: 'Ida Lindqvist', avatar: 1 },
-  mikolaj: { name: 'Mikołaj Sarna', avatar: 2 },
-  hanna: { name: 'Hanna Wrzos', avatar: 3 },
-  borys: { name: 'Borys Klon', avatar: 4 },
+  gk: { name: 'Grażyna Kowalska', avatar: 1 },
+  jn: { name: 'Janusz Nowak', avatar: 2 },
+  gk2: { name: 'Grażyna Kowalska', avatar: 3 },
+  jk: { name: 'Janusz Kowalski', avatar: 4 },
 };
 
 const posts = [
-  { cat: 'swiatlo', photo: 2, title: 'Trzy warstwy światła, czyli jak oświetlić salon', excerpt: 'Jedna lampa pod sufitem to za mało. Pokazujemy, jak łączyć światło ogólne, zadaniowe i nastrojowe.', author: 'mikolaj', date: '18 listopada 2026', iso: '2026-11-18', time: 7 },
-  { cat: 'pielegnacja', photo: 4, title: 'Len po pięciu latach prania. Co się z nim dzieje?', excerpt: 'Mięknie, jaśnieje i wygląda coraz lepiej. Sprawdziliśmy pościel, która służy nam od 2021 roku.', author: 'hanna', date: '12 listopada 2026', iso: '2026-11-12', time: 5 },
-  { cat: 'rzemioslo', photo: 6, title: 'Od bryły gliny do kubka w 21 dni', excerpt: 'Toczenie trwa kwadrans. Reszta to czekanie: suszenie, biskwit, szkliwo i drugi wypał w 1240°C.', author: 'ida', date: '5 listopada 2026', iso: '2026-11-05', time: 9 },
-  { cat: 'wnetrza', photo: 1, title: 'Małe mieszkanie po skandynawsku', excerpt: '38 metrów, dwoje ludzi i pies. Sześć zasad, dzięki którym nikt nikomu nie wchodzi w drogę.', author: 'ida', date: '29 października 2026', iso: '2026-10-29', time: 6 },
-  { cat: 'swiatlo', photo: 8, title: 'Barwa światła: 2700 czy 3000 kelwinów?', excerpt: 'Różnica wydaje się mała, a zmienia cały pokój. Krótki przewodnik po żarówkach bez żargonu.', author: 'mikolaj', date: '21 października 2026', iso: '2026-10-21', time: 4 },
-  { cat: 'pielegnacja', photo: 5, title: 'Olejowany dąb: jak dbać o blat stołu', excerpt: 'Plamy z wina, ślady po kubkach i rysy. Wszystko da się naprawić w jedno popołudnie.', author: 'borys', date: '14 października 2026', iso: '2026-10-14', time: 8 },
-  { cat: 'rzemioslo', photo: 7, title: 'Dlaczego nie używamy wkrętów', excerpt: 'Czop, wpust i klin trzymają mocniej niż stal — i pozwalają rozebrać mebel po trzydziestu latach.', author: 'borys', date: '6 października 2026', iso: '2026-10-06', time: 6 },
-  { cat: 'wnetrza', photo: 3, title: 'Sypialnia bez niebieskiego światła', excerpt: 'Zasłony, kolor ścian i jedna lampka przy łóżku. Urządzamy pokój, w którym naprawdę się śpi.', author: 'hanna', date: '28 września 2026', iso: '2026-09-28', time: 5 },
-  { cat: 'rzemioslo', photo: 4, title: 'Szkło dmuchane ustami: jeden klosz, trzy osoby', excerpt: 'Byliśmy w hucie w Krośnie, gdzie powstają klosze lampy Fjord. Żaden nie jest identyczny — i dobrze.', author: 'mikolaj', date: '24 września 2026', iso: '2026-09-24', time: 10 },
-  { cat: 'wnetrza', photo: 2, title: 'Stół, przy którym mieści się życie', excerpt: 'Jak dobrać wymiary stołu do pokoju i do rodziny. Z tabelą, którą warto wydrukować.', author: 'borys', date: '19 września 2026', iso: '2026-09-19', time: 7 },
+  { cat: 'swiatlo', photo: 2, title: 'Trzy warstwy światła, czyli jak oświetlić salon', excerpt: 'Jedna lampa pod sufitem to za mało. Pokazujemy, jak łączyć światło ogólne, zadaniowe i nastrojowe.', author: 'jn', date: '18 listopada 2026', iso: '2026-11-18', time: 7 },
+  { cat: 'pielegnacja', photo: 4, title: 'Len po pięciu latach prania. Co się z nim dzieje?', excerpt: 'Mięknie, jaśnieje i wygląda coraz lepiej. Sprawdziliśmy pościel, która służy nam od 2021 roku.', author: 'gk2', date: '12 listopada 2026', iso: '2026-11-12', time: 5 },
+  { cat: 'rzemioslo', photo: 6, title: 'Od bryły gliny do kubka w 21 dni', excerpt: 'Toczenie trwa kwadrans. Reszta to czekanie: suszenie, biskwit, szkliwo i drugi wypał w 1240°C.', author: 'gk', date: '5 listopada 2026', iso: '2026-11-05', time: 9 },
+  { cat: 'wnetrza', photo: 1, title: 'Małe mieszkanie po skandynawsku', excerpt: '38 metrów, dwoje ludzi i pies. Sześć zasad, dzięki którym nikt nikomu nie wchodzi w drogę.', author: 'gk', date: '29 października 2026', iso: '2026-10-29', time: 6 },
+  { cat: 'swiatlo', photo: 8, title: 'Barwa światła: 2700 czy 3000 kelwinów?', excerpt: 'Różnica wydaje się mała, a zmienia cały pokój. Krótki przewodnik po żarówkach bez żargonu.', author: 'jn', date: '21 października 2026', iso: '2026-10-21', time: 4 },
+  { cat: 'pielegnacja', photo: 5, title: 'Olejowany dąb: jak dbać o blat stołu', excerpt: 'Plamy z wina, ślady po kubkach i rysy. Wszystko da się naprawić w jedno popołudnie.', author: 'jk', date: '14 października 2026', iso: '2026-10-14', time: 8 },
+  { cat: 'rzemioslo', photo: 7, title: 'Dlaczego nie używamy wkrętów', excerpt: 'Czop, wpust i klin trzymają mocniej niż stal — i pozwalają rozebrać mebel po trzydziestu latach.', author: 'jk', date: '6 października 2026', iso: '2026-10-06', time: 6 },
+  { cat: 'wnetrza', photo: 3, title: 'Sypialnia bez niebieskiego światła', excerpt: 'Zasłony, kolor ścian i jedna lampka przy łóżku. Urządzamy pokój, w którym naprawdę się śpi.', author: 'gk2', date: '28 września 2026', iso: '2026-09-28', time: 5 },
+  { cat: 'rzemioslo', photo: 4, title: 'Szkło dmuchane ustami: jeden klosz, trzy osoby', excerpt: 'Byliśmy w hucie w Krośnie, gdzie powstają klosze lampy Fjord. Żaden nie jest identyczny — i dobrze.', author: 'jn', date: '24 września 2026', iso: '2026-09-24', time: 10 },
+  { cat: 'wnetrza', photo: 2, title: 'Stół, przy którym mieści się życie', excerpt: 'Jak dobrać wymiary stołu do pokoju i do rodziny. Z tabelą, którą warto wydrukować.', author: 'jk', date: '19 września 2026', iso: '2026-09-19', time: 7 },
 ];
 
 const catOf = (id: string) => categories.find((c) => c.id === id)!;
@@ -85,7 +85,7 @@ const tags = ['len', 'dąb', 'kamionka', 'małe mieszkanie', 'sypialnia', 'kuchn
               <div class="pl-avatar-item">
                 <span class="pl-avatar"><img src="/img/avatar-2.svg" alt=""></span>
                 <span class="pl-avatar-text">
-                  <span class="pl-avatar-name">Mikołaj Sarna</span>
+                  <span class="pl-avatar-name">Janusz Nowak</span>
                   <span class="pl-avatar-meta">Szkło i światło</span>
                 </span>
               </div>

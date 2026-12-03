@@ -80,10 +80,10 @@ With `<select multiple>`, selected items show up in the field as chips. The list
 ```html example narrow tall
 <select class="pl-select" aria-label="Ticket assignee" data-pl-combobox="clearable: true">
   <option value="">Unassigned</option>
-  <option value="1" selected>Martha Wilson</option>
-  <option value="2">Thomas Green</option>
-  <option value="3">Agnes Newman</option>
-  <option value="4">Paul Carter</option>
+  <option value="1" selected>Grażyna Kowalska</option>
+  <option value="2">Janusz Kowalski</option>
+  <option value="3">Grażyna Nowak</option>
+  <option value="4">Janusz Nowak</option>
 </select>
 ```
 
@@ -104,10 +104,10 @@ The `data-icon`, `data-image` and `data-description` attributes on `<option>` el
   <div>
     <select class="pl-select" aria-label="Person" data-pl-combobox="clearable: true">
       <option value="">Assign someone…</option>
-      <option value="1" data-image="/img/avatar-1.svg" data-description="Product designer">Julia May</option>
-      <option value="2" data-image="/img/avatar-2.svg" data-description="Frontend developer">Casper Fox</option>
-      <option value="3" data-image="/img/avatar-3.svg" data-description="Data analyst">Eva Owl</option>
-      <option value="4" data-image="/img/avatar-4.svg" data-description="Project manager">Adam Wolf</option>
+      <option value="1" data-image="/img/avatar-1.svg" data-description="Product designer">Grażyna Nowak</option>
+      <option value="2" data-image="/img/avatar-2.svg" data-description="Frontend developer">Janusz Nowak</option>
+      <option value="3" data-image="/img/avatar-3.svg" data-description="Data analyst">Grażyna Kowalska</option>
+      <option value="4" data-image="/img/avatar-4.svg" data-description="Project manager">Janusz Kowalski</option>
     </select>
   </div>
 </div>

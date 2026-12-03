@@ -57,11 +57,11 @@ Układ szpaltowy nadaje się też do „murowanej" listy kart. `.pl-column-avoid
 
 ```html example
 <div class="pl-column-1-2 pl-column-1-3@m">
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Wdrożenie zajęło nam jedno popołudnie." <small>— Marta, studio projektowe</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Wreszcie biblioteka, która nie wygląda jak wszystkie inne. Klienci pytają, kto robił nam interfejs, a my tylko podmieniliśmy tokeny kolorów." <small>— Paweł, sklep internetowy</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Ciemny motyw działa od ręki." <small>— Ola, aplikacja SaaS</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Dokumentacja z żywymi przykładami oszczędza mnóstwo czasu. Kopiuję, wklejam, działa." <small>— Tomek, freelancer</small></div></div>
-  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Lekka i szybka." <small>— Kasia, agencja</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Wdrożenie zajęło nam jedno popołudnie." <small>— Grażyna, studio projektowe</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Wreszcie biblioteka, która nie wygląda jak wszystkie inne. Klienci pytają, kto robił nam interfejs, a my tylko podmieniliśmy tokeny kolorów." <small>— Janusz, sklep internetowy</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Ciemny motyw działa od ręki." <small>— Grażyna, aplikacja SaaS</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Dokumentacja z żywymi przykładami oszczędza mnóstwo czasu. Kopiuję, wklejam, działa." <small>— Janusz, freelancer</small></div></div>
+  <div class="pl-card pl-card-small pl-column-avoid-break" style="margin-bottom: 1.5rem"><div class="pl-card-body">„Lekka i szybka." <small>— Grażyna, agencja</small></div></div>
 </div>
 ```
 

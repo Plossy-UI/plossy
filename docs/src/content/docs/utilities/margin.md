@@ -82,7 +82,7 @@ Sufiksy `-top`, `-bottom`, `-left`, `-right` ustawiają margines tylko z jednej 
 `.pl-margin-remove` zeruje wszystkie marginesy, a warianty `-top`, `-bottom`, `-left`, `-right`, `-vertical`, `-horizontal` — wybrane strony. Przydatne przy nagłówkach i akapitach, które mają własne odstępy.
 
 ```html example
-<h4 class="pl-margin-remove-bottom">Anna Kowalczyk</h4>
+<h4 class="pl-margin-remove-bottom">Grażyna Kowalska</h4>
 <p class="pl-text-meta pl-margin-remove-top">Projektantka produktu · Kraków</p>
 ```
 

@@ -12,7 +12,7 @@ A comment is a `.pl-comment` with a `.pl-comment-header` (avatar, `.pl-comment-t
   <header class="pl-comment-header">
     <img class="pl-comment-avatar" src="/img/avatar-1.svg" alt="" width="40" height="40">
     <div>
-      <h4 class="pl-comment-title"><a href="#">Anna Smith</a></h4>
+      <h4 class="pl-comment-title"><a href="#">Grażyna Kowalska</a></h4>
       <ul class="pl-comment-meta">
         <li><time datetime="2026-11-20T09:14">2 hours ago</time></li>
         <li><a href="#">Reply</a></li>
@@ -32,9 +32,9 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
 ```html example
 <article class="pl-comment">
   <header class="pl-comment-header">
-    <span class="pl-avatar pl-comment-avatar pl-avatar-primary">TB</span>
+    <span class="pl-avatar pl-comment-avatar pl-avatar-primary">JK</span>
     <div>
-      <h4 class="pl-comment-title">Tom Baker <span class="pl-comment-badge">Author</span></h4>
+      <h4 class="pl-comment-title">Janusz Kowalski <span class="pl-comment-badge">Author</span></h4>
       <ul class="pl-comment-meta">
         <li>yesterday, 6:42 PM</li>
         <li>edited</li>
@@ -62,7 +62,7 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
   <header class="pl-comment-header">
     <img class="pl-comment-avatar" src="/img/avatar-4.svg" alt="" width="40" height="40">
     <div>
-      <h4 class="pl-comment-title">Daria Lee <span class="pl-comment-badge">Solution</span></h4>
+      <h4 class="pl-comment-title">Grażyna Nowak <span class="pl-comment-badge">Solution</span></h4>
       <ul class="pl-comment-meta">
         <li>3 days ago</li>
       </ul>
@@ -77,7 +77,7 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
   <header class="pl-comment-header">
     <img class="pl-comment-avatar" src="/img/avatar-6.svg" alt="" width="40" height="40">
     <div>
-      <h4 class="pl-comment-title">Peter Zane</h4>
+      <h4 class="pl-comment-title">Janusz Nowak</h4>
       <ul class="pl-comment-meta">
         <li>5 days ago</li>
         <li>Verified purchase</li>
@@ -101,7 +101,7 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-1.svg" alt="" width="40" height="40">
         <div>
-          <h4 class="pl-comment-title">Anna Smith</h4>
+          <h4 class="pl-comment-title">Grażyna Kowalska</h4>
           <ul class="pl-comment-meta"><li>4 hours ago</li></ul>
         </div>
       </header>
@@ -119,7 +119,7 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
           <header class="pl-comment-header">
             <img class="pl-comment-avatar" src="/img/avatar-5.svg" alt="" width="40" height="40">
             <div>
-              <h4 class="pl-comment-title">Mark Newman</h4>
+              <h4 class="pl-comment-title">Janusz Nowak</h4>
               <ul class="pl-comment-meta"><li>3 hours ago</li></ul>
             </div>
           </header>
@@ -133,7 +133,7 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
               <header class="pl-comment-header">
                 <img class="pl-comment-avatar" src="/img/avatar-1.svg" alt="" width="40" height="40">
                 <div>
-                  <h4 class="pl-comment-title">Anna Smith</h4>
+                  <h4 class="pl-comment-title">Grażyna Kowalska</h4>
                   <ul class="pl-comment-meta"><li>2 hours ago</li></ul>
                 </div>
               </header>
@@ -147,9 +147,9 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
       <li>
         <article class="pl-comment">
           <header class="pl-comment-header">
-            <span class="pl-avatar pl-comment-avatar pl-avatar-secondary">TB</span>
+            <span class="pl-avatar pl-comment-avatar pl-avatar-secondary">JK</span>
             <div>
-              <h4 class="pl-comment-title">Tom Baker <span class="pl-comment-badge">Team</span></h4>
+              <h4 class="pl-comment-title">Janusz Kowalski <span class="pl-comment-badge">Team</span></h4>
               <ul class="pl-comment-meta"><li>an hour ago</li></ul>
             </div>
           </header>
@@ -165,7 +165,7 @@ Below the content, you can add a `.pl-comment-actions` row with `.pl-comment-act
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-3.svg" alt="" width="40" height="40">
         <div>
-          <h4 class="pl-comment-title">Eva May</h4>
+          <h4 class="pl-comment-title">Grażyna Nowak</h4>
           <ul class="pl-comment-meta"><li>yesterday</li></ul>
         </div>
       </header>
@@ -188,7 +188,7 @@ A highlighted comment works inside a list too — the reply lines adjust to its 
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-2.svg" alt="" width="40" height="40">
         <div>
-          <h4 class="pl-comment-title">Bart Wren <span class="pl-comment-badge">Pinned</span></h4>
+          <h4 class="pl-comment-title">Janusz Kowalski <span class="pl-comment-badge">Pinned</span></h4>
           <ul class="pl-comment-meta"><li>a week ago</li></ul>
         </div>
       </header>
@@ -202,7 +202,7 @@ A highlighted comment works inside a list too — the reply lines adjust to its 
           <header class="pl-comment-header">
             <img class="pl-comment-avatar" src="/img/avatar-6.svg" alt="" width="40" height="40">
             <div>
-              <h4 class="pl-comment-title">Peter Zane</h4>
+              <h4 class="pl-comment-title">Janusz Nowak</h4>
               <ul class="pl-comment-meta"><li>6 days ago</li></ul>
             </div>
           </header>
@@ -227,7 +227,7 @@ A highlighted comment works inside a list too — the reply lines adjust to its 
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-3.svg" alt="" width="32" height="32">
         <div>
-          <h4 class="pl-comment-title">Eva May</h4>
+          <h4 class="pl-comment-title">Grażyna Nowak</h4>
           <ul class="pl-comment-meta"><li>10:24 AM</li></ul>
         </div>
       </header>
@@ -239,7 +239,7 @@ A highlighted comment works inside a list too — the reply lines adjust to its 
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-5.svg" alt="" width="32" height="32">
         <div>
-          <h4 class="pl-comment-title">Mark Newman</h4>
+          <h4 class="pl-comment-title">Janusz Nowak</h4>
           <ul class="pl-comment-meta"><li>10:31 AM</li></ul>
         </div>
       </header>

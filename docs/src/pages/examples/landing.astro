@@ -82,10 +82,10 @@ const plans = [
 ];
 
 const quotes = [
-  { av: 1, name: 'Anna Smith', role: 'Head of Product, Nordwind', text: 'After a month with Lorem we stopped doing Monday status meetings. Everything is on the timeline before anyone even asks.' },
-  { av: 2, name: 'Mark Newman', role: 'CTO, Wave Studio', text: 'The workload view saved two of our launches. First tool I have seen that counts time off honestly.' },
-  { av: 3, name: 'Eva May', role: 'COO, Daybreak', text: 'Rollout took one afternoon. The spreadsheet import recognized eighty percent of our tasks with no fixes.' },
-  { av: 5, name: 'Tom Green', role: 'Team Lead, Highwind', text: 'Automations took all the sprint red tape off our plate. What is left is just planning and real work.' },
+  { av: 1, name: 'Grażyna Kowalska', role: 'Head of Product, Nordwind', text: 'After a month with Lorem we stopped doing Monday status meetings. Everything is on the timeline before anyone even asks.' },
+  { av: 2, name: 'Janusz Nowak', role: 'CTO, Wave Studio', text: 'The workload view saved two of our launches. First tool I have seen that counts time off honestly.' },
+  { av: 3, name: 'Grażyna Nowak', role: 'COO, Daybreak', text: 'Rollout took one afternoon. The spreadsheet import recognized eighty percent of our tasks with no fixes.' },
+  { av: 5, name: 'Janusz Kowalski', role: 'Team Lead, Highwind', text: 'Automations took all the sprint red tape off our plate. What is left is just planning and real work.' },
 ];
 
 const faq = [
@@ -278,7 +278,7 @@ const footer = [
               <h3 class="pl-card-title pl-margin-top">Team workload</h3>
               <p class="pl-card-text">See who has too much before things get tense.</p>
               <ul class="pl-list pl-list-large pl-margin-top pl-margin-remove-bottom">
-                {[['Anna', 1, 72, 'primary'], ['Mark', 2, 104, 'danger'], ['Eva', 3, 58, 'success'], ['Tom', 5, 86, 'warning']].map(([name, av, load, tone]) => (
+                {[['Grażyna K.', 1, 72, 'primary'], ['Janusz N.', 2, 104, 'danger'], ['Grażyna N.', 3, 58, 'success'], ['Janusz K.', 5, 86, 'warning']].map(([name, av, load, tone]) => (
                   <li>
                     <div class="pl-flex pl-flex-middle pl-gap-small">
                       <span class="pl-avatar pl-avatar-small"><img src={`/img/avatar-${av}.svg`} alt="" /></span>
@@ -377,8 +377,8 @@ const footer = [
                         <div class="pl-card pl-card-small">
                           <div class="pl-card-body pl-flex pl-flex-middle pl-flex-wrap pl-gap-small">
                             <span class="pl-icon-box pl-icon-warning pl-icon-circle pl-visible@s" data-pl-icon="triangle-alert"></span>
-                            <span class="pl-flex-1 pl-text-small" style="min-width: 12rem"><strong>Mark is at 104% workload</strong> in week 48. Move "Calendar integration" to Eva?</span>
-                            <button class="pl-button pl-button-small pl-button-primary" type="button" data-toast="Task moved to Eva">Move</button>
+                            <span class="pl-flex-1 pl-text-small" style="min-width: 12rem"><strong>Janusz N. is at 104% workload</strong> in week 48. Move "Calendar integration" to Grażyna N.?</span>
+                            <button class="pl-button pl-button-small pl-button-primary" type="button" data-toast="Task moved to Grażyna N.">Move</button>
                           </div>
                         </div>
                       )}

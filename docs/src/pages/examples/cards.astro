@@ -24,9 +24,9 @@ const products = [
 ];
 
 const posts = [
-  { img: 5, cat: 'Guide', time: '6 min', title: 'How to light a small living room', text: 'Three layers of lighting that make a room feel bigger and warmer.', author: 'Martha Wells', av: 2, date: 'Nov 18, 2026' },
-  { img: 6, cat: 'Inspiration', time: '4 min', title: 'Ceramics that age beautifully', text: 'On reactive glazes, small imperfections and dishes that last for years.', author: 'Peter Fox', av: 3, date: 'Nov 12, 2026' },
-  { img: 7, cat: 'Behind the scenes', time: '8 min', title: 'A visit to the weaving mill near Bergen', text: 'How the Skog throw is made — from the fleece to the last stitch on the edge.', author: 'Eva May', av: 4, date: 'Nov 3, 2026' },
+  { img: 5, cat: 'Guide', time: '6 min', title: 'How to light a small living room', text: 'Three layers of lighting that make a room feel bigger and warmer.', author: 'Grażyna Kowalska', av: 2, date: 'Nov 18, 2026' },
+  { img: 6, cat: 'Inspiration', time: '4 min', title: 'Ceramics that age beautifully', text: 'On reactive glazes, small imperfections and dishes that last for years.', author: 'Janusz Nowak', av: 3, date: 'Nov 12, 2026' },
+  { img: 7, cat: 'Behind the scenes', time: '8 min', title: 'A visit to the weaving mill near Bergen', text: 'How the Skog throw is made — from the fleece to the last stitch on the edge.', author: 'Grażyna Nowak', av: 4, date: 'Nov 3, 2026' },
 ];
 
 const plans = [
@@ -36,10 +36,10 @@ const plans = [
 ];
 
 const team = [
-  { av: 1, name: 'Anna Smith', role: 'Product Designer', status: 'online', tags: ['Figma', 'Research'] },
-  { av: 2, name: 'Mark Newman', role: 'Engineering Lead', status: 'busy', tags: ['TypeScript', 'API'] },
-  { av: 3, name: 'Eva May', role: 'Product Manager', status: 'away', tags: ['Strategy', 'Data'] },
-  { av: 5, name: 'Tom Green', role: 'Frontend Engineer', status: 'online', tags: ['CSS', 'A11y'] },
+  { av: 1, name: 'Grażyna Kowalska', role: 'Product Designer', status: 'online', tags: ['Figma', 'Research'] },
+  { av: 2, name: 'Janusz Nowak', role: 'Engineering Lead', status: 'busy', tags: ['TypeScript', 'API'] },
+  { av: 3, name: 'Grażyna Nowak', role: 'Product Manager', status: 'away', tags: ['Strategy', 'Data'] },
+  { av: 5, name: 'Janusz Kowalski', role: 'Frontend Engineer', status: 'online', tags: ['CSS', 'A11y'] },
 ];
 
 const stats = [
@@ -50,9 +50,9 @@ const stats = [
 ];
 
 const quotes = [
-  { av: 4, name: 'Caroline Baker', role: 'Interior architect, Portland', text: 'The Arko lamp arrived in two days, wrapped like a gift. The light is warm and soft — exactly like in the photos.', stars: 5 },
-  { av: 5, name: 'Jacob Owens', role: 'Owner of Grounds Café', text: 'We ordered forty mugs from the Fjell series. After a year of daily dishwashing they still look brand new. Guests ask where they’re from.', stars: 5 },
-  { av: 6, name: 'Sophie Crane', role: 'Loyal customer', text: 'Swapping my throw for a different color took one message. You rarely get such human service from an online store.', stars: 4 },
+  { av: 4, name: 'Grażyna Nowak', role: 'Interior architect, Portland', text: 'The Arko lamp arrived in two days, wrapped like a gift. The light is warm and soft — exactly like in the photos.', stars: 5 },
+  { av: 5, name: 'Janusz Kowalski', role: 'Owner of Grounds Café', text: 'We ordered forty mugs from the Fjell series. After a year of daily dishwashing they still look brand new. Guests ask where they’re from.', stars: 5 },
+  { av: 6, name: 'Grażyna Kowalska', role: 'Loyal customer', text: 'Swapping my throw for a different color took one message. You rarely get such human service from an online store.', stars: 4 },
 ];
 
 const features = [
@@ -72,7 +72,7 @@ const gallery = [
 
 const activity = [
   { icon: 'shopping-bag', tone: 'primary', title: 'New order #10482', text: 'Arko Lamp × 1, Fjell Vase × 2', time: '2 min' },
-  { icon: 'message-circle', tone: 'info', title: 'Caroline left a review', text: '"The light is warm and soft…"', time: '14 min' },
+  { icon: 'message-circle', tone: 'info', title: 'Grażyna left a review', text: '"The light is warm and soft…"', time: '14 min' },
   { icon: 'truck', tone: 'success', title: 'Package #10471 delivered', text: 'Picked up at a Portland pickup point', time: '1 hr' },
   { icon: 'triangle-alert', tone: 'warning', title: 'Low stock', text: 'Skog Throw, moss — only 3 left', time: '3 hr' },
 ];
@@ -571,7 +571,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
                     <span class="pl-badge pl-badge-primary"><span class="pl-icon-small" data-pl-icon="user-plus"></span></span>
                   </span>
                   <span class="pl-avatar-text">
-                    <span class="pl-avatar-name">Sophie Crane invited you to a project</span>
+                    <span class="pl-avatar-name">Grażyna Kowalska invited you to a project</span>
                     <span class="pl-avatar-meta">"Spring 2027 Catalog" · 8 people</span>
                   </span>
                 </div>
@@ -681,7 +681,7 @@ const stars = (n: number) => Array.from({ length: 5 }, (_, i) => i < n);
                 <div class="pl-flex pl-flex-middle pl-flex-between pl-margin-top">
                   <div class="pl-avatar-item">
                     <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-4.svg" alt="" /></span>
-                    <span class="pl-avatar-text"><span class="pl-avatar-name">Caroline Baker</span><span class="pl-avatar-meta">member since 2023</span></span>
+                    <span class="pl-avatar-text"><span class="pl-avatar-name">Grażyna Nowak</span><span class="pl-avatar-meta">member since 2023</span></span>
                   </div>
                   <span class="pl-text-mono pl-text-small pl-text-muted">•••• 4821</span>
                 </div>

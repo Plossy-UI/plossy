@@ -22,8 +22,8 @@ Ikonę wstaw przed tekstem. `.pl-chip-dot` to kolorowa kropka kategorii (z `.pl-
 <span class="pl-chip"><span data-pl-icon="calendar"></span> 12 grudnia</span>
 <span class="pl-chip pl-chip-success"><span class="pl-chip-dot"></span> Opłacone</span>
 <span class="pl-chip"><span class="pl-chip-dot pl-chip-dot-spark"></span> Na żywo</span>
-<span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-1.svg" alt=""> Anna Kowalska</span>
-<a class="pl-chip" href="#"><img class="pl-chip-avatar" src="/img/avatar-5.svg" alt=""> Marek Nowak</a>
+<span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-1.svg" alt=""> Grażyna Kowalska</span>
+<a class="pl-chip" href="#"><img class="pl-chip-avatar" src="/img/avatar-5.svg" alt=""> Janusz Nowak</a>
 ```
 
 ## Usuwanie
@@ -35,7 +35,7 @@ Przycisk `.pl-chip-remove` rysuje mały „X". Samo usunięcie obsługuje Twój 
   <span class="pl-chip">JavaScript <button class="pl-chip-remove" type="button" aria-label="Usuń: JavaScript"></button></span>
   <span class="pl-chip">TypeScript <button class="pl-chip-remove" type="button" aria-label="Usuń: TypeScript"></button></span>
   <span class="pl-chip pl-chip-primary"><span data-pl-icon="star"></span> Astro <button class="pl-chip-remove" type="button" aria-label="Usuń: Astro"></button></span>
-  <span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-3.svg" alt=""> Ewa Maj <button class="pl-chip-remove" type="button" aria-label="Usuń: Ewa Maj"></button></span>
+  <span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-3.svg" alt=""> Grażyna Nowak <button class="pl-chip-remove" type="button" aria-label="Usuń: Grażyna Nowak"></button></span>
 </div>
 ```
 
@@ -87,7 +87,7 @@ document.querySelector('#demo-chip-remove').addEventListener('click', (event) =>
 <span class="pl-chip">Domyślny</span>
 <span class="pl-chip pl-chip-large">Duży</span>
 <span class="pl-chip pl-chip-small pl-chip-success"><span class="pl-chip-dot"></span> Aktywny</span>
-<span class="pl-chip pl-chip-large"><img class="pl-chip-avatar" src="/img/avatar-2.svg" alt=""> Bartek Wrona <button class="pl-chip-remove" type="button" aria-label="Usuń"></button></span>
+<span class="pl-chip pl-chip-large"><img class="pl-chip-avatar" src="/img/avatar-2.svg" alt=""> Janusz Kowalski <button class="pl-chip-remove" type="button" aria-label="Usuń"></button></span>
 ```
 
 ## Wybieralne chipy

@@ -12,7 +12,7 @@ The `.pl-article` class on an `<article>` element limits the column to a comfort
   <a class="pl-article-eyebrow" href="#">Design</a>
   <h1 class="pl-article-title"><a href="#">Why white space is design, too</a></h1>
   <p class="pl-article-meta">
-    <span>Martha Wells</span>
+    <span>Grażyna Kowalska</span>
     <time datetime="2026-10-14">October 14, 2026</time>
     <span>6 min read</span>
   </p>
@@ -57,7 +57,7 @@ A `<figure>` element with the `.pl-article-figure` class gets rounded corners an
   <p>The team spent six months testing three different approaches to navigation before settling on the simplest one.</p>
   <blockquote class="pl-article-quote">
     <p>You can tell a good interface by the fact that nobody talks about it. People just do what they came to do.</p>
-    <footer>Tom Baker, product designer</footer>
+    <footer>Janusz Kowalski, product designer</footer>
   </blockquote>
   <p>The research results confirmed that hunch: the time it took to find the settings dropped by more than half.</p>
   <blockquote class="pl-article-quote pl-article-quote-center">
@@ -98,7 +98,7 @@ Headings, lists and rules inside `.pl-article` get matching spacing. Consecutive
   <h1 class="pl-article-title">How to plan a week of remote work</h1>
   <div class="pl-article-meta">
     <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-3.svg" alt=""></span>
-    <a href="#">Caroline Dobson</a>
+    <a href="#">Grażyna Kowalska</a>
     <time datetime="2026-11-02">November 2, 2026</time>
     <span>4 min read</span>
   </div>

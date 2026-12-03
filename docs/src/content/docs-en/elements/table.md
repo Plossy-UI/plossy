@@ -65,9 +65,9 @@ Add the `.pl-table` class to a `<table>` element. The header gets a small-label 
     <tr><th>Task</th><th>Assignee</th><th>Due</th></tr>
   </thead>
   <tbody>
-    <tr><td>Homepage wireframes</td><td>Anna Collins</td><td>Mon, Nov 30</td></tr>
-    <tr class="pl-active"><td>Accessibility review</td><td>Julia Newman</td><td>Wed, Dec 2</td></tr>
-    <tr><td>Payment integration</td><td>Peter Green</td><td>Fri, Dec 4</td></tr>
+    <tr><td>Homepage wireframes</td><td>Grażyna Kowalska</td><td>Mon, Nov 30</td></tr>
+    <tr class="pl-active"><td>Accessibility review</td><td>Grażyna Nowak</td><td>Wed, Dec 2</td></tr>
+    <tr><td>Payment integration</td><td>Janusz Kowalski</td><td>Fri, Dec 4</td></tr>
   </tbody>
 </table>
 ```
@@ -129,17 +129,17 @@ Add the `.pl-table` class to a `<table>` element. The header gets a small-label 
   </thead>
   <tbody>
     <tr>
-      <td><img src="/img/avatar-1.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Anna Collins</td>
+      <td><img src="/img/avatar-1.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Grażyna Kowalska</td>
       <td>Product designer</td>
       <td class="pl-table-numeric">128</td>
     </tr>
     <tr>
-      <td><img src="/img/avatar-2.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Peter Green</td>
+      <td><img src="/img/avatar-2.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Janusz Kowalski</td>
       <td>Frontend engineer</td>
       <td class="pl-table-numeric">1,042</td>
     </tr>
     <tr>
-      <td><img src="/img/avatar-3.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Julia Newman</td>
+      <td><img src="/img/avatar-3.svg" alt="" width="36" height="36" style="border-radius: 50%; margin-right: 0.6rem"> Grażyna Nowak</td>
       <td>UX researcher</td>
       <td class="pl-table-numeric">76</td>
     </tr>
@@ -183,9 +183,9 @@ Add the `.pl-table` class to a `<table>` element. The header gets a small-label 
     <tr><th>Document</th><th>Author</th><th>Changed</th></tr>
   </thead>
   <tbody>
-    <tr><td class="pl-table-link"><a href="#">Brand strategy 2027</a></td><td>Martha Wells</td><td>today</td></tr>
-    <tr><td class="pl-table-link"><a href="#">Winter campaign plan</a></td><td>Tom Fox</td><td>yesterday</td></tr>
-    <tr><td class="pl-table-link"><a href="#">Workshop notes</a></td><td>Julia Newman</td><td>3 days ago</td></tr>
+    <tr><td class="pl-table-link"><a href="#">Brand strategy 2027</a></td><td>Grażyna Kowalska</td><td>today</td></tr>
+    <tr><td class="pl-table-link"><a href="#">Winter campaign plan</a></td><td>Janusz Kowalski</td><td>yesterday</td></tr>
+    <tr><td class="pl-table-link"><a href="#">Workshop notes</a></td><td>Grażyna Nowak</td><td>3 days ago</td></tr>
   </tbody>
 </table>
 ```
@@ -334,19 +334,19 @@ Below the `m` breakpoint (960px), `.pl-table-responsive` stacks the cells of eac
   <tbody>
     <tr>
       <td data-label="Order">#10482</td>
-      <td data-label="Customer">Anna Collins</td>
+      <td data-label="Customer">Grażyna Kowalska</td>
       <td data-label="Status"><span class="pl-label pl-label-dot pl-label-success">Shipped</span></td>
       <td data-label="Amount">$108.99</td>
     </tr>
     <tr>
       <td data-label="Order">#10481</td>
-      <td data-label="Customer">Peter Green</td>
+      <td data-label="Customer">Janusz Kowalski</td>
       <td data-label="Status"><span class="pl-label pl-label-dot pl-label-warning">Packing</span></td>
       <td data-label="Amount">$135.00</td>
     </tr>
     <tr>
       <td data-label="Order">#10479</td>
-      <td data-label="Customer">Julia Newman</td>
+      <td data-label="Customer">Grażyna Nowak</td>
       <td data-label="Status"><span class="pl-label pl-label-dot pl-label-danger">Canceled</span></td>
       <td data-label="Amount">$229.00</td>
     </tr>

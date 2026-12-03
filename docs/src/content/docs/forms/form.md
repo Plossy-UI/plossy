@@ -13,11 +13,11 @@ Każda kontrolka dostaje własną klasę: `.pl-input`, `.pl-textarea`, `.pl-sele
 <form>
   <div class="pl-form-field">
     <label class="pl-form-label" for="demo-name">Imię i nazwisko</label>
-    <input class="pl-input" id="demo-name" type="text" placeholder="Anna Kowalska" autocomplete="name">
+    <input class="pl-input" id="demo-name" type="text" placeholder="Grażyna Kowalska" autocomplete="name">
   </div>
   <div class="pl-form-field">
     <label class="pl-form-label" for="demo-email">Adres e-mail</label>
-    <input class="pl-input" id="demo-email" type="email" placeholder="anna@example.com" autocomplete="email">
+    <input class="pl-input" id="demo-email" type="email" placeholder="grazyna@example.com" autocomplete="email">
     <p class="pl-form-help">Wyślemy na niego potwierdzenie zamówienia.</p>
   </div>
   <div class="pl-form-field">
@@ -62,7 +62,7 @@ Atrybuty `disabled` i `readonly` działają natywnie. Klasy `.pl-form-danger` i 
 <input class="pl-input" type="text" value="Pole wyłączone" disabled aria-label="Wyłączone">
 <input class="pl-input" type="text" value="PL-2026-00418 (tylko do odczytu)" readonly aria-label="Tylko do odczytu">
 <div class="pl-width-1-1">
-  <input class="pl-input pl-form-danger" type="email" value="anna@example" aria-label="Błędny e-mail" aria-invalid="true">
+  <input class="pl-input pl-form-danger" type="email" value="grazyna@example" aria-label="Błędny e-mail" aria-invalid="true">
   <p class="pl-form-help pl-form-help-danger">Adres e-mail jest niepełny.</p>
 </div>
 <div class="pl-width-1-1">

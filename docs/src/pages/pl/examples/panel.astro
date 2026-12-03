@@ -54,19 +54,19 @@ const statuses: Record<string, [string, string]> = {
 };
 
 const orders = [
-  { id: 10482, name: 'Karolina Bąk', mail: 'karolina@example.com', av: 4, date: '25 lis, 09:14', sort: 6, status: 'new', total: 807 },
-  { id: 10481, name: 'Jakub Sowa', mail: 'jakub@mielone.example', av: 5, date: '25 lis, 08:02', sort: 5, status: 'paid', total: 1960 },
-  { id: 10480, name: 'Zofia Rak', mail: 'zofia.rak@example.com', av: 6, date: '24 lis, 21:47', sort: 4, status: 'packing', total: 349 },
-  { id: 10479, name: 'Marek Nowak', mail: 'marek@fala.example', av: 2, date: '24 lis, 17:30', sort: 3, status: 'sent', total: 689 },
-  { id: 10478, name: 'Anna Kowalska', mail: 'anna@nordwind.example', av: 1, date: '24 lis, 12:05', sort: 2, status: 'sent', total: 1058 },
-  { id: 10477, name: 'Ewa Maj', mail: 'ewa.maj@example.com', av: 3, date: '23 lis, 19:41', sort: 1, status: 'refund', total: 189 },
+  { id: 10482, name: 'Grażyna Nowak', mail: 'grazyna@example.com', av: 4, date: '25 lis, 09:14', sort: 6, status: 'new', total: 807 },
+  { id: 10481, name: 'Janusz Kowalski', mail: 'janusz@mielone.example', av: 5, date: '25 lis, 08:02', sort: 5, status: 'paid', total: 1960 },
+  { id: 10480, name: 'Grażyna Kowalska', mail: 'grazyna.kowalska@example.com', av: 6, date: '24 lis, 21:47', sort: 4, status: 'packing', total: 349 },
+  { id: 10479, name: 'Janusz Nowak', mail: 'janusz@fala.example', av: 2, date: '24 lis, 17:30', sort: 3, status: 'sent', total: 689 },
+  { id: 10478, name: 'Grażyna Kowalska', mail: 'grazyna@nordwind.example', av: 1, date: '24 lis, 12:05', sort: 2, status: 'sent', total: 1058 },
+  { id: 10477, name: 'Grażyna Nowak', mail: 'grazyna.nowak@example.com', av: 3, date: '23 lis, 19:41', sort: 1, status: 'refund', total: 189 },
 ];
 
 const feed = [
-  { av: 4, name: 'Karolina Bąk', time: '2 min temu', text: 'złożyła zamówienie <strong>#10482</strong> na kwotę 807 zł.' },
-  { av: 2, name: 'Marek Nowak', time: '38 min temu', text: 'dodał opinię do produktu <strong>Stolik Lund</strong>: „Stoi równo jak od linijki".' },
-  { av: 3, name: 'Ewa Maj', time: '2 godz. temu', text: 'zgłosiła zwrot zamówienia <strong>#10477</strong> — wazon dotarł wyszczerbiony.' },
-  { av: 1, name: 'Anna Kowalska', time: 'wczoraj', text: 'zapisała się do newslettera z kodem <strong>LOREM10</strong>.' },
+  { av: 4, name: 'Grażyna Nowak', time: '2 min temu', text: 'złożyła zamówienie <strong>#10482</strong> na kwotę 807 zł.' },
+  { av: 2, name: 'Janusz Nowak', time: '38 min temu', text: 'dodał opinię do produktu <strong>Stolik Lund</strong>: „Stoi równo jak od linijki".' },
+  { av: 3, name: 'Grażyna Nowak', time: '2 godz. temu', text: 'zgłosiła zwrot zamówienia <strong>#10477</strong> — wazon dotarł wyszczerbiony.' },
+  { av: 1, name: 'Grażyna Kowalska', time: 'wczoraj', text: 'zapisała się do newslettera z kodem <strong>LOREM10</strong>.' },
 ];
 
 const tasks = [
@@ -78,11 +78,11 @@ const tasks = [
 ];
 
 const team = [
-  { av: 1, name: 'Anna Kowalska', role: 'Obsługa klienta', status: 'online' },
-  { av: 2, name: 'Marek Nowak', role: 'Magazyn', status: 'online' },
-  { av: 3, name: 'Ewa Maj', role: 'Marketing', status: 'busy' },
-  { av: 5, name: 'Tomasz Zieliński', role: 'Logistyka', status: 'away' },
-  { av: 6, name: 'Zofia Rak', role: 'Księgowość', status: 'offline' },
+  { av: 1, name: 'Grażyna Kowalska', role: 'Obsługa klienta', status: 'online' },
+  { av: 2, name: 'Janusz Nowak', role: 'Magazyn', status: 'online' },
+  { av: 3, name: 'Grażyna Nowak', role: 'Marketing', status: 'busy' },
+  { av: 5, name: 'Janusz Kowalski', role: 'Logistyka', status: 'away' },
+  { av: 6, name: 'Grażyna Kowalska', role: 'Księgowość', status: 'offline' },
 ];
 
 const zl = (n: number) => `${n.toLocaleString('pl-PL').replace(/ /g, ' ')} zł`;
@@ -129,7 +129,7 @@ const zl = (n: number) => `${n.toLocaleString('pl-PL').replace(/ /g, ' ')} zł`
                 <ul class="pl-list-group pl-list-group-flush pl-list-group-small pl-margin-small-top">
                   <li class="pl-list-group-item">
                     <span class="pl-icon-box pl-icon-circle pl-icon-primary" data-pl-icon="shopping-bag"></span>
-                    <span class="pl-list-group-content"><span class="pl-list-group-title">Nowe zamówienie #10482</span><span class="pl-list-group-text">Karolina Bąk · 807 zł · 2 min temu</span></span>
+                    <span class="pl-list-group-content"><span class="pl-list-group-title">Nowe zamówienie #10482</span><span class="pl-list-group-text">Grażyna Nowak · 807 zł · 2 min temu</span></span>
                   </li>
                   <li class="pl-list-group-item">
                     <span class="pl-icon-box pl-icon-circle pl-icon-warning" data-pl-icon="triangle-alert"></span>
@@ -137,7 +137,7 @@ const zl = (n: number) => `${n.toLocaleString('pl-PL').replace(/ /g, ' ')} zł`
                   </li>
                   <li class="pl-list-group-item">
                     <span class="pl-icon-box pl-icon-circle pl-icon-danger" data-pl-icon="rotate-ccw"></span>
-                    <span class="pl-list-group-content"><span class="pl-list-group-title">Zgłoszono zwrot #10477</span><span class="pl-list-group-text">Ewa Maj · 2 godz. temu</span></span>
+                    <span class="pl-list-group-content"><span class="pl-list-group-title">Zgłoszono zwrot #10477</span><span class="pl-list-group-text">Grażyna Nowak · 2 godz. temu</span></span>
                   </li>
                 </ul>
                 <div class="pl-drop-footer">
@@ -147,14 +147,14 @@ const zl = (n: number) => `${n.toLocaleString('pl-PL').replace(/ /g, ' ')} zł`
               <span class="pl-badge pl-badge-danger pl-badge-small">3</span>
             </span>
 
-            <button class="pl-button pl-button-ghost pl-button-small px-user" type="button" aria-label="Karolina — menu użytkownika">
+            <button class="pl-button pl-button-ghost pl-button-small px-user" type="button" aria-label="Grażyna — menu użytkownika">
               <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-4.svg" alt="" /><span class="pl-avatar-status pl-avatar-status-online"></span></span>
-              <span class="pl-visible@l">Karolina</span>
+              <span class="pl-visible@l">Grażyna</span>
               <span data-pl-icon="chevron-down" class="pl-icon-small pl-visible@s"></span>
             </button>
             <div class="pl-drop pl-dropdown" data-pl-drop="mode: click; pos: bottom-end">
               <ul class="pl-dropdown-nav">
-                <li class="pl-nav-header">karolina@lorem.example</li>
+                <li class="pl-nav-header">grazyna@lorem.example</li>
                 <li><a href="#"><span data-pl-icon="user"></span> Mój profil</a></li>
                 <li><a href="#"><span data-pl-icon="credit-card"></span> Rozliczenia <span class="pl-dropdown-meta">Pro</span></a></li>
                 <li><a href="#"><span data-pl-icon="life-buoy"></span> Pomoc</a></li>
@@ -177,7 +177,7 @@ const zl = (n: number) => `${n.toLocaleString('pl-PL').replace(/ /g, ' ')} zł`
                 <li><span aria-current="page">Pulpit</span></li>
               </ul>
             </nav>
-            <h1 class="pl-text-3xl pl-margin-small-top pl-margin-remove-bottom">Dzień dobry, Karolino</h1>
+            <h1 class="pl-text-3xl pl-margin-small-top pl-margin-remove-bottom">Dzień dobry, Grażyno</h1>
             <p class="pl-text-muted pl-margin-remove">Środa, 25 listopada · 12 zamówień czeka na wysyłkę</p>
           </div>
           <div class="pl-flex pl-flex-middle pl-flex-wrap pl-gap-small">

@@ -24,7 +24,7 @@ The caption comes from the link's `data-caption` attribute, or — if there isn'
 
 ```html example
 <div class="pl-grid pl-grid-small pl-child-width-1-3" data-pl-lightbox>
-  <div><a href="/img/photo-5.svg" data-caption="Rocky Mountains, September 2026 — photo by Martha Wolf"><img src="/img/photo-5.svg" alt="Mountain trail" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
+  <div><a href="/img/photo-5.svg" data-caption="Rocky Mountains, September 2026 — photo by Grażyna Nowak"><img src="/img/photo-5.svg" alt="Mountain trail" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
   <div><a href="/img/photo-6.svg" data-caption="The valley at dawn"><img src="/img/photo-6.svg" alt="Valley" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
   <div><a href="/img/photo-7.svg"><img src="/img/photo-7.svg" alt="This caption comes from the thumbnail's alt attribute" style="aspect-ratio: 3 / 2; width: 100%; object-fit: cover; border-radius: var(--pl-radius-md)"></a></div>
 </div>

@@ -11,11 +11,11 @@ Each control gets its own class: `.pl-input`, `.pl-textarea`, `.pl-select`. Wrap
 <form>
   <div class="pl-form-field">
     <label class="pl-form-label" for="demo-name">Full name</label>
-    <input class="pl-input" id="demo-name" type="text" placeholder="Anna Smith" autocomplete="name">
+    <input class="pl-input" id="demo-name" type="text" placeholder="Grażyna Kowalska" autocomplete="name">
   </div>
   <div class="pl-form-field">
     <label class="pl-form-label" for="demo-email">Email address</label>
-    <input class="pl-input" id="demo-email" type="email" placeholder="anna@example.com" autocomplete="email">
+    <input class="pl-input" id="demo-email" type="email" placeholder="grazyna@example.com" autocomplete="email">
     <p class="pl-form-help">We'll send your order confirmation here.</p>
   </div>
   <div class="pl-form-field">
@@ -60,7 +60,7 @@ The `disabled` and `readonly` attributes work natively. The `.pl-form-danger` an
 <input class="pl-input" type="text" value="Disabled field" disabled aria-label="Disabled">
 <input class="pl-input" type="text" value="PL-2026-00418 (read-only)" readonly aria-label="Read-only">
 <div class="pl-width-1-1">
-  <input class="pl-input pl-form-danger" type="email" value="anna@example" aria-label="Invalid email" aria-invalid="true">
+  <input class="pl-input pl-form-danger" type="email" value="grazyna@example" aria-label="Invalid email" aria-invalid="true">
   <p class="pl-form-help pl-form-help-danger">The email address is incomplete.</p>
 </div>
 <div class="pl-width-1-1">

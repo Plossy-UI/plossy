@@ -258,7 +258,7 @@ Klasa `.pl-modal-media` usuwa padding i tło panelu — obraz, wideo lub `iframe
   <div class="pl-modal-dialog">
     <button class="pl-close pl-modal-close-outside" type="button" aria-label="Zamknij" data-pl-modal-close></button>
     <img src="/img/photo-3.svg" alt="Krajobraz o zachodzie słońca" width="1200" height="800">
-    <p class="pl-modal-caption">Zachód słońca nad doliną — fot. Marta Wilk</p>
+    <p class="pl-modal-caption">Zachód słońca nad doliną — fot. Grażyna Nowak</p>
   </div>
 </dialog>
 

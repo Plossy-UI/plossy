@@ -11,23 +11,23 @@ const categories = [
 ];
 
 const authors = {
-  ida: { name: 'Ida Lindqvist', avatar: 1 },
-  mikolaj: { name: 'Nick Sawyer', avatar: 2 },
-  hanna: { name: 'Hannah Heath', avatar: 3 },
-  borys: { name: 'Ben Maple', avatar: 4 },
+  gk: { name: 'Grażyna Kowalska', avatar: 1 },
+  jn: { name: 'Janusz Nowak', avatar: 2 },
+  gk2: { name: 'Grażyna Kowalska', avatar: 3 },
+  jk: { name: 'Janusz Kowalski', avatar: 4 },
 };
 
 const posts = [
-  { cat: 'swiatlo', photo: 2, title: 'Three layers of light: how to light a living room', excerpt: 'One ceiling lamp isn\'t enough. Here\'s how to combine ambient, task and accent lighting.', author: 'mikolaj', date: 'Nov 18, 2026', iso: '2026-11-18', time: 7 },
-  { cat: 'pielegnacja', photo: 4, title: 'Linen after five years of washing. What happens?', excerpt: 'It gets softer, lighter and keeps looking better. We checked the bedding we\'ve used since 2021.', author: 'hanna', date: 'Nov 12, 2026', iso: '2026-11-12', time: 5 },
-  { cat: 'rzemioslo', photo: 6, title: 'From a lump of clay to a mug in 21 days', excerpt: 'Throwing takes fifteen minutes. The rest is waiting: drying, bisque, glaze and a second firing at 2,264°F.', author: 'ida', date: 'Nov 5, 2026', iso: '2026-11-05', time: 9 },
-  { cat: 'wnetrza', photo: 1, title: 'A small apartment, Scandinavian style', excerpt: '400 square feet, two people and a dog. Six rules that keep everyone out of each other\'s way.', author: 'ida', date: 'Oct 29, 2026', iso: '2026-10-29', time: 6 },
-  { cat: 'swiatlo', photo: 8, title: 'Color temperature: 2700 or 3000 kelvin?', excerpt: 'The difference seems small, but it changes the whole room. A jargon-free guide to light bulbs.', author: 'mikolaj', date: 'Oct 21, 2026', iso: '2026-10-21', time: 4 },
-  { cat: 'pielegnacja', photo: 5, title: 'Oiled oak: how to care for a tabletop', excerpt: 'Wine stains, mug rings and scratches. You can fix all of it in one afternoon.', author: 'borys', date: 'Oct 14, 2026', iso: '2026-10-14', time: 8 },
-  { cat: 'rzemioslo', photo: 7, title: 'Why we don\'t use screws', excerpt: 'Tenon, groove and wedge hold stronger than steel — and let you take a piece apart thirty years later.', author: 'borys', date: 'Oct 6, 2026', iso: '2026-10-06', time: 6 },
-  { cat: 'wnetrza', photo: 3, title: 'A bedroom without blue light', excerpt: 'Curtains, wall color and one bedside lamp. We set up a room where you actually sleep.', author: 'hanna', date: 'Sep 28, 2026', iso: '2026-09-28', time: 5 },
-  { cat: 'rzemioslo', photo: 4, title: 'Mouth-blown glass: one shade, three people', excerpt: 'We visited the glassworks in Tacoma where the Fjord lamp shades are made. No two are alike — and that\'s good.', author: 'mikolaj', date: 'Sep 24, 2026', iso: '2026-09-24', time: 10 },
-  { cat: 'wnetrza', photo: 2, title: 'A table big enough for life', excerpt: 'How to size a table to your room and your family. With a chart worth printing out.', author: 'borys', date: 'Sep 19, 2026', iso: '2026-09-19', time: 7 },
+  { cat: 'swiatlo', photo: 2, title: 'Three layers of light: how to light a living room', excerpt: 'One ceiling lamp isn\'t enough. Here\'s how to combine ambient, task and accent lighting.', author: 'jn', date: 'Nov 18, 2026', iso: '2026-11-18', time: 7 },
+  { cat: 'pielegnacja', photo: 4, title: 'Linen after five years of washing. What happens?', excerpt: 'It gets softer, lighter and keeps looking better. We checked the bedding we\'ve used since 2021.', author: 'gk2', date: 'Nov 12, 2026', iso: '2026-11-12', time: 5 },
+  { cat: 'rzemioslo', photo: 6, title: 'From a lump of clay to a mug in 21 days', excerpt: 'Throwing takes fifteen minutes. The rest is waiting: drying, bisque, glaze and a second firing at 2,264°F.', author: 'gk', date: 'Nov 5, 2026', iso: '2026-11-05', time: 9 },
+  { cat: 'wnetrza', photo: 1, title: 'A small apartment, Scandinavian style', excerpt: '400 square feet, two people and a dog. Six rules that keep everyone out of each other\'s way.', author: 'gk', date: 'Oct 29, 2026', iso: '2026-10-29', time: 6 },
+  { cat: 'swiatlo', photo: 8, title: 'Color temperature: 2700 or 3000 kelvin?', excerpt: 'The difference seems small, but it changes the whole room. A jargon-free guide to light bulbs.', author: 'jn', date: 'Oct 21, 2026', iso: '2026-10-21', time: 4 },
+  { cat: 'pielegnacja', photo: 5, title: 'Oiled oak: how to care for a tabletop', excerpt: 'Wine stains, mug rings and scratches. You can fix all of it in one afternoon.', author: 'jk', date: 'Oct 14, 2026', iso: '2026-10-14', time: 8 },
+  { cat: 'rzemioslo', photo: 7, title: 'Why we don\'t use screws', excerpt: 'Tenon, groove and wedge hold stronger than steel — and let you take a piece apart thirty years later.', author: 'jk', date: 'Oct 6, 2026', iso: '2026-10-06', time: 6 },
+  { cat: 'wnetrza', photo: 3, title: 'A bedroom without blue light', excerpt: 'Curtains, wall color and one bedside lamp. We set up a room where you actually sleep.', author: 'gk2', date: 'Sep 28, 2026', iso: '2026-09-28', time: 5 },
+  { cat: 'rzemioslo', photo: 4, title: 'Mouth-blown glass: one shade, three people', excerpt: 'We visited the glassworks in Tacoma where the Fjord lamp shades are made. No two are alike — and that\'s good.', author: 'jn', date: 'Sep 24, 2026', iso: '2026-09-24', time: 10 },
+  { cat: 'wnetrza', photo: 2, title: 'A table big enough for life', excerpt: 'How to size a table to your room and your family. With a chart worth printing out.', author: 'jk', date: 'Sep 19, 2026', iso: '2026-09-19', time: 7 },
 ];
 
 const catOf = (id: string) => categories.find((c) => c.id === id)!;
@@ -85,7 +85,7 @@ const tags = ['linen', 'oak', 'stoneware', 'small spaces', 'bedroom', 'kitchen',
               <div class="pl-avatar-item">
                 <span class="pl-avatar"><img src="/img/avatar-2.svg" alt=""></span>
                 <span class="pl-avatar-text">
-                  <span class="pl-avatar-name">Nick Sawyer</span>
+                  <span class="pl-avatar-name">Janusz Nowak</span>
                   <span class="pl-avatar-meta">Glass and light</span>
                 </span>
               </div>

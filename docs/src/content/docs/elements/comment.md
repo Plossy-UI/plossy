@@ -12,7 +12,7 @@ Komentarz to `.pl-comment` z nagłówkiem `.pl-comment-header` (awatar, tytuł `
   <header class="pl-comment-header">
     <img class="pl-comment-avatar" src="/img/avatar-1.svg" alt="" width="40" height="40">
     <div>
-      <h4 class="pl-comment-title"><a href="#">Anna Kowalska</a></h4>
+      <h4 class="pl-comment-title"><a href="#">Grażyna Kowalska</a></h4>
       <ul class="pl-comment-meta">
         <li><time datetime="2026-11-20T09:14">2 godziny temu</time></li>
         <li><a href="#">Odpowiedz</a></li>
@@ -32,9 +32,9 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
 ```html example
 <article class="pl-comment">
   <header class="pl-comment-header">
-    <span class="pl-avatar pl-comment-avatar pl-avatar-primary">TB</span>
+    <span class="pl-avatar pl-comment-avatar pl-avatar-primary">JK</span>
     <div>
-      <h4 class="pl-comment-title">Tomasz Bielak <span class="pl-comment-badge">Autor</span></h4>
+      <h4 class="pl-comment-title">Janusz Kowalski <span class="pl-comment-badge">Autor</span></h4>
       <ul class="pl-comment-meta">
         <li>wczoraj, 18:42</li>
         <li>edytowano</li>
@@ -62,7 +62,7 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
   <header class="pl-comment-header">
     <img class="pl-comment-avatar" src="/img/avatar-4.svg" alt="" width="40" height="40">
     <div>
-      <h4 class="pl-comment-title">Daria Lis <span class="pl-comment-badge">Rozwiązanie</span></h4>
+      <h4 class="pl-comment-title">Grażyna Nowak <span class="pl-comment-badge">Rozwiązanie</span></h4>
       <ul class="pl-comment-meta">
         <li>3 dni temu</li>
       </ul>
@@ -77,7 +77,7 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
   <header class="pl-comment-header">
     <img class="pl-comment-avatar" src="/img/avatar-6.svg" alt="" width="40" height="40">
     <div>
-      <h4 class="pl-comment-title">Piotr Zych</h4>
+      <h4 class="pl-comment-title">Janusz Nowak</h4>
       <ul class="pl-comment-meta">
         <li>5 dni temu</li>
         <li>Zweryfikowany zakup</li>
@@ -101,7 +101,7 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-1.svg" alt="" width="40" height="40">
         <div>
-          <h4 class="pl-comment-title">Anna Kowalska</h4>
+          <h4 class="pl-comment-title">Grażyna Kowalska</h4>
           <ul class="pl-comment-meta"><li>4 godziny temu</li></ul>
         </div>
       </header>
@@ -119,7 +119,7 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
           <header class="pl-comment-header">
             <img class="pl-comment-avatar" src="/img/avatar-5.svg" alt="" width="40" height="40">
             <div>
-              <h4 class="pl-comment-title">Marek Nowak</h4>
+              <h4 class="pl-comment-title">Janusz Nowak</h4>
               <ul class="pl-comment-meta"><li>3 godziny temu</li></ul>
             </div>
           </header>
@@ -133,7 +133,7 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
               <header class="pl-comment-header">
                 <img class="pl-comment-avatar" src="/img/avatar-1.svg" alt="" width="40" height="40">
                 <div>
-                  <h4 class="pl-comment-title">Anna Kowalska</h4>
+                  <h4 class="pl-comment-title">Grażyna Kowalska</h4>
                   <ul class="pl-comment-meta"><li>2 godziny temu</li></ul>
                 </div>
               </header>
@@ -147,9 +147,9 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
       <li>
         <article class="pl-comment">
           <header class="pl-comment-header">
-            <span class="pl-avatar pl-comment-avatar pl-avatar-secondary">TB</span>
+            <span class="pl-avatar pl-comment-avatar pl-avatar-secondary">JK</span>
             <div>
-              <h4 class="pl-comment-title">Tomasz Bielak <span class="pl-comment-badge">Zespół</span></h4>
+              <h4 class="pl-comment-title">Janusz Kowalski <span class="pl-comment-badge">Zespół</span></h4>
               <ul class="pl-comment-meta"><li>godzinę temu</li></ul>
             </div>
           </header>
@@ -165,7 +165,7 @@ Pod treścią możesz dodać wiersz `.pl-comment-actions` z przyciskami `.pl-com
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-3.svg" alt="" width="40" height="40">
         <div>
-          <h4 class="pl-comment-title">Ewa Maj</h4>
+          <h4 class="pl-comment-title">Grażyna Nowak</h4>
           <ul class="pl-comment-meta"><li>wczoraj</li></ul>
         </div>
       </header>
@@ -188,7 +188,7 @@ Wyróżniony komentarz działa także wewnątrz listy — linie odpowiedzi dopas
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-2.svg" alt="" width="40" height="40">
         <div>
-          <h4 class="pl-comment-title">Bartek Wrona <span class="pl-comment-badge">Przypięty</span></h4>
+          <h4 class="pl-comment-title">Janusz Kowalski <span class="pl-comment-badge">Przypięty</span></h4>
           <ul class="pl-comment-meta"><li>tydzień temu</li></ul>
         </div>
       </header>
@@ -202,7 +202,7 @@ Wyróżniony komentarz działa także wewnątrz listy — linie odpowiedzi dopas
           <header class="pl-comment-header">
             <img class="pl-comment-avatar" src="/img/avatar-6.svg" alt="" width="40" height="40">
             <div>
-              <h4 class="pl-comment-title">Piotr Zych</h4>
+              <h4 class="pl-comment-title">Janusz Nowak</h4>
               <ul class="pl-comment-meta"><li>6 dni temu</li></ul>
             </div>
           </header>
@@ -227,7 +227,7 @@ Wyróżniony komentarz działa także wewnątrz listy — linie odpowiedzi dopas
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-3.svg" alt="" width="32" height="32">
         <div>
-          <h4 class="pl-comment-title">Ewa Maj</h4>
+          <h4 class="pl-comment-title">Grażyna Nowak</h4>
           <ul class="pl-comment-meta"><li>10:24</li></ul>
         </div>
       </header>
@@ -239,7 +239,7 @@ Wyróżniony komentarz działa także wewnątrz listy — linie odpowiedzi dopas
       <header class="pl-comment-header">
         <img class="pl-comment-avatar" src="/img/avatar-5.svg" alt="" width="32" height="32">
         <div>
-          <h4 class="pl-comment-title">Marek Nowak</h4>
+          <h4 class="pl-comment-title">Janusz Nowak</h4>
           <ul class="pl-comment-meta"><li>10:31</li></ul>
         </div>
       </header>

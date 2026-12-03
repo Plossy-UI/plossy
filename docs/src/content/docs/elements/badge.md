@@ -113,11 +113,11 @@ Dla okrągłych elementów (awatar) dodaj `.pl-badge-anchor-circle` — znaczek 
 
 ```html example center
 <span class="pl-badge-anchor pl-badge-anchor-circle">
-  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-1.svg" alt="Anna Kowalska"></span>
+  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-1.svg" alt="Grażyna Kowalska"></span>
   <span class="pl-badge pl-badge-danger">3</span>
 </span>
 <span class="pl-badge-anchor pl-badge-anchor-circle">
-  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-4.svg" alt="Daria Lis"></span>
+  <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-4.svg" alt="Grażyna Nowak"></span>
   <span class="pl-badge pl-badge-dot pl-badge-large pl-badge-spark pl-badge-bottom-right"></span>
 </span>
 <span class="pl-badge-anchor pl-badge-anchor-circle">

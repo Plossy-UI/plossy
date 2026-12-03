@@ -72,7 +72,7 @@ Domyślnie aktywną pozycję oznacza krótka kreska pod tekstem, a hover — pig
       </ul>
     </div>
     <div class="pl-navbar-right">
-      <img class="pl-avatar pl-avatar-small" src="/img/avatar-2.svg" alt="Marta Wolska" width="32" height="32">
+      <img class="pl-avatar pl-avatar-small" src="/img/avatar-2.svg" alt="Grażyna Nowak" width="32" height="32">
     </div>
   </nav>
 </header>

@@ -8,7 +8,7 @@ description: Zdjęcie, inicjały lub ikona użytkownika — w kilku rozmiarach i
 Klasa `.pl-avatar` przyjmuje trzy rodzaje zawartości: obraz `<img>`, tekst (inicjały) albo ikonę.
 
 ```html example center
-<span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Anna Kowalska"></span>
+<span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Grażyna Kowalska"></span>
 <span class="pl-avatar">MK</span>
 <span class="pl-avatar"><span data-pl-icon="user-round"></span></span>
 ```
@@ -74,27 +74,27 @@ Tony nadają inicjałom i ikonom miękkie, zabarwione tło. Z `.pl-avatar-solid`
 Kropkę statusu wstaw jako `.pl-avatar-status` wewnątrz awatara. Stan `-online` to pulsująca limonkowa iskra; pozostałe: `-busy`, `-away`, `-offline`. Dodaj tekst dla czytników ekranu, np. przez `aria-label` na awatarze.
 
 ```html example center
-<span class="pl-avatar pl-avatar-large" role="img" aria-label="Anna Kowalska, dostępna">
+<span class="pl-avatar pl-avatar-large" role="img" aria-label="Grażyna Kowalska, dostępna">
   <img src="/img/avatar-1.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-online"></span>
 </span>
-<span class="pl-avatar pl-avatar-large" role="img" aria-label="Marek Nowak, zajęty">
+<span class="pl-avatar pl-avatar-large" role="img" aria-label="Janusz Nowak, zajęty">
   <img src="/img/avatar-5.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-busy"></span>
 </span>
-<span class="pl-avatar pl-avatar-large pl-avatar-warning" role="img" aria-label="Olga Lis, zaraz wraca">
-  OL
+<span class="pl-avatar pl-avatar-large pl-avatar-warning" role="img" aria-label="Grażyna Nowak, zaraz wraca">
+  GN
   <span class="pl-avatar-status pl-avatar-status-away"></span>
 </span>
-<span class="pl-avatar pl-avatar-large" role="img" aria-label="Piotr Zych, niedostępny">
+<span class="pl-avatar pl-avatar-large" role="img" aria-label="Janusz Nowak, niedostępny">
   <img src="/img/avatar-6.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-offline"></span>
 </span>
-<span class="pl-avatar pl-avatar-large pl-avatar-rounded" role="img" aria-label="Ewa Maj, dostępna">
+<span class="pl-avatar pl-avatar-large pl-avatar-rounded" role="img" aria-label="Grażyna Nowak, dostępna">
   <img src="/img/avatar-3.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-online"></span>
 </span>
-<span class="pl-avatar pl-avatar-small" role="img" aria-label="Jan Kot, dostępny">
+<span class="pl-avatar pl-avatar-small" role="img" aria-label="Janusz Kowalski, dostępny">
   <img src="/img/avatar-2.svg" alt="">
   <span class="pl-avatar-status pl-avatar-status-online pl-avatar-status-top"></span>
 </span>
@@ -116,7 +116,7 @@ Kropkę statusu wstaw jako `.pl-avatar-status` wewnątrz awatara. Stan `-online`
 Awatar na elemencie `<a>` lub `<button>` sprężyście powiększa się po najechaniu i ma widoczny fokus.
 
 ```html example center
-<a class="pl-avatar pl-avatar-large" href="#" aria-label="Profil: Anna Kowalska"><img src="/img/avatar-1.svg" alt=""></a>
+<a class="pl-avatar pl-avatar-large" href="#" aria-label="Profil: Grażyna Kowalska"><img src="/img/avatar-1.svg" alt=""></a>
 <button class="pl-avatar pl-avatar-large pl-avatar-primary" type="button" aria-label="TW — menu użytkownika">TW</button>
 <button class="pl-avatar pl-avatar-large" type="button" aria-label="Dodaj osobę"><span data-pl-icon="plus"></span></button>
 ```
@@ -127,17 +127,17 @@ Awatar na elemencie `<a>` lub `<button>` sprężyście powiększa się po najech
 
 ```html example center
 <div class="pl-avatar-group">
-  <span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Anna"></span>
-  <span class="pl-avatar"><img src="/img/avatar-2.svg" alt="Bartek"></span>
+  <span class="pl-avatar"><img src="/img/avatar-1.svg" alt="Grażyna"></span>
+  <span class="pl-avatar"><img src="/img/avatar-2.svg" alt="Janusz"></span>
   <span class="pl-avatar pl-avatar-primary">CK</span>
-  <span class="pl-avatar"><img src="/img/avatar-4.svg" alt="Daria"></span>
+  <span class="pl-avatar"><img src="/img/avatar-4.svg" alt="Grażyna"></span>
   <span class="pl-avatar pl-avatar-more">+5</span>
 </div>
 
 <div class="pl-avatar-group pl-avatar-group-expand">
-  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-3.svg" alt="Ewa"></a>
-  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-5.svg" alt="Filip"></a>
-  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-6.svg" alt="Gosia"></a>
+  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-3.svg" alt="Grażyna"></a>
+  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-5.svg" alt="Janusz"></a>
+  <a class="pl-avatar pl-avatar-large" href="#"><img src="/img/avatar-6.svg" alt="Grażyna"></a>
   <a class="pl-avatar pl-avatar-large pl-avatar-more" href="#">+12</a>
 </div>
 
@@ -179,15 +179,15 @@ Awatary w grupie mają obwódkę w kolorze tła strony. Na innym tle (np. na kar
     <span class="pl-avatar-status pl-avatar-status-online"></span>
   </span>
   <span class="pl-avatar-text">
-    <span class="pl-avatar-name">Anna Kowalska</span>
+    <span class="pl-avatar-name">Grażyna Kowalska</span>
     <span class="pl-avatar-meta">Projektantka produktu</span>
   </span>
 </div>
 <a class="pl-avatar-item" href="#">
-  <span class="pl-avatar pl-avatar-rounded pl-avatar-primary">NS</span>
+  <span class="pl-avatar pl-avatar-rounded pl-avatar-primary">JN</span>
   <span class="pl-avatar-text">
-    <span class="pl-avatar-name">Norbert Sikora</span>
-    <span class="pl-avatar-meta">norbert@studio.example</span>
+    <span class="pl-avatar-name">Janusz Nowak</span>
+    <span class="pl-avatar-meta">janusz@studio.example</span>
   </span>
 </a>
 ```

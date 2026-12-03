@@ -58,7 +58,7 @@ The `target` option points to an element that becomes the popover's content — 
   <div class="pl-flex pl-flex-middle" style="gap: .75rem">
     <span class="pl-avatar pl-avatar-large"><img src="/img/avatar-2.svg" alt=""></span>
     <div>
-      <div class="pl-popover-title">Martha Wilson</div>
+      <div class="pl-popover-title">Grażyna Kowalska</div>
       <div>Product designer · Portland</div>
     </div>
   </div>
@@ -105,7 +105,7 @@ document.querySelector('#demo-popover-confirm-yes').addEventListener('click', ()
 <div id="demo-popover-form" hidden>
   <label class="pl-form-label" for="demo-popover-email">Email address</label>
   <div class="pl-flex" style="gap: .5rem">
-    <input class="pl-input" id="demo-popover-email" type="email" placeholder="john@company.com">
+    <input class="pl-input" id="demo-popover-email" type="email" placeholder="janusz@company.com">
     <button class="pl-button pl-button-primary" type="button" data-pl-popover-close>Invite</button>
   </div>
   <p class="pl-margin-small-top">The invited person gets read-only access.</p>

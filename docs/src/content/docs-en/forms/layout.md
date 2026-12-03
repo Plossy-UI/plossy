@@ -16,9 +16,9 @@ description: Stacked forms, horizontal forms with a label column, field grids, f
   <div class="pl-form-field">
     <label class="pl-form-label" for="demo-l-owner">Owner</label>
     <select class="pl-select" id="demo-l-owner">
-      <option>Martha Green</option>
-      <option>Thomas Newman</option>
-      <option>Ola Cherry</option>
+      <option>Grażyna Kowalska</option>
+      <option>Janusz Nowak</option>
+      <option>Grażyna Nowak</option>
     </select>
   </div>
   <div class="pl-form-field">
@@ -116,7 +116,7 @@ Group form sections in a `<fieldset class="pl-fieldset">` with a `.pl-legend` he
     <legend class="pl-legend">Contact details <span class="pl-legend-text">We'll only use them for this order.</span></legend>
     <div class="pl-form-field">
       <label class="pl-form-label" for="demo-f-mail">Email</label>
-      <input class="pl-input" id="demo-f-mail" type="email" placeholder="anna@example.com">
+      <input class="pl-input" id="demo-f-mail" type="email" placeholder="grazyna@example.com">
     </div>
     <div class="pl-form-field">
       <label class="pl-form-label" for="demo-f-phone">Phone</label>

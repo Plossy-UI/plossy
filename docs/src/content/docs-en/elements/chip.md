@@ -22,8 +22,8 @@ Put an icon before the text. `.pl-chip-dot` is a colored category dot (lime with
 <span class="pl-chip"><span data-pl-icon="calendar"></span> December 12</span>
 <span class="pl-chip pl-chip-success"><span class="pl-chip-dot"></span> Paid</span>
 <span class="pl-chip"><span class="pl-chip-dot pl-chip-dot-spark"></span> Live</span>
-<span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-1.svg" alt=""> Anna Smith</span>
-<a class="pl-chip" href="#"><img class="pl-chip-avatar" src="/img/avatar-5.svg" alt=""> Mark Newman</a>
+<span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-1.svg" alt=""> Grażyna Kowalska</span>
+<a class="pl-chip" href="#"><img class="pl-chip-avatar" src="/img/avatar-5.svg" alt=""> Janusz Nowak</a>
 ```
 
 ## Removing
@@ -35,7 +35,7 @@ The `.pl-chip-remove` button draws a small "X". The removal itself is up to your
   <span class="pl-chip">JavaScript <button class="pl-chip-remove" type="button" aria-label="Remove: JavaScript"></button></span>
   <span class="pl-chip">TypeScript <button class="pl-chip-remove" type="button" aria-label="Remove: TypeScript"></button></span>
   <span class="pl-chip pl-chip-primary"><span data-pl-icon="star"></span> Astro <button class="pl-chip-remove" type="button" aria-label="Remove: Astro"></button></span>
-  <span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-3.svg" alt=""> Eva May <button class="pl-chip-remove" type="button" aria-label="Remove: Eva May"></button></span>
+  <span class="pl-chip"><img class="pl-chip-avatar" src="/img/avatar-3.svg" alt=""> Grażyna Nowak <button class="pl-chip-remove" type="button" aria-label="Remove: Grażyna Nowak"></button></span>
 </div>
 ```
 
@@ -87,7 +87,7 @@ document.querySelector('#demo-chip-remove').addEventListener('click', (event) =>
 <span class="pl-chip">Default</span>
 <span class="pl-chip pl-chip-large">Large</span>
 <span class="pl-chip pl-chip-small pl-chip-success"><span class="pl-chip-dot"></span> Active</span>
-<span class="pl-chip pl-chip-large"><img class="pl-chip-avatar" src="/img/avatar-2.svg" alt=""> Bart Wren <button class="pl-chip-remove" type="button" aria-label="Remove"></button></span>
+<span class="pl-chip pl-chip-large"><img class="pl-chip-avatar" src="/img/avatar-2.svg" alt=""> Janusz Kowalski <button class="pl-chip-remove" type="button" aria-label="Remove"></button></span>
 ```
 
 ## Selectable chips

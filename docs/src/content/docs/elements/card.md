@@ -332,7 +332,7 @@ Karty w [siatce](/docs/layout/grid/) mają równą wysokość — treść rozci�
       </div>
       <div class="pl-card-footer">
         <img src="/img/avatar-1.svg" alt="" width="28" height="28" style="border-radius: 50%">
-        <span>Anna Kowalczyk</span>
+        <span>Grażyna Kowalska</span>
         <span style="margin-left: auto">12 lis</span>
       </div>
     </div>
@@ -347,7 +347,7 @@ Karty w [siatce](/docs/layout/grid/) mają równą wysokość — treść rozci�
       </div>
       <div class="pl-card-footer">
         <img src="/img/avatar-2.svg" alt="" width="28" height="28" style="border-radius: 50%">
-        <span>Piotr Zieliński</span>
+        <span>Janusz Kowalski</span>
         <span style="margin-left: auto">8 lis</span>
       </div>
     </div>
@@ -362,7 +362,7 @@ Karty w [siatce](/docs/layout/grid/) mają równą wysokość — treść rozci�
       </div>
       <div class="pl-card-footer">
         <img src="/img/avatar-3.svg" alt="" width="28" height="28" style="border-radius: 50%">
-        <span>Julia Nowak</span>
+        <span>Grażyna Nowak</span>
         <span style="margin-left: auto">2 lis</span>
       </div>
     </div>

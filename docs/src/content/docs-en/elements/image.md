@@ -134,7 +134,7 @@ A `<figcaption class="pl-image-caption">` inside `.pl-image` lays the caption ov
   <div>
     <figure class="pl-image pl-image-rounded pl-ratio-4-3">
       <img src="/img/photo-6.svg" alt="Vineyard in the sun" loading="lazy">
-      <figcaption class="pl-image-caption pl-image-caption-chip">Photo: Martha Wolf</figcaption>
+      <figcaption class="pl-image-caption pl-image-caption-chip">Photo: Grażyna Nowak</figcaption>
     </figure>
   </div>
 </div>

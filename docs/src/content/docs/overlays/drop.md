@@ -240,8 +240,8 @@ Drop to zwykła karta — może zawierać formularz, listę czy przyciski. Klikn
   <div class="pl-flex pl-flex-middle" style="gap: .75rem; padding: .5rem .625rem .625rem">
     <span class="pl-avatar"><img src="/img/avatar-2.svg" alt=""></span>
     <div>
-      <strong>Marta Wiśniewska</strong><br>
-      <small style="color: var(--pl-text-muted)">marta@brzoza.studio</small>
+      <strong>Grażyna Kowalska</strong><br>
+      <small style="color: var(--pl-text-muted)">grazyna@brzoza.studio</small>
     </div>
   </div>
   <ul class="pl-dropdown-nav">

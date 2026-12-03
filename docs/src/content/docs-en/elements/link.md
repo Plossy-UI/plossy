@@ -26,7 +26,7 @@ A plain `<a>` element gets the accent color and a thin underline that gets bolde
 `.pl-link-text` uses the regular text color; the accent shows up only on hover.
 
 ```html example
-<p>By <a class="pl-link-text" href="#">Martha Wells</a> · 6 min read</p>
+<p>By <a class="pl-link-text" href="#">Grażyna Kowalska</a> · 6 min read</p>
 ```
 
 ## Heading

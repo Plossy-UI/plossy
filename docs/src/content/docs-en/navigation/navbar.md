@@ -71,7 +71,7 @@ By default, the active item is marked with a short bar under the text, and hover
       </ul>
     </div>
     <div class="pl-navbar-right">
-      <img class="pl-avatar pl-avatar-small" src="/img/avatar-2.svg" alt="Emma Wilson" width="32" height="32">
+      <img class="pl-avatar pl-avatar-small" src="/img/avatar-2.svg" alt="Grażyna Kowalska" width="32" height="32">
     </div>
   </nav>
 </header>

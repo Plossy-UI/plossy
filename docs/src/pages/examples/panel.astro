@@ -54,19 +54,19 @@ const statuses: Record<string, [string, string]> = {
 };
 
 const orders = [
-  { id: 10482, name: 'Caroline Baker', mail: 'caroline@example.com', av: 4, date: 'Nov 25, 9:14 AM', sort: 6, status: 'new', total: 209 },
-  { id: 10481, name: 'Jacob Owens', mail: 'jacob@groundwork.example', av: 5, date: 'Nov 25, 8:02 AM', sort: 5, status: 'paid', total: 489 },
-  { id: 10480, name: 'Sophie Crane', mail: 'sophie.crane@example.com', av: 6, date: 'Nov 24, 9:47 PM', sort: 4, status: 'packing', total: 89 },
-  { id: 10479, name: 'Mark Newman', mail: 'mark@wave.example', av: 2, date: 'Nov 24, 5:30 PM', sort: 3, status: 'sent', total: 179 },
-  { id: 10478, name: 'Anna Smith', mail: 'anna@nordwind.example', av: 1, date: 'Nov 24, 12:05 PM', sort: 2, status: 'sent', total: 269 },
-  { id: 10477, name: 'Eva May', mail: 'eva.may@example.com', av: 3, date: 'Nov 23, 7:41 PM', sort: 1, status: 'refund', total: 49 },
+  { id: 10482, name: 'Grażyna Nowak', mail: 'grazyna@example.com', av: 4, date: 'Nov 25, 9:14 AM', sort: 6, status: 'new', total: 209 },
+  { id: 10481, name: 'Janusz Kowalski', mail: 'janusz@groundwork.example', av: 5, date: 'Nov 25, 8:02 AM', sort: 5, status: 'paid', total: 489 },
+  { id: 10480, name: 'Grażyna Kowalska', mail: 'grazyna.kowalska@example.com', av: 6, date: 'Nov 24, 9:47 PM', sort: 4, status: 'packing', total: 89 },
+  { id: 10479, name: 'Janusz Nowak', mail: 'janusz@wave.example', av: 2, date: 'Nov 24, 5:30 PM', sort: 3, status: 'sent', total: 179 },
+  { id: 10478, name: 'Grażyna Kowalska', mail: 'grazyna@nordwind.example', av: 1, date: 'Nov 24, 12:05 PM', sort: 2, status: 'sent', total: 269 },
+  { id: 10477, name: 'Grażyna Nowak', mail: 'grazyna.nowak@example.com', av: 3, date: 'Nov 23, 7:41 PM', sort: 1, status: 'refund', total: 49 },
 ];
 
 const feed = [
-  { av: 4, name: 'Caroline Baker', time: '2 min ago', text: 'placed order <strong>#10482</strong> for $209.00.' },
-  { av: 2, name: 'Mark Newman', time: '38 min ago', text: 'reviewed <strong>Lund side table</strong>: "Stands perfectly level, like it was ruled."' },
-  { av: 3, name: 'Eva May', time: '2 hr ago', text: 'requested a return for order <strong>#10477</strong> — the vase arrived chipped.' },
-  { av: 1, name: 'Anna Smith', time: 'yesterday', text: 'signed up for the newsletter with code <strong>LOREM10</strong>.' },
+  { av: 4, name: 'Grażyna Nowak', time: '2 min ago', text: 'placed order <strong>#10482</strong> for $209.00.' },
+  { av: 2, name: 'Janusz Nowak', time: '38 min ago', text: 'reviewed <strong>Lund side table</strong>: "Stands perfectly level, like it was ruled."' },
+  { av: 3, name: 'Grażyna Nowak', time: '2 hr ago', text: 'requested a return for order <strong>#10477</strong> — the vase arrived chipped.' },
+  { av: 1, name: 'Grażyna Kowalska', time: 'yesterday', text: 'signed up for the newsletter with code <strong>LOREM10</strong>.' },
 ];
 
 const tasks = [
@@ -78,11 +78,11 @@ const tasks = [
 ];
 
 const team = [
-  { av: 1, name: 'Anna Smith', role: 'Customer service', status: 'online' },
-  { av: 2, name: 'Mark Newman', role: 'Warehouse', status: 'online' },
-  { av: 3, name: 'Eva May', role: 'Marketing', status: 'busy' },
-  { av: 5, name: 'Tom Green', role: 'Logistics', status: 'away' },
-  { av: 6, name: 'Sophie Crane', role: 'Accounting', status: 'offline' },
+  { av: 1, name: 'Grażyna Kowalska', role: 'Customer service', status: 'online' },
+  { av: 2, name: 'Janusz Nowak', role: 'Warehouse', status: 'online' },
+  { av: 3, name: 'Grażyna Nowak', role: 'Marketing', status: 'busy' },
+  { av: 5, name: 'Janusz Kowalski', role: 'Logistics', status: 'away' },
+  { av: 6, name: 'Grażyna Kowalska', role: 'Accounting', status: 'offline' },
 ];
 
 const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -129,7 +129,7 @@ const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', curren
                 <ul class="pl-list-group pl-list-group-flush pl-list-group-small pl-margin-small-top">
                   <li class="pl-list-group-item">
                     <span class="pl-icon-box pl-icon-circle pl-icon-primary" data-pl-icon="shopping-bag"></span>
-                    <span class="pl-list-group-content"><span class="pl-list-group-title">New order #10482</span><span class="pl-list-group-text">Caroline Baker · $209.00 · 2 min ago</span></span>
+                    <span class="pl-list-group-content"><span class="pl-list-group-title">New order #10482</span><span class="pl-list-group-text">Grażyna Nowak · $209.00 · 2 min ago</span></span>
                   </li>
                   <li class="pl-list-group-item">
                     <span class="pl-icon-box pl-icon-circle pl-icon-warning" data-pl-icon="triangle-alert"></span>
@@ -137,7 +137,7 @@ const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', curren
                   </li>
                   <li class="pl-list-group-item">
                     <span class="pl-icon-box pl-icon-circle pl-icon-danger" data-pl-icon="rotate-ccw"></span>
-                    <span class="pl-list-group-content"><span class="pl-list-group-title">Return requested #10477</span><span class="pl-list-group-text">Eva May · 2 hr ago</span></span>
+                    <span class="pl-list-group-content"><span class="pl-list-group-title">Return requested #10477</span><span class="pl-list-group-text">Grażyna Nowak · 2 hr ago</span></span>
                   </li>
                 </ul>
                 <div class="pl-drop-footer">
@@ -147,14 +147,14 @@ const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', curren
               <span class="pl-badge pl-badge-danger pl-badge-small">3</span>
             </span>
 
-            <button class="pl-button pl-button-ghost pl-button-small px-user" type="button" aria-label="Caroline — user menu">
+            <button class="pl-button pl-button-ghost pl-button-small px-user" type="button" aria-label="Grażyna — user menu">
               <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-4.svg" alt="" /><span class="pl-avatar-status pl-avatar-status-online"></span></span>
-              <span class="pl-visible@l">Caroline</span>
+              <span class="pl-visible@l">Grażyna</span>
               <span data-pl-icon="chevron-down" class="pl-icon-small pl-visible@s"></span>
             </button>
             <div class="pl-drop pl-dropdown" data-pl-drop="mode: click; pos: bottom-end">
               <ul class="pl-dropdown-nav">
-                <li class="pl-nav-header">caroline@lorem.example</li>
+                <li class="pl-nav-header">grazyna@lorem.example</li>
                 <li><a href="#"><span data-pl-icon="user"></span> My profile</a></li>
                 <li><a href="#"><span data-pl-icon="credit-card"></span> Billing <span class="pl-dropdown-meta">Pro</span></a></li>
                 <li><a href="#"><span data-pl-icon="life-buoy"></span> Help</a></li>
@@ -177,7 +177,7 @@ const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', curren
                 <li><span aria-current="page">Dashboard</span></li>
               </ul>
             </nav>
-            <h1 class="pl-text-3xl pl-margin-small-top pl-margin-remove-bottom">Good morning, Caroline</h1>
+            <h1 class="pl-text-3xl pl-margin-small-top pl-margin-remove-bottom">Good morning, Grażyna</h1>
             <p class="pl-text-muted pl-margin-remove">Wednesday, November 25 · 12 orders waiting to ship</p>
           </div>
           <div class="pl-flex pl-flex-middle pl-flex-wrap pl-gap-small">

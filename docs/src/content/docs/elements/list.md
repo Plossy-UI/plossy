@@ -204,15 +204,15 @@ Pozycja może zawierać dowolny układ, np. awatar z opisem.
 <ul class="pl-list pl-list-divider pl-list-large">
   <li class="pl-flex pl-flex-middle" style="gap: 0.75rem">
     <img src="/img/avatar-1.svg" alt="" width="40" height="40" style="border-radius: 50%">
-    <div><strong>Anna Kowalczyk</strong><br><small class="pl-text-muted">Projektantka produktu</small></div>
+    <div><strong>Grażyna Kowalska</strong><br><small class="pl-text-muted">Projektantka produktu</small></div>
   </li>
   <li class="pl-flex pl-flex-middle" style="gap: 0.75rem">
     <img src="/img/avatar-2.svg" alt="" width="40" height="40" style="border-radius: 50%">
-    <div><strong>Piotr Zieliński</strong><br><small class="pl-text-muted">Inżynier frontend</small></div>
+    <div><strong>Janusz Kowalski</strong><br><small class="pl-text-muted">Inżynier frontend</small></div>
   </li>
   <li class="pl-flex pl-flex-middle" style="gap: 0.75rem">
     <img src="/img/avatar-3.svg" alt="" width="40" height="40" style="border-radius: 50%">
-    <div><strong>Julia Nowak</strong><br><small class="pl-text-muted">Badaczka UX</small></div>
+    <div><strong>Grażyna Nowak</strong><br><small class="pl-text-muted">Badaczka UX</small></div>
   </li>
 </ul>
 ```

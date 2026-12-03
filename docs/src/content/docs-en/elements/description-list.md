@@ -40,11 +40,11 @@ Add the `.pl-description-list` class to a `<dl>` element. Terms (`<dt>`) become 
 ```html example
 <dl class="pl-description-list pl-description-list-horizontal">
   <dt>Full name</dt>
-  <dd>Caroline Dobson</dd>
+  <dd>Grażyna Kowalska</dd>
   <dt>Position</dt>
   <dd>Project manager</dd>
   <dt>Email</dt>
-  <dd><a href="#">caroline@studio.example</a></dd>
+  <dd><a href="#">grazyna@studio.example</a></dd>
   <dt>Office</dt>
   <dd>12 Garden Street, Portland, OR 97205<br>Monday–Friday, 9:00 AM–5:00 PM</dd>
 </dl>
@@ -61,7 +61,7 @@ Add the `.pl-description-list` class to a `<dl>` element. Terms (`<dt>`) become 
   <dt>Payment</dt>
   <dd>Card •••• 4421</dd>
   <dt>Shipping address</dt>
-  <dd>Anna Smith, 7 Linden Avenue, Apt 3, Portland, OR 97210</dd>
+  <dd>Grażyna Kowalska, 7 Linden Avenue, Apt 3, Portland, OR 97210</dd>
 </dl>
 ```
 
@@ -121,7 +121,7 @@ Add the `.pl-description-list` class to a `<dl>` element. Terms (`<dt>`) become 
   <dt>Created</dt>
   <dd>November 12, 2026, 2:08 PM</dd>
   <dt>Last modified</dt>
-  <dd>today, 9:41 AM — Mark Newman</dd>
+  <dd>today, 9:41 AM — Janusz Nowak</dd>
   <dt>Size</dt>
   <dd>4.2 MB</dd>
 </dl>

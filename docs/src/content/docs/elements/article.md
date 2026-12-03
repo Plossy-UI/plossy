@@ -12,7 +12,7 @@ Klasa `.pl-article` na elemencie `<article>` ogranicza szerokość kolumny do wy
   <a class="pl-article-eyebrow" href="#">Projektowanie</a>
   <h1 class="pl-article-title"><a href="#">Dlaczego puste miejsce to też projekt</a></h1>
   <p class="pl-article-meta">
-    <span>Marta Wilk</span>
+    <span>Grażyna Nowak</span>
     <time datetime="2026-10-14">14 października 2026</time>
     <span>6 min czytania</span>
   </p>
@@ -57,7 +57,7 @@ Element `<figure>` z klasą `.pl-article-figure` dostaje zaokrąglone rogi i pod
   <p>Zespół przez pół roku testował trzy różne podejścia do nawigacji, zanim zdecydował się na najprostsze z nich.</p>
   <blockquote class="pl-article-quote">
     <p>Dobry interfejs poznaje się po tym, że nikt o nim nie mówi. Ludzie po prostu robią to, po co przyszli.</p>
-    <footer>Tomasz Bielak, projektant produktu</footer>
+    <footer>Janusz Kowalski, projektant produktu</footer>
   </blockquote>
   <p>Wyniki badań potwierdziły tę intuicję: czas potrzebny na znalezienie ustawień skrócił się o ponad połowę.</p>
   <blockquote class="pl-article-quote pl-article-quote-center">
@@ -98,7 +98,7 @@ Nagłówki, listy i linie wewnątrz `.pl-article` dostają dopasowane odstępy. 
   <h1 class="pl-article-title">Jak zaplanować tydzień pracy zdalnej</h1>
   <div class="pl-article-meta">
     <span class="pl-avatar pl-avatar-small"><img src="/img/avatar-3.svg" alt=""></span>
-    <a href="#">Karolina Dąbrowska</a>
+    <a href="#">Grażyna Kowalska</a>
     <time datetime="2026-11-02">2 listopada 2026</time>
     <span>4 min czytania</span>
   </div>

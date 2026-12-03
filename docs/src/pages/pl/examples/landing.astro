@@ -82,10 +82,10 @@ const plans = [
 ];
 
 const quotes = [
-  { av: 1, name: 'Anna Kowalska', role: 'Head of Product, Nordwind', text: 'Po miesiącu z Lorem przestaliśmy robić poniedziałkowe statusy. Wszystko widać na osi czasu, zanim ktokolwiek zapyta.' },
-  { av: 2, name: 'Marek Nowak', role: 'CTO, Studio Fala', text: 'Widok obciążenia uratował nam dwa wdrożenia. Pierwszy raz widzę narzędzie, które uczciwie liczy urlopy.' },
-  { av: 3, name: 'Ewa Maj', role: 'COO, Brzask', text: 'Wdrożenie zajęło jedno popołudnie. Import z arkusza rozpoznał osiemdziesiąt procent zadań bez poprawek.' },
-  { av: 5, name: 'Tomasz Zieliński', role: 'Lider zespołu, Halny', text: 'Automatyzacje zdjęły z nas całą biurokrację wokół sprintów. Zostało samo planowanie i praca.' },
+  { av: 1, name: 'Grażyna Kowalska', role: 'Head of Product, Nordwind', text: 'Po miesiącu z Lorem przestaliśmy robić poniedziałkowe statusy. Wszystko widać na osi czasu, zanim ktokolwiek zapyta.' },
+  { av: 2, name: 'Janusz Nowak', role: 'CTO, Studio Fala', text: 'Widok obciążenia uratował nam dwa wdrożenia. Pierwszy raz widzę narzędzie, które uczciwie liczy urlopy.' },
+  { av: 3, name: 'Grażyna Nowak', role: 'COO, Brzask', text: 'Wdrożenie zajęło jedno popołudnie. Import z arkusza rozpoznał osiemdziesiąt procent zadań bez poprawek.' },
+  { av: 5, name: 'Janusz Kowalski', role: 'Lider zespołu, Halny', text: 'Automatyzacje zdjęły z nas całą biurokrację wokół sprintów. Zostało samo planowanie i praca.' },
 ];
 
 const faq = [
@@ -278,7 +278,7 @@ const footer = [
               <h3 class="pl-card-title pl-margin-top">Obciążenie zespołu</h3>
               <p class="pl-card-text">Widzisz, kto ma za dużo, zanim zrobi się nerwowo.</p>
               <ul class="pl-list pl-list-large pl-margin-top pl-margin-remove-bottom">
-                {[['Anna', 1, 72, 'primary'], ['Marek', 2, 104, 'danger'], ['Ewa', 3, 58, 'success'], ['Tomek', 5, 86, 'warning']].map(([name, av, load, tone]) => (
+                {[['Grażyna K.', 1, 72, 'primary'], ['Janusz N.', 2, 104, 'danger'], ['Grażyna N.', 3, 58, 'success'], ['Janusz K.', 5, 86, 'warning']].map(([name, av, load, tone]) => (
                   <li>
                     <div class="pl-flex pl-flex-middle pl-gap-small">
                       <span class="pl-avatar pl-avatar-small"><img src={`/img/avatar-${av}.svg`} alt="" /></span>
@@ -377,8 +377,8 @@ const footer = [
                         <div class="pl-card pl-card-small">
                           <div class="pl-card-body pl-flex pl-flex-middle pl-flex-wrap pl-gap-small">
                             <span class="pl-icon-box pl-icon-warning pl-icon-circle pl-visible@s" data-pl-icon="triangle-alert"></span>
-                            <span class="pl-flex-1 pl-text-small" style="min-width: 12rem"><strong>Marek ma 104% obciążenia</strong> w tygodniu 48. Przesunąć „Integrację z kalendarzem" na Ewę?</span>
-                            <button class="pl-button pl-button-small pl-button-primary" type="button" data-toast="Zadanie przesunięte na Ewę">Przesuń</button>
+                            <span class="pl-flex-1 pl-text-small" style="min-width: 12rem"><strong>Janusz N. ma 104% obciążenia</strong> w tygodniu 48. Przesunąć „Integrację z kalendarzem" na Grażynę N.?</span>
+                            <button class="pl-button pl-button-small pl-button-primary" type="button" data-toast="Zadanie przesunięte na Grażynę N.">Przesuń</button>
                           </div>
                         </div>
                       )}

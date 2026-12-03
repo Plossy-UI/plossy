@@ -11,7 +11,7 @@ description: Typography utilities — styles, sizes, weights, colors, alignment 
 <p class="pl-text-eyebrow">Guide · 6 min read</p>
 <h2>How to plan your first sprint</h2>
 <p class="pl-text-lead">A short plan, a clear goal and a board the team actually looks at — that's all you need to get started.</p>
-<p class="pl-text-meta">Published March 14 · <a href="#">Martha Green</a></p>
+<p class="pl-text-meta">Published March 14 · <a href="#">Grażyna Kowalska</a></p>
 ```
 
 ## Effects

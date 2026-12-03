@@ -17,9 +17,9 @@ order: 8
   <div class="pl-form-field">
     <label class="pl-form-label" for="demo-l-owner">Opiekun</label>
     <select class="pl-select" id="demo-l-owner">
-      <option>Marta Zielińska</option>
-      <option>Tomasz Nowak</option>
-      <option>Ola Wiśniewska</option>
+      <option>Grażyna Kowalska</option>
+      <option>Janusz Nowak</option>
+      <option>Grażyna Nowak</option>
     </select>
   </div>
   <div class="pl-form-field">
@@ -117,7 +117,7 @@ Sekcje formularza grupuj w `<fieldset class="pl-fieldset">` z nagłówkiem `.pl-
     <legend class="pl-legend">Dane kontaktowe <span class="pl-legend-text">Użyjemy ich tylko w sprawie zamówienia.</span></legend>
     <div class="pl-form-field">
       <label class="pl-form-label" for="demo-f-mail">E-mail</label>
-      <input class="pl-input" id="demo-f-mail" type="email" placeholder="anna@example.com">
+      <input class="pl-input" id="demo-f-mail" type="email" placeholder="grazyna@example.com">
     </div>
     <div class="pl-form-field">
       <label class="pl-form-label" for="demo-f-phone">Telefon</label>
