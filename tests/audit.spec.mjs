@@ -430,16 +430,23 @@ test('sticky: a stuck element that gets lower does not shorten the page', async 
     page,
     `<div id="bar" data-pl-sticky style="height: 64px; background: #ccc"></div><div style="height: 3000px"></div>`,
   );
+  // Headless WebKit renders no frames while idle, and ResizeObserver reports only with a frame.
+  const resize = (height) =>
+    page.evaluate((height) => {
+      document.getElementById('bar').style.height = `${height}px`;
+      return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    }, height);
+  const pageHeight = () => page.evaluate(() => document.documentElement.scrollHeight);
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect(page.locator('#bar')).toHaveClass(/pl-sticky-fixed/);
-  const before = await page.evaluate(() => document.documentElement.scrollHeight);
-  await page.evaluate(() => (document.getElementById('bar').style.height = '52px'));
+  const before = await pageHeight();
+  await resize(52);
   await page.waitForTimeout(200);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
-  await page.evaluate(() => (document.getElementById('bar').style.height = '120px'));
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBe(before + 56);
-  await page.evaluate(() => (document.getElementById('bar').style.height = '52px'));
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
+  expect(await pageHeight()).toBe(before);
+  await resize(120);
+  await expect.poll(pageHeight).toBe(before + 56);
+  await resize(52);
+  await expect.poll(pageHeight).toBe(before);
   expect(errors).toEqual([]);
 });
 
