@@ -116,10 +116,10 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 624 kB | 86 kB | 62 kB |
-| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 505 kB | 72 kB | 55 kB |
-| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 498 kB | 72 kB | 56 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 457 kB | 67 kB | 52 kB |
+| `plossy.min.css` | Everything: core, all styles, Bootstrap layer | 625 kB | 86 kB | 62 kB |
+| `plossy.pure.min.css` | Core and all styles, without the Bootstrap layer | 506 kB | 72 kB | 56 kB |
+| `plossy.layered.min.css` | Same as pure, inside CSS layers — for existing themes | 499 kB | 72 kB | 56 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 458 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Bootstrap utility classes and grid | 194 kB | 25 kB | 18 kB |
 | `plossy.min.js` | All components, icons included | 282 kB | 84 kB | 71 kB |

@@ -124,6 +124,8 @@ The `animation` option picks the transition: `slide` (the default), `fade`, `sca
 
 `ratio` sets the aspect ratio (`16:9` by default), and `min-height` and `max-height` limit the height. A number means pixels, but any CSS unit works too. `ratio: false` leaves just the minimum height.
 
+Before JavaScript starts, the slideshow is 16:9. With other proportions, set them in CSS too so the page does not jump while loading: `style="--pl-slideshow-ratio: 3 / 1"` on the `.pl-slideshow` element (`--pl-slideshow-min-height` works the same way).
+
 ```html example
 <div class="pl-slideshow" data-pl-slideshow="ratio: 21:9; min-height: 220; max-height: 420">
   <ul class="pl-slideshow-items">

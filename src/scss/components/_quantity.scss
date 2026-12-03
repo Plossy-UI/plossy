@@ -4,6 +4,7 @@
 .pl-quantity {
   --pl-quantity-h: var(--pl-control-h);
   --pl-quantity-w: 3rem;
+  --pl-quantity-min: 2.25rem;
   --pl-quantity-radius: var(--pl-radius-md);
 
   display: inline-flex;
@@ -29,7 +30,7 @@
 .pl-quantity-input {
   appearance: textfield;
   width: var(--pl-quantity-w);
-  min-width: 0;
+  min-width: var(--pl-quantity-min);
   margin: 0;
   padding: 0 0.25rem;
   border: 0;

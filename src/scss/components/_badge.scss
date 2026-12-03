@@ -171,6 +171,8 @@ a.pl-badge {
 .pl-badge-anchor {
   position: relative;
   display: inline-flex;
+  --pl-badge-offset: 40%;
+
   flex: none;
   vertical-align: middle;
 
@@ -180,7 +182,7 @@ a.pl-badge {
     right: 0;
     z-index: 1;
     box-shadow: 0 0 0 2px var(--pl-badge-ring);
-    transform: translate(40%, -40%);
+    transform: translate(var(--pl-badge-offset), calc(var(--pl-badge-offset) * -1));
     pointer-events: none;
   }
 
@@ -194,13 +196,13 @@ a.pl-badge {
   > .pl-badge-bottom-right {
     top: auto;
     bottom: 0;
-    transform: translate(40%, 40%);
+    transform: translate(var(--pl-badge-offset), var(--pl-badge-offset));
   }
 
   > .pl-badge-top-left {
     right: auto;
     left: 0;
-    transform: translate(-40%, -40%);
+    transform: translate(calc(var(--pl-badge-offset) * -1), calc(var(--pl-badge-offset) * -1));
   }
 
   > .pl-badge-bottom-left {
@@ -208,7 +210,7 @@ a.pl-badge {
     right: auto;
     bottom: 0;
     left: 0;
-    transform: translate(-40%, 40%);
+    transform: translate(calc(var(--pl-badge-offset) * -1), var(--pl-badge-offset));
   }
 }
 

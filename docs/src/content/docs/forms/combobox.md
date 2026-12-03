@@ -347,3 +347,12 @@ Struktura jest generowana przez JS — klasy przydają się do własnych stylów
 | `.pl-combobox-group`, `.pl-combobox-group-label` | Grupa pozycji i jej nagłówek. |
 | `.pl-combobox-option` | Pozycja; `.pl-active` — wskazana, `aria-selected="true"` — wybrana, `.pl-disabled`. |
 | `.pl-combobox-empty` | Pusty stan / ładowanie. |
+
+### Zmienne CSS
+
+| Zmienna | Domyślnie | Opis |
+| --- | --- | --- |
+| `--pl-combobox-h` | `var(--pl-control-h)` | Wysokość pola. |
+| `--pl-combobox-radius` | `var(--pl-radius-md)` | Promień narożników. |
+| `--pl-combobox-image` | `1.75rem` | Rozmiar obrazka pozycji. |
+| `--pl-combobox-image-radius` | `50%` | Promień narożników obrazka pozycji (`50%` = koło). |

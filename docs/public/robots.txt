@@ -33,5 +33,6 @@ Allow: /
 # Pozostałe
 User-agent: *
 Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://plossyui.com/sitemap.xml

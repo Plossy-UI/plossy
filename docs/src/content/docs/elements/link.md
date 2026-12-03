@@ -46,6 +46,25 @@ Zwykły element `<a>` ma kolor akcentu i cienkie podkreślenie, które wzmacnia 
 <p>Zadzwoń: <a class="pl-link-reset" href="tel:+48221234567">+48 22 123 45 67</a> (link bez stylu)</p>
 ```
 
+## Na przycisku
+
+`.pl-link-reset`, `.pl-link-muted` i `.pl-link-text` działają też na `<button>` — zdejmują z niego tło, obramowanie i odstępy, więc wygląda jak taki sam link.
+
+```html example
+<button class="pl-link-muted" type="button">Pokaż więcej</button>
+```
+
+## Cała karta jako link
+
+`.pl-link-cover` rozciąga klikalny obszar linku na najbliższego pozycjonowanego przodka (`.pl-card` nim jest; w innych miejscach dodaj `.pl-position-relative`). Tekst linku zostaje na swoim miejscu, a nagłówek zachowuje znaczenie dla czytników ekranu. Inne linki w środku potrzebują `position: relative; z-index: 2`, żeby dało się je kliknąć.
+
+```html example
+<div class="pl-card pl-card-body" style="max-width: 22rem">
+  <h3 class="pl-card-title"><a class="pl-link-heading pl-link-cover" href="#">Lniana koszula</a></h3>
+  <p>Kliknij w dowolne miejsce karty.</p>
+</div>
+```
+
 ## Toggle
 
 `.pl-link-toggle` na elemencie nadrzędnym sprawia, że hover całego bloku uruchamia stan hover linków `.pl-link-*` w środku. Przydatne, gdy cała karta jest odnośnikiem.
@@ -115,6 +134,7 @@ Warianty kolorystyczne można łączyć z animowanymi.
 | `.pl-link-text` | Kolor tekstu, akcent przy hoverze. |
 | `.pl-link-heading` | Dziedziczy kolor, bez podkreślenia, akcent przy hoverze. |
 | `.pl-link-reset` | Bez wyglądu linku. |
+| `.pl-link-cover` | Rozciąga klikalny obszar na najbliższego pozycjonowanego przodka. |
 | `.pl-link-toggle` | Na rodzicu: hover rodzica uruchamia hover linków `.pl-link-*` wewnątrz. |
 | `.pl-link-underline` | Podkreślenie rosnące od lewej. `.pl-active` utrzymuje je na stałe. |
 | `.pl-link-arrow` | Strzałka na końcu, odsuwana przy hoverze. |

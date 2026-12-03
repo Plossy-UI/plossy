@@ -44,20 +44,26 @@
   --pl-border-strong: oklch(1 0 0 / 0.26);
   --pl-text: oklch(0.96 0.015 285);
   --pl-text-muted: oklch(0.78 0.025 285);
-  --pl-text-subtle: oklch(0.62 0.03 285);
+  --pl-text-subtle: oklch(0.69 0.03 285);
   --pl-overlay: oklch(0.08 0.03 285 / 0.6);
 }
 
 // Luminous page background: colored blobs spread across the viewport (not only corners),
 // so the glass has something to blur halfway down a long page too.
-[data-pl-style='glass'] body {
+[data-pl-style='glass'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
   background-image:
     radial-gradient(52rem 38rem at 8% -6%, color-mix(in oklab, var(--pl-primary) calc(62% * var(--pl-glass-glow)), transparent), transparent 66%),
     radial-gradient(44rem 34rem at 98% 8%, color-mix(in oklab, var(--pl-spark) calc(58% * var(--pl-glass-glow)), transparent), transparent 64%),
     radial-gradient(40rem 30rem at 78% 58%, color-mix(in oklab, var(--pl-primary) calc(34% * var(--pl-glass-glow)), transparent), transparent 66%),
     radial-gradient(42rem 32rem at 14% 62%, color-mix(in oklab, var(--pl-info) calc(44% * var(--pl-glass-glow)), transparent), transparent 66%),
     radial-gradient(50rem 36rem at 55% 108%, color-mix(in oklab, var(--pl-spark) calc(40% * var(--pl-glass-glow)), transparent), transparent 66%);
-  background-attachment: fixed;
 }
 
 [data-pl-style='glass'] {

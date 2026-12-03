@@ -8,6 +8,8 @@
   --pl-combobox-accent: var(--pl-primary);
   --pl-combobox-border: var(--pl-border);
   --pl-combobox-font: 0.9375rem;
+  --pl-combobox-image: 1.75rem;
+  --pl-combobox-image-radius: 50%;
 
   position: relative;
   display: block;
@@ -383,9 +385,9 @@
 
 .pl-combobox-option-image {
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
+  width: var(--pl-combobox-image, 1.75rem);
+  height: var(--pl-combobox-image, 1.75rem);
+  border-radius: var(--pl-combobox-image-radius, 50%);
   object-fit: cover;
 }
 

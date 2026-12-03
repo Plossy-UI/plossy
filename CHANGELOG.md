@@ -3,6 +3,21 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.3] — 2026-12-03
+
+### Added
+
+- Link: `.pl-link-cover` stretches a link's clickable area over the whole card (nearest positioned ancestor).
+- Link: `.pl-link-reset`, `.pl-link-muted` and `.pl-link-text` work on a `<button>` — its background, border and padding are removed.
+- Badge: `--pl-badge-offset` (default `40%`) sets how far a pinned badge sticks out of the corner.
+- Combobox: `--pl-combobox-image` and `--pl-combobox-image-radius` set the size and shape of an item's image.
+
+### Fixed
+
+- Styles `tender` and `glass`: the page background no longer stays cut off at the bottom on phones while the browser's address bar hides during scrolling (it is now a fixed layer as tall as the largest viewport instead of `background-attachment: fixed`).
+- Style `glass`, dark theme: subtle text (`--pl-text-subtle`) is lighter, so it keeps the 4.5:1 contrast on glass surfaces.
+- Quantity: in a tight layout the number field no longer shrinks under the − / + buttons (`--pl-quantity-min`, `2.25rem`).
+
 ## [0.8.2] — 2026-12-02
 
 ### Added

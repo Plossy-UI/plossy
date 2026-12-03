@@ -170,3 +170,4 @@ Wewnątrz `.pl-button` znaczek sam dopasowuje odstępy; na przycisku z pełnym w
 | --- | --- | --- |
 | `--pl-badge-size` | `1.25rem` | Wysokość (i minimalna szerokość) znaczka. |
 | `--pl-badge-ring` | `var(--pl-bg)` | Kolor obwódki znaczka przyczepionego do elementu. |
+| `--pl-badge-offset` | `40%` | Na `.pl-badge-anchor`: jak daleko znaczek wystaje poza narożnik (część jego własnego rozmiaru). Na prostokątnym przycisku sprawdza się `25%`. |

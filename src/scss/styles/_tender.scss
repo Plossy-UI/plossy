@@ -80,16 +80,22 @@
 @include preset-accent-dark('tender', 0.62, 0.1, 33);
 
 // Pastel blobs in the page background.
-[data-pl-style='tender'] body {
+[data-pl-style='tender'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
   background-image:
     radial-gradient(44rem 34rem at 4% 0%, color-mix(in oklab, oklch(0.88 0.08 60) 55%, transparent), transparent 62%),
     radial-gradient(40rem 32rem at 100% 18%, color-mix(in oklab, oklch(0.86 0.07 305) 50%, transparent), transparent 60%),
     radial-gradient(42rem 34rem at 85% 100%, color-mix(in oklab, oklch(0.88 0.06 160) 45%, transparent), transparent 60%),
     radial-gradient(36rem 30rem at 10% 85%, color-mix(in oklab, oklch(0.87 0.07 340) 45%, transparent), transparent 60%);
-  background-attachment: fixed;
 }
 
-[data-pl-theme='dark'][data-pl-style='tender'] body {
+[data-pl-theme='dark'][data-pl-style='tender'] body::before {
   background-image:
     radial-gradient(44rem 34rem at 4% 0%, oklch(0.5 0.1 40 / 0.22), transparent 62%),
     radial-gradient(40rem 32rem at 100% 18%, oklch(0.5 0.12 305 / 0.22), transparent 60%),

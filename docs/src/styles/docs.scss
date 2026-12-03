@@ -730,6 +730,10 @@ html {
     line-height: 1.6;
     letter-spacing: 0;
     color: var(--pl-text);
+
+    code {
+      color: inherit;
+    }
   }
 
   h2[id],

@@ -46,6 +46,25 @@ A plain `<a>` element gets the accent color and a thin underline that gets bolde
 <p>Call us: <a class="pl-link-reset" href="tel:+48221234567">+48 22 123 45 67</a> (unstyled link)</p>
 ```
 
+## On a button
+
+`.pl-link-reset`, `.pl-link-muted` and `.pl-link-text` also work on a `<button>` — they remove its background, border and padding, so it looks like the same link.
+
+```html example
+<button class="pl-link-muted" type="button">Show more</button>
+```
+
+## Whole card as a link
+
+`.pl-link-cover` stretches the link's clickable area over the nearest positioned ancestor (a `.pl-card` is one; elsewhere add `.pl-position-relative`). The link text stays where it is, and the heading keeps its meaning for screen readers. Other links inside need `position: relative; z-index: 2` to stay clickable.
+
+```html example
+<div class="pl-card pl-card-body" style="max-width: 22rem">
+  <h3 class="pl-card-title"><a class="pl-link-heading pl-link-cover" href="#">Linen shirt</a></h3>
+  <p>Click anywhere on the card.</p>
+</div>
+```
+
 ## Toggle
 
 `.pl-link-toggle` on a parent element makes hovering the whole block trigger the hover state of the `.pl-link-*` links inside. Handy when an entire card is a link.
@@ -115,6 +134,7 @@ Color variants can be combined with the animated ones.
 | `.pl-link-text` | Text color, accent on hover. |
 | `.pl-link-heading` | Inherits color, no underline, accent on hover. |
 | `.pl-link-reset` | No link styling. |
+| `.pl-link-cover` | Stretches the clickable area over the nearest positioned ancestor. |
 | `.pl-link-toggle` | On a parent: hovering the parent triggers hover on the `.pl-link-*` links inside. |
 | `.pl-link-underline` | Underline growing from the left. `.pl-active` keeps it on permanently. |
 | `.pl-link-arrow` | Arrow at the end, pushed away on hover. |

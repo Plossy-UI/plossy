@@ -170,3 +170,4 @@ Inside a `.pl-button`, the badge adjusts its own spacing; on a solid button it b
 | --- | --- | --- |
 | `--pl-badge-size` | `1.25rem` | Badge height (and minimum width). |
 | `--pl-badge-ring` | `var(--pl-bg)` | Outline color of a badge pinned to an element. |
+| `--pl-badge-offset` | `40%` | On `.pl-badge-anchor`: how far the badge sticks out of the corner (a share of its own size). On a rectangular button try `25%`. |

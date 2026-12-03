@@ -134,3 +134,12 @@ quantity.step(-1);
 | `.pl-quantity-small`, `.pl-quantity-large` | Sizes. |
 | `.pl-quantity-divided`, `.pl-quantity-pill`, `.pl-quantity-ghost`, `.pl-quantity-block` | Variants. |
 | `.pl-disabled` | Disabled state. |
+
+### CSS variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `--pl-quantity-h` | `var(--pl-control-h)` | Height; the buttons are squares of this size. |
+| `--pl-quantity-w` | `3rem` | Width of the number field. |
+| `--pl-quantity-min` | `2.25rem` | Smallest width the number field shrinks to in a tight layout. |
+| `--pl-quantity-radius` | `var(--pl-radius-md)` | Corner radius. |

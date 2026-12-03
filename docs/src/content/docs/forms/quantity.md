@@ -135,3 +135,12 @@ quantity.step(-1);
 | `.pl-quantity-small`, `.pl-quantity-large` | Rozmiary. |
 | `.pl-quantity-divided`, `.pl-quantity-pill`, `.pl-quantity-ghost`, `.pl-quantity-block` | Warianty. |
 | `.pl-disabled` | Stan wyłączony. |
+
+### Zmienne CSS
+
+| Zmienna | Domyślnie | Opis |
+| --- | --- | --- |
+| `--pl-quantity-h` | `var(--pl-control-h)` | Wysokość; przyciski są kwadratami tej wielkości. |
+| `--pl-quantity-w` | `3rem` | Szerokość pola z liczbą. |
+| `--pl-quantity-min` | `2.25rem` | Najmniejsza szerokość, do której pole z liczbą kurczy się w ciasnym układzie. |
+| `--pl-quantity-radius` | `var(--pl-radius-md)` | Promień narożników. |

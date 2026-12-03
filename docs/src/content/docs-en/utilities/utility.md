@@ -7,6 +7,8 @@ description: A collection of small helpers — panels, floats, overflow, image f
 
 `.pl-glass` is a semi-transparent, "frosted" surface: it blurs and slightly saturates whatever sits beneath it. It works well for navbars, cards over a photo and floating panels. The `.pl-glass-subtle` and `.pl-glass-strong` variants change the opacity and blur strength.
 
+Glass blurs only what is painted outside its animated ancestor: inside an element that is fading or sliding in (`.pl-transition-*`, `.pl-animation-*`) the blur shows up only when the animation ends. Put `.pl-glass` on the animated element itself.
+
 ```html example flush
 <div class="pl-background-cover pl-padding-large" style="background-image: url(/img/photo-6.svg)">
   <div class="pl-grid pl-grid-small pl-child-width-1-3@m">

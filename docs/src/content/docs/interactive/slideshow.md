@@ -125,6 +125,8 @@ Opcja `animation` wybiera przejście: `slide` (domyślne), `fade`, `scale`, `pus
 
 `ratio` ustala proporcje (domyślnie `16:9`), a `min-height` i `max-height` ograniczają wysokość — liczba oznacza piksele, można też podać dowolną jednostkę CSS. `ratio: false` zostawia samą wysokość minimalną.
 
+Zanim wystartuje JavaScript, slideshow ma proporcje 16:9. Przy innych proporcjach podaj je też w CSS, żeby strona nie skakała podczas ładowania: `style="--pl-slideshow-ratio: 3 / 1"` na elemencie `.pl-slideshow` (tak samo działa `--pl-slideshow-min-height`).
+
 ```html example
 <div class="pl-slideshow" data-pl-slideshow="ratio: 21:9; min-height: 220; max-height: 420">
   <ul class="pl-slideshow-items">

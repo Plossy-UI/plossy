@@ -7,6 +7,8 @@ description: Zbiór drobnych narzędzi — panele, floaty, overflow, dopasowanie
 
 `.pl-glass` to półprzezroczysta, „oszroniona" powierzchnia: rozmywa i lekko nasyca to, co znajduje się pod nią. Sprawdza się na paskach nawigacji, kartach nad zdjęciem i panelach pływających. Warianty `.pl-glass-subtle` i `.pl-glass-strong` zmieniają krycie i siłę rozmycia.
 
+Szkło rozmywa tylko to, co jest namalowane poza animowanym przodkiem: wewnątrz elementu, który właśnie się pojawia lub wjeżdża (`.pl-transition-*`, `.pl-animation-*`), rozmycie widać dopiero po zakończeniu animacji. Nadaj `.pl-glass` temu samemu elementowi, który jest animowany.
+
 ```html example flush
 <div class="pl-background-cover pl-padding-large" style="background-image: url(/img/photo-6.svg)">
   <div class="pl-grid pl-grid-small pl-child-width-1-3@m">
