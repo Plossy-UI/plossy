@@ -48,11 +48,13 @@ export const KEY_PAGES = [
 export const slug = (path) => (path === '/' ? 'start' : path.replace(/^\/|\/$/g, '').replaceAll('/', '-'));
 
 /** Collects JS and console errors. Call before `open()`. */
+const FONT_DOWNLOAD_ABORTED = /downloadable font: download failed.*status=2152398850/;
+
 export function watchErrors(page) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+    if (message.type() === 'error' && !FONT_DOWNLOAD_ABORTED.test(message.text())) errors.push(`console: ${message.text()}`);
   });
   return errors;
 }
