@@ -250,6 +250,16 @@ A button as the toggle for the [Drop](/docs/overlays/drop/) component — the pa
 </div>
 ```
 
+## Long labels
+
+A label that does not fit wraps onto the next line, and the button is never wider than its container. `--pl-button-h` is the minimum height, so the button grows with its text. To force a single line, add the `.pl-text-nowrap` class.
+
+```html example
+<div style="max-width: 16rem">
+  <button class="pl-button pl-button-primary" type="button">Add to cart and continue to checkout</button>
+</div>
+```
+
 ## Fine-tuning
 
 Local CSS variables control the button's dimensions.
@@ -286,6 +296,6 @@ Local CSS variables control the button's dimensions.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `--pl-button-h` | `var(--pl-control-h)` | Height. |
+| `--pl-button-h` | `var(--pl-control-h)` | Minimum height (one line of text). |
 | `--pl-button-px` | `1.05em` | Horizontal padding. |
 | `--pl-button-radius` | `var(--pl-radius-md)` | Corner radius. |

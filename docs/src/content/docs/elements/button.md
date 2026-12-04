@@ -250,6 +250,16 @@ Przycisk jako przełącznik komponentu [Drop](/docs/overlays/drop/) — panel st
 </div>
 ```
 
+## Długi tekst
+
+Tekst, który się nie mieści, przechodzi do kolejnej linii, a przycisk nigdy nie jest szerszy niż jego kontener. `--pl-button-h` to wysokość minimalna, więc przycisk rośnie razem z tekstem. Żeby wymusić jedną linię, dodaj klasę `.pl-text-nowrap`.
+
+```html example
+<div style="max-width: 16rem">
+  <button class="pl-button pl-button-primary" type="button">Dodaj do koszyka i przejdź do realizacji zamówienia</button>
+</div>
+```
+
 ## Dostrajanie
 
 Wymiary przycisku kontrolują lokalne zmienne CSS.
@@ -286,6 +296,6 @@ Wymiary przycisku kontrolują lokalne zmienne CSS.
 
 | Zmienna | Domyślnie | Opis |
 | --- | --- | --- |
-| `--pl-button-h` | `var(--pl-control-h)` | Wysokość. |
+| `--pl-button-h` | `var(--pl-control-h)` | Wysokość minimalna (jedna linia tekstu). |
 | `--pl-button-px` | `1.05em` | Odstęp poziomy. |
 | `--pl-button-radius` | `var(--pl-radius-md)` | Zaokrąglenie. |

@@ -3,6 +3,12 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [0.8.7] — 2026-12-04
+
+### Fixed
+
+- Button: a label that does not fit now wraps onto more lines instead of pushing the button out of its container. The button is never wider than its container, `--pl-button-h` is its minimum height, and a one-line button looks as before. Text and link buttons have a slightly taller line (1.25 instead of 1). To keep a label on one line, add `.pl-text-nowrap`.
+
 ## [0.8.6] — 2026-12-03
 
 ### Fixed
