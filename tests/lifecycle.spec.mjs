@@ -280,17 +280,18 @@ test.describe('lifecycle — real components', () => {
       await settle(page);
       // A shown tooltip and an open popover create elements outside the list (in body).
       // Hover first: the open popover could cover the tooltip button.
-      await page.locator('[data-pl-tooltip]').first().hover();
+      await page.locator('#products [data-pl-tooltip]').first().hover();
+      await expect(page.locator('.pl-tooltip.pl-open')).toHaveCount(1);
       await page.locator(`#pop-${i}`).first().click();
       await expect(page.locator('.pl-popover:popover-open')).toHaveCount(1);
     };
 
     await render(0);
     const baseline = await listeners(page);
-    const floating = await page.evaluate(() => document.querySelectorAll('.pl-popover, .pl-tooltip').length);
+    await expect(page.locator('.pl-popover, .pl-tooltip')).toHaveCount(2);
     for (let i = 1; i <= 5; i++) await render(i);
     expect(await listeners(page), 'listeners on window/document must not grow').toBe(baseline);
-    expect(await page.evaluate(() => document.querySelectorAll('.pl-popover, .pl-tooltip').length)).toBe(floating);
+    await expect(page.locator('.pl-popover, .pl-tooltip')).toHaveCount(2);
     // Quantity plus/minus buttons exist only in the current list.
     expect(await page.locator('#products .pl-quantity button').count()).toBe(6);
 

@@ -623,7 +623,8 @@ test('util: focusables() is what code can focus; tabbables() matches the real Ta
        <button id="p1" tabindex="1">p1</button>
        <a id="link" href="#x">link</a>
        <button id="z">z</button>
-     </div>`,
+     </div>
+     <button id="after-box">After the focus group</button>`,
   );
   const lists = () =>
     page.evaluate(() => {
@@ -633,7 +634,6 @@ test('util: focusables() is what code can focus; tabbables() matches the real Ta
     });
   // What the browser really does: press the key until focus leaves the box.
   const walk = async (key) => {
-    await page.evaluate(() => document.activeElement.blur());
     const seen = [];
     for (let i = 0; i < 30; i++) {
       await page.keyboard.press(key);
@@ -649,6 +649,7 @@ test('util: focusables() is what code can focus; tabbables() matches the real Ta
 
   expect((await walk('Tab')).join(' ')).toBe(before.tabbables);
   // Backwards, browsers enter the group without a checked radio at different ends (u1 or u3) — one stop either way.
+  await page.focus('#after-box');
   const backward = await walk('Shift+Tab');
   expect(backward.map((id) => id.replace(/^u\d$/, 'u')).join(' ')).toBe(before.tabbables.split(' ').reverse().join(' ').replace('u1', 'u'));
 
