@@ -15,7 +15,7 @@ Plossy's look has three independent axes, each controlled by an attribute — us
 | `data-pl-theme` | Lightness. | `light`, `dark`, `auto` |
 | `data-pl-accent` | Accent color. | `iris`, `moss`, `coral`, `ocean`, `plum`, `ink` |
 
-**Defaults:** with no attributes, Plossy uses the **soft** style, the **light** theme and the **iris** accent. `data-pl-style="soft"` brings the default style back inside a part of the page that has another style. Soft is built into every CSS file, including `plossy.core.min.css`; the other nine come with `plossy.min.css` and `plossy.pure.min.css`, or one by one as `presets/{name}.min.css`.
+**Defaults:** with no attributes, Plossy uses the **soft** style, the **light** theme and the **iris** accent. `data-pl-style="soft"` brings the default style back inside a part of the page that has another style. Soft is built into every CSS file, including `plossy.core.min.css`; the other nine come with `plossy.min.css`, or one by one as `presets/{name}.min.css`.
 
 ```html
 <html data-pl-style="flat" data-pl-theme="light">
@@ -253,7 +253,7 @@ All it takes is a CSS block with a name of your choice. The example below define
 
 ### In Sass
 
-The library's presets live in `src/scss/styles/` and are included in `plossy.scss` — remove the ones you don't need from there. In the NPM package, each preset is also a separate `dist/presets/{name}.min.css` file that loads after `plossy.core.min.css`; `plossy.pure.min.css` is the core with all presets in one file, without the Bootstrap layer. Add your own with the mixins from `_engine.scss`; they take care of recalculating derived colors (hover, "soft" backgrounds, shadows), even when the style is applied locally rather than on `<html>`.
+The library's presets live in `src/scss/styles/` and are included in `plossy.scss` — remove the ones you don't need from there. In the NPM package, each preset is also a separate `dist/presets/{name}.min.css` file that loads after `plossy.core.min.css`; `plossy.min.css` is the core with all presets in one file. Add your own with the mixins from `_engine.scss`; they take care of recalculating derived colors (hover, "soft" backgrounds, shadows), even when the style is applied locally rather than on `<html>`.
 
 ```scss
 @use 'engine' as *;

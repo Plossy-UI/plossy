@@ -119,6 +119,13 @@ class Scroll extends Component {
     hash: true, // update the URL
     focus: true, // move focus to the target
   };
+  static schema = {
+    offset: { type: 'number' },
+    duration: { type: 'number', min: 0, values: ['auto'] },
+    easing: { type: 'function', values: ['linear', 'ease-in', 'ease-out', 'ease-in-out', 'spring'] },
+    hash: { type: 'boolean' },
+    focus: { type: 'boolean' },
+  };
 
   static primary = 'offset';
 

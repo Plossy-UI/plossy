@@ -13,7 +13,14 @@ class Navbar extends Component {
     tolerance: 6, // minimum movement (px) that changes state
     container: null, // scroll container selector (default: window)
   };
-  static schema = { offset: { type: 'number', min: 0 }, hideOffset: { type: 'number', min: 0 }, tolerance: { type: 'number', min: 0, max: 1000 } };
+  static schema = {
+    offset: { type: 'number', min: 0 },
+    hideOffset: { type: 'number', min: 0 },
+    tolerance: { type: 'number', min: 0, max: 1000 },
+    cls: { type: 'class' },
+    hide: { type: 'boolean' },
+    container: { type: 'selector', nullable: true },
+  };
 
   init() {
     const { container } = this.options;
@@ -26,7 +33,6 @@ class Navbar extends Component {
     this.on(this.scroller || window, 'scroll', update, { passive: true });
     // Keyboard focus inside the hidden bar — show it.
     this.on(this.el, 'focusin', () => this.show());
-    this.onDestroy(() => this.el.classList.remove(this.options.cls, 'pl-navbar-hidden'));
     this.update();
   }
 
@@ -46,7 +52,7 @@ class Navbar extends Component {
     const scrolled = y > offset;
     if (scrolled !== this.scrolled) {
       this.scrolled = scrolled;
-      this.el.classList.toggle(cls, scrolled);
+      this.toggleClass(this.el, cls, scrolled);
       this.emit('scrolled', { scrolled });
     }
 
@@ -63,14 +69,14 @@ class Navbar extends Component {
   show() {
     if (!this.hidden) return;
     this.hidden = false;
-    this.el.classList.remove('pl-navbar-hidden');
+    this.toggleClass(this.el, 'pl-navbar-hidden', false);
     this.emit('show');
   }
 
   hide() {
     if (this.hidden) return;
     this.hidden = true;
-    this.el.classList.add('pl-navbar-hidden');
+    this.addClass(this.el, 'pl-navbar-hidden');
     this.emit('hide');
   }
 }
@@ -84,7 +90,11 @@ class Nav extends Component {
     collapsible: true, // allow closing all
     duration: 340,
   };
-  static schema = { duration: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    duration: { type: 'number', min: 0, max: 600000 },
+    multiple: { type: 'boolean' },
+    collapsible: { type: 'boolean' },
+  };
 
   init() {
     this.parents.forEach((item) => {
@@ -94,12 +104,12 @@ class Nav extends Component {
       const open = item.classList.contains('pl-open') || Boolean(sub.querySelector('.pl-active'));
       item.classList.toggle('pl-open', open);
       sub.hidden = !open;
-      sub.id ||= uid('pl-nav-sub');
-      link.setAttribute('aria-controls', sub.id);
-      link.setAttribute('aria-expanded', String(open));
+      if (!sub.id) this.attr(sub, 'id', uid('pl-nav-sub'));
+      this.attr(link, 'aria-controls', sub.id);
+      this.attr(link, 'aria-expanded', String(open));
       if (!link.matches('button, a[href]')) {
-        link.setAttribute('role', 'button');
-        link.tabIndex = 0;
+        this.attr(link, 'role', 'button');
+        this.attr(link, 'tabindex', '0');
       }
     });
 
@@ -160,7 +170,7 @@ class Nav extends Component {
     }
     const { link, sub } = this.parts(item);
     item.classList.add('pl-open');
-    link.setAttribute('aria-expanded', 'true');
+    this.attr(link, 'aria-expanded', 'true');
     this.emit('show', { item });
     const { signal } = this;
     await toggleHeight(sub, true, { duration: this.options.duration });
@@ -174,7 +184,7 @@ class Nav extends Component {
     if (!this.emit('beforehide', { item }, true)) return;
     const { link, sub } = this.parts(item);
     item.classList.remove('pl-open');
-    link.setAttribute('aria-expanded', 'false');
+    this.attr(link, 'aria-expanded', 'false');
     this.emit('hide', { item });
     const { signal } = this;
     await toggleHeight(sub, false, { duration: this.options.duration });

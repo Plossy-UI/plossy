@@ -1,5 +1,5 @@
-# Tests on every push and pull request: build the package (dist/) and the docs,
-# then Playwright tests on all docs pages.
+# Build the package and docs on pushes to main and pull requests,
+# then run the Playwright suites, including the selected documentation pages.
 # Screenshot comparison (visual.spec.mjs) is skipped — its baselines are local only.
 name: Tests
 

@@ -33,6 +33,30 @@ document.addEventListener('astro:page-load', () => {
   init(controller.signal);
 });
 
+function normalHex(value) {
+  const hex = value.trim().replace(/^#/, '');
+  if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return null;
+  return `#${hex.length === 3 ? hex.replace(/./g, '$&$&') : hex}`.toLowerCase();
+}
+
+function hexToOklch(value) {
+  const hex = normalHex(value);
+  if (!hex) return null;
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const channel = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const b2 = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const chroma = Math.hypot(a, b2);
+  const hue = chroma < 0.0005 ? 0 : (Math.atan2(b2, a) * 180) / Math.PI;
+  return [+lightness.toFixed(3), +chroma.toFixed(3), +((hue + 360) % 360).toFixed(1)];
+}
+
 function init(signal) {
   // Napisy w języku strony (słownik z i18n/, wstawiany przez Base.astro przy każdej stronie).
   const L = JSON.parse(document.querySelector('[data-docs-i18n]')?.textContent || '{}');
@@ -45,6 +69,35 @@ function init(signal) {
   });
 
   document.querySelectorAll('[data-docs-codepen]').forEach((button) => button.setAttribute('aria-label', L.codepen));
+
+  document.querySelectorAll('[data-docs-hex]').forEach((box) => {
+    const text = box.querySelector('[data-docs-hex-text]');
+    const picker = box.querySelector('[data-docs-hex-picker]');
+    const out = box.querySelector('[data-docs-hex-out]');
+    const swatch = box.querySelector('[data-docs-hex-swatch]');
+    const names = ['--pl-accent-l', '--pl-accent-c', '--pl-accent-h'];
+    let values = null;
+
+    const update = (source) => {
+      values = hexToOklch(source.value);
+      text.setAttribute('aria-invalid', String(!values));
+      if (!values) return;
+      const hex = normalHex(source.value);
+      if (source !== text) text.value = hex;
+      if (source !== picker) picker.value = hex;
+      out.textContent = `:root {\n${names.map((name, i) => `  ${name}: ${values[i]};`).join('\n')}\n}`;
+      swatch.style.background = hex;
+    };
+    text.addEventListener('input', () => update(text));
+    picker.addEventListener('input', () => update(picker));
+    box.querySelector('[data-docs-hex-apply]').addEventListener('click', () => {
+      if (values) names.forEach((name, i) => root.style.setProperty(name, values[i]));
+    });
+    box.querySelector('[data-docs-hex-reset]').addEventListener('click', () => {
+      names.forEach((name) => root.style.removeProperty(name));
+    });
+    update(text);
+  });
 
   // ── Skrypty przykładów (bloki „js example-js") ──────────────────────────
   // Uruchamiane po zainicjowaniu komponentów; błąd w jednym nie zatrzymuje pozostałych.

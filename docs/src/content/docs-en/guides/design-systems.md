@@ -37,7 +37,7 @@ Define a style once, apply it with one attribute:
   --pl-radius-sm: 3px;
   --pl-radius-md: 4px;
   --pl-radius-lg: 6px;
-  --pl-border-width: 1px;
+  --pl-border-w: 1px;
   --pl-font-display: Georgia, 'Times New Roman', serif;
 }
 ```

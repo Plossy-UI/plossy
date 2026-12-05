@@ -1,6 +1,6 @@
 // Bootstrap compatibility — component class aliases (btn, card, form-control …) via @extend.
-// Components with a different HTML structure or their own JS (modal, dropdown, navbar,
-// collapse, data-bs-*) aren't aliased — use the pl-* equivalents.
+// Widgets with Bootstrap's own HTML structure (modal, dropdown, collapse, tabs, carousel …)
+// are in _bootstrap-widgets.scss and need plossy.bootstrap.js.
 @use '../abstracts' as *;
 @use '../components/button';
 @use '../components/card';

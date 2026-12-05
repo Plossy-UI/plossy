@@ -19,7 +19,15 @@ class Toggle extends Component {
     media: false, // active only from this width (px, '@m' or a media query)
     duration: 360,
   };
-  static schema = { duration: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    duration: { type: 'number', min: 0, max: 600000 },
+    target: { type: ['string', 'element'], nullable: true },
+    cls: { type: 'string' },
+    animation: { type: ['boolean', 'string'] },
+    mode: { type: 'string' },
+    queued: { type: 'boolean' },
+    media: { type: ['number', 'string'], values: [false], nullable: true },
+  };
 
   static primary = 'target';
 
@@ -31,8 +39,8 @@ class Toggle extends Component {
     const modes = String(options.mode).split(',').map((mode) => mode.trim());
 
     if (!el.matches('button, a[href], input, summary')) {
-      el.setAttribute('role', 'button');
-      if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      this.attr(el, 'role', 'button');
+      if (!el.hasAttribute('tabindex')) this.attr(el, 'tabindex', '0');
       this.on(el, 'keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
@@ -123,9 +131,10 @@ class Toggle extends Component {
     const targets = this.targets;
     if (!targets.length) return;
     const active = targets.some((target) => this.shown(target));
-    this.el.setAttribute('aria-expanded', String(active));
-    this.el.setAttribute('aria-controls', targets.map((target) => (target.id ||= uid('pl-toggle'))).join(' '));
-    this.el.classList.toggle('pl-active', active);
+    for (const target of targets) if (!target.id) this.attr(target, 'id', uid('pl-toggle'));
+    this.attr(this.el, 'aria-expanded', String(active));
+    this.attr(this.el, 'aria-controls', targets.map((target) => target.id).join(' '));
+    this.toggleClass(this.el, 'pl-active', active);
   }
 
   async toggle() {
@@ -195,8 +204,8 @@ class Toggle extends Component {
 
   /** Sets ARIA immediately, before the animation ends. */
   syncState(active) {
-    this.el.setAttribute('aria-expanded', String(active));
-    this.el.classList.toggle('pl-active', active);
+    this.attr(this.el, 'aria-expanded', String(active));
+    this.toggleClass(this.el, 'pl-active', active);
   }
 }
 

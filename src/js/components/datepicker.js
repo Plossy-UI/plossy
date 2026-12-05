@@ -1,4 +1,5 @@
-import { Component, register, uid, focusables, showLayer, hideLayer, autoPlace, animationsDone, t, langOf, isRtl } from '../core.js';
+import { Component, register, uid, tabbables, showLayer, hideLayer, autoPlace, animationsDone, t, langOf, isRtl } from '../core.js';
+import { composing } from '../dismiss.js';
 import icons from '../icons-ui.js';
 
 const svg = (name) =>
@@ -61,7 +62,25 @@ class Datepicker extends Component {
     offset: 6,
     labels: null, // UI string overrides
   };
-  static schema = { weekStart: { type: 'number', min: 0, max: 6, integer: true }, offset: { type: 'number', min: -1000, max: 1000 } };
+  static schema = {
+    weekStart: { type: 'number', min: 0, max: 6, integer: true },
+    offset: { type: 'number', min: -1000, max: 1000 },
+    inline: { type: 'boolean' },
+    range: { type: 'boolean' },
+    value: { type: 'string' },
+    min: { type: ['number', 'string', 'date'], nullable: true },
+    max: { type: ['number', 'string', 'date'], nullable: true },
+    disabledDays: { type: ['number', 'string', 'array'] },
+    disabledDates: { type: ['string', 'array'] },
+    locale: { type: 'string', nullable: true },
+    format: { type: 'string' },
+    separator: { type: 'string' },
+    name: { type: 'string' },
+    footer: { type: 'boolean' },
+    closeOnSelect: { type: 'boolean' },
+    placement: { type: 'placement' },
+    labels: { type: 'object', nullable: true },
+  };
 
   init() {
     const { el, options } = this;
@@ -106,11 +125,11 @@ class Datepicker extends Component {
       // aria-expanded isn't allowed on a plain text field — a field with a calendar is a combobox.
       if (!this.picker.id) this.picker.id = uid('pl-datepicker');
       this.ownRole = this.isInput && !el.hasAttribute('role');
-      if (this.ownRole) el.setAttribute('role', 'combobox');
-      el.setAttribute('aria-controls', this.picker.id);
-      el.setAttribute('aria-haspopup', 'dialog');
-      el.setAttribute('aria-expanded', 'false');
-      el.autocomplete = 'off';
+      if (this.ownRole) this.attr(el, 'role', 'combobox');
+      this.attr(el, 'aria-controls', this.picker.id);
+      this.attr(el, 'aria-haspopup', 'dialog');
+      this.attr(el, 'aria-expanded', 'false');
+      if (this.isInput) this.attr(el, 'autocomplete', 'off');
     }
     this.bind();
 
@@ -118,12 +137,6 @@ class Datepicker extends Component {
       this.stopPlace?.();
       this.picker.remove();
       this.hidden?.remove();
-      if (!this.inline) {
-        el.removeAttribute('aria-haspopup');
-        el.removeAttribute('aria-expanded');
-        el.removeAttribute('aria-controls');
-        if (this.ownRole) el.removeAttribute('role');
-      }
     });
   }
 
@@ -264,6 +277,7 @@ class Datepicker extends Component {
       }
     });
     this.on(input, 'keydown', (event) => {
+      if (composing(event)) return;
       if (event.key === 'ArrowDown' || (event.key === 'ArrowUp' && event.altKey)) {
         event.preventDefault();
         this.open();
@@ -271,7 +285,7 @@ class Datepicker extends Component {
       } else if (event.key === 'Escape' && this.isOpen) {
         event.preventDefault();
         event.stopPropagation();
-        this.close();
+        if (!event.repeat) this.close();
       } else if (event.key === 'Enter' && this.isOpen) {
         // Commit typed text, don't submit the form.
         event.preventDefault();
@@ -660,17 +674,19 @@ class Datepicker extends Component {
   }
 
   onKeydown(event) {
+    if (composing(event)) return;
     const { key } = event;
     const target = event.target;
 
     if (key === 'Escape' && !this.inline) {
       event.preventDefault();
       event.stopPropagation();
-      return this.close(true);
+      if (!event.repeat) this.close(true);
+      return;
     }
     // The popup is a dialog — Tab cycles inside it.
     if (key === 'Tab' && !this.inline) {
-      const items = focusables(this.picker);
+      const items = tabbables(this.picker);
       const first = items[0];
       const last = items[items.length - 1];
       if (event.shiftKey && target === first) {
@@ -752,8 +768,8 @@ class Datepicker extends Component {
     showLayer(picker);
     this.stopPlace?.();
     this.stopPlace = autoPlace(picker, el, { placement: options.placement, offset: options.offset });
-    el.setAttribute('aria-expanded', 'true');
-    el.classList.add('pl-datepicker-active');
+    this.attr(el, 'aria-expanded', 'true');
+    this.addClass(el, 'pl-datepicker-active');
     this.emit('open');
   }
 
@@ -766,8 +782,8 @@ class Datepicker extends Component {
     if (this.options.range && this.start && !this.end) {
       this.assign((el.dataset.value || '').split('/').map(toDate));
     }
-    el.setAttribute('aria-expanded', 'false');
-    el.classList.remove('pl-datepicker-active');
+    this.attr(el, 'aria-expanded', 'false');
+    this.toggleClass(el, 'pl-datepicker-active', false);
     if (focus || picker.contains(document.activeElement)) el.focus({ preventScroll: true });
     this.emit('close');
     picker.classList.add('pl-datepicker-out');

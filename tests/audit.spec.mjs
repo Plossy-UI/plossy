@@ -517,3 +517,145 @@ test('AJAX: repeatedly replacing tabs and an accordion leaves working components
   expect(result).toEqual({ created: 10, alive: 0, tabs: 0 });
   expect(errors).toEqual([]);
 });
+
+test('schema: type lists, values next to a type, strict booleans and the text types', async ({ page }) => {
+  const errors = await open(page, '<div id="box"></div><div id="attr" data-pl-ruled="flag: yes; gap: ; name: ; count: 7; label: 12"></div>');
+  const result = await page.evaluate(() => {
+    class Ruled extends window.Plossy.Component {
+      static defaults = { flag: false, size: 'auto', media: null, panel: null, where: 'bottom', cls: 'on', pick: '.item', near: 'next', when: null, gap: 4, name: 'n', count: 1, label: '' };
+      static schema = {
+        flag: { type: 'boolean' },
+        size: { type: 'number', min: 0, values: ['auto'] },
+        media: { type: ['number', 'string'], values: [false], nullable: true },
+        panel: { type: ['target', 'element'], nullable: true },
+        where: { type: 'placement' },
+        cls: { type: 'class' },
+        pick: { type: 'selector' },
+        near: { type: 'target' },
+        when: { type: 'date', nullable: true },
+        gap: { type: 'number', nullable: true },
+        name: { type: 'string', nullable: true },
+        count: { type: 'number', integer: true },
+        label: { type: 'string' },
+      };
+    }
+    window.Plossy.register('ruled', Ruled);
+    const warnings = [];
+    const warn = console.warn;
+    console.warn = (message) => warnings.push(String(message));
+    const instance = window.Plossy.ruled('#box');
+    const set = (key, values) => values.map((value) => instance.configure({ [key]: value }).options[key]);
+    const date = new Date(0);
+    const out = {
+      flag: set('flag', [true, 'yes', 1, '', 'true', false]),
+      size: set('size', [12, '12', 'auto', 'fast', -5]),
+      media: set('media', [640, '640', '@m', false, true, []]),
+      panel: set('panel', ['next', '> .x', '!.y', '#a', document.body, 5, '[']).map((value) => (value === document.body ? 'body' : value)),
+      where: set('where', ['top', 'bottom-start', 'left-center', 'middle', 'top-top']),
+      cls: set('cls', ['a', 'a b', '']),
+      pick: set('pick', ['#a > b', '[', '> b']),
+      near: set('near', ['prev', '> b', '>>']),
+      when: set('when', [date, '2020-01-01', 5]).map((value) => (value === date ? 'date' : value)),
+    };
+    const fromAttribute = window.Plossy.getInstance(document.getElementById('attr'), 'ruled') || window.Plossy.ruled('#attr');
+    const { flag, gap, name, count, label } = fromAttribute.options;
+    console.warn = warn;
+    return { out, attribute: { flag, gap, name, count, label }, warnings: warnings.length, sample: warnings.find((text) => text.includes('"size"')) };
+  });
+  expect(result.out).toEqual({
+    flag: [true, false, false, false, false, false],
+    size: [12, 12, 'auto', 'auto', 0],
+    media: [640, '640', '@m', false, 'true', null],
+    panel: ['next', '> .x', '!.y', '#a', 'body', null, null],
+    where: ['top', 'bottom-start', 'left-center', 'bottom', 'bottom'],
+    cls: ['a', 'on', 'on'],
+    pick: ['#a > b', '.item', '.item'],
+    near: ['prev', '> b', 'next'],
+    when: ['date', null, null],
+  });
+  // Attribute text: "yes" is not a boolean; an empty value is null for a number and stays text for a text option.
+  expect(result.attribute).toEqual({ flag: false, gap: null, name: '', count: 7, label: '12' });
+  expect(result.sample).toContain('must be a number, or one of "auto"');
+  expect(result.warnings).toBeGreaterThan(15);
+  expect(errors).toEqual([]);
+});
+
+test('datepicker: Tab cycles inside the open calendar', async ({ page }) => {
+  const errors = await open(page, '<button id="before">Before</button><input class="pl-input" id="date" data-pl-datepicker><button id="after">After</button>');
+  await page.focus('#date');
+  await page.keyboard.press('ArrowDown');
+  const inside = () =>
+    page.evaluate(() => {
+      const picker = document.getElementById(document.getElementById('date').getAttribute('aria-controls'));
+      return picker.contains(document.activeElement) ? document.activeElement.className.split(' ')[0] : 'outside';
+    });
+  const seen = [await inside()];
+  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    seen.push(await inside());
+  }
+  expect(seen).not.toContain('outside');
+  // From the day under the cursor on to the header buttons, and round to the day again.
+  expect(seen.slice(0, 2)).toEqual(['pl-datepicker-day', 'pl-datepicker-title']);
+  expect(seen[4]).toBe('pl-datepicker-day');
+  expect(errors).toEqual([]);
+});
+
+test('util: focusables() is what code can focus; tabbables() matches the real Tab and Shift+Tab order', async ({ page }) => {
+  const errors = await open(
+    page,
+    `<div id="box">
+       <button id="a">a</button>
+       <button id="neg" tabindex="-1">neg</button>
+       <button id="dis" disabled>dis</button>
+       <button id="dis0" disabled tabindex="0">dis0</button>
+       <fieldset disabled><button id="fs">fs</button></fieldset>
+       <div inert><button id="inert">inert</button></div>
+       <button id="hid" style="visibility: hidden;">hid</button>
+       <button id="none" hidden>none</button>
+       <div id="ce" contenteditable="true">ce</div>
+       <details><summary id="sum">sum</summary><button id="closed">closed</button></details>
+       <input type="radio" name="u" id="u1"><input type="radio" name="u" id="u2"><input type="radio" name="u" id="u3">
+       <button id="mid">mid</button>
+       <input type="radio" name="c" id="c1"><input type="radio" name="c" id="c2" checked><input type="radio" name="c" id="c3">
+       <div id="t0" tabindex="0">t0</div>
+       <button id="p2" tabindex="2">p2</button>
+       <button id="p1" tabindex="1">p1</button>
+       <a id="link" href="#x">link</a>
+       <button id="z">z</button>
+     </div>`,
+  );
+  const lists = () =>
+    page.evaluate(() => {
+      const box = document.getElementById('box');
+      const ids = (list) => list.map((node) => node.id).join(' ');
+      return { focusables: ids(window.Plossy.util.focusables(box)), tabbables: ids(window.Plossy.util.tabbables(box)) };
+    });
+  // What the browser really does: press the key until focus leaves the box.
+  const walk = async (key) => {
+    await page.evaluate(() => document.activeElement.blur());
+    const seen = [];
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press(key);
+      const id = await page.evaluate(() => (document.getElementById('box').contains(document.activeElement) ? document.activeElement.id : ''));
+      if (!id || seen.includes(id)) break;
+      seen.push(id);
+    }
+    return seen;
+  };
+  const before = await lists();
+  expect(before.focusables).toBe('a neg ce sum u1 u2 u3 mid c1 c2 c3 t0 p2 p1 link z');
+  expect(before.tabbables).toBe('p1 p2 a ce sum u1 mid c2 t0 link z');
+
+  expect((await walk('Tab')).join(' ')).toBe(before.tabbables);
+  // Backwards, browsers enter the group without a checked radio at different ends (u1 or u3) — one stop either way.
+  const backward = await walk('Shift+Tab');
+  expect(backward.map((id) => id.replace(/^u\d$/, 'u')).join(' ')).toBe(before.tabbables.split(' ').reverse().join(' ').replace('u1', 'u'));
+
+  // The stop of that group is the radio that has focus.
+  await page.focus('#u3');
+  expect((await lists()).tabbables).toBe('p1 p2 a ce sum u3 mid c2 t0 link z');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#mid')).toBeFocused();
+  expect(errors).toEqual([]);
+});

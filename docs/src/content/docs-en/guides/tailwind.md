@@ -36,7 +36,7 @@ This order gives you:
 - **Plossy components keep their look** despite Tailwind's preflight reset (borders, radii, form fields).
 - **Your own `@layer components`** rules can still override Plossy.
 
-Use **`plossy.core.min.css`, not `plossy.min.css`**. The full file includes the [Bootstrap compatibility layer](/docs/start/bootstrap/), whose classes share names with Tailwind's (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…) but mean different things — and its utilities use `!important`, which beats Tailwind even inside a layer. If you want all ten styles in one file, use `plossy.pure.min.css` — it has no Bootstrap layer either.
+Use `plossy.core.min.css` or `plossy.min.css` (all ten styles) — and **don't add `plossy.bootstrap.min.css`**. That optional file is the [Bootstrap compatibility layer](/docs/start/bootstrap/), whose classes share names with Tailwind's (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…) but mean different things — and its utilities use `!important`, which beats Tailwind even inside a layer.
 
 ## Your Tailwind colors as Plossy tokens
 
@@ -126,5 +126,5 @@ If you'd like shorter markup in some places:
 
 - **Plossy styles plain elements.** Its core includes base styles for headings, links, lists and form fields — in a Tailwind project, an `<h1>` without classes gets Plossy's size instead of Tailwind's reset. Override them with utilities, or keep such elements inside your own components.
 - **Two systems, two sets of tokens.** Spacing and typography scales differ; keep the brand color, radius and font in sync as shown above.
-- **Bundle size:** Tailwind generates only what you use, while Plossy's core is a fixed <!-- size:core -->67 kB<!-- /size --> of CSS plus <!-- size:js -->84 kB<!-- /size --> of JavaScript (less with single-component imports) (gzipped). Worth it when you'd otherwise add a separate component library; not if you only need a button and a card.
+- **Bundle size:** Tailwind generates only what you use, while Plossy's core is a fixed <!-- size:core -->67 kB<!-- /size --> of CSS plus <!-- size:js -->89 kB<!-- /size --> of JavaScript (less with single-component imports) (gzipped). Worth it when you'd otherwise add a separate component library; not if you only need a button and a card.
 - **Not a migration tool** — Tailwind markup isn't converted to Plossy automatically; adopt components where they save you work.

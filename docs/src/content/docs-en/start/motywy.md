@@ -63,6 +63,29 @@ The accent is parametric — it's described by three numbers in the OKLCH space:
 }
 ```
 
+#### Accent from a hex color
+
+Have your brand color as a hex value? Type it below — the converter gives you the three numbers to paste into your CSS. The "Apply to this page" button shows right away how the accent looks on components.
+
+<div class="docs-hex" data-docs-hex>
+  <label class="pl-form-label" for="docs-hex-input">Brand color (hex)</label>
+  <div class="docs-hex-row">
+    <input class="docs-hex-picker" type="color" value="#e0457b" aria-label="Pick a color" data-docs-hex-picker>
+    <input class="pl-input" id="docs-hex-input" type="text" value="#e0457b" maxlength="7" spellcheck="false" autocomplete="off" data-docs-hex-text>
+    <span class="docs-hex-swatch" aria-hidden="true" data-docs-hex-swatch></span>
+  </div>
+  <pre class="docs-hex-out" aria-live="polite" aria-label="Accent tokens"><code data-docs-hex-out></code></pre>
+  <div class="docs-hex-row">
+    <button class="pl-button pl-button-primary pl-button-small" type="button" data-docs-hex-apply>Apply to this page</button>
+    <button class="pl-button pl-button-small" type="button" data-docs-hex-reset>Reset</button>
+  </div>
+</div>
+
+Two things worth knowing:
+
+- In the light theme `--pl-primary` is exactly the color you entered. In the dark theme Plossy lightens the accent by 0.1 (`--pl-accent-shift`) so it stays readable on a dark background.
+- The text color on the accent (`--pl-on-primary`) picks itself: light on a dark accent, dark on a light one.
+
 ## Colors
 
 Each tone has a full set of tokens: `--pl-{tone}` (solid), `--pl-on-{tone}` (text on a solid background), `--pl-{tone}-soft` (subtle background), `--pl-{tone}-border` and `--pl-{tone}-text` (readable, tinted text).

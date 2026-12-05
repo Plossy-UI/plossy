@@ -1,14 +1,4 @@
-// Plossy — full stylesheet: core + all style presets + Bootstrap compatibility.
-// Separately: plossy.pure.scss (no Bootstrap), plossy.core.scss (core), styles/_{name}.scss (preset), plossy.bootstrap.scss.
+// Plossy — core + all style presets.
+// Separately: plossy.core.scss (core), styles/_{name}.scss (preset), plossy.bootstrap.scss (optional Bootstrap classes).
 @use 'core';
-
 @use 'presets';
-
-// Bootstrap class compatibility (d-flex, my-2, row/col-md-6 …).
-@use 'compat/bootstrap';
-@use 'compat/bootstrap-components';
-
-// The hidden attribute wins over display utilities (.d-flex, .d-block …).
-[hidden]:not([hidden='until-found']) {
-  display: none !important;
-}

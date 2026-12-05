@@ -3,6 +3,63 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [Unreleased]
+
+## [0.9.0] — 2026-12-05
+
+### Added
+
+- Tests: axe-core now also audits opened components (modal, offcanvas, drop, tooltip, popover, lightbox, datepicker, combobox, notification) and key pages on a phone screen, the mobile menu included.
+- Tests: a snapshot of the public interface (components, options with their defaults, events, `data-pl-*` attributes, classes, tokens, style / theme / accent names, the JavaScript API, config, package entry points and files, the Bootstrap adapter's API) — a removed or added name fails the test until it is recorded.
+- Docs: the PrestaShop guide explains how to check a third-party module and keeps a list of checked ones.
+- `CONTRIBUTING.md`, and a deprecation policy, support rules and the conditions for `1.0` in the README (Versioning and compatibility).
+- Docs: a hex → accent converter on the Themes page (gives `--pl-accent-l` / `-c` / `-h` for a brand color and can apply it to the page), and a table of what degrades in Safari 16 and older on the Introduction page.
+- **Bootstrap adapter** (`plossy.bootstrap.min.js`, optional and standalone): runs markup written for Bootstrap 4 / 5 JavaScript without Bootstrap — `data-bs-*` and `data-*` attributes, `*.bs.*` events (also through jQuery), `bootstrap.Modal` / `Offcanvas` / `Dropdown` / `Collapse` / `Tab` / `Tooltip` / `Popover` / `Toast` / `Carousel` / `ScrollSpy` / `Alert` and the jQuery plugin calls. Does nothing when real Bootstrap is on the page; when Bootstrap loads later, the adapter stops reacting and closes what it holds open. Widgets whose element leaves the page are disposed (backdrop, tip and scroll lock included), a disposed instance does nothing, focus stays in an open modal, the scroll lock is shared with Plossy's own modal, and HTML read from an attribute is sanitized. `plossy.bootstrap.css` gained the styles of these widgets (`.modal`, `.dropdown-menu`, `.collapse`, `.nav-tabs`, `.tab-pane`, `.offcanvas`, `.accordion-*`, `.tooltip`, `.popover`, `.toast`, `.carousel`, `.navbar`); modal, offcanvas, dropdown, tabs, pills, accordion, tooltip and popover inherit the look of the matching Plossy components.
+- `Plossy.stop()` stops watching the document (running components are kept) and `Plossy.destroy(root)` destroys every instance inside a fragment; `Plossy.start()` is now on the `Plossy` object too. Also exported from `plossy/core`.
+- `Plossy.config.observeAttributes` (off by default): a `data-pl-*` attribute added to an existing element starts the component, a changed one restarts it with the new options, a removed one destroys it.
+- `static schema` rules for `boolean`, `string`, `array`, `object`, `function`, `element`, `date`, `selector`, `target`, `placement` and `class` options, a list of types in `type`, `values` next to `type` (`{ type: 'number', values: ['auto'] }`), and a custom `validate(value, options)` check on any rule.
+- Every built-in component now describes its options in `static schema`: a wrong value (a typo in a mode name, text where a number is expected, an invalid selector) is reported in the console and replaced by the default. Boolean options take only `true` or `false`.
+- TypeScript declarations for the Bootstrap adapter (`dist/plossy.bootstrap.d.ts`): its classes, options, methods, events and the global `bootstrap` — only what the adapter implements.
+- `tabbables(el)` (`Plossy.util` and a named export): the elements the Tab key stops at, in Tab order — positive `tabindex` first, a radio group as one stop, without `tabindex="-1"`.
+- `Component` helper `toggleToken(el, attribute, token, force)`: adds or removes one value of a space-separated attribute and is undone in `destroy()`.
+- Breakpoints in JavaScript follow the stylesheet: `media: @m` reads the new `--pl-breakpoint-*` tokens generated from Sass `$breakpoints`. `Plossy.config.breakpoints` overrides them from code.
+- `Component` helpers `attr()`, `addClass()`, `toggleClass()` and `style()`: changes made through them are undone in `destroy()`.
+- TypeScript: `getInstance(el, 'modal')` infers the component class; new `PlossyCoreApi` and `PlossyComponents` types.
+- Floating elements (drop, tooltip, popover…) reposition when the visual viewport changes — pinch zoom, the on-screen keyboard.
+
+### Changed
+
+- **`plossy.css` / `plossy.min.css` no longer contain the Bootstrap compatibility layer** — about 14 kB less gzipped. Pages that use Bootstrap class names (`d-flex`, `col-md-6`, `.btn`…) must load `plossy.bootstrap.min.css` after it; in Sass, add `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;` after `@use 'pkg:plossy/scss/plossy';`. Pages that use only `pl-*` classes need no change.
+- `plossy.pure.css` is now the same file as `plossy.css`. It stays in the package until 1.0 so existing links keep working — switch to `plossy.min.css`.
+- TypeScript: `api` imported from `plossy/core` is typed as `PlossyCoreApi`, without component functions that don't exist until the component's module is imported. Import the function from the component module (`import { modal } from 'plossy/modal'`) or use the full `plossy` entry.
+- **`destroy()` contract for all built-in components:** classes, attributes (`role`, `aria-*`, `tabindex`, generated `id`s) and inline styles the component added are removed, and the ones that were in the HTML before return to their values. What the user did stays (open section, active tab, sort order, filter result, field value). Before, most components left their accessibility attributes behind and some cleared attributes written in the HTML.
+- Upload: `destroy()` also removes the file input the component created. `configure()` still keeps the selected files.
+- Icon: `destroy()` restores the element — its original content, and the `pl-icon` class and `aria-hidden` when the component added them.
+- `start`, `stop` and `destroy` are reserved names: `Plossy.register('stop', …)` throws.
+- Tooltip, popover, sortable, char-count, password strength and form validation add and remove only their own id in `aria-describedby` (through `toggleToken()`), so they no longer overwrite each other's or the page's values on a shared field.
+- Height match (`bottomOffset`), sticky (`boundary`, the `top` marker) and video (`hoverTarget`) look their targets up the same way as other components; an invalid selector no longer throws.
+- A plain selector in a target option (`data-pl-toggle="#panel"`) used inside a shadow root is looked up in that shadow root instead of the document.
+
+### Fixed
+
+- Bootstrap adapter Tooltip and Popover remove only their own `aria-describedby` token, preserving application changes while they are open.
+- Combobox preserves the selection when a held Escape closes the list. A separate press can still clear a clearable selection.
+
+- `destroy()`: two components that changed the same attribute, class or inline style through `attr()` / `addClass()` / `toggleClass()` / `style()` no longer overwrite each other when destroyed — the remaining one keeps its value and the original returns after the last. An attribute, class or inline style changed by other code in the meantime is left alone (and is what returns after a component that wrote later), and one failing restore no longer blocks the rest.
+- `destroy()`: inline styles that share a declaration (`margin` and `margin-top`, `overflow` and `overflow-y`) set by two components are restored correctly in any destroy order; a style with `!important` returns with it; longhands that were set before a component wrote the shorthand come back.
+- Scroll lock: two copies of Plossy on one page (the full bundle next to separately bundled modules, or the Bootstrap adapter) now count one lock together — closing one of two open windows no longer unlocks the page.
+- Datepicker: Tab now cycles inside the open calendar instead of leaving it — the day buttons outside the Tab order (`tabindex="-1"`) were counted as its last stop. The same in a popover with such controls.
+- `focusables(el)` now returns exactly what can take focus: also editable elements, `summary` and any element with `tabindex="-1"`; no longer controls in a disabled `fieldset`, disabled elements with a `tabindex`, `inert` or invisible (`visibility: hidden`) ones, or the content of a closed `details`.
+- **Esc closes one element per press** — the open one the press belongs to. A drop, a popover, a visible tooltip or a lightbox inside a modal or offcanvas closes first and the window on the next press (before, a drop or a tooltip closed together with the modal); an active sortable drag is cancelled first, followed by a visible tooltip on the next press. Closing the tooltip leaves focus where it was. A drop and a popover open side by side close one per press, newest first. The same list is shared with the Bootstrap adapter, however Plossy is loaded: an adapter dropdown, tooltip or popover inside a Plossy modal can close with Escape before the modal. A held key counts as one press, and an element that refuses to close (`escClose: false`, `keyboard: false`, a cancelled `beforehide` / `hide.bs.*`) keeps what is under it open.
+- The shared Escape handler for modal, offcanvas and lightbox runs during bubbling on `window`. Earlier handlers can cancel the keydown with `preventDefault()`. Window bubble listeners follow registration order.
+- Package: source maps of the ES module entry points (`dist/esm/*.js.map`) contained absolute paths of the machine the package was built on. The entries now import relative paths, and the build fails if any file in `dist/` contains a local path.
+- A component no longer keeps in memory the elements it changed once they are removed from the document; elements moved within the same task keep the changes.
+- `Plossy.stop()` called right after an element was removed left a live instance on it; removals seen so far are now finished first.
+- `Plossy.config.observeAttributes`: an element added and changed in the same task started its component twice.
+- `static schema`: `validate()` was skipped when the option kept its default value, so a rule that depends on another option never ran.
+- Floating elements: placement and the flip to the other side are computed against the visual viewport (pinch zoom, the on-screen keyboard), not only refreshed when it changes.
+- Form: error messages (`pl-form-feedback` next to `pl-form-danger`) showed nowhere in Safari older than 16.5, because an unknown `:user-invalid` selector switched off the whole rule.
+
 ## [0.8.7] — 2026-12-04
 
 ### Fixed

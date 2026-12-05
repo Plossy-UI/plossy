@@ -33,8 +33,8 @@ CDN to serwer, z którego przeglądarka pobiera gotowe pliki Plossy. Niczego nie
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Moja pierwsza strona z Plossy</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
   </head>
   <body>
     <div class="pl-container">
@@ -71,8 +71,8 @@ Wiersz `<link>` wczytuje wygląd, a wiersz `<script>` — zachowanie komponentó
 To ten sam kod co wyżej, tylko pliki Plossy leżą obok twojej strony, a nie na cudzym serwerze.
 
 1. Otwórz w przeglądarce oba adresy i zapisz każdy plik (<kbd>Ctrl</kbd>+<kbd>S</kbd>, na macOS <kbd>Cmd</kbd>+<kbd>S</kbd>) w folderze `moja-strona`:
-   - `https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css`
-   - `https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js`
 2. Folder powinien teraz wyglądać tak:
 
 ```text
@@ -175,7 +175,7 @@ Gotową stronę do wgrania na serwer tworzy polecenie `npm run build` — wynik 
 
 ## Aktualizacja
 
-- **CDN i pliki na dysku:** zmień numer wersji w adresie (np. `plossy@0.7` na nowszy) albo pobierz pliki jeszcze raz.
+- **CDN i pliki na dysku:** zmień numer wersji w adresie (np. `plossy@0.9` na nowszy) albo pobierz pliki jeszcze raz.
 - **npm:** w folderze projektu wpisz `npm install plossy@latest`.
 
 Co się zmieniło między wersjami, opisuje [lista zmian](https://github.com/plossy-ui/plossy/blob/main/CHANGELOG.md).

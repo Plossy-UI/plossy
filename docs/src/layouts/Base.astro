@@ -16,7 +16,7 @@ import '@fontsource-variable/nunito';
 import '@fontsource-variable/fraunces';
 import '@fontsource/dm-serif-display/400.css';
 import '@fontsource/dm-serif-display/400-italic.css';
-import '@plossy/scss/plossy.scss';
+import '../styles/plossy.scss';
 import '../styles/docs.scss';
 import Header from '../components/Header.astro';
 import Search from '../components/Search.astro';
@@ -120,7 +120,9 @@ const image = new URL('/og.png?v=3', Astro.site);
         </>
       )
     }
+    <!--email_off-->
     <slot />
+    <!--/email_off-->
     <Search />
     <script type="application/json" data-docs-i18n set:html={JSON.stringify(client)} />
     <script>

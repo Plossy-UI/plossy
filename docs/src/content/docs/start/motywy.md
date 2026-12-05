@@ -64,6 +64,29 @@ Akcent jest parametryczny — opisują go trzy liczby w przestrzeni OKLCH: jasno
 }
 ```
 
+#### Akcent z koloru hex
+
+Masz kolor marki zapisany jako hex? Wpisz go poniżej — przelicznik poda trzy liczby do wklejenia w CSS. Przycisk „Zastosuj na tej stronie" pokazuje od razu, jak akcent wygląda na komponentach.
+
+<div class="docs-hex" data-docs-hex>
+  <label class="pl-form-label" for="docs-hex-input">Kolor marki (hex)</label>
+  <div class="docs-hex-row">
+    <input class="docs-hex-picker" type="color" value="#e0457b" aria-label="Wybierz kolor" data-docs-hex-picker>
+    <input class="pl-input" id="docs-hex-input" type="text" value="#e0457b" maxlength="7" spellcheck="false" autocomplete="off" data-docs-hex-text>
+    <span class="docs-hex-swatch" aria-hidden="true" data-docs-hex-swatch></span>
+  </div>
+  <pre class="docs-hex-out" aria-live="polite" aria-label="Tokeny akcentu"><code data-docs-hex-out></code></pre>
+  <div class="docs-hex-row">
+    <button class="pl-button pl-button-primary pl-button-small" type="button" data-docs-hex-apply>Zastosuj na tej stronie</button>
+    <button class="pl-button pl-button-small" type="button" data-docs-hex-reset>Przywróć</button>
+  </div>
+</div>
+
+Dwie rzeczy, o których warto wiedzieć:
+
+- W jasnym motywie `--pl-primary` ma dokładnie podany kolor. W ciemnym motywie Plossy rozjaśnia akcent o 0.1 (`--pl-accent-shift`), żeby był czytelny na ciemnym tle.
+- Kolor tekstu na akcencie (`--pl-on-primary`) dobiera się sam: jasny na ciemnym akcencie, ciemny na jasnym.
+
 ## Kolory
 
 Każdy ton ma komplet tokenów: `--pl-{ton}` (pełny), `--pl-on-{ton}` (tekst na pełnym tle), `--pl-{ton}-soft` (delikatne tło), `--pl-{ton}-border` i `--pl-{ton}-text` (czytelny, zabarwiony tekst).

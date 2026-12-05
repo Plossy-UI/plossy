@@ -1,4 +1,4 @@
-// plossy.layered.css (@layer) versus plossy.pure.css (no layers).
+// plossy.layered.css (@layer) versus plossy.css (no layers).
 // 1. Same look: every element of the docs examples has identical computed styles
 //    (including ::before and ::after) in both versions — in every style and theme.
 // 2. Cascade: theme CSS outside layers beats the layered version, but not the unlayered one.
@@ -15,7 +15,7 @@ const ORIGIN = 'http://layers.test';
 // CSS_BASELINE=/path/to/old/dist compares that build's plossy.min.css with the current one instead
 // (e.g. after a CSS optimization in the build).
 const BASELINE = process.env.CSS_BASELINE;
-const CSS = BASELINE ? { pure: 'baseline/plossy.min.css', layered: 'plossy.min.css' } : { pure: 'plossy.pure.min.css', layered: 'plossy.layered.min.css' };
+const CSS = BASELINE ? { pure: 'baseline/plossy.min.css', layered: 'plossy.min.css' } : { pure: 'plossy.min.css', layered: 'plossy.layered.min.css' };
 
 /** HTML examples (```html example) from all component pages of one docs group. */
 function examples(group) {
@@ -150,7 +150,7 @@ test.describe('layers: cascade with theme CSS', () => {
     await expect(page.locator('#hidden')).toBeHidden();
   });
 
-  test('plossy.pure.css: without layers Plossy wins over the same rules', async ({ page }) => {
+  test('plossy.css: without layers Plossy wins over the same rules', async ({ page }) => {
     await open(page, CSS.pure, body, combo);
     await expect(page.locator('#buy')).not.toHaveCSS('background-color', 'rgb(255, 0, 0)');
     await expect(page.locator('#utility')).toHaveCSS('margin-top', '0px');

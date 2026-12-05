@@ -14,7 +14,15 @@ class Rating extends Component {
     label: null, // default: page language
     star: null, // custom ARIA forms "one|few|many"; default: page language
   };
-  static schema = { value: { type: 'number', min: 0, max: 20 }, max: { type: 'number', min: 1, max: 20, integer: true } };
+  static schema = {
+    value: { type: 'number', min: 0, max: 20 },
+    max: { type: 'number', min: 1, max: 20, integer: true },
+    name: { type: 'string' },
+    readonly: { type: 'boolean' },
+    clearable: { type: 'boolean' },
+    label: { type: 'string', nullable: true },
+    star: { type: 'string', nullable: true },
+  };
   static primary = 'value';
 
   init() {
@@ -22,11 +30,11 @@ class Rating extends Component {
     const max = clamp(Math.round(Number(options.max)) || 5, 1, 20);
     options.max = max;
     this.current = 0;
-    el.classList.add('pl-rating');
-    el.classList.toggle('pl-rating-readonly', !!options.readonly);
-    el.style.setProperty('--pl-rating-max', max);
-    el.setAttribute('role', 'radiogroup');
-    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', options.label ?? t('rating.label', {}, el));
+    this.addClass(el, 'pl-rating');
+    this.toggleClass(el, 'pl-rating-readonly', !!options.readonly);
+    this.style(el, '--pl-rating-max', max);
+    this.attr(el, 'role', 'radiogroup');
+    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) this.attr(el, 'aria-label', options.label ?? t('rating.label', {}, el));
 
     const name = options.name || uid('pl-rating');
     const make = (value) => {
@@ -42,10 +50,7 @@ class Rating extends Component {
     this.zero = make(0);
     this.stars = Array.from({ length: max }, (_, i) => make(i + 1));
     el.append(this.zero, ...this.stars);
-    this.onDestroy(() => {
-      [this.zero, ...this.stars].forEach((node) => node.remove());
-      el.classList.remove('pl-rating-readonly');
-    });
+    this.onDestroy(() => [this.zero, ...this.stars].forEach((node) => node.remove()));
 
     this.on(el, 'change', (event) => {
       if (!event.target.matches('input[type="radio"]')) return;
@@ -102,7 +107,7 @@ class Rating extends Component {
     this.current = next;
     const target = next ? this.stars[next - 1] : this.zero;
     target.checked = true;
-    this.el.style.setProperty('--pl-rating-value', next);
+    this.style(this.el, '--pl-rating-value', next);
     this.paint(next);
     if (changed && user) {
       this.stars.forEach((star, i) => {
@@ -122,7 +127,7 @@ class Rating extends Component {
   }
 
   disable(state = true) {
-    this.el.classList.toggle('pl-disabled', !!state);
+    this.toggleClass(this.el, 'pl-disabled', !!state);
     [this.zero, ...this.stars].forEach((input) => (input.disabled = !!state || !!this.options.readonly));
   }
 }

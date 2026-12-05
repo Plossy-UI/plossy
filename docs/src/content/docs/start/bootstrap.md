@@ -4,6 +4,15 @@ description: Znasz Bootstrapa? Jego klasy narzędziowe, siatka i helpery działa
 order: 5
 ---
 
+**Warstwa Bootstrapa jest opcjonalna.** To osobny plik, a nie część `plossy.min.css` — załaduj go po Plossy, gdy chcesz, żeby działały nazwy klas z Bootstrapa:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+```
+
+Sam Plossy nie potrzebuje ani Bootstrapa, ani tej warstwy: każdy komponent działa na samych klasach `pl-*`.
+
 ## Narzędzia
 
 Wszystkie popularne klasy narzędziowe mają te same nazwy i tę samą skalę co w Bootstrapie 5 (`0–5` = 0 / 0.25 / 0.5 / 1 / 1.5 / 3 rem), łącznie z wariantami responsywnymi `-sm`, `-md`, `-lg`, `-xl`, `-xxl`.
@@ -117,7 +126,44 @@ Najczęściej używane klasy komponentów Bootstrapa są aliasami komponentów P
 | `list-group`, `list-group-item`, `list-group-flush` | [List](/docs/elements/list/) |
 | `spinner-border`, `spinner-grow` | [Spinner](/docs/elements/spinner/) |
 
-> Komponenty o innej strukturze HTML lub z własnym skryptem — **modal, dropdown, navbar, collapse, offcanvas, tabs, tooltip** i atrybuty `data-bs-*` — nie są aliasowane. Użyj ich odpowiedników `pl-*` z atrybutami `data-pl-*`, opisanych na kolejnych stronach.
+> **Modal, offcanvas, dropdown, collapse, accordion, tabs, tooltip, popover, toast, carousel, scrollspy i navbar** mają w Bootstrapie własną strukturę HTML i własny skrypt. Warstwa zgodności zawiera ich style, a zachowanie daje opcjonalny adapter opisany niżej.
+
+## Adapter JavaScript
+
+`plossy.bootstrap.min.js` uruchamia kod HTML napisany pod skrypt Bootstrapa 4 i 5 — bez Bootstrapa. Jest po to, żeby moduły i gotowe szablony, których nie możesz przepisać, działały w motywie bez Bootstrapa.
+
+```html
+<link rel="stylesheet" href="plossy.min.css">
+<link rel="stylesheet" href="plossy.bootstrap.min.css">
+<script src="plossy.min.js" defer></script>
+<script src="plossy.bootstrap.min.js" defer></script>
+```
+
+Adapter jest samodzielny: nie wymaga `plossy.min.js`, ale wymaga `plossy.bootstrap.min.css`, bo stamtąd pochodzą style okien, menu i paneli.
+
+| Co działa | Szczegóły |
+| --- | --- |
+| Atrybuty | `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`, `data-bs-parent`, `data-bs-backdrop`, `data-bs-keyboard`, `data-bs-scroll`, `data-bs-auto-close`, `data-bs-placement`, `data-bs-trigger`, `data-bs-title`, `data-bs-content`, `data-bs-delay`, `data-bs-autohide`, `data-bs-ride`, `data-bs-interval`, `data-bs-slide`, `data-bs-slide-to`, `data-bs-spy`, `data-bs-offset` oraz ich odpowiedniki z Bootstrapa 4 bez `bs-` (`data-toggle`, `data-target`, `data-dismiss`…) |
+| Widżety | modal, offcanvas, dropdown, collapse (też accordion i przycisk navbara), tab / pill / list, tooltip, popover, toast, carousel, scrollspy, zamykanie alertu, przycisk-przełącznik (`data-bs-toggle="button"`) |
+| Zdarzenia | `show` / `shown` / `hide` / `hidden` z końcówką `.bs.modal`, `.bs.offcanvas`, `.bs.dropdown`, `.bs.collapse`, `.bs.tab`, `.bs.tooltip`, `.bs.popover`, `.bs.toast`; `inserted.bs.tooltip` / `.bs.popover`; `slide.bs.carousel` / `slid.bs.carousel`; `activate.bs.scrollspy`; `hidePrevented.bs.modal`; `close.bs.alert` / `closed.bs.alert`. `preventDefault()` na `show`, `hide` i `slide` zatrzymuje akcję. Zdarzenia trafiają do `addEventListener` i, jeśli na stronie jest jQuery, do `$(…).on()` |
+| API | `bootstrap.Modal`, `Offcanvas`, `Dropdown`, `Collapse`, `Tab`, `Tooltip`, `Popover`, `Toast`, `Carousel`, `ScrollSpy`, `Alert` z `getInstance()`, `getOrCreateInstance()`, `dispose()` i metodami danego widżetu (`show()`, `hide()`, `toggle()`, `next()`, `prev()`, `to()`, `cycle()`, `pause()`, `refresh()`, `setContent()`…). Z jQuery także `$('#okno').modal('show')`, `.collapse('toggle')`, `.tab('show')`, `.tooltip()`, `.toast('show')`, `.carousel('next')` |
+| Klawiatura i dostępność | Esc zamyka, Tab nie wychodzi poza okno, strzałki w menu, między zakładkami i w karuzeli, `aria-expanded`, `aria-selected`, `aria-modal`, `aria-describedby`, powrót fokusu po zamknięciu |
+
+Czym adapter różni się od Bootstrapa:
+
+- **Tooltip i popover nie wymagają inicjalizacji.** W Bootstrapie trzeba wywołać `new bootstrap.Tooltip(el)` dla każdego elementu; tutaj wystarczy atrybut `data-bs-toggle="tooltip"` — instancja powstaje przy pierwszym najechaniu, fokusie albo kliknięciu. Kod, który inicjalizuje je ręcznie, działa bez zmian.
+- **HTML w tooltipie i popoverze tylko z JavaScriptu.** `data-bs-html="true"` jest ignorowane, bo atrybuty `data-*` w sklepach i CMS-ach mogą pochodzić od użytkowników. `new bootstrap.Popover(el, { html: true, content: '<b>…</b>' })` działa. Gdy przy `html: true` treść i tak jest czytana z atrybutu (`title`, `data-bs-title`, `data-bs-content`), adapter najpierw ją oczyszcza: zostaje proste formatowanie (`b`, `i`, `a`, `img`, listy…), a znikają skrypty, atrybuty `on*` i adresy `javascript:`. Treść przekazana z JavaScriptu trafia do dymka bez zmian.
+- **Bez Poppera.** Menu, tooltip i popover ustawiają się po wskazanej stronie i przenoszą na przeciwną tylko wtedy, gdy nie mieszczą się w oknie. Opcje Poppera (`popperConfig`, `offset`, `boundary`) są pomijane.
+- **Karuzela** obsługuje przesuwanie i `carousel-fade`, strzałki, wskaźniki, autoodtwarzanie, pauzę po najechaniu i gest przesunięcia palcem.
+- **Navbar** to style (`.navbar`, `.navbar-nav`, `.navbar-toggler`, `.navbar-expand-{sm…xxl}`); jego przycisk działa przez collapse. Klasy kolorów `navbar-dark` / `navbar-light` / `bg-*` nie zmieniają kolorów — pasek bierze je z tokenów Plossy.
+- **Gdy na stronie jest prawdziwy Bootstrap** (`window.bootstrap` albo wtyczki jQuery Bootstrapa 4), adapter nic nie robi — nie ma podwójnej obsługi. Dotyczy to też Bootstrapa załadowanego później niż adapter: od tej chwili adapter przestaje reagować, a przy pierwszej interakcji użytkownika zamyka to, co sam jeszcze trzyma otwarte (modal, menu, dymek). Otwartych widżetów nie przekazuje Bootstrapowi — ładuj jedną z tych bibliotek, nie obie.
+- **Sprząta po sobie sam.** Gdy otwarty modal, offcanvas, dropdown albo element z tooltipem zniknie ze strony (np. podmieniony odpowiedzią AJAX), adapter usuwa tło, dymek i blokadę przewijania. `dispose()` zamyka widżet od razu, bez zdarzeń i także wtedy, gdy `hide.bs.*` zostało anulowane, oraz odpina wszystkie nasłuchy. `new bootstrap.Modal(el)` na elemencie, który ma już instancję, zwraca tę samą instancję. Metody instancji po `dispose()` nic nie robią, a `dispose()` wywołane w obsłudze `show.bs.*` anuluje otwarcie. Element przeniesiony w inne miejsce strony w tym samym zadaniu zachowuje instancję i stan.
+- **Fokus zostaje w otwartym modalu.** Poza nim może znaleźć się tylko w tym, co do modala należy: w natywnym `<dialog>` otwartym nad nim albo w okienku, którego wyzwalacz jest w modalu i wskazuje na nie przez `aria-describedby`, `aria-controls`, `aria-owns` lub `popovertarget` — także w okienku otwartym z takiego okienka. Klawisz Tab w takim okienku obsługuje ono samo; Tab w modalu dalej krąży po modalu.
+- **`bootstrap.Modal.VERSION`** ma wartość `5.3.3`, bo sprawdzają ją moduły — oznacza wersję API, na której adapter się wzoruje, a nie pełną zgodność z nią.
+- **Razem z komponentami Plossy.** Modal i offcanvas adaptera liczą blokadę przewijania wspólnie z modalem, offcanvasem i lightboxem Plossy, bez względu na to, jak Plossy jest załadowane — `plossy.min.js`, paczka ESM czy pojedyncze moduły — i w dowolnej kolejności zamykania: strona przewija się znowu, gdy zamknie się ostatnie z nich. Komponenty Plossy działają w modalu i offcanvasie adaptera: kalendarz datepickera, popover i tooltip są w DOM poza modalem, a mimo to liczą się jako jego część; combobox i drop zostają w środku. Esc zamyka jedną rzecz naraz — najpierw otwartą listę, kalendarz, tooltip, popover albo drop, potem modal — także w drugą stronę: dropdown adaptera otwarty w modalu Plossy zamyka się przed nim. Blokada wymaga arkusza adaptera, który zawsze jest ładowany razem z `plossy.min.css` albo `plossy.core.min.css`; adapter i Plossy powinny pochodzić z tego samego wydania.
+- **TypeScript.** `dist/plossy.bootstrap.d.ts` opisuje to, co adapter naprawdę ma: jedenaście klas z opcjami, metodami i zdarzeniami (`show.bs.modal`…) oraz globalny obiekt `bootstrap`. Wczytasz je przez `import 'plossy/dist/plossy.bootstrap.js'`. Plik jest zwykłym skryptem, który definiuje obiekt globalny i niczego nie eksportuje, dlatego klasy można importować tylko jako typy (`import type { Modal } from 'plossy/dist/plossy.bootstrap.js'`); w działającym kodzie używaj `bootstrap.Modal`. API Bootstrapa, którego adapter nie implementuje (`bootstrap.Button`, `popperConfig`…), nie jest zadeklarowane, więc kompilator je wskaże. Wywołania wtyczek jQuery (`$(el).modal('show')`) działają, ale nie mają typów.
+- **`autoClose` z JavaScriptu.** `new bootstrap.Dropdown(el, { autoClose: 'outside' })` działa tak jak atrybut `data-bs-auto-close`.
+- Wygląd pochodzi z Plossy: modal, offcanvas, dropdown, zakładki, pigułki, akordeon, tooltip i popover dziedziczą style odpowiednich komponentów Plossy, a toast, karuzela i navbar są zbudowane na tokenach Plossy. Nie jest identyczny z Bootstrapem co do piksela. Kod, który sięga do prywatnych pól Bootstrapa (`_config`, `_popper`), może wymagać poprawki.
 
 ## Zakres
 
@@ -136,12 +182,15 @@ Najczęściej używane klasy komponentów Bootstrapa są aliasami komponentów P
 
 ## Który plik załadować
 
-Warstwa zgodności jest częścią pełnego arkusza, więc z `plossy.min.css` wszystko z tej strony działa od razu. Jeśli nie używasz klas Bootstrapa, wybierz plik bez tej warstwy:
+Warstwa jest zawsze osobnym plikiem, `plossy.bootstrap.min.css` (ok. <!-- size:bootstrap -->35 kB<!-- /size --> po gzip), ładowanym po jednym z tych:
 
-| Plik | Klasy Bootstrapa | Style | Po gzip |
-| --- | --- | --- | --- |
-| `plossy.min.css` | tak | wszystkie dziesięć | <!-- size:css -->86 kB<!-- /size --> |
-| `plossy.pure.min.css` | nie | wszystkie dziesięć | <!-- size:pure -->72 kB<!-- /size --> |
-| `plossy.core.min.css` | nie | tylko domyślny | <!-- size:core -->67 kB<!-- /size --> |
+| Plik | Style | Po gzip |
+| --- | --- | --- |
+| `plossy.min.css` | wszystkie dziesięć | <!-- size:css -->72 kB<!-- /size --> |
+| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->67 kB<!-- /size --> |
 
-Warstwę możesz też dołożyć do rdzenia samodzielnie: załaduj `plossy.bootstrap.min.css` po `plossy.core.min.css` — zob. [Tylko to, czego używasz](/docs/start/wprowadzenie/#tylko-to-czego-używasz).
+W Sassie: `@use 'pkg:plossy/scss/plossy';`, a potem `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
+
+Nie ładuj warstwy obok prawdziwego Bootstrapa ani w motywie, który już używa jego nazw klas — zmieniłaby wygląd `.btn`, `.card` i `.form-control` tego motywu.
+
+Do wersji 0.8 warstwa była wbudowana w `plossy.min.css`. Jeśli twoje strony używają klas Bootstrapa, przy aktualizacji dodaj drugi plik. `plossy.pure.min.css` to teraz ten sam plik co `plossy.min.css` i zniknie w wersji 1.0.

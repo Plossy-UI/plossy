@@ -6,6 +6,8 @@
  * the DOM destroys nothing. UI strings come from locale/*.js through `t()` — never hard-coded.
  */
 import en from './locale/en.js';
+import { lockScroll, unlockScroll } from './scroll-lock.js';
+import { focusables, tabbables } from './focus.js';
 
 const registry = new Map();
 /** element → Map(name → live instance) */
@@ -20,6 +22,8 @@ let liveCount = 0;
 const dormantGone = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(() => dormantCount--) : null;
 let started = false;
 let selector = '';
+let observer = null;
+let observeAttributes = false;
 
 /** Opts out of auto-destroy: on the detached element or on the container its children are taken from. */
 const PERSIST = 'data-pl-persist';
@@ -29,6 +33,15 @@ export const config = {
   autoDestroy: true,
   /** UI language, e.g. 'pl'; null = from the closest [lang]. */
   locale: null,
+  /** Overrides for '@m'… in `media` options; otherwise --pl-breakpoint-* from the CSS. */
+  breakpoints: {},
+  get observeAttributes() {
+    return observeAttributes;
+  },
+  set observeAttributes(value) {
+    observeAttributes = !!value;
+    observe();
+  },
 };
 
 
@@ -104,10 +117,20 @@ export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: r
 
 const BREAKPOINTS = { s: 640, m: 960, l: 1200, xl: 1600 };
 
+function breakpoint(name) {
+  const own = config.breakpoints?.[name];
+  if (own != null && own !== '') return own;
+  const css = getComputedStyle(document.documentElement).getPropertyValue(`--pl-breakpoint-${name}`).trim();
+  return css || BREAKPOINTS[name] || 0;
+}
+
 /** `media` option (px number, '@m', media query) → MediaQueryList or null. */
 export function mediaQuery(value) {
   if (value === false || value === null || value === undefined || value === '') return null;
-  if (typeof value === 'string' && value.startsWith('@')) value = BREAKPOINTS[value.slice(1)] ?? 0;
+  if (typeof value === 'string' && value.startsWith('@')) {
+    value = breakpoint(value.slice(1));
+    if (typeof value === 'string' && !/^\d+$/.test(value)) return matchMedia(`(min-width: ${value})`);
+  }
   if (typeof value === 'number' || /^\d+$/.test(value)) return matchMedia(`(min-width: ${value}px)`);
   return matchMedia(value);
 }
@@ -126,18 +149,13 @@ export function queryTargets(el, target) {
   if (target === 'parent') return el.parentElement ? [el.parentElement] : [];
   try {
     if (target.startsWith('>')) return [...el.querySelectorAll(`:scope ${target}`)];
-    return [...document.querySelectorAll(target)];
+    const root = el.getRootNode?.();
+    return [...(root instanceof ShadowRoot ? root : document).querySelectorAll(target)];
   } catch {
     return [];
   }
 }
 
-export function focusables(el) {
-  return $$(
-    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    el,
-  ).filter((node) => node.offsetParent !== null || node.getClientRects().length);
-}
 
 
 function coerce(value) {
@@ -197,8 +215,9 @@ export class Component {
   /** Address options: from data-pl-* only same-origin addresses are accepted, any address from JavaScript. */
   static sameOrigin = [];
   /**
-   * Rules for options that must be a number or one of a few values:
-   * { key: { type: 'number', min, max, integer, nullable } } or { key: { values: [...] } }.
+   * Option rules: { key: { type: 'number', min, max, integer } }, { key: { values: [...] } },
+   * { key: { type: 'boolean' | 'string' | 'array' | 'object' | 'function' } }; any rule may add `nullable`
+   * and `validate(value, options)` returning true or an error text.
    * Invalid values fall back to the default and out-of-range numbers are clamped — with a console warning.
    */
   static schema = {};
@@ -256,6 +275,46 @@ export class Component {
     else this._cleanup.push(fn);
   }
 
+  /** Sets an attribute (null removes it); destroy() brings back the value from before the component. */
+  attr(el, name, value) {
+    if (!el || meta.get(this)?.destroyed) return;
+    const next = value === null || value === undefined ? null : String(value);
+    claim(this, el, `@${name}`, next);
+  }
+
+  /** Adds classes; destroy() removes the ones that weren't there before. */
+  addClass(el, ...names) {
+    if (!el || meta.get(this)?.destroyed) return;
+    for (const name of names) claim(this, el, `.${name}`, true);
+  }
+
+  /** Toggles a class; destroy() brings back its state from before the component. */
+  toggleClass(el, name, force) {
+    if (!el || meta.get(this)?.destroyed) return false;
+    const next = force === undefined ? !el.classList.contains(name) : Boolean(force);
+    claim(this, el, `.${name}`, next);
+    return next;
+  }
+
+  /**
+   * Adds or removes one value of a space-separated attribute (`aria-describedby`, `rel`…), leaving
+   * the other values alone; destroy() brings back its state from before the component.
+   */
+  toggleToken(el, attribute, token, force) {
+    if (!el || !token || meta.get(this)?.destroyed) return false;
+    const key = `~${attribute} ${token}`;
+    const next = force === undefined ? !CHANGES['~'].read(el, key.slice(1)) : Boolean(force);
+    claim(this, el, key, next);
+    return next;
+  }
+
+  /** Sets an inline style property (null removes it); destroy() brings back the previous value. */
+  style(el, property, value) {
+    if (!el || meta.get(this)?.destroyed) return;
+    const next = value === null || value === undefined ? null : [String(value), ''];
+    claim(this, el, `:${property}`, next);
+  }
+
   /**
    * Dispatches a bubbling `pl:{type}`. Returns false if cancelled —
    * also when a listener of a cancelable event destroyed or reconfigured the instance.
@@ -298,11 +357,273 @@ export class Component {
         console.error(`[Plossy] ${name}:`, error);
       }
     }
+    for (const el of [...(this._undo?.keys() || [])]) restore(this, el);
     const map = store.get(this.el);
     // Only if it still points at this instance (a new one may already exist).
     if (map?.get(name) === this) {
       map.delete(name);
       liveCount--;
+    }
+  }
+}
+
+function validSelector(value) {
+  try {
+    document.createDocumentFragment().querySelector(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const TYPES = {
+  boolean: (value) => typeof value === 'boolean',
+  string: (value) => typeof value === 'string',
+  array: Array.isArray,
+  object: (value) => typeof value === 'object' && !Array.isArray(value),
+  function: (value) => typeof value === 'function',
+  element: (value) => value instanceof Element,
+  date: (value) => value instanceof Date,
+  // What querySelector() takes.
+  selector: (value) => typeof value === 'string' && validSelector(value),
+  // A selector the way components take targets: also 'next' / 'prev' / 'parent', '> .child' and '!.ancestor'.
+  target: (value) => typeof value === 'string' && (/^(next|prev|parent)$/.test(value.trim()) || validSelector(value.trim().replace(/^[>!]\s*/, ''))),
+  placement: (value) => typeof value === 'string' && /^(top|bottom|left|right)(-(start|end|center))?$/.test(value),
+  // One class name: classList methods throw on an empty one or one with spaces.
+  class: (value) => typeof value === 'string' && /^\S+$/.test(value),
+};
+const TYPE_NAMES = { array: 'an array', object: 'an object', element: 'an element', selector: 'a valid selector', target: 'a valid target selector', class: 'a single class name' };
+
+// What components changed on elements through attr() / addClass() / toggleClass() / style():
+// element → { keys: key → { base, owners: [[instance, value]] }, bare }.
+// The DOM holds the last owner's value. When an owner goes, the value of the one before it comes back,
+// or the original (`base`) when nobody is left — so two components can share an attribute.
+const claims = new WeakMap();
+
+const CHANGES = {
+  '@': {
+    read: (el, name) => el.getAttribute(name),
+    write: (el, name, value) => (value === null ? el.removeAttribute(name) : el.setAttribute(name, value)),
+  },
+  '.': {
+    read: (el, name) => el.classList.contains(name),
+    write: (el, name, value) => el.classList.toggle(name, value),
+  },
+  // One value of a space-separated attribute; the name is "attribute token".
+  '~': {
+    read(el, name) {
+      const [attribute, token] = name.split(' ');
+      return (el.getAttribute(attribute) || '').split(/\s+/).includes(token);
+    },
+    write(el, name, value) {
+      if (this.read(el, name) === value) return;
+      const [attribute, token] = name.split(' ');
+      const list = (el.getAttribute(attribute) || '').split(/\s+/).filter((item) => item && item !== token);
+      if (value) list.push(token);
+      if (list.length) el.setAttribute(attribute, list.join(' '));
+      else el.removeAttribute(attribute);
+    },
+  },
+  // A value is [text, priority], or { parts } — the longhands of a shorthand that can't be read as one.
+  ':': {
+    read(el, name) {
+      const value = el.style.getPropertyValue(name);
+      return value ? [value, el.style.getPropertyPriority(name)] : null;
+    },
+    write(el, name, value) {
+      if (!value || value.parts) el.style.removeProperty(name);
+      if (value?.parts) for (const [part, text, priority] of value.parts) el.style.setProperty(part, text, priority);
+      else if (value) el.style.setProperty(name, value[0], value[1]);
+    },
+  },
+};
+const HOLDERS = { '.': 'class', ':': 'style' };
+
+const same = (a, b) => (Array.isArray(a) && Array.isArray(b) ? a[0] === b[0] && a[1] === b[1] : a === b);
+const last = (list) => list[list.length - 1];
+// Style properties that can share a declaration with another one (custom properties never do).
+const shared = (key) => key[0] === ':' && !key.startsWith(':--');
+
+// Longhands of a style property, asked from the browser once per name: `margin` and `margin-top` touch
+// the same declaration, so a write to one changes what the other reads.
+const longhands = new Map();
+let probe = null;
+let scratch = null;
+let order = 0;
+
+function parts(name) {
+  let list = longhands.get(name);
+  if (!list) {
+    probe ??= document.createElement('div');
+    probe.style.cssText = '';
+    probe.style.setProperty(name, 'initial');
+    longhands.set(name, (list = new Set(Array.from(probe.style))));
+  }
+  return list;
+}
+
+function overlap(a, b) {
+  const other = parts(b);
+  for (const name of parts(a)) if (other.has(name)) return true;
+  return false;
+}
+
+// Other tracked style properties that are still as a component left them.
+function intact(record, el, key) {
+  const list = [];
+  for (const [other, entry] of record.keys) {
+    if (other !== key && shared(other) && same(CHANGES[':'].read(el, other.slice(1)), entry.seen)) list.push([other.slice(1), entry]);
+  }
+  return list;
+}
+
+/**
+ * What to bring back when the last component lets go: the value the element has now. For a style
+ * property, the parts that other components hold are taken from what they would bring back.
+ */
+function original(record, el, key) {
+  const kind = CHANGES[key[0]];
+  const name = key.slice(1);
+  if (!shared(key)) return kind.read(el, name);
+  const own = parts(name);
+  const held = record.keys.size ? intact(record, el, key).filter(([other]) => overlap(name, other)) : [];
+  let source = el;
+  if (held.length) {
+    source = scratch ??= document.createElement('div');
+    source.style.cssText = '';
+    const whole = kind.read(el, name);
+    if (whole) kind.write(source, name, whole);
+    else for (const part of own) kind.write(source, part, kind.read(el, part));
+    for (const [other, entry] of held) kind.write(source, other, entry.base);
+  }
+  const whole = kind.read(source, name);
+  if (whole) return whole;
+  const set = [];
+  for (const part of own) {
+    const value = part === name ? null : kind.read(source, part);
+    if (value) set.push([part, ...value]);
+  }
+  return set.length ? { parts: set } : null;
+}
+
+/**
+ * Writes one tracked value, made at `seq` in the order of all writes. A style write may change what
+ * an overlapping tracked property reads (shorthand and longhand): the ones written later than `seq`
+ * go on top again, oldest first, and all of them remember what they read now.
+ */
+function apply(record, el, key, value, seq) {
+  const kind = CHANGES[key[0]];
+  const name = key.slice(1);
+  const others = shared(key) && record.keys.size > 1 ? intact(record, el, key) : [];
+  kind.write(el, name, value);
+  if (others.length) {
+    const written = [name];
+    others.sort((a, b) => last(a[1].owners).seq - last(b[1].owners).seq);
+    for (const [other, entry] of others) {
+      const top = last(entry.owners);
+      if (top.seq < seq || !written.some((before) => overlap(before, other))) continue;
+      kind.write(el, other, top.value);
+      written.push(other);
+    }
+    for (const [other, entry] of others) entry.seen = kind.read(el, other);
+  }
+  record.keys.get(key).seen = kind.read(el, name);
+}
+
+/** Stops tracking a key that is back at its original. */
+function settle(record, el, key) {
+  record.keys.delete(key);
+  const holder = HOLDERS[key[0]];
+  // An element that had no `class` / `style` attribute doesn't keep an empty one.
+  // getAttribute() makes the browser write a pending inline style into the attribute first.
+  if (holder && record.bare[holder] && !el.getAttribute(holder) && ![...record.keys.keys()].some((other) => other[0] === key[0])) el.removeAttribute(holder);
+  if (!record.keys.size) claims.delete(el);
+}
+
+/** Writes the change and records who made it. */
+function claim(instance, el, key, value) {
+  let record = claims.get(el);
+  let entry = record?.keys.get(key);
+  const now = CHANGES[key[0]].read(el, key.slice(1));
+  // Changed by other code (an app framework, a script) since a component wrote it:
+  // that value is the original now, and the components before it own nothing here.
+  if (entry && !same(now, entry.seen)) entry.owners = [];
+  if (!entry?.owners.length) {
+    // Already so: nothing to change or to undo. (An overlapping style may still change it, so those stay tracked.)
+    if (!shared(key) && same(now, value)) {
+      if (entry) settle(record, el, key);
+      return;
+    }
+    if (!record) claims.set(el, (record = { keys: new Map(), bare: { class: !el.hasAttribute('class'), style: !el.hasAttribute('style') } }));
+    const base = original(record, el, key);
+    if (entry) entry.base = base;
+    else record.keys.set(key, (entry = { base, owners: [], seen: now }));
+  }
+  const owners = entry.owners;
+  const at = owners.findIndex(({ owner }) => owner === instance);
+  if (at > -1) owners.splice(at, 1);
+  const seq = ++order;
+  owners.push({ owner: instance, value, seq });
+  apply(record, el, key, value, seq);
+
+  let keys = instance._undo.get(el);
+  if (!shared(key) && owners.length === 1 && same(entry.seen, entry.base)) {
+    // The only owner put the original back.
+    settle(record, el, key);
+    keys?.delete(key);
+    if (keys && !keys.size) instance._undo.delete(el);
+    return;
+  }
+  if (!keys) {
+    instance._undo.set(el, (keys = new Set()));
+    // Without the observer (autoDestroy off, stop()) removed children are dropped here.
+    if (instance._undo.size % 32 === 0 && !instance._pruning) {
+      instance._pruning = true;
+      setTimeout(() => prune(instance));
+    }
+  }
+  // Last written, first restored.
+  keys.delete(key);
+  keys.add(key);
+}
+
+function prune(instance) {
+  instance._pruning = false;
+  if (!instance.el.isConnected) return;
+  for (const el of [...instance._undo.keys()]) if (!el.isConnected && !el.closest(`[${PERSIST}]`)) restore(instance, el);
+}
+
+/** Elements that left the document for good are given back by the components that changed them. */
+function giveBack(root) {
+  if (root.isConnected) return;
+  for (const el of subtree(root)) {
+    const record = claims.get(el);
+    if (!record || el.closest(`[${PERSIST}]`)) continue;
+    const owners = new Set();
+    for (const entry of record.keys.values()) for (const { owner } of entry.owners) owners.add(owner);
+    for (const owner of owners) restore(owner, el);
+  }
+}
+
+/** Gives back everything `instance` changed on `el`. */
+function restore(instance, el) {
+  const keys = instance._undo.get(el);
+  instance._undo.delete(el);
+  const record = claims.get(el);
+  if (!keys || !record) return;
+  for (const key of [...keys].reverse()) {
+    try {
+      const entry = record.keys.get(key);
+      const at = entry ? entry.owners.findIndex(({ owner }) => owner === instance) : -1;
+      if (at < 0) continue;
+      const top = at === entry.owners.length - 1;
+      entry.owners.splice(at, 1);
+      const next = last(entry.owners);
+      // Changed by other code since then: left as it is.
+      if (top && same(CHANGES[key[0]].read(el, key.slice(1)), entry.seen)) apply(record, el, key, next ? next.value : entry.base, next ? next.seq : 0);
+      if (!next) settle(record, el, key);
+    } catch (error) {
+      console.error(`[Plossy] ${instance.constructor.componentName}:`, error);
     }
   }
 }
@@ -317,44 +638,69 @@ function validateOptions(C, options, el) {
       return typeof value;
     }
   };
+  const custom = (key, rule, value, fallback) => {
+    if (typeof rule.validate !== 'function') return;
+    let result;
+    try {
+      result = rule.validate(options[key], options);
+    } catch (error) {
+      result = error?.message || false;
+    }
+    if (result === true || result === undefined) return;
+    warn(`"${key}" ${typeof result === 'string' && result ? result : 'is not valid'} — got ${show(value)}, using ${show(fallback)}.`);
+    options[key] = fallback;
+  };
   for (const [key, rule] of Object.entries(C.schema)) {
     const value = options[key];
     const fallback = C.defaults[key];
-    if (value === fallback || (value == null && (rule.nullable || fallback == null))) continue;
+    if (value === fallback || (value == null && (rule.nullable || fallback == null))) {
+      custom(key, rule, value, fallback);
+      continue;
+    }
     if (value == null) {
       options[key] = fallback;
       continue;
     }
-    if (value === '' && rule.nullable) {
+    const types = rule.type ? [].concat(rule.type) : [];
+    // An empty attribute value means "not set" — unless the option takes text, where '' is a value.
+    if (value === '' && rule.nullable && !types.some((type) => type !== 'number' && TYPES[type](value))) {
       options[key] = null;
       continue;
     }
-    if (rule.values) {
-      if (!rule.values.includes(value)) {
-        warn(`"${key}" must be one of ${rule.values.map(show).join(', ')} — got ${show(value)}, using ${show(fallback)}.`);
-        options[key] = fallback;
-      }
+    if (rule.values?.includes(value)) {
+      custom(key, rule, value, fallback);
       continue;
     }
-    if (rule.type === 'number') {
+    if (types.includes('number')) {
       // Only a number or numeric text: Number() would also turn [], [5], true or a Date into a "number".
-      const text = typeof value === 'string' ? value.trim() : '';
+      // Next to a text type, text stays text.
+      const text = typeof value === 'string' && !types.some((type) => type !== 'number' && TYPES[type](value)) ? value.trim() : '';
       let number = typeof value === 'number' ? value : text ? Number(text) : NaN;
-      if (!Number.isFinite(number)) {
-        warn(`"${key}" must be a number — got ${show(value)}, using ${show(fallback)}.`);
+      if (Number.isFinite(number)) {
+        if (rule.integer) number = Math.round(number);
+        const min = rule.min ?? -Infinity;
+        const max = rule.max ?? Infinity;
+        if (number < min || number > max) {
+          const bounded = Math.min(max, Math.max(min, number));
+          warn(`"${key}" must be between ${min} and ${max} — got ${value}, using ${bounded}.`);
+          number = bounded;
+        }
+        options[key] = number;
+        custom(key, rule, number, fallback);
+        continue;
+      }
+    }
+    if (!types.some((type) => type !== 'number' && TYPES[type](value))) {
+      // An attribute turns "12" or "true" into a number / boolean; a text option takes them back as text.
+      if (types.includes('string') && (typeof value === 'number' || typeof value === 'boolean')) options[key] = String(value);
+      else if (types.length || rule.values) {
+        const expected = [types.map((type) => TYPE_NAMES[type] || `a ${type}`).join(' or '), rule.values && `one of ${rule.values.map(show).join(', ')}`].filter(Boolean).join(', or ');
+        warn(`"${key}" must be ${expected} — got ${show(value)}, using ${show(fallback)}.`);
         options[key] = fallback;
         continue;
       }
-      if (rule.integer) number = Math.round(number);
-      const min = rule.min ?? -Infinity;
-      const max = rule.max ?? Infinity;
-      if (number < min || number > max) {
-        const bounded = Math.min(max, Math.max(min, number));
-        warn(`"${key}" must be between ${min} and ${max} — got ${value}, using ${bounded}.`);
-        number = bounded;
-      }
-      options[key] = number;
     }
+    custom(key, rule, value, fallback);
   }
   return options;
 }
@@ -384,6 +730,7 @@ function mount(instance) {
   }
   instance.options = validateOptions(C, { ...C.defaults, ...fromAttribute, ...state.options }, el);
   instance._cleanup = [];
+  instance._undo = new Map();
   instance._life = new AbortController();
   state.destroyed = false;
   let map = store.get(el);
@@ -514,6 +861,7 @@ function flushRemoved() {
   removed.clear();
   // Moved (or re-inserted in the same task) — already back in the document.
   if (config.autoDestroy) roots.forEach(release);
+  roots.forEach(giveBack);
 }
 
 export function register(name, Class) {
@@ -539,6 +887,7 @@ export function register(name, Class) {
     const el = $(target);
     return el ? create(el, name, options) : null;
   };
+  observe();
   if (started) scan(document);
   return Class;
 }
@@ -564,34 +913,105 @@ export function scan(root = document) {
   }
 }
 
+function observe() {
+  if (!observer) return;
+  const options = { childList: true, subtree: true };
+  if (observeAttributes && registry.size) {
+    options.attributes = true;
+    options.attributeOldValue = true;
+    options.attributeFilter = [...registry.keys()].map((name) => `data-pl-${name}`);
+  }
+  observer.observe(document.documentElement, options);
+}
+
+function attributeChanged(el, name, oldValue, before) {
+  if (!registry.has(name) || !el.isConnected) return;
+  const value = el.getAttribute(`data-pl-${name}`);
+  const instance = getInstance(el, name);
+  try {
+    if (value === null) {
+      if (instance && meta.get(instance).declarative) instance.destroy();
+    } else if (!instance) create(el, name);
+    else if (instance === before && value !== oldValue) instance.configure();
+  } catch (error) {
+    console.error(`[Plossy] ${name}:`, error);
+  }
+}
+
+function onMutations(records) {
+  const attributes = new Map();
+  for (const record of records) {
+    if (record.type === 'attributes') {
+      let names = attributes.get(record.target);
+      if (!names) attributes.set(record.target, (names = new Map()));
+      const name = record.attributeName.slice(8);
+      if (!names.has(name)) names.set(name, [record.oldValue, getInstance(record.target, name)]);
+    }
+  }
+  for (const record of records) {
+    if (record.type === 'attributes') continue;
+    // Children removed from a data-pl-persist container are protected too.
+    if (config.autoDestroy && !record.target.closest?.(`[${PERSIST}]`)) {
+      for (const node of record.removedNodes) {
+        if (node.nodeType === 1) removed.add(node);
+      }
+    }
+    for (const node of record.addedNodes) {
+      // Added and removed again — never initialized.
+      if (node.nodeType === 1 && node.isConnected) scan(node);
+    }
+  }
+  for (const [el, names] of attributes) {
+    for (const [name, [oldValue, before]] of names) attributeChanged(el, name, oldValue, before);
+  }
+  // Destroy after the task ends: an element moved or re-inserted in the same task (even after awaiting
+  // a resolved promise) keeps its instance. Detached across network / timers / events → destroy and
+  // revive later, unless data-pl-persist.
+  if (removed.size && !releaseTimer) releaseTimer = setTimeout(flushRemoved);
+}
+
 export function start() {
   if (started || typeof document === 'undefined') return;
   started = true;
   const boot = () => {
+    // stop() before DOMContentLoaded, or start() called twice while loading.
+    if (!started || observer) return;
     scan(document);
-    new MutationObserver((records) => {
-      for (const record of records) {
-        // Children removed from a data-pl-persist container are protected too.
-        if (config.autoDestroy && !record.target.closest?.(`[${PERSIST}]`)) {
-          for (const node of record.removedNodes) {
-            if (node.nodeType === 1) removed.add(node);
-          }
-        }
-        for (const node of record.addedNodes) {
-          // Added and removed again — never initialized.
-          if (node.nodeType === 1 && node.isConnected) scan(node);
-        }
-      }
-      // Destroy after the task ends: an element moved or re-inserted in the same task (even after awaiting
-      // a resolved promise) keeps its instance. Detached across network / timers / events → destroy and
-      // revive later, unless data-pl-persist.
-      if (removed.size && !releaseTimer) releaseTimer = setTimeout(flushRemoved);
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    observer = new MutationObserver(onMutations);
+    observe();
   };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
     boot();
+  }
+}
+
+export function stop() {
+  if (!started) return;
+  started = false;
+  for (const record of observer?.takeRecords() || []) {
+    if (record.type !== 'childList' || !config.autoDestroy || record.target.closest?.(`[${PERSIST}]`)) continue;
+    for (const node of record.removedNodes) if (node.nodeType === 1) removed.add(node);
+  }
+  observer?.disconnect();
+  observer = null;
+  clearTimeout(releaseTimer);
+  flushRemoved();
+}
+
+export function destroy(root = document) {
+  for (const el of subtree(root).reverse()) {
+    for (const map of [store.get(el), dormant.get(el)]) {
+      if (!map) continue;
+      for (const [name, instance] of [...map]) {
+        try {
+          instance.destroy();
+        } catch (error) {
+          console.error(`[Plossy] ${name}:`, error);
+        }
+      }
+    }
   }
 }
 
@@ -699,15 +1119,18 @@ export function place(floating, reference, options = {}) {
 
   const fw = floating.offsetWidth;
   const fh = floating.offsetHeight;
-  const vw = document.documentElement.clientWidth;
-  const vh = window.innerHeight;
+  const view = window.visualViewport;
+  const x0 = view?.offsetLeft ?? 0;
+  const y0 = view?.offsetTop ?? 0;
+  const vw = view?.width ?? document.documentElement.clientWidth;
+  const vh = view?.height ?? window.innerHeight;
   let [side, align = 'center'] = placement.split('-');
 
   const space = {
-    top: ref.top - fh - offset - padding,
-    bottom: vh - ref.bottom - fh - offset - padding,
-    left: ref.left - fw - offset - padding,
-    right: vw - ref.right - fw - offset - padding,
+    top: ref.top - y0 - fh - offset - padding,
+    bottom: y0 + vh - ref.bottom - fh - offset - padding,
+    left: ref.left - x0 - fw - offset - padding,
+    right: x0 + vw - ref.right - fw - offset - padding,
   };
   if (flip && space[side] < 0 && space[OPPOSITE[side]] > space[side]) side = OPPOSITE[side];
 
@@ -719,11 +1142,11 @@ export function place(floating, reference, options = {}) {
     // -start / -end follow text direction: in RTL "start" is the right edge.
     const edge = align !== 'center' && isRtl(floating) ? { start: 'end', end: 'start' }[align] : align;
     x = edge === 'start' ? ref.left : edge === 'end' ? ref.right - fw : ref.left + (ref.width - fw) / 2;
-    if (shift) x = clamp(x, padding, Math.max(padding, vw - fw - padding));
+    if (shift) x = clamp(x, x0 + padding, Math.max(x0 + padding, x0 + vw - fw - padding));
   } else {
     x = side === 'left' ? ref.left - fw - offset : ref.right + offset;
     y = align === 'start' ? ref.top : align === 'end' ? ref.bottom - fh : ref.top + (ref.height - fh) / 2;
-    if (shift) y = clamp(y, padding, Math.max(padding, vh - fh - padding));
+    if (shift) y = clamp(y, y0 + padding, Math.max(y0 + padding, y0 + vh - fh - padding));
   }
 
   floating.style.left = `${Math.round(x)}px`;
@@ -743,6 +1166,9 @@ export function autoPlace(floating, reference, options = {}) {
   place(floating, reference, options);
   window.addEventListener('scroll', update, { capture: true, passive: true });
   window.addEventListener('resize', update, { passive: true });
+  const viewport = window.visualViewport;
+  viewport?.addEventListener('resize', update);
+  viewport?.addEventListener('scroll', update);
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
   observer?.observe(floating);
   if (reference instanceof Element) observer?.observe(reference);
@@ -750,26 +1176,14 @@ export function autoPlace(floating, reference, options = {}) {
     cancelAnimationFrame(frame);
     window.removeEventListener('scroll', update, { capture: true });
     window.removeEventListener('resize', update);
+    viewport?.removeEventListener('resize', update);
+    viewport?.removeEventListener('scroll', update);
     observer?.disconnect();
   };
 }
 
 
-let scrollLocks = 0;
-
-export function lockScroll() {
-  if (scrollLocks++ > 0) return;
-  const root = document.documentElement;
-  root.style.setProperty('--pl-scrollbar-w', `${window.innerWidth - root.clientWidth}px`);
-  root.classList.add('pl-scroll-lock');
-}
-
-export function unlockScroll() {
-  if (scrollLocks === 0 || --scrollLocks > 0) return;
-  const root = document.documentElement;
-  root.classList.remove('pl-scroll-lock');
-  root.style.removeProperty('--pl-scrollbar-w');
-}
+export { lockScroll, unlockScroll, focusables, tabbables };
 
 
 export function rafThrottle(fn) {
@@ -800,7 +1214,10 @@ export const version = typeof __PLOSSY_VERSION__ === 'string' ? __PLOSSY_VERSION
 Object.assign(api, {
   version,
   register,
+  start,
+  stop,
   scan,
+  destroy,
   getInstance,
   config,
   addLocale,
@@ -816,6 +1233,7 @@ Object.assign(api, {
     langOf,
     queryTargets,
     focusables,
+    tabbables,
     animationsDone,
     animateClass,
     toggleHeight,

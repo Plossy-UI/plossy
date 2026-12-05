@@ -38,7 +38,7 @@ Taka kolejność daje:
 - **Komponenty Plossy zachowują wygląd** mimo resetu Tailwinda (preflight) — ramki, zaokrąglenia, pola formularzy.
 - **Twoje reguły w `@layer components`** nadal mogą nadpisać Plossy.
 
-Wczytaj **`plossy.core.min.css`, a nie `plossy.min.css`**. Pełny plik zawiera [warstwę zgodności z Bootstrapem](/docs/start/bootstrap/), której klasy mają te same nazwy co w Tailwindzie (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…), ale inne znaczenie — a jej klasy narzędziowe używają `!important`, które wygrywa z Tailwindem nawet w warstwie. Jeśli chcesz mieć wszystkie dziesięć stylów w jednym pliku, użyj `plossy.pure.min.css` — on też nie zawiera warstwy Bootstrapa.
+Wczytaj `plossy.core.min.css` albo `plossy.min.css` (wszystkie dziesięć stylów) — i **nie dodawaj `plossy.bootstrap.min.css`**. Ten opcjonalny plik to [warstwa zgodności z Bootstrapem](/docs/start/bootstrap/), której klasy mają te same nazwy co w Tailwindzie (`p-4`, `gap-3`, `container`, `rounded`, `shadow`…), ale inne znaczenie — a jej klasy narzędziowe używają `!important`, które wygrywa z Tailwindem nawet w warstwie.
 
 ## Kolory z Tailwinda jako tokeny Plossy
 
@@ -128,5 +128,5 @@ Jeśli w niektórych miejscach wolisz krótszy HTML:
 
 - **Plossy stylizuje zwykłe elementy.** Rdzeń zawiera style bazowe nagłówków, linków, list i pól formularzy — w projekcie z Tailwindem `<h1>` bez klas dostanie rozmiar z Plossy zamiast resetu Tailwinda. Nadpisz je klasami narzędziowymi albo trzymaj takie elementy we własnych komponentach.
 - **Dwa systemy, dwa zestawy tokenów.** Skale odstępów i typografii się różnią; zsynchronizuj kolor marki, zaokrąglenie i krój pisma, jak wyżej.
-- **Rozmiar:** Tailwind generuje tylko to, czego używasz, a rdzeń Plossy to stałe <!-- size:core -->67 kB<!-- /size --> CSS i <!-- size:js -->84 kB<!-- /size --> JavaScriptu (pojedyncze komponenty z bundlerem — mniej) (po gzip). Opłaca się, gdy inaczej dołożyłbyś osobną bibliotekę komponentów; nie — gdy potrzebujesz tylko przycisku i karty.
+- **Rozmiar:** Tailwind generuje tylko to, czego używasz, a rdzeń Plossy to stałe <!-- size:core -->67 kB<!-- /size --> CSS i <!-- size:js -->89 kB<!-- /size --> JavaScriptu (pojedyncze komponenty z bundlerem — mniej) (po gzip). Opłaca się, gdy inaczej dołożyłbyś osobną bibliotekę komponentów; nie — gdy potrzebujesz tylko przycisku i karty.
 - **To nie narzędzie do migracji** — kod z Tailwinda nie zamienia się sam na Plossy; sięgaj po komponenty tam, gdzie oszczędzają pracę.

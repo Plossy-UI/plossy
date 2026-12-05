@@ -277,6 +277,10 @@ The `.pl-modal-media` class removes the panel's padding and background — an im
 
 The `static: true` option means a click on the backdrop won't close the window — instead the panel gives a quick "head shake" to signal it's waiting for a decision. Turn off closing with the <kbd>Esc</kbd> key separately, with `esc-close: false`.
 
+One press of <kbd>Esc</kbd> closes one thing — the one the press belongs to. When a drop, a popover or a visible tooltip is open inside the window, the first press closes that element (a tooltip first, without moving focus) and the window only on the next one. A held key counts as one press. If the element refuses to close (`esc-close: false`, a cancelled `beforehide` event), the window under it stays open too.
+
+The shared Escape handler runs during bubbling on `window`. To keep the window open, call `preventDefault()` from a handler that runs earlier, for example on `document` or during capture on `window`. Window bubble listeners run in registration order. The shared listener is installed when the first dismissible element opens and removed when the last one leaves the registry.
+
 ```html example center
 <button class="pl-button" type="button" data-pl-modal-open="#demo-modal-static">Static modal</button>
 

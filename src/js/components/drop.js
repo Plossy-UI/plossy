@@ -1,4 +1,5 @@
 import { Component, register, $$, uid, queryTargets, animationsDone, showLayer, hideLayer, autoPlace, isRtl } from '../core.js';
+import { dismissable } from '../dismiss.js';
 
 /**
  * Drop: floating card / menu attached to a toggle (by default the previous element).
@@ -29,14 +30,6 @@ function bindGlobals() {
       drop.hide();
     });
   });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !open.length) return;
-    const drop = open[open.length - 1];
-    event.preventDefault();
-    // Focus returns to the toggle only if it was inside the drop.
-    drop.hide();
-  });
 }
 
 class Drop extends Component {
@@ -52,7 +45,18 @@ class Drop extends Component {
     flip: true,
     shift: true,
   };
-  static schema = { mode: { values: ['click', 'hover'], nullable: true }, delayShow: { type: 'number', min: 0, max: 600000 }, delayHide: { type: 'number', min: 0, max: 600000 }, closeOnClick: { values: ['auto', true, false] } };
+  static schema = {
+    mode: { values: ['click', 'hover'], nullable: true },
+    delayShow: { type: 'number', min: 0, max: 600000 },
+    delayHide: { type: 'number', min: 0, max: 600000 },
+    closeOnClick: { values: ['auto', true, false] },
+    toggle: { type: ['string', 'element'], nullable: true },
+    pos: { type: 'string', nullable: true },
+    offset: { type: 'number', nullable: true },
+    matchWidth: { type: 'boolean' },
+    flip: { type: 'boolean' },
+    shift: { type: 'boolean' },
+  };
 
   init() {
     const { el, options } = this;
@@ -70,23 +74,19 @@ class Drop extends Component {
     const toggle = options.toggle ? queryTargets(el, options.toggle)[0] : el.previousElementSibling;
     this.toggleEl = toggle || null;
 
-    el.id ||= uid('pl-drop');
+    if (!el.id) this.attr(el, 'id', uid('pl-drop'));
     el.classList.remove('pl-open');
     this.setupMenu();
 
     if (toggle) {
       const hasMenu = Boolean(this.menu);
-      toggle.setAttribute('aria-haspopup', hasMenu ? 'menu' : 'true');
-      toggle.setAttribute('aria-controls', el.id);
-      toggle.setAttribute('aria-expanded', 'false');
+      this.attr(toggle, 'aria-haspopup', hasMenu ? 'menu' : 'true');
+      this.attr(toggle, 'aria-controls', el.id);
+      this.attr(toggle, 'aria-expanded', 'false');
       if (!toggle.matches('button, a[href], input, select, textarea, [tabindex]')) {
-        toggle.setAttribute('role', 'button');
-        toggle.tabIndex = 0;
+        this.attr(toggle, 'role', 'button');
+        this.attr(toggle, 'tabindex', '0');
       }
-      this.onDestroy(() => {
-        ['aria-haspopup', 'aria-controls', 'aria-expanded'].forEach((name) => toggle.removeAttribute(name));
-        toggle.classList.remove('pl-open');
-      });
 
       this.on(toggle, 'click', (event) => this.onToggleClick(event));
       this.on(toggle, 'keydown', (event) => this.onToggleKeydown(event));
@@ -142,13 +142,12 @@ class Drop extends Component {
     $$('.pl-dropdown-nav', this.el)
       .filter((nav) => this.owns(nav))
       .forEach((nav) => {
-        if (!nav.hasAttribute('role')) nav.setAttribute('role', 'menu');
+        if (!nav.hasAttribute('role')) this.attr(nav, 'role', 'menu');
         [...nav.children].forEach((li) => {
           if (li.hasAttribute('role')) return;
-          if (li.classList.contains('pl-nav-divider')) li.setAttribute('role', 'separator');
-          else li.setAttribute('role', 'none');
+          this.attr(li, 'role', li.classList.contains('pl-nav-divider') ? 'separator' : 'none');
           const item = li.querySelector(':scope > a, :scope > button');
-          if (item && !item.hasAttribute('role')) item.setAttribute('role', 'menuitem');
+          if (item && !item.hasAttribute('role')) this.attr(item, 'role', 'menuitem');
         });
       });
   }
@@ -268,11 +267,13 @@ class Drop extends Component {
     const { signal } = this;
     this.isOpen = true;
     open.push(this);
+    // Esc: focus returns to the toggle only if it was inside the drop.
+    this.undismiss = dismissable(el, () => this.hide(), { anchor: toggleEl });
 
     el.classList.remove('pl-leave');
     el.classList.add('pl-open');
-    toggleEl?.classList.add('pl-open');
-    toggleEl?.setAttribute('aria-expanded', 'true');
+    this.addClass(toggleEl, 'pl-open');
+    this.attr(toggleEl, 'aria-expanded', 'true');
     showLayer(el);
     this.stopPlace?.();
     this.stopPlace = autoPlace(el, toggleEl || el.parentElement || document.body, {
@@ -305,11 +306,12 @@ class Drop extends Component {
     const { signal } = this;
     const hadFocus = el.contains(document.activeElement);
     this.isOpen = false;
+    this.undismiss?.();
     const index = open.indexOf(this);
     if (index > -1) open.splice(index, 1);
 
-    toggleEl?.classList.remove('pl-open');
-    toggleEl?.setAttribute('aria-expanded', 'false');
+    this.toggleClass(toggleEl, 'pl-open', false);
+    this.attr(toggleEl, 'aria-expanded', 'false');
     if (toggleEl && (refocus === true || hadFocus)) {
       this.suppressFocus = true;
       toggleEl.focus({ preventScroll: true });
@@ -334,6 +336,7 @@ class Drop extends Component {
     hideLayer(this.el);
     // No hidden attribute needed — visibility is driven by .pl-open.
     this.el.hidden = false;
+    this.undismiss?.();
     const index = open.indexOf(this);
     if (index > -1) open.splice(index, 1);
     this.isOpen = false;

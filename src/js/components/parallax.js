@@ -84,7 +84,25 @@ class Parallax extends Component {
     media: false, // active from this width
     target: false, // element whose pass through the viewport drives progress ('!.x' → closest ancestor)
   };
-  static schema = { easing: { type: 'number', min: 0.01, max: 10 } };
+  static schema = {
+    easing: { type: 'number', min: 0.01, max: 10 },
+    x: { type: ['number', 'string'], nullable: true },
+    y: { type: ['number', 'string'], nullable: true },
+    scale: { type: ['number', 'string'], nullable: true },
+    rotate: { type: ['number', 'string'], nullable: true },
+    opacity: { type: ['number', 'string'], nullable: true },
+    blur: { type: ['number', 'string'], nullable: true },
+    grayscale: { type: ['number', 'string'], nullable: true },
+    saturate: { type: ['number', 'string'], nullable: true },
+    brightness: { type: ['number', 'string'], nullable: true },
+    hue: { type: ['number', 'string'], nullable: true },
+    bgx: { type: ['number', 'string'], nullable: true },
+    bgy: { type: ['number', 'string'], nullable: true },
+    start: { type: ['number', 'string'] },
+    end: { type: ['number', 'string'] },
+    media: { type: ['number', 'string'], values: [false], nullable: true },
+    target: { type: 'target', values: [false], nullable: true },
+  };
 
   init() {
     const { el, options } = this;
@@ -158,8 +176,8 @@ class Parallax extends Component {
     const width = el.offsetWidth + range('bgx');
     const height = el.offsetHeight + range('bgy');
     const scale = Math.max(width / image.width, height / image.height);
-    el.style.backgroundSize = `${Math.ceil(image.width * scale)}px ${Math.ceil(image.height * scale)}px`;
-    el.style.backgroundRepeat = 'no-repeat';
+    this.style(el, 'background-size', `${Math.ceil(image.width * scale)}px ${Math.ceil(image.height * scale)}px`);
+    this.style(el, 'background-repeat', 'no-repeat');
   }
 
   refresh(force = false) {
@@ -199,14 +217,14 @@ class Parallax extends Component {
     }
     if (props.rotate) transform.push(`rotate(${value('rotate').toFixed(3)}${unit('rotate')})`);
     if (props.scale) transform.push(`scale(${value('scale').toFixed(4)})`);
-    if (transform.length) el.style.transform = transform.join(' ');
+    if (transform.length) this.style(el, 'transform', transform.join(' '));
 
-    if (props.opacity) el.style.opacity = value('opacity').toFixed(3);
+    if (props.opacity) this.style(el, 'opacity', value('opacity').toFixed(3));
 
     const filter = Object.keys(FILTERS)
       .filter((name) => props[name])
       .map((name) => `${FILTERS[name]}(${value(name).toFixed(2)}${unit(name)})`);
-    if (filter.length) el.style.filter = filter.join(' ');
+    if (filter.length) this.style(el, 'filter', filter.join(' '));
 
     if (props.bgx || props.bgy) {
       // Offset centred on the range — the extra background is split evenly on both sides.
@@ -216,7 +234,7 @@ class Parallax extends Component {
       };
       const bgx = props.bgx ? `calc(50% + ${centered('bgx')}${unit('bgx')})` : '50%';
       const bgy = props.bgy ? `calc(50% + ${centered('bgy')}${unit('bgy')})` : '50%';
-      el.style.backgroundPosition = `${bgx} ${bgy}`;
+      this.style(el, 'background-position', `${bgx} ${bgy}`);
     }
 
     if (!this.applied) {
@@ -225,7 +243,7 @@ class Parallax extends Component {
       if (transform.length) hints.push('transform');
       if (props.opacity) hints.push('opacity');
       if (filter.length) hints.push('filter');
-      if (hints.length) el.style.willChange = hints.join(', ');
+      if (hints.length) this.style(el, 'will-change', hints.join(', '));
     }
   }
 
@@ -234,8 +252,8 @@ class Parallax extends Component {
     if (!this.applied) return;
     this.applied = false;
     this.progress = -1;
-    for (const prop of ['transform', 'opacity', 'filter', 'willChange', 'backgroundPosition', 'backgroundSize', 'backgroundRepeat']) {
-      this.el.style[prop] = '';
+    for (const prop of ['transform', 'opacity', 'filter', 'will-change', 'background-position', 'background-size', 'background-repeat']) {
+      this.style(this.el, prop, null);
     }
   }
 }

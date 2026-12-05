@@ -1075,8 +1075,9 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
 .pl-form-danger ~ .pl-form-feedback,
 .pl-form-field:has(.pl-form-danger) .pl-form-feedback,
-.pl-form-validate :user-invalid ~ .pl-form-feedback,
-.pl-form-validate .pl-form-field:has(:user-invalid) .pl-form-feedback {
+// :is() keeps the whole rule alive in browsers without :user-invalid (Safari < 16.5).
+.pl-form-validate :is(:user-invalid) ~ .pl-form-feedback,
+.pl-form-validate .pl-form-field:has(:is(:user-invalid)) .pl-form-feedback {
   display: block;
 }
 

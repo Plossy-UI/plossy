@@ -51,7 +51,21 @@ class Slideshow extends Carousel {
     index: 0,
     velocity: 1,
   };
-  static schema = { animation: { values: ['slide', 'fade', 'scale', 'push', 'pull', 'zoom'] }, autoplayInterval: { type: 'number', min: 100, max: 600000 }, index: { type: 'number', min: 0, integer: true }, velocity: { type: 'number', min: 0.1, max: 10 } };
+  static schema = {
+    animation: { values: ['slide', 'fade', 'scale', 'push', 'pull', 'zoom'] },
+    autoplayInterval: { type: 'number', min: 100, max: 600000 },
+    index: { type: 'number', min: 0, integer: true },
+    velocity: { type: 'number', min: 0.1, max: 10 },
+    autoplay: { type: 'boolean' },
+    pauseOnHover: { type: 'boolean' },
+    ratio: { type: 'string', values: [false] },
+    minHeight: { type: ['number', 'string'] },
+    maxHeight: { type: ['number', 'string'] },
+    finite: { type: 'boolean' },
+    draggable: { type: 'boolean' },
+    kenburns: { type: 'boolean' },
+    progress: { type: 'boolean' },
+  };
 
   init() {
     if (!this.setup()) return;
@@ -61,18 +75,18 @@ class Slideshow extends Carousel {
     this.suppressClick = 0;
 
     const ratio = String(options.ratio).match(/^\s*([\d.]+)\s*[:/]\s*([\d.]+)\s*$/);
-    if (options.ratio === false || options.ratio === 'false') list.style.setProperty('--pl-slideshow-ratio', 'auto');
-    else if (ratio) list.style.setProperty('--pl-slideshow-ratio', `${ratio[1]} / ${ratio[2]}`);
+    if (options.ratio === false || options.ratio === 'false') this.style(list, '--pl-slideshow-ratio', 'auto');
+    else if (ratio) this.style(list, '--pl-slideshow-ratio', `${ratio[1]} / ${ratio[2]}`);
     const size = (value) => (typeof value === 'number' ? `${value}px` : value);
-    if (options.minHeight) list.style.setProperty('--pl-slideshow-min-height', size(options.minHeight));
-    if (options.maxHeight) list.style.setProperty('--pl-slideshow-max-height', size(options.maxHeight));
-    if (options.kenburns) el.classList.add('pl-slideshow-kenburns');
-    el.classList.toggle('pl-slideshow-draggable', Boolean(options.draggable));
+    if (options.minHeight) this.style(list, '--pl-slideshow-min-height', size(options.minHeight));
+    if (options.maxHeight) this.style(list, '--pl-slideshow-max-height', size(options.maxHeight));
+    if (options.kenburns) this.addClass(el, 'pl-slideshow-kenburns');
+    this.toggleClass(el, 'pl-slideshow-draggable', Boolean(options.draggable));
 
     this.index = clamp(Number(options.index) || 0, 0, Math.max(0, this.slides.length - 1));
     this.setupDrag();
     this.update();
-    el.classList.add('pl-slideshow-ready');
+    this.addClass(el, 'pl-slideshow-ready');
     this.onDestroy(() => {
       const tr = this.tr;
       this.tr = null;
@@ -295,7 +309,6 @@ class Slideshow extends Carousel {
       try {
         c.releasePointerCapture(d.id);
       } catch {
-        /* noop */
       }
       this.el.classList.remove('pl-slideshow-dragging');
       this.suppressClick = performance.now() + 250;

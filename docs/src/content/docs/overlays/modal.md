@@ -278,6 +278,10 @@ Klasa `.pl-modal-media` usuwa padding i tło panelu — obraz, wideo lub `iframe
 
 Opcja `static: true` sprawia, że kliknięcie tła nie zamyka okna — panel krótko „potrząsa głową", sygnalizując, że czeka na decyzję. Zamykanie klawiszem <kbd>Esc</kbd> wyłączysz osobno opcją `esc-close: false`.
 
+Jedno naciśnięcie <kbd>Esc</kbd> zamyka jedną rzecz — tę, do której należy. Gdy w oknie jest otwarty drop, popover albo widoczny tooltip, pierwsze naciśnięcie zamyka właśnie ten element (tooltip jako pierwszy, bez przenoszenia fokusu), a okno dopiero następne. Przytrzymanie klawisza liczy się jako jedno naciśnięcie. Jeśli element odmówi zamknięcia (`esc-close: false`, anulowane zdarzenie `beforehide`), okno pod nim też zostaje otwarte.
+
+Wspólna obsługa Escape działa na `window` w fazie bąbelkowania. Aby okno pozostało otwarte, wywołaj `preventDefault()` we wcześniej wykonywanym handlerze, np. na `document` lub w fazie przechwytywania na `window`. Handlery fazy bąbelkowania na `window` działają w kolejności rejestracji. Wspólny handler jest zakładany przy otwarciu pierwszego elementu i usuwany, gdy ostatni element opuści rejestr.
+
 ```html example center
 <button class="pl-button" type="button" data-pl-modal-open="#demo-modal-static">Modal statyczny</button>
 

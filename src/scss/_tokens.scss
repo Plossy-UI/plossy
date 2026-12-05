@@ -8,6 +8,11 @@
 
 
 :root {
+  // ── Breakpoints (read by JS for `media: @m`)
+  @each $name, $value in $breakpoints {
+    --pl-breakpoint-#{$name}: #{$value};
+  }
+
   // ── Accent (parametric: lightness / chroma / hue)
   --pl-accent-l: 0.52;
   --pl-accent-c: 0.21;

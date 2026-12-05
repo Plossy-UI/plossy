@@ -751,7 +751,12 @@ test.describe('lifecycle — restoring the DOM and state', () => {
       return { completed, text: instance.el.firstElementChild.textContent };
     });
     expect(result).toEqual({ completed: true, text: '42' });
-    expect(errors).toEqual([]);
+    // The three wrong values are reported, and nothing else.
+    expect(errors.map((text) => text.replace(/ JSHandle@node$/, ''))).toEqual([
+      'console: [Plossy] counter: "duration" must be between 0 and 600000 — got -500, using 0.',
+      'console: [Plossy] counter: "delay" must be between 0 and 600000 — got -1, using 0.',
+      'console: [Plossy] counter: "decimals" must be a number — got "abc", using 0.',
+    ]);
   });
 });
 
@@ -780,7 +785,9 @@ test.describe('lifecycle — range', () => {
       return { wrapped, ticks, detachedUnwrapped: !detachedHtml.includes('pl-range-wrap'), wrappers, bubbles, afterDestroy: box.querySelectorAll('.pl-range-wrap, .pl-range-bubble, .pl-range-ticks').length, inputBack: input.parentElement === box };
     });
     expect(result).toEqual({ wrapped: true, ticks: 101, detachedUnwrapped: true, wrappers: 1, bubbles: 1, afterDestroy: 0, inputBack: true });
-    expect(errors).toEqual([]);
+    // The capped value is reported each time the component starts, and nothing else is.
+    expect(errors.length).toBeGreaterThan(0);
+    expect([...new Set(errors.map((text) => text.replace(/ JSHandle@node$/, '')))]).toEqual(['console: [Plossy] range: "ticks" must be between 0 and 101 — got 99999, using 101.']);
   });
 });
 

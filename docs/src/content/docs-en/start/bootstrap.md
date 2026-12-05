@@ -3,6 +3,15 @@ title: Bootstrap compatibility
 description: Know Bootstrap? Its utility classes, grid and helpers work in Plossy right away — in the library's colors, radii and shadows.
 ---
 
+**The Bootstrap layer is optional.** It's a separate file, not part of `plossy.min.css` — load it after Plossy when you want Bootstrap's class names to work:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+```
+
+Plossy itself doesn't need Bootstrap or this layer: every component works with `pl-*` classes alone.
+
 ## Utilities
 
 All the popular utility classes have the same names and the same scale as in Bootstrap 5 (`0–5` = 0 / 0.25 / 0.5 / 1 / 1.5 / 3 rem), including the responsive `-sm`, `-md`, `-lg`, `-xl`, `-xxl` variants.
@@ -116,7 +125,44 @@ The most common Bootstrap component classes are aliases for Plossy components �
 | `list-group`, `list-group-item`, `list-group-flush` | [List](/docs/elements/list/) |
 | `spinner-border`, `spinner-grow` | [Spinner](/docs/elements/spinner/) |
 
-> Components with a different HTML structure or their own script — **modal, dropdown, navbar, collapse, offcanvas, tabs, tooltip** — and `data-bs-*` attributes aren't aliased. Use their `pl-*` counterparts with `data-pl-*` attributes, covered on the following pages.
+> **Modal, offcanvas, dropdown, collapse, accordion, tabs, tooltip, popover, toast, carousel, scrollspy and navbar** have their own HTML structure and their own script in Bootstrap. The compatibility layer includes their styles, and the optional adapter described below gives them behavior.
+
+## JavaScript adapter
+
+`plossy.bootstrap.min.js` runs HTML written for Bootstrap 4 and 5 JavaScript — without Bootstrap. It exists so that modules and ready-made templates you can't rewrite keep working in a theme without Bootstrap.
+
+```html
+<link rel="stylesheet" href="plossy.min.css">
+<link rel="stylesheet" href="plossy.bootstrap.min.css">
+<script src="plossy.min.js" defer></script>
+<script src="plossy.bootstrap.min.js" defer></script>
+```
+
+The adapter is standalone: it doesn't need `plossy.min.js`, but it does need `plossy.bootstrap.min.css`, which holds the styles of the dialogs, menus and panels.
+
+| What works | Details |
+| --- | --- |
+| Attributes | `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`, `data-bs-parent`, `data-bs-backdrop`, `data-bs-keyboard`, `data-bs-scroll`, `data-bs-auto-close`, `data-bs-placement`, `data-bs-trigger`, `data-bs-title`, `data-bs-content`, `data-bs-delay`, `data-bs-autohide`, `data-bs-ride`, `data-bs-interval`, `data-bs-slide`, `data-bs-slide-to`, `data-bs-spy`, `data-bs-offset`, and their Bootstrap 4 forms without `bs-` (`data-toggle`, `data-target`, `data-dismiss`…) |
+| Widgets | modal, offcanvas, dropdown, collapse (also accordion and the navbar toggler), tab / pill / list, tooltip, popover, toast, carousel, scrollspy, alert dismissal, toggle button (`data-bs-toggle="button"`) |
+| Events | `show` / `shown` / `hide` / `hidden` ending in `.bs.modal`, `.bs.offcanvas`, `.bs.dropdown`, `.bs.collapse`, `.bs.tab`, `.bs.tooltip`, `.bs.popover`, `.bs.toast`; `inserted.bs.tooltip` / `.bs.popover`; `slide.bs.carousel` / `slid.bs.carousel`; `activate.bs.scrollspy`; `hidePrevented.bs.modal`; `close.bs.alert` / `closed.bs.alert`. `preventDefault()` on `show`, `hide` and `slide` stops the action. Events reach `addEventListener` and, when jQuery is on the page, `$(…).on()` |
+| API | `bootstrap.Modal`, `Offcanvas`, `Dropdown`, `Collapse`, `Tab`, `Tooltip`, `Popover`, `Toast`, `Carousel`, `ScrollSpy`, `Alert` with `getInstance()`, `getOrCreateInstance()`, `dispose()` and each widget's methods (`show()`, `hide()`, `toggle()`, `next()`, `prev()`, `to()`, `cycle()`, `pause()`, `refresh()`, `setContent()`…). With jQuery also `$('#dialog').modal('show')`, `.collapse('toggle')`, `.tab('show')`, `.tooltip()`, `.toast('show')`, `.carousel('next')` |
+| Keyboard and accessibility | Esc closes, Tab stays inside the dialog, arrow keys in menus, between tabs and in the carousel, `aria-expanded`, `aria-selected`, `aria-modal`, `aria-describedby`, focus returns after closing |
+
+How the adapter differs from Bootstrap:
+
+- **Tooltip and popover need no initialization.** Bootstrap requires `new bootstrap.Tooltip(el)` for every element; here the `data-bs-toggle="tooltip"` attribute is enough — the instance is created on the first hover, focus or click. Code that initializes them by hand works unchanged.
+- **HTML in tooltips and popovers only from JavaScript.** `data-bs-html="true"` is ignored, because in shops and CMSs `data-*` attributes can come from users. `new bootstrap.Popover(el, { html: true, content: '<b>…</b>' })` works. When `html: true` is set but the content is still read from an attribute (`title`, `data-bs-title`, `data-bs-content`), the adapter sanitizes it first: simple formatting stays (`b`, `i`, `a`, `img`, lists…), while scripts, `on*` attributes and `javascript:` addresses are removed. Content passed from JavaScript goes in unchanged.
+- **No Popper.** Menus, tooltips and popovers sit on the requested side and move to the opposite one only when they don't fit in the window. Popper options (`popperConfig`, `offset`, `boundary`) are skipped.
+- **Carousel** supports sliding and `carousel-fade`, arrows, indicators, autoplay, pause on hover and swipe.
+- **Navbar** is styles (`.navbar`, `.navbar-nav`, `.navbar-toggler`, `.navbar-expand-{sm…xxl}`); its toggler works through collapse. The color classes `navbar-dark` / `navbar-light` / `bg-*` don't change colors — the bar takes them from Plossy tokens.
+- **When real Bootstrap is on the page** (`window.bootstrap` or the Bootstrap 4 jQuery plugins), the adapter does nothing — nothing is handled twice. This also holds for Bootstrap loaded later than the adapter: from then on the adapter stops reacting, and on the first user interaction it closes what it still holds open (a modal, a menu, a tip). Open widgets are not handed over to Bootstrap — load one of the two libraries, not both.
+- **It cleans up after itself.** When an open modal, offcanvas, dropdown or an element with a tooltip leaves the page (replaced by an AJAX response, for example), the adapter removes the backdrop, the tip and the scroll lock. `dispose()` closes the widget at once, without events and also when `hide.bs.*` was cancelled, and removes every listener. `new bootstrap.Modal(el)` on an element that already has an instance returns that instance. Methods of an instance do nothing after `dispose()`, and `dispose()` called in a `show.bs.*` handler cancels the opening. An element moved elsewhere on the page within the same task keeps its instance and state.
+- **Focus stays in an open modal.** Outside it, focus may only be in something that belongs to the modal: a native `<dialog>` opened above it, or a popup whose trigger is inside the modal and points at it with `aria-describedby`, `aria-controls`, `aria-owns` or `popovertarget` — also a popup opened from such a popup. Tab inside such a popup is left to the popup; Tab in the modal keeps cycling through the modal.
+- **`bootstrap.Modal.VERSION`** is `5.3.3` because modules check it — it names the API version the adapter follows, not full compatibility with it.
+- **Next to Plossy components.** The adapter's modal and offcanvas count the scroll lock together with Plossy's modal, offcanvas and lightbox, whichever way Plossy is loaded — `plossy.min.js`, the ESM bundle or single modules — and in any closing order: the page scrolls again when the last of them closes. Plossy components work inside the adapter's modal and offcanvas: the calendar of a datepicker, a popover or a tooltip is placed outside the modal in the DOM and still counts as part of it, and a combobox or a drop stays inside it. Esc closes one thing at a time — the open list, calendar, tooltip, popover or drop first, then the modal — and the other way round too: an adapter dropdown open in a Plossy modal closes before it. The lock needs the adapter's stylesheet, which is always loaded with `plossy.min.css` or `plossy.core.min.css`; the adapter and Plossy should come from the same release.
+- **TypeScript.** `dist/plossy.bootstrap.d.ts` describes what the adapter really has: the eleven classes with their options, methods and events (`show.bs.modal`…), and the global `bootstrap`. Load it with `import 'plossy/dist/plossy.bootstrap.js'`. The file is a plain script that defines the global and exports nothing, so the classes can be imported as types only (`import type { Modal } from 'plossy/dist/plossy.bootstrap.js'`); at runtime use `bootstrap.Modal`. Bootstrap API the adapter doesn't implement (`bootstrap.Button`, `popperConfig`…) is not declared, so the compiler points it out. The jQuery plugin calls (`$(el).modal('show')`) work but are not typed.
+- **`autoClose` from JavaScript.** `new bootstrap.Dropdown(el, { autoClose: 'outside' })` works like the `data-bs-auto-close` attribute.
+- The look comes from Plossy: modal, offcanvas, dropdown, tabs, pills, accordion, tooltip and popover inherit the styles of the matching Plossy components, while toast, carousel and navbar are built on Plossy tokens. It doesn't match Bootstrap pixel for pixel. Code that reaches into Bootstrap's private fields (`_config`, `_popper`) may need a fix.
 
 ## Coverage
 
@@ -135,12 +181,15 @@ The most common Bootstrap component classes are aliases for Plossy components �
 
 ## Which file to load
 
-The compatibility layer is part of the full stylesheet, so with `plossy.min.css` everything on this page works right away. If you don't use Bootstrap classes, pick a file without the layer:
+The layer always comes as its own file, `plossy.bootstrap.min.css` (about <!-- size:bootstrap -->35 kB<!-- /size --> gzipped), loaded after one of these:
 
-| File | Bootstrap classes | Styles | Gzipped |
-| --- | --- | --- | --- |
-| `plossy.min.css` | yes | all ten | <!-- size:css -->86 kB<!-- /size --> |
-| `plossy.pure.min.css` | no | all ten | <!-- size:pure -->72 kB<!-- /size --> |
-| `plossy.core.min.css` | no | default only | <!-- size:core -->67 kB<!-- /size --> |
+| File | Styles | Gzipped |
+| --- | --- | --- |
+| `plossy.min.css` | all ten | <!-- size:css -->72 kB<!-- /size --> |
+| `plossy.core.min.css` | default only | <!-- size:core -->67 kB<!-- /size --> |
 
-You can also add the layer to the core yourself: load `plossy.bootstrap.min.css` after `plossy.core.min.css` — see [Only what you use](/docs/start/wprowadzenie/#only-what-you-use).
+With Sass: `@use 'pkg:plossy/scss/plossy';` followed by `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
+
+Don't load the layer next to real Bootstrap, or in a theme that already uses Bootstrap's class names — it would restyle that theme's `.btn`, `.card` and `.form-control`.
+
+Up to version 0.8 the layer was built into `plossy.min.css`. If your pages use Bootstrap classes, add the second file when you upgrade. `plossy.pure.min.css` is now the same file as `plossy.min.css` and will be removed in 1.0.

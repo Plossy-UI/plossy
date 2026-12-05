@@ -7,6 +7,9 @@ class Spotlight extends Component {
   static defaults = {
     target: null, // highlighted elements (default: the element itself)
   };
+  static schema = {
+    target: { type: 'target', nullable: true, validate: (value) => !String(value ?? '').trim().startsWith('!') || 'must be a selector inside the element' },
+  };
   static primary = 'target';
 
   init() {
@@ -15,15 +18,15 @@ class Spotlight extends Component {
     const move = rafThrottle((event) => {
       for (const node of targets()) {
         const rect = node.getBoundingClientRect();
-        node.style.setProperty('--pl-spot-x', `${event.clientX - rect.left}px`);
-        node.style.setProperty('--pl-spot-y', `${event.clientY - rect.top}px`);
-        node.classList.add('pl-spotlight', 'pl-spotlight-active');
+        this.style(node, '--pl-spot-x', `${event.clientX - rect.left}px`);
+        this.style(node, '--pl-spot-y', `${event.clientY - rect.top}px`);
+        this.addClass(node, 'pl-spotlight', 'pl-spotlight-active');
       }
     });
 
     this.on(this.el, 'pointermove', move);
     this.on(this.el, 'pointerleave', () => {
-      requestAnimationFrame(() => targets().forEach((node) => node.classList.remove('pl-spotlight-active')));
+      requestAnimationFrame(() => targets().forEach((node) => this.toggleClass(node, 'pl-spotlight-active', false)));
     });
   }
 }

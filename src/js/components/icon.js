@@ -9,22 +9,29 @@ class Icon extends Component {
     name: '',
     stroke: 1.75,
   };
-  static schema = { stroke: { type: 'number', min: 0.1, max: 10 } };
+  static schema = {
+    stroke: { type: 'number', min: 0.1, max: 10 },
+    name: { type: 'string' },
+  };
   static primary = 'name';
 
   init() {
+    const original = this.el.innerHTML;
+    this.onDestroy(() => {
+      this.el.innerHTML = original;
+    });
     this.render();
   }
 
   render(name = this.options.name) {
     const body = icons[name];
-    this.el.classList.add('pl-icon');
+    this.addClass(this.el, 'pl-icon');
     if (!body) {
       if (name) console.warn(`[Plossy] icon: unknown icon "${name}".`, this.el);
       return;
     }
     this.options.name = name;
-    if (!this.el.hasAttribute('aria-label')) this.el.setAttribute('aria-hidden', 'true');
+    if (!this.el.hasAttribute('aria-label')) this.attr(this.el, 'aria-hidden', 'true');
     // Stroke width always as a number — an attribute value must not inject anything into the SVG.
     const stroke = Number.parseFloat(this.options.stroke);
     const strokeWidth = Number.isFinite(stroke) && stroke > 0 ? stroke : Icon.defaults.stroke;

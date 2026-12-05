@@ -50,11 +50,15 @@ export const slug = (path) => (path === '/' ? 'start' : path.replace(/^\/|\/$/g,
 /** Collects JS and console errors. Call before `open()`. */
 const FONT_DOWNLOAD_ABORTED = /downloadable font: download failed.*status=2152398850/;
 
+const OPTION_REJECTED = /^\[Plossy\] [\w-]+: "\w+" (must be|is not valid)/;
+
 export function watchErrors(page) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
     if (message.type() === 'error' && !FONT_DOWNLOAD_ABORTED.test(message.text())) errors.push(`console: ${message.text()}`);
+    // An option rejected by a component's schema: the page uses a value the component doesn't take.
+    if (message.type() === 'warning' && OPTION_REJECTED.test(message.text())) errors.push(`console: ${message.text()}`);
   });
   return errors;
 }
@@ -73,7 +77,7 @@ const distRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BARE_ORIGIN = 'http://audit.test';
 
 /** A bare page with only dist/plossy.min.css and dist/plossy.min.js; returns collected errors. */
-export async function bare(page, body, { lang = 'en', hash = '' } = {}) {
+export async function bare(page, body, { lang = 'en', hash = '', headers, script = '<script src="/dist/plossy.min.js"></script>' } = {}) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
@@ -82,7 +86,8 @@ export async function bare(page, body, { lang = 'en', hash = '' } = {}) {
     if (path === '/') {
       return route.fulfill({
         contentType: 'text/html',
-        body: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/plossy.min.css"></head><body>${body}<script src="/dist/plossy.min.js"></script></body></html>`,
+        headers,
+        body: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><link rel="stylesheet" href="/dist/plossy.min.css"></head><body>${body}${script}</body></html>`,
       });
     }
     try {

@@ -11,7 +11,13 @@ class Accordion extends Component {
     media: false, // works as an accordion only when this matches (px, '@m' or a media query); otherwise everything is shown
     duration: 380,
   };
-  static schema = { duration: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    duration: { type: 'number', min: 0, max: 600000 },
+    multiple: { type: 'boolean' },
+    collapsible: { type: 'boolean' },
+    active: { type: 'number', nullable: true },
+    media: { type: ['number', 'string'], values: [false], nullable: true },
+  };
 
   init() {
     this.media = mediaQuery(this.options.media);
@@ -30,10 +36,6 @@ class Accordion extends Component {
     });
     observer.observe(this.el, { childList: true });
     this.onDestroy(() => observer.disconnect());
-    this.onDestroy(() => {
-      this.el.classList.remove('pl-accordion-off');
-      for (const item of this.items) this.parts(item).title?.removeAttribute('aria-disabled');
-    });
 
     this.on(this.el, 'click', (event) => {
       const title = event.target.closest('.pl-accordion-title');
@@ -65,7 +67,7 @@ class Accordion extends Component {
 
   apply(live = false) {
     const on = this.enabled;
-    this.el.classList.toggle('pl-accordion-off', !on);
+    this.toggleClass(this.el, 'pl-accordion-off', !on);
     for (const item of this.items) this.setup(item, live);
   }
 
@@ -76,26 +78,26 @@ class Accordion extends Component {
     const open = !on || item.classList.contains('pl-open');
     if (live) toggleHeight(content, open, { duration: 0 });
     else content.hidden = !open;
-    content.id ||= uid('pl-accordion');
-    title.id ||= uid('pl-accordion-title');
-    content.setAttribute('role', 'region');
-    content.setAttribute('aria-labelledby', title.id);
+    if (!content.id) this.attr(content, 'id', uid('pl-accordion'));
+    if (!title.id) this.attr(title, 'id', uid('pl-accordion-title'));
+    this.attr(content, 'role', 'region');
+    this.attr(content, 'aria-labelledby', title.id);
     const native = title.matches('button, a[href]');
     if (on) {
-      title.setAttribute('aria-controls', content.id);
-      title.setAttribute('aria-expanded', String(open));
-      title.removeAttribute('aria-disabled');
+      this.attr(title, 'aria-controls', content.id);
+      this.attr(title, 'aria-expanded', String(open));
+      this.attr(title, 'aria-disabled', null);
       if (!native) {
-        title.setAttribute('role', 'button');
-        title.tabIndex = 0;
+        this.attr(title, 'role', 'button');
+        this.attr(title, 'tabindex', '0');
       }
     } else {
-      title.removeAttribute('aria-controls');
-      title.removeAttribute('aria-expanded');
-      if (title.matches('button')) title.setAttribute('aria-disabled', 'true');
+      this.attr(title, 'aria-controls', null);
+      this.attr(title, 'aria-expanded', null);
+      if (title.matches('button')) this.attr(title, 'aria-disabled', 'true');
       if (!native) {
-        title.removeAttribute('role');
-        title.removeAttribute('tabindex');
+        this.attr(title, 'role', null);
+        this.attr(title, 'tabindex', null);
       }
     }
   }
@@ -130,7 +132,7 @@ class Accordion extends Component {
     }
     const { title, content } = this.parts(item);
     item.classList.add('pl-open');
-    title.setAttribute('aria-expanded', 'true');
+    this.attr(title, 'aria-expanded', 'true');
     this.emit('show', { item });
     const { signal } = this;
     await toggleHeight(content, true, { duration: this.options.duration });
@@ -145,7 +147,7 @@ class Accordion extends Component {
     if (!this.emit('beforehide', { item }, true)) return;
     const { title, content } = this.parts(item);
     item.classList.remove('pl-open');
-    title.setAttribute('aria-expanded', 'false');
+    this.attr(title, 'aria-expanded', 'false');
     this.emit('hide', { item });
     const { signal } = this;
     await toggleHeight(content, false, { duration: this.options.duration });

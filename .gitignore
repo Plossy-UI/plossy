@@ -22,8 +22,9 @@ Thumbs.db
 
 # Claude Code: ustawienia, pamięć i notatki lokalne
 .claude/
-CLAUDE.md
+# CLAUDE.md
 CLAUDE.local.md
+# AGENTS.md
 
 # Notatki wewnętrzne
 CONVENTIONS.md

@@ -22,9 +22,8 @@ class Autosize extends Component {
 
   init() {
     const { el } = this;
-    this.resizeBefore = el.style.resize;
-    el.style.resize = 'none';
-    if (this.options.minRows) el.rows = this.options.minRows;
+    this.style(el, 'resize', 'none');
+    if (this.options.minRows) this.attr(el, 'rows', this.options.minRows);
 
     this.update = this.update.bind(this);
     this.on(el, 'input', this.update);
@@ -42,11 +41,6 @@ class Autosize extends Component {
       observer.observe(el);
       this.onDestroy(() => observer.disconnect());
     }
-    this.onDestroy(() => {
-      el.style.height = '';
-      el.style.overflowY = '';
-      el.style.resize = this.resizeBefore;
-    });
     this.update();
   }
 
@@ -55,7 +49,7 @@ class Autosize extends Component {
     if (!el.offsetParent && !el.getClientRects().length) return;
     const cs = getComputedStyle(el);
     const extra = el.offsetHeight - el.clientHeight; // borders
-    el.style.height = 'auto';
+    this.style(el, 'height', 'auto');
     let height = el.scrollHeight + extra;
     let overflow = 'hidden';
     if (this.options.maxRows) {
@@ -66,8 +60,8 @@ class Autosize extends Component {
         overflow = 'auto';
       }
     }
-    el.style.overflowY = overflow;
-    el.style.height = `${height}px`;
+    this.style(el, 'overflow-y', overflow);
+    this.style(el, 'height', `${height}px`);
   }
 }
 
@@ -84,6 +78,13 @@ class PasswordToggle extends Component {
     labelShow: null, // default: page language
     labelHide: null,
   };
+  static schema = {
+    target: { type: ['string', 'element'] },
+    iconShow: { type: 'string' },
+    iconHide: { type: 'string' },
+    labelShow: { type: 'string', nullable: true },
+    labelHide: { type: 'string', nullable: true },
+  };
   static primary = 'target';
 
   init() {
@@ -92,12 +93,12 @@ class PasswordToggle extends Component {
       ? queryTargets(el, this.options.target)[0]
       : el.closest(WRAPPERS)?.querySelector('input[type="password"], input[data-pl-password]');
     if (!this.input) return;
-    if (el.matches('button') && !el.hasAttribute('type')) el.type = 'button';
+    if (el.matches('button') && !el.hasAttribute('type')) this.attr(el, 'type', 'button');
     if (!el.matches('button, a[href]')) {
-      el.setAttribute('role', 'button');
-      el.tabIndex = 0;
+      this.attr(el, 'role', 'button');
+      this.attr(el, 'tabindex', '0');
     }
-    if (this.input.id) el.setAttribute('aria-controls', this.input.id);
+    if (this.input.id) this.attr(el, 'aria-controls', this.input.id);
 
     this.on(el, 'click', (event) => {
       event.preventDefault();
@@ -124,15 +125,15 @@ class PasswordToggle extends Component {
   sync() {
     const { el, options } = this;
     const visible = this.visible;
-    el.setAttribute('aria-pressed', String(visible));
-    el.setAttribute('aria-label', visible ? options.labelHide ?? t('password.hide', {}, el) : options.labelShow ?? t('password.show', {}, el));
-    el.classList.toggle('pl-active', visible);
+    this.attr(el, 'aria-pressed', String(visible));
+    this.attr(el, 'aria-label', visible ? options.labelHide ?? t('password.hide', {}, el) : options.labelShow ?? t('password.show', {}, el));
+    this.toggleClass(el, 'pl-active', visible);
     const icon = el.matches('[data-pl-icon]') ? el : $('[data-pl-icon]', el);
     if (icon) {
       const name = visible ? options.iconHide : options.iconShow;
       const instance = getInstance(icon, 'icon');
       if (instance) instance.render(name);
-      else icon.setAttribute('data-pl-icon', name);
+      else this.attr(icon, 'data-pl-icon', name);
     }
   }
 
@@ -158,12 +159,6 @@ class PasswordToggle extends Component {
 
 register('password-toggle', PasswordToggle);
 
-function undescribe(field, id) {
-  const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter((item) => item && item !== id);
-  if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
-  else field.removeAttribute('aria-describedby');
-}
-
 /**
  * Char count: live character counter.
  */
@@ -174,7 +169,12 @@ class CharCount extends Component {
     warn: 0.9, // fraction of the limit at which it warns
     template: '{count} / {max}',
   };
-  static schema = { max: { type: 'number', min: 0, max: 10000000, integer: true }, warn: { type: 'number', min: 0, max: 1 } };
+  static schema = {
+    max: { type: 'number', min: 0, max: 10000000, integer: true },
+    warn: { type: 'number', min: 0, max: 1 },
+    target: { type: ['string', 'element'] },
+    template: { type: 'string' },
+  };
   static primary = 'max';
 
   init() {
@@ -186,16 +186,10 @@ class CharCount extends Component {
       this.counter = document.createElement('span');
       this.counter.className = 'pl-form-help pl-form-count';
       (el.closest('.pl-form-icon, .pl-form-affix, .pl-input-group, .pl-form-floating') || el).after(this.counter);
-      this.onDestroy(() => {
-        this.counter.remove();
-        undescribe(el, this.counter.id);
-      });
+      this.onDestroy(() => this.counter.remove());
     }
-    this.counter.id ||= uid('pl-count');
-    const described = el.getAttribute('aria-describedby');
-    if (!described?.split(' ').includes(this.counter.id)) {
-      el.setAttribute('aria-describedby', described ? `${described} ${this.counter.id}` : this.counter.id);
-    }
+    if (!this.counter.id) this.attr(this.counter, 'id', uid('pl-count'));
+    this.toggleToken(el, 'aria-describedby', this.counter.id, true);
 
     this.update = this.update.bind(this);
     this.on(el, 'input', this.update);
@@ -228,12 +222,15 @@ register('char-count', CharCount);
  */
 class FormClear extends Component {
   static defaults = { target: '' };
+  static schema = {
+    target: { type: ['string', 'element'] },
+  };
   static primary = 'target';
 
   init() {
     const { el } = this;
-    if (el.matches('button') && !el.hasAttribute('type')) el.type = 'button';
-    if (!el.hasAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', t('clear', {}, el));
+    if (el.matches('button') && !el.hasAttribute('type')) this.attr(el, 'type', 'button');
+    if (!el.hasAttribute('aria-label') && !el.textContent.trim()) this.attr(el, 'aria-label', t('clear', {}, el));
     this.on(el, 'click', (event) => {
       event.preventDefault();
       this.clear();
@@ -298,11 +295,16 @@ class FormValidate extends Component {
     shake: true,
     focus: true,
   };
+  static schema = {
+    live: { type: 'boolean' },
+    success: { type: 'boolean' },
+    shake: { type: 'boolean' },
+    focus: { type: 'boolean' },
+  };
 
   init() {
     const { el } = this;
-    this.hadNoValidate = el.noValidate;
-    el.noValidate = true; // no browser bubbles — messages are drawn by us
+    this.attr(el, 'novalidate', ''); // no browser bubbles — messages are drawn by us
     this.messages = new Map();
 
     this.on(el, 'submit', (event) => {
@@ -329,10 +331,7 @@ class FormValidate extends Component {
     this.on(el, 'input', revalidate);
     this.on(el, 'change', revalidate);
     this.on(el, 'reset', () => this.reset());
-    this.onDestroy(() => {
-      this.reset();
-      el.noValidate = this.hadNoValidate;
-    });
+    this.onDestroy(() => this.reset());
   }
 
   get fields() {
@@ -418,7 +417,7 @@ class FormValidate extends Component {
       if (node) {
         node.remove();
         this.messages.delete(field);
-        for (const item of group) this.describe(item, node.id, false);
+        for (const item of group) this.toggleToken(item, 'aria-describedby', node.id, false);
       }
       return;
     }
@@ -437,22 +436,15 @@ class FormValidate extends Component {
           .find((node) => node && this.el.contains(node)) || last;
       if (holder && group.length > 1) holder.append(node);
       else anchor.after(node);
-      for (const item of group) this.describe(item, node.id, true);
+      for (const item of group) this.toggleToken(item, 'aria-describedby', node.id, true);
     }
     if (node.textContent !== message) node.textContent = message;
-  }
-
-  describe(field, id, add) {
-    const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter((item) => item && item !== id);
-    if (add) ids.push(id);
-    if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
-    else field.removeAttribute('aria-describedby');
   }
 
   reset() {
     for (const [field, node] of this.messages) {
       node.remove();
-      for (const item of this.group(field)) this.describe(item, node.id, false);
+      for (const item of this.group(field)) this.toggleToken(item, 'aria-describedby', node.id, false);
     }
     this.messages.clear();
     for (const node of $$('.pl-form-danger, .pl-form-success', this.el)) {

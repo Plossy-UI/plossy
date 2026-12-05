@@ -126,7 +126,7 @@ for (const group of ['elements', 'forms', 'navigation', 'overlays', 'interactive
           if (!instance) continue;
           const { defaults, schema } = instance.constructor;
           // Numeric by default value or by rule (e.g. counter `to`, quantity `min`, whose default is null).
-          const numeric = Object.keys(defaults).filter((key) => typeof defaults[key] === 'number' || schema[key]?.type === 'number');
+          const numeric = Object.keys(defaults).filter((key) => typeof defaults[key] === 'number' || [].concat(schema[key]?.type).includes('number'));
           for (const key of numeric) {
             // The full list once per option; further instances get the short one (CI time).
             const values = tried.has(`${name}.${key}`) ? BASIC : [...BASIC, Infinity, -Infinity, null, undefined, true, false, '', [], {}, [42], 0.000001, -0.5];
