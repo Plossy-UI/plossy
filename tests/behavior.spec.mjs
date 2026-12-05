@@ -286,7 +286,11 @@ test('nesting: a fragment with its own theme and style does not take on the page
   const token = (id, name) =>
     page.evaluate(([i, n]) => getComputedStyle(document.getElementById(i)).getPropertyValue(n).trim(), [id, name]);
   // Background lightness: > 0.9 = light, < 0.4 = dark.
-  const lightness = async (id) => Number((await token(id, '--pl-bg')).match(/oklch\(([\d.]+)/)[1]);
+  // CSS minifiers may serialize OKLCH lightness as either a number or a percentage.
+  const lightness = async (id) => {
+    const [, value, percent] = (await token(id, '--pl-bg')).match(/oklch\(\s*([\d.]+)(%?)/);
+    return Number(value) / (percent ? 100 : 1);
+  };
 
   expect(await lightness('n-tender-light'), 'light Tender in a dark page').toBeGreaterThan(0.9);
   expect(await lightness('n-flat-light'), 'light Flat').toBeGreaterThan(0.9);
