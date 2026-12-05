@@ -32,8 +32,8 @@ A CDN is a server your browser downloads the ready-made Plossy files from. You i
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My first page with Plossy</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
   </head>
   <body>
     <div class="pl-container">
@@ -70,8 +70,8 @@ The `<link>` line loads the look, and the `<script>` line loads the behavior of 
 This is the same code as above, except the Plossy files sit next to your page instead of on someone else's server.
 
 1. Open both addresses in your browser and save each file (<kbd>Ctrl</kbd>+<kbd>S</kbd>, on macOS <kbd>Cmd</kbd>+<kbd>S</kbd>) into the `my-page` folder:
-   - `https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css`
-   - `https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js`
 2. The folder should now look like this:
 
 ```text
@@ -172,7 +172,7 @@ To get a finished page for uploading to a server, run `npm run build` — the re
 
 ## Updating
 
-- **CDN and files on disk:** change the version number in the address (e.g. `plossy@0.7` to a newer one), or download the files again.
+- **CDN and files on disk:** change the version number in the address (e.g. `plossy@0.9` to a newer one), or download the files again.
 - **npm:** in the project folder, run `npm install plossy@latest`.
 
 The [changelog](https://github.com/plossy-ui/plossy/blob/main/CHANGELOG.md) lists what changed between versions.

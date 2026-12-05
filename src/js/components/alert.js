@@ -10,7 +10,12 @@ class Alert extends Component {
     remove: true, // remove from the DOM after closing (false = only `hidden`)
     selClose: '.pl-alert-close',
   };
-  static schema = { duration: { type: 'number', min: 0, max: 10000 }, timeout: { type: 'number', min: 0, max: 86400000 } };
+  static schema = {
+    duration: { type: 'number', min: 0, max: 10000 },
+    timeout: { type: 'number', min: 0, max: 86400000 },
+    remove: { type: 'boolean' },
+    selClose: { type: 'selector' },
+  };
 
   init() {
     this.closing = false;
@@ -18,7 +23,7 @@ class Alert extends Component {
 
     if (!this.el.hasAttribute('role')) {
       const urgent = this.el.matches('.pl-alert-danger, .pl-alert-warning');
-      this.el.setAttribute('role', urgent ? 'alert' : 'status');
+      this.attr(this.el, 'role', urgent ? 'alert' : 'status');
     }
 
     this.on(this.el, 'click', (event) => {
@@ -43,7 +48,6 @@ class Alert extends Component {
       this.animation?.cancel();
       this.animation = null;
       this.el.classList.remove('pl-alert-leave');
-      this.el.style.overflow = '';
     });
   }
 
@@ -73,7 +77,7 @@ class Alert extends Component {
     if (duration && typeof el.animate === 'function') {
       const cs = getComputedStyle(el);
       el.classList.add('pl-alert-leave');
-      el.style.overflow = 'hidden';
+      this.style(el, 'overflow', 'hidden');
       const from = {
         height: `${el.offsetHeight}px`,
         paddingTop: cs.paddingTop,
@@ -110,7 +114,7 @@ class Alert extends Component {
 
     el.hidden = true;
     el.classList.remove('pl-alert-leave');
-    el.style.overflow = '';
+    this.style(el, 'overflow', null);
     this.closing = false;
     this.emit('hidden');
 
@@ -121,7 +125,6 @@ class Alert extends Component {
     }
   }
 
-  /** Alias of close(), for consistency with the rest of the library. */
   hide() {
     return this.close();
   }

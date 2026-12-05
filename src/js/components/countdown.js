@@ -19,7 +19,13 @@ class Countdown extends Component {
     pad: 2, // minimum digits per cell
     reload: false, // relative countdown restarts when finished
   };
-  static schema = { seconds: { type: 'number', min: 0, max: 31536000000 }, pad: { type: 'number', min: 0, max: 10, integer: true } };
+  static schema = {
+    seconds: { type: 'number', min: 0, max: 31536000000 },
+    pad: { type: 'number', min: 0, max: 10, integer: true },
+    date: { type: ['number', 'string', 'date'], nullable: true },
+    autostart: { type: 'boolean' },
+    reload: { type: 'boolean' },
+  };
   static primary = 'date';
 
   init() {
@@ -36,8 +42,12 @@ class Countdown extends Component {
       if (cell) this.cells[unit] = cell;
     }
 
-    if (!this.el.hasAttribute('role')) this.el.setAttribute('role', 'timer');
-    Object.values(this.cells).forEach((cell) => cell.setAttribute('aria-hidden', 'true'));
+    if (!this.el.hasAttribute('role')) this.attr(this.el, 'role', 'timer');
+    const original = new Map();
+    for (const cell of Object.values(this.cells)) {
+      this.attr(cell, 'aria-hidden', 'true');
+      original.set(cell, [...cell.childNodes]);
+    }
 
     // Screen reader text — updated every minute, not every second.
     this.sr = document.createElement('span');
@@ -48,6 +58,7 @@ class Countdown extends Component {
     this.onDestroy(() => {
       this.stop();
       this.sr.remove();
+      original.forEach((nodes, cell) => cell.replaceChildren(...nodes));
     });
 
     this.on(document, 'visibilitychange', () => {
@@ -72,12 +83,11 @@ class Countdown extends Component {
     return this.timer !== null;
   }
 
-  /** Starts or resumes. */
   start() {
     if (this.running || this.ended) return;
     // A relative countdown resumes where it stopped.
     if (this.relative) this.target = Date.now() + this.remaining;
-    this.el.classList.add('pl-countdown-running');
+    this.addClass(this.el, 'pl-countdown-running');
     this.timer = 0;
     this.tick();
   }
@@ -88,10 +98,9 @@ class Countdown extends Component {
     clearTimeout(this.timer);
     this.timer = null;
     this.remaining = Math.max(0, this.target - Date.now());
-    this.el.classList.remove('pl-countdown-running');
+    this.toggleClass(this.el, 'pl-countdown-running', false);
   }
 
-  /** Restarts, optionally with a new date or number of seconds. */
   reset(options) {
     const wasRunning = this.running;
     this.stop();
@@ -105,7 +114,7 @@ class Countdown extends Component {
     this.remaining = Math.max(0, this.target - Date.now());
     this.total = this.remaining;
     this.ended = false;
-    this.el.classList.remove('pl-countdown-ended', 'pl-countdown-finish');
+    for (const name of ['pl-countdown-ended', 'pl-countdown-finish']) this.toggleClass(this.el, name, false);
     this.render(this.remaining, false);
     if (wasRunning || (options && typeof options === 'object' && this.options.autostart)) this.start();
   }
@@ -117,10 +126,10 @@ class Countdown extends Component {
 
     if (left <= 0) {
       this.timer = null;
-      this.el.classList.remove('pl-countdown-running');
+      this.toggleClass(this.el, 'pl-countdown-running', false);
       this.ended = true;
       this.remaining = 0;
-      this.el.classList.add('pl-countdown-ended', 'pl-countdown-finish');
+      this.addClass(this.el, 'pl-countdown-ended', 'pl-countdown-finish');
       this.emit('end');
       if (this.options.reload && this.relative && this.options.seconds > 0) {
         this.reset();
@@ -156,7 +165,7 @@ class Countdown extends Component {
     }
 
     if (!changed) return;
-    this.el.style.setProperty('--pl-countdown-progress', this.total ? String(1 - ms / this.total) : '0');
+    this.style(this.el, '--pl-countdown-progress', this.total ? String(1 - ms / this.total) : '0');
     // Screen readers: refresh only when minutes change (or without a seconds cell).
     const key = Object.entries(values)
       .filter(([unit]) => unit !== 'seconds' || Object.keys(values).length === 1)

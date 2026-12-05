@@ -1,4 +1,5 @@
 import { Component, register, api, animationsDone, showLayer, hideLayer, prefersReducedMotion, t } from '../core.js';
+import { composing } from '../dismiss.js';
 
 /**
  * Notification: stacked toasts.
@@ -65,7 +66,6 @@ function getContainer(pos) {
     try {
       if (container.matches(':popover-open')) container.hidePopover();
     } catch {
-      /* noop */
     }
   }
   showLayer(container);
@@ -162,9 +162,10 @@ class Toast {
     el.addEventListener('focusin', () => this.pause('focus'));
     el.addEventListener('focusout', () => this.resume('focus'));
     el.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !composing(event)) {
+        event.preventDefault();
         event.stopPropagation();
-        this.close();
+        if (!event.repeat) this.close();
       }
     });
     this.bindSwipe();
@@ -249,7 +250,6 @@ class Toast {
         try {
           el.setPointerCapture(pointer);
         } catch {
-          /* noop */
         }
         this.pause('drag');
       }
@@ -267,7 +267,6 @@ class Toast {
         this.close(dx);
         return;
       }
-      // Snap back.
       const from = { transform: el.style.transform, opacity: el.style.opacity };
       el.style.transform = '';
       el.style.opacity = '';
@@ -344,7 +343,6 @@ notification.closeAll = (group) => {
 
 notification.defaults = DEFAULTS;
 
-/** Declarative trigger: <button data-pl-notification="message: Saved; status: success"> */
 class Notification extends Component {
   static defaults = {
     message: '',
@@ -358,7 +356,18 @@ class Notification extends Component {
     cls: '',
     progress: true,
   };
-  static schema = { status: { values: ['', 'primary', 'secondary', 'success', 'warning', 'danger', 'info'] }, pos: { values: ['top-right', 'top-left', 'top-center', 'bottom-left', 'bottom-center', 'bottom-right'] }, timeout: { type: 'number', min: 0, max: 86400000 } };
+  static schema = {
+    status: { values: ['', 'primary', 'secondary', 'success', 'warning', 'danger', 'info'] },
+    pos: { values: ['top-right', 'top-left', 'top-center', 'bottom-left', 'bottom-center', 'bottom-right'] },
+    timeout: { type: 'number', min: 0, max: 86400000 },
+    message: { type: 'string' },
+    title: { type: 'string' },
+    icon: { type: ['string', 'boolean'], nullable: true },
+    close: { type: 'boolean' },
+    group: { type: 'string' },
+    cls: { type: 'string' },
+    progress: { type: 'boolean' },
+  };
   static primary = 'message';
 
   init() {

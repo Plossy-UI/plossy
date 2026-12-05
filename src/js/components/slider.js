@@ -86,7 +86,7 @@ export class Carousel extends Component {
   setup() {
     const p = this.constructor.prefix;
     const { el } = this;
-    this.attr = `data-pl-${p}-item`;
+    this.itemAttr = `data-pl-${p}-item`;
     this.list = $(`.pl-${p}-items`, el);
     if (!this.list) return false;
 
@@ -101,21 +101,21 @@ export class Carousel extends Component {
     this._startedAt = 0;
 
     const carousel = t('slider.carousel', {}, el);
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'region');
-    el.setAttribute('aria-roledescription', carousel);
+    if (!el.hasAttribute('role')) this.attr(el, 'role', 'region');
+    this.attr(el, 'aria-roledescription', carousel);
     if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) {
-      el.setAttribute('aria-label', carousel[0].toUpperCase() + carousel.slice(1));
+      this.attr(el, 'aria-label', carousel[0].toUpperCase() + carousel.slice(1));
     }
-    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
-    this.list.id ||= uid(`pl-${p}`);
-    el.style.setProperty(`--pl-${p}-interval`, `${this.options.autoplayInterval}ms`);
+    if (!el.hasAttribute('tabindex')) this.attr(el, 'tabindex', '0');
+    if (!this.list.id) this.attr(this.list, 'id', uid(`pl-${p}`));
+    this.style(el, `--pl-${p}-interval`, `${this.options.autoplayInterval}ms`);
 
     this.on(el, 'click', (event) => {
-      const control = event.target.closest(`[${this.attr}]`);
+      const control = event.target.closest(`[${this.itemAttr}]`);
       if (!control || !this.owns(control)) return;
       event.preventDefault();
       if (control.getAttribute('aria-disabled') === 'true') return;
-      const value = control.getAttribute(this.attr).trim();
+      const value = control.getAttribute(this.itemAttr).trim();
       if (value === 'toggle') this.autoplayOn ? this.stopAutoplay() : this.startAutoplay();
       else this.show(/^\d+$/.test(value) ? Number(value) : value);
     });
@@ -174,11 +174,11 @@ export class Carousel extends Component {
     const slides = this.slides;
     const role = t('slider.slide', {}, this.el);
     slides.forEach((slide, i) => {
-      if (!slide.matches('li')) slide.setAttribute('role', 'group');
-      slide.setAttribute('aria-roledescription', role);
+      if (!slide.matches('li')) this.attr(slide, 'role', 'group');
+      this.attr(slide, 'aria-roledescription', role);
       if (slide.hasAttribute('aria-label') && !slide.dataset.plAuto) return; // author's own label
-      slide.dataset.plAuto = '1';
-      slide.setAttribute('aria-label', t('slider.position', { n: i + 1, count: slides.length }, this.el));
+      this.attr(slide, 'data-pl-auto', '1');
+      this.attr(slide, 'aria-label', t('slider.position', { n: i + 1, count: slides.length }, this.el));
     });
   }
 
@@ -190,26 +190,26 @@ export class Carousel extends Component {
       if (!this.owns(nav)) continue;
       if (!nav.children.length || this.generatedNavs.has(nav)) {
         this.generatedNavs.add(nav);
-        const current = [...nav.children].map((li) => li.getAttribute(this.attr)).join();
+        const current = [...nav.children].map((li) => li.getAttribute(this.itemAttr)).join();
         if (current !== indexes.join()) {
           nav.innerHTML = indexes
-            .map((i) => `<li ${this.attr}="${i}"><a href="#" role="button" aria-label="${t('slider.goto', { n: i + 1 }, this.el)}"></a></li>`)
+            .map((i) => `<li ${this.itemAttr}="${i}"><a href="#" role="button" aria-label="${t('slider.goto', { n: i + 1 }, this.el)}"></a></li>`)
             .join('');
         }
       } else {
         [...nav.children].forEach((item, i) => {
-          if (!item.hasAttribute(this.attr) && !item.querySelector(`[${this.attr}]`)) item.setAttribute(this.attr, i);
+          if (!item.hasAttribute(this.itemAttr) && !item.querySelector(`[${this.itemAttr}]`)) this.attr(item, this.itemAttr, i);
         });
       }
     }
-    for (const control of $$(`[${this.attr}]`, this.el)) {
+    for (const control of $$(`[${this.itemAttr}]`, this.el)) {
       if (!this.owns(control)) continue;
-      const value = control.getAttribute(this.attr);
+      const value = control.getAttribute(this.itemAttr);
       const button = control.matches('a, button') ? control : control.querySelector('a, button');
       if (!button) continue;
-      button.setAttribute('aria-controls', this.list.id);
+      this.attr(button, 'aria-controls', this.list.id);
       if ((value === 'previous' || value === 'next') && !button.hasAttribute('aria-label') && !button.textContent.trim()) {
-        button.setAttribute('aria-label', t(`slider.${value}`, {}, this.el));
+        this.attr(button, 'aria-label', t(`slider.${value}`, {}, this.el));
       }
     }
   }
@@ -217,20 +217,18 @@ export class Carousel extends Component {
   updateNav() {
     const active = this.navOf(this.index);
     const [canPrev, canNext] = this.canMove();
-    for (const control of $$(`[${this.attr}]`, this.el)) {
+    for (const control of $$(`[${this.itemAttr}]`, this.el)) {
       if (!this.owns(control)) continue;
-      const value = control.getAttribute(this.attr).trim();
+      const value = control.getAttribute(this.itemAttr).trim();
       const button = control.matches('a, button') ? control : control.querySelector('a, button') || control;
       if (/^\d+$/.test(value)) {
         const on = Number(value) === active;
-        control.classList.toggle('pl-active', on);
-        if (on) button.setAttribute('aria-current', 'true');
-        else button.removeAttribute('aria-current');
+        this.toggleClass(control, 'pl-active', on);
+        this.attr(button, 'aria-current', on ? 'true' : null);
       } else if (value === 'previous' || value === 'next') {
         const off = !(value === 'next' ? canNext : canPrev);
-        control.classList.toggle('pl-disabled', off);
-        if (off) button.setAttribute('aria-disabled', 'true');
-        else button.removeAttribute('aria-disabled');
+        this.toggleClass(control, 'pl-disabled', off);
+        this.attr(button, 'aria-disabled', off ? 'true' : null);
       }
     }
   }
@@ -283,12 +281,12 @@ export class Carousel extends Component {
     if (reset || !(this._remaining > 0)) this._remaining = interval;
     const possible = this.autoplayOn && this.slides.length > 1 && !prefersReducedMotion();
     const running = possible && !this.pauses.size;
-    this.el.classList.toggle(`pl-${p}-autoplay`, possible);
-    this.el.classList.toggle(`pl-${p}-paused`, possible && !running);
-    this.list.setAttribute('aria-live', possible ? 'off' : 'polite');
-    for (const control of $$(`[${this.attr}="toggle"]`, this.el)) {
-      control.classList.toggle('pl-active', this.autoplayOn);
-      control.setAttribute('aria-pressed', String(this.autoplayOn));
+    this.toggleClass(this.el, `pl-${p}-autoplay`, possible);
+    this.toggleClass(this.el, `pl-${p}-paused`, possible && !running);
+    this.attr(this.list, 'aria-live', possible ? 'off' : 'polite');
+    for (const control of $$(`[${this.itemAttr}="toggle"]`, this.el)) {
+      this.toggleClass(control, 'pl-active', this.autoplayOn);
+      this.attr(control, 'aria-pressed', String(this.autoplayOn));
     }
     if (!running) return;
     this._startedAt = now;
@@ -318,7 +316,17 @@ class Slider extends Carousel {
     index: 0,
     velocity: 1, // animation speed multiplier
   };
-  static schema = { autoplayInterval: { type: 'number', min: 100, max: 600000 }, index: { type: 'number', min: 0, integer: true }, velocity: { type: 'number', min: 0.1, max: 10 } };
+  static schema = {
+    autoplayInterval: { type: 'number', min: 100, max: 600000 },
+    index: { type: 'number', min: 0, integer: true },
+    velocity: { type: 'number', min: 0.1, max: 10 },
+    center: { type: 'boolean' },
+    finite: { type: 'boolean' },
+    sets: { type: 'boolean' },
+    autoplay: { type: 'boolean' },
+    pauseOnHover: { type: 'boolean' },
+    draggable: { type: 'boolean' },
+  };
 
   init() {
     if (!this.setup()) return;
@@ -331,11 +339,11 @@ class Slider extends Carousel {
     this.wheelTimer = 0;
     this.suppressClick = 0;
     this.index = Math.max(0, Number(this.options.index) || 0);
-    this.el.classList.toggle('pl-slider-draggable', Boolean(this.options.draggable));
+    this.toggleClass(this.el, 'pl-slider-draggable', Boolean(this.options.draggable));
 
     this.setupDrag();
     this.update();
-    this.el.classList.add('pl-slider-ready');
+    this.addClass(this.el, 'pl-slider-ready');
 
     if (typeof ResizeObserver === 'function') {
       this.ro = new ResizeObserver(() => this.refresh());
@@ -348,11 +356,6 @@ class Slider extends Carousel {
       this.anim?.stop();
       clearTimeout(this.wheelTimer);
       this.el.classList.remove('pl-slider-dragging');
-      this.list.style.transform = '';
-      for (const slide of this.slides) {
-        slide.style.transform = '';
-        slide.inert = false;
-      }
     });
     this.tick(true);
   }
@@ -439,7 +442,7 @@ class Slider extends Carousel {
       });
       if (!stopIdx.length) stopIdx = [0];
       for (const item of m) {
-        if (item.k) item.el.style.transform = '';
+        if (item.k) this.style(item.el, 'transform', null);
         item.k = 0;
       }
     }
@@ -465,14 +468,14 @@ class Slider extends Carousel {
 
   render() {
     const { pos } = this;
-    this.list.style.transform = `translate3d(${-pos * this.sign}px, 0, 0)`;
+    this.style(this.list, 'transform', `translate3d(${-pos * this.sign}px, 0, 0)`);
     if (!this.loop) return;
     // Looping without clones: each item jumps by a multiple of the track length.
     for (const item of this.metrics) {
       const k = Math.round((pos + this.viewW / 2 - (item.left + item.width / 2)) / this.total);
       if (k !== item.k) {
         item.k = k;
-        item.el.style.transform = k ? `translate3d(${k * this.total * this.sign}px, 0, 0)` : '';
+        this.style(item.el, 'transform', k ? `translate3d(${k * this.total * this.sign}px, 0, 0)` : null);
       }
     }
   }
@@ -485,9 +488,9 @@ class Slider extends Carousel {
       const right = x + this.lead + item.width;
       const full = x >= -1.5 && right <= this.viewW + 1.5;
       const any = right > 1.5 && x + this.lead < this.viewW - 1.5;
-      item.el.classList.toggle('pl-active', full);
+      this.toggleClass(item.el, 'pl-active', full);
       if (!any && item.el.contains(document.activeElement)) this.el.focus({ preventScroll: true });
-      item.el.inert = !any;
+      this.attr(item.el, 'inert', any ? null : '');
     }
   }
 
@@ -702,7 +705,6 @@ class Slider extends Carousel {
     try {
       this.container.releasePointerCapture(d.id);
     } catch {
-      /* noop */
     }
     this.el.classList.remove('pl-slider-dragging');
     this.suppressClick = performance.now() + 250;

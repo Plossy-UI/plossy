@@ -1,4 +1,5 @@
-import { Component, register, uid, queryTargets, focusables, animationsDone, showLayer, hideLayer, autoPlace, t, isRtl } from '../core.js';
+import { Component, register, uid, queryTargets, focusables, tabbables, animationsDone, showLayer, hideLayer, autoPlace, t, isRtl } from '../core.js';
+import { dismissable } from '../dismiss.js';
 
 /**
  * Popover: a card with an arrow attached to its trigger. Content from title / content,
@@ -23,12 +24,6 @@ function bindGlobals() {
       popover.hide();
     });
   });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !open.length) return;
-    event.preventDefault();
-    open[open.length - 1].hide(true);
-  });
 }
 
 class Popover extends Component {
@@ -49,7 +44,21 @@ class Popover extends Component {
     delayHide: 200,
     focus: true, // move focus inside if it has interactive elements
   };
-  static schema = { mode: { values: ['click', 'hover', 'focus'] }, offset: { type: 'number', min: -1000, max: 1000 }, delayShow: { type: 'number', min: 0, max: 600000 }, delayHide: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    mode: { values: ['click', 'hover', 'focus'] },
+    offset: { type: 'number', min: -1000, max: 1000 },
+    delayShow: { type: 'number', min: 0, max: 600000 },
+    delayHide: { type: 'number', min: 0, max: 600000 },
+    title: { type: 'string' },
+    content: { type: 'string' },
+    target: { type: ['string', 'element'], nullable: true },
+    pos: { type: 'placement' },
+    close: { type: 'boolean' },
+    dismiss: { type: 'boolean' },
+    html: { type: 'boolean' },
+    cls: { type: 'string' },
+    focus: { type: 'boolean' },
+  };
   static primary = 'content';
 
   init() {
@@ -66,19 +75,18 @@ class Popover extends Component {
     if (native != null) {
       if (!options.title && !options.content) options.content = native;
       else if (!options.title) options.title = native;
-      el.removeAttribute('title');
-      this.onDestroy(() => el.setAttribute('title', native));
+      this.attr(el, 'title', null);
     }
 
     // Form fields can't have aria-expanded / aria-haspopup — only aria-describedby.
     this.expandable = !el.matches('input, select, textarea');
     if (this.expandable) {
-      el.setAttribute('aria-haspopup', 'dialog');
-      el.setAttribute('aria-expanded', 'false');
+      this.attr(el, 'aria-haspopup', 'dialog');
+      this.attr(el, 'aria-expanded', 'false');
     }
     if (!el.matches('button, a[href], input, select, textarea, [tabindex]')) {
-      el.setAttribute('role', 'button');
-      el.tabIndex = 0;
+      this.attr(el, 'role', 'button');
+      this.attr(el, 'tabindex', '0');
       this.on(el, 'keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -121,7 +129,6 @@ class Popover extends Component {
       this.teardown();
       this.restoreTarget();
       this.pop?.remove();
-      ['aria-haspopup', 'aria-expanded', 'aria-controls'].forEach((name) => el.removeAttribute(name));
     });
   }
 
@@ -237,7 +244,7 @@ class Popover extends Component {
   onKeydown(event) {
     if (event.key !== 'Tab' || this.options.mode !== 'click') return;
     // Tab at the content's edges returns to the trigger (the popover is outside the DOM order).
-    const items = focusables(this.pop);
+    const items = tabbables(this.pop);
     const first = items[0];
     const last = items[items.length - 1];
     const active = document.activeElement;
@@ -276,13 +283,14 @@ class Popover extends Component {
     const { signal } = this;
     this.isOpen = true;
     open.push(this);
+    this.undismiss = dismissable(pop, () => this.hide(true), { anchor: el });
 
     pop.classList.remove('pl-leave');
     pop.classList.add('pl-open');
-    el.classList.add('pl-open');
-    if (this.expandable) el.setAttribute('aria-expanded', 'true');
-    if (options.mode === 'click') el.setAttribute('aria-controls', pop.id);
-    else el.setAttribute('aria-describedby', pop.id);
+    this.addClass(el, 'pl-open');
+    if (this.expandable) this.attr(el, 'aria-expanded', 'true');
+    if (options.mode === 'click') this.attr(el, 'aria-controls', pop.id);
+    else this.toggleToken(el, 'aria-describedby', pop.id, true);
     showLayer(pop);
     this.stopPlace?.();
     this.stopPlace = autoPlace(pop, el, { placement: options.pos, offset: options.offset });
@@ -313,12 +321,13 @@ class Popover extends Component {
     const { signal } = this;
     const hadFocus = pop.contains(document.activeElement);
     this.isOpen = false;
+    this.undismiss?.();
     const index = open.indexOf(this);
     if (index > -1) open.splice(index, 1);
 
-    el.classList.remove('pl-open');
-    if (this.expandable) el.setAttribute('aria-expanded', 'false');
-    el.removeAttribute('aria-describedby');
+    this.toggleClass(el, 'pl-open', false);
+    if (this.expandable) this.attr(el, 'aria-expanded', 'false');
+    this.toggleToken(el, 'aria-describedby', pop.id, false);
     if (hadFocus || (refocus === true && this.options.mode === 'click')) {
       this.suppressFocus = true;
       el.focus({ preventScroll: true });
@@ -339,6 +348,7 @@ class Popover extends Component {
     clearTimeout(this.timer);
     this.stopPlace?.();
     this.stopPlace = null;
+    this.undismiss?.();
     const index = open.indexOf(this);
     if (index > -1) open.splice(index, 1);
     this.isOpen = false;

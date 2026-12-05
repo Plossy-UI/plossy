@@ -13,7 +13,7 @@ W dużej aplikacji warstwa interfejsu musi przetrwać tysiące zmian widoku bez 
 - **Niezależny od frameworka.** Działa ze stronami renderowanymi na serwerze, routerami SPA, web components i mikrofrontendami — ze wszystkim, co produkuje HTML. Plossy nigdy nie przejmuje Twoich danych ani routingu.
 - **Jedno API do wszystkiego:** atrybuty `data-pl-*` w HTML-u, `Plossy.{component}(el)` w kodzie, bąbelkujące zdarzenia `pl:*` i [własne komponenty](/docs/start/javascript/) na tej samej bazie.
 - **Typy TypeScript** dla opcji i metod każdego komponentu są w pakiecie.
-- **Testy w CI:** około 400 testów Playwright przy każdym pushu — dostępność (axe-core, WCAG 2.1 AA), kontrast kolorów w każdym stylu i motywie, zachowanie, cykl życia i wycieki.
+- **Testy w CI.** Playwright wykrywa 696 testów lokalnie i 676 w konfiguracji CI. Zadania CI używają Chromium, Firefoxa i WebKit oraz pomijają przypadki zależne od innej przeglądarki. [Jakość i testy](/docs/start/quality/)
 
 ## Widoki trzymane w pamięci
 
@@ -88,6 +88,6 @@ Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawi
 ## Uczciwie o ograniczeniach
 
 - **To nie framework aplikacji** — nie ma zarządzania stanem, wiązania danych, routingu ani renderowania. Plossy to warstwa komponentów.
-- **Paczka:** pełny JavaScript to <!-- size:js -->84 kB<!-- /size --> (po kompresji gzip) ze wszystkimi komponentami i ikonami. Z bundlerem możesz [importować pojedyncze komponenty](/docs/start/wprowadzenie/) — np. `plossy/modal` to około <!-- size:module -->11 kB<!-- /size --> razem ze wspólnym rdzeniem.
+- **Paczka:** pełny JavaScript to <!-- size:js -->89 kB<!-- /size --> (po kompresji gzip) ze wszystkimi komponentami i ikonami. Z bundlerem możesz [importować pojedyncze komponenty](/docs/start/wprowadzenie/) — np. `plossy/modal` to około <!-- size:module -->15 kB<!-- /size --> razem ze wspólnym rdzeniem.
 - **Młody projekt** — wersja 0.x, jeden opiekun. Publiczne API jest udokumentowane, a zmiany opisuje changelog razem ze sposobem na zachowanie dawnego działania, ale planuj aktualizacje wersji minor.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari).

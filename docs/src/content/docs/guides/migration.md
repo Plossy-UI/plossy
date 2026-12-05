@@ -21,8 +21,9 @@ Nie musisz przepisywać wszystkiego naraz. Wybierz tempo, które pasuje do proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- Po: Plossy z warstwą zgodności z Bootstrapem -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
 ```
 
 Ten kod z Bootstrapa działa bez zmian — a tuż obok stoi komponent Plossy:
@@ -62,7 +63,7 @@ Ten kod z Bootstrapa działa bez zmian — a tuż obok stoi komponent Plossy:
 
 ## Krok 2: zamień komponenty JavaScript
 
-Atrybuty `data-bs-*` z Bootstrapa nie są emulowane — komponenty interaktywne używają własnego kodu HTML Plossy i atrybutów `data-pl-*`. Większość zmian jest mechaniczna:
+Docelowo komponenty interaktywne używają własnego kodu HTML Plossy i atrybutów `data-pl-*`. Większość zmian jest mechaniczna — tabela niżej. Na czas przejścia, albo dla kodu, którego nie możesz przepisać (moduły, gotowe szablony), [adapter Bootstrapa](/docs/start/bootstrap/#adapter-javascript) uruchamia atrybuty `data-bs-*` bez zmian w HTML.
 
 | Bootstrap | Plossy |
 | --- | --- |
@@ -107,10 +108,10 @@ Te linijki wygeneruje [kreator motywu](/kreator/), a cały charakter strony zmie
 
 ## Krok 4 (opcjonalny): usuń warstwę zgodności
 
-Gdy szablony używają już klas `pl-*`, ładuj sam rdzeń zamiast pełnego pliku — to około <!-- size:saving -->19 kB<!-- /size --> mniej po kompresji gzip:
+Gdy szablony używają już klas `pl-*`, usuń linijkę z `plossy.bootstrap.min.css` — to około <!-- size:bootstrap -->35 kB<!-- /size --> mniej po kompresji gzip. Sam `plossy.min.css` w zupełności wystarczy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
 ```
 
 ## Przejście z UIkita
@@ -130,7 +131,7 @@ Różnice, o których warto wiedzieć:
 
 ## Uczciwie o ograniczeniach
 
-- **Brak emulacji `data-bs-*`.** Interaktywne komponenty Bootstrapa wymagają drobnych zmian w HTML-u z kroku 2.
+- **`data-bs-*` tylko przez opcjonalny adapter.** Bez `plossy.bootstrap.min.js` interaktywne komponenty Bootstrapa wymagają drobnych zmian w HTML-u z kroku 2.
 - **API Sass z Bootstrapa nie przechodzi** (zmienne, mapy, miksiny). Plossy konfiguruje się zmiennymi CSS.
 - **Wtyczki oparte na JavaScripcie Bootstrapa** (np. wtyczki jQuery wywołujące `$.fn.modal`) go nie znajdą.
 - **Bootstrap Icons nie są dołączone** — Plossy ma ikony Lucide. Jeśli korzystasz z fontu ikon, zostaw go.
@@ -144,4 +145,4 @@ Różnice, o których warto wiedzieć:
 3. Zamień wywołania `bootstrap.*` i zdarzenia `*.bs.*` w swoich skryptach.
 4. Przenieś zmienne Sass do zmiennych CSS (albo wygeneruj je w [kreatorze motywu](/kreator/)).
 5. Ustaw `<html lang="…">` — teksty komponentów dopasują się do niego (patrz [Języki](/docs/start/jezyki/)).
-6. Gdy skończysz z klasami Bootstrapa, przejdź na `plossy.pure.min.css` (wszystkie dziesięć stylów) albo `plossy.core.min.css` (tylko domyślny styl).
+6. Gdy skończysz z klasami Bootstrapa, usuń `plossy.bootstrap.min.css`. Jeśli używasz tylko domyślnego stylu, możesz też przejść na `plossy.core.min.css`.

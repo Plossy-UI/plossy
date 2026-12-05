@@ -11,7 +11,12 @@ class Totop extends Component {
     focus: true, // move focus to the target after scrolling (accessibility)
     cls: 'pl-active',
   };
-  static schema = { offset: { type: 'number', min: 0 } };
+  static schema = {
+    offset: { type: 'number', min: 0 },
+    target: { type: 'string' },
+    focus: { type: 'boolean' },
+    cls: { type: 'class' },
+  };
   static primary = 'offset';
 
   init() {
@@ -19,12 +24,12 @@ class Totop extends Component {
     this.active = null;
 
     if (!el.hasAttribute('aria-label') && !el.textContent.trim()) {
-      el.setAttribute('aria-label', t('totop.label', {}, el));
+      this.attr(el, 'aria-label', t('totop.label', {}, el));
     }
     // A non-link / non-button element must be keyboard reachable.
     if (!el.matches('a[href], button')) {
-      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
-      if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+      if (!el.hasAttribute('role')) this.attr(el, 'role', 'button');
+      if (!el.hasAttribute('tabindex')) this.attr(el, 'tabindex', '0');
       this.on(el, 'keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -63,12 +68,12 @@ class Totop extends Component {
     const top = window.scrollY;
     const max = Math.max(root.scrollHeight - window.innerHeight, 0);
     const progress = max ? clamp(top / max, 0, 1) : 0;
-    this.el.style.setProperty('--pl-totop-progress', progress.toFixed(4));
+    this.style(this.el, '--pl-totop-progress', progress.toFixed(4));
 
     const active = top > this.options.offset;
     if (active !== this.active) {
       this.active = active;
-      this.el.classList.toggle(this.options.cls, active);
+      this.toggleClass(this.el, this.options.cls, active);
       this.emit(active ? 'show' : 'hide');
     }
   }
@@ -101,11 +106,6 @@ class Totop extends Component {
       );
     }
     this.emit('scroll', { target });
-  }
-
-  destroy() {
-    this.el.classList.remove(this.options.cls);
-    super.destroy();
   }
 }
 

@@ -73,7 +73,7 @@ Gdy element komponentu zostanie usunięty z dokumentu (podmiana treści z AJAX-a
 - **Przeniesienie nie niszczy.** Element przeniesiony w inne miejsce (`append`, sortowanie, filtrowanie) zachowuje instancję. Dotyczy to także elementu odłączonego i wstawionego z powrotem w tym samym zadaniu — również po `await` na obietnicy, która jest już rozwiązana. Jeśli między odłączeniem a powrotem czekasz na sieć, timer, klatkę animacji lub zdarzenie, instancja zostanie zniszczona i przywrócona (patrz niżej) — chyba że użyjesz `data-pl-persist`.
 - **Powrót do dokumentu.** Element odłączony na dłużej (np. na czas zapytania AJAX) i wstawiony ponownie odzyskuje tę samą instancję z pierwotnymi opcjami — referencja trzymana w kodzie dalej działa. Instancja uruchamia się jednak od nowa: to, co jest w Twoim HTML-u (wartości pól, zaznaczenia), zostaje, ale stan samego komponentu wraca do początkowego — karuzela do pierwszego slajdu, lista wybranych plików uploadu znika.
 - **Jawne `destroy()`** jest ostateczne: element po ponownym wstawieniu nie odzyska instancji z kodu (komponent z atrybutu `data-pl-…` uruchomi się od nowa). Kolejne wywołania `destroy()` nic nie robią.
-- **Co zostaje po `destroy()`.** Znika zachowanie, nasłuchiwanie i elementy utworzone przez komponent. Stan, do którego doszedł użytkownik (otwarta sekcja, aktywna zakładka), oraz atrybuty dostępności na Twoich elementach (`role`, `aria-expanded`, `tabindex`) zostają bez zmian.
+- **Co zostaje po `destroy()`.** Znika zachowanie, nasłuchiwanie i elementy utworzone przez komponent. Wbudowane komponenty trzymają się jednej reguły: `destroy()` cofa wszystko, co komponent dodał — także klasy, atrybuty (`role`, `aria-*`, `tabindex`, nadane `id`) i style inline na Twoich elementach — a zostawia to, co zrobił użytkownik: otwartą sekcję, aktywną zakładkę, kolejność po sortowaniu, wynik filtrowania, wartość pola. Atrybut, który był w HTML przed startem komponentu, wraca do swojej wartości. Własne komponenty dostają to samo zachowanie przez `this.attr()`, `this.addClass()`, `this.toggleClass()`, `this.toggleToken()` i `this.style()`.
 
 ```js
 const slider = Plossy.slider('#polecane');
@@ -98,6 +98,40 @@ const html = await fetch('/koszyk').then((r) => r.text()); // dowolnie długo
 kontener.append(koszyk);
 koszyk.removeAttribute('data-pl-persist');
 ```
+
+### Uruchamianie, zatrzymywanie i sprzątanie
+
+Plossy uruchamia się sam, więc na większości stron nie trzeba tu nic robić. W mikrofrontendzie, osadzonym widżecie albo w teście możesz tym sterować:
+
+| Wywołanie | Co robi |
+| --- | --- |
+| `Plossy.start()` | Przegląda dokument i zaczyna obserwować dodawane i usuwane elementy. Wykonuje się automatycznie po wczytaniu skryptu. |
+| `Plossy.stop()` | Przestaje obserwować. Działające komponenty działają dalej; niszczone są tylko instancje elementów, które przed wywołaniem zdążyły już zniknąć z dokumentu. `start()` przegląda dokument i obserwuje od nowa. |
+| `Plossy.scan(root)` | Jednorazowo uruchamia komponenty wewnątrz `root` — przydatne, gdy Plossy jest zatrzymany. |
+| `Plossy.destroy(root)` | Niszczy wszystkie instancje wewnątrz `root` (razem z samym elementem; bez argumentu — w całym dokumencie). Ostateczne, tak jak `destroy()` na każdej instancji. |
+
+Zatrzymanie i niszczenie są celowo osobne: samo `stop()` zostawia stronę taką, jaka jest, a samo `destroy(root)` sprząta fragment, podczas gdy Plossy dalej obserwuje resztę. Żeby całkowicie odmontować osadzoną aplikację, wywołaj oba:
+
+```js
+Plossy.stop();
+Plossy.destroy(appRoot);
+```
+
+### Atrybuty zmieniane później
+
+Domyślnie Plossy reaguje na dodawanie i usuwanie elementów, a nie na zmianę atrybutów `data-pl-*` na elemencie, który już jest na stronie. Opcje działającego komponentu zmienisz przez `configure()`; komponent na istniejącym elemencie uruchomisz przez `Plossy.tooltip(el)` albo `Plossy.scan(el)`.
+
+Jeśli wolisz, żeby wszystkim sterowały atrybuty, włącz to:
+
+```js
+Plossy.config.observeAttributes = true;
+
+el.setAttribute('data-pl-tooltip', 'Cześć');           // uruchamia dymek
+el.setAttribute('data-pl-tooltip', 'Cześć ponownie');  // uruchamia go od nowa z nowymi opcjami
+el.removeAttribute('data-pl-tooltip');                 // niszczy go
+```
+
+Domyślnie jest to wyłączone, bo każda zmiana uruchamia komponent od nowa (tak jak `configure()`), a framework, który często przepisuje atrybuty, restartowałby komponenty częściej, niż się spodziewasz. Usunięcie atrybutu nie niszczy instancji utworzonej z kodu.
 
 ## Zdarzenia
 
@@ -150,18 +184,53 @@ Nazwy to małe litery i myślniki (`moj-widget` → `Plossy.mojWidget()`). Nazwa
 | --- | --- |
 | `static defaults` | Domyślne opcje; tylko te klucze są odczytywane z atrybutu. |
 | `static primary` | Nazwa opcji przyjmującej „gołą" wartość atrybutu. |
-| `static schema` | Opcjonalne reguły: `{ size: { type: 'number', min: 1, max: 10, integer: true }, mode: { values: ['a', 'b'] } }`. Zła wartość wraca do domyślnej, a liczba spoza zakresu jest przycinana — z ostrzeżeniem w konsoli. |
+| `static schema` | Opcjonalne reguły — zobacz [Reguły opcji](#reguły-opcji) niżej. Zła wartość wraca do domyślnej, a liczba spoza zakresu jest przycinana — z ostrzeżeniem w konsoli. |
 | `static scriptOnly` | Opcje przyjmowane tylko z JavaScriptu, nigdy z atrybutu (np. wstawiające HTML). |
 | `init()` | Punkt wejścia; tu ustawiaj stan instancji. |
 | `this.el`, `this.options` | Element i scalone opcje. |
 | `this.on(cel, typ, fn)` | Nasłuch sprzątany automatycznie w `destroy()`. |
+| `this.attr(el, nazwa, wartość)`, `this.addClass(el, …klasy)`, `this.toggleClass(el, klasa, stan)`, `this.toggleToken(el, atrybut, wartość, stan)`, `this.style(el, właściwość, wartość)` | Zmieniają element tak, żeby `destroy()` go przywróciło: atrybut i styl inline wracają do wartości sprzed komponentu (razem z `!important`), dodane klasy znikają, a przełączane wracają do wcześniejszego stanu. `toggleToken()` dodaje albo usuwa jedną wartość atrybutu z listą rozdzielaną spacjami, np. `aria-describedby`, i nie rusza pozostałych — używaj go zamiast `attr()` dla atrybutów, do których dopisuje się kilka komponentów. Używaj ich zamiast `setAttribute` / `classList.add` / `el.style` do wszystkiego, co zapisujesz na elementach, których nie utworzył komponent. Dwa komponenty mogą zmieniać ten sam atrybut, klasę lub styl: gdy jeden zostanie zniszczony, zostaje wartość drugiego, a oryginalna wraca po ostatnim. Wartość zapisana w międzyczasie przez inny kod (aplikację, framework) należy do niego: `destroy()` jej nie rusza, a gdy po niej pisze kolejny komponent, to ona wraca po jego zniszczeniu. Style, które dzielą jedną deklarację (`margin` i `margin-top`, `overflow` i `overflow-y`), są obsługiwane razem: wygrywa późniejszy zapis, a zniszczenie jednego komponentu zostawia wartość drugiego — w dowolnej kolejności. Po `destroy()` te metody nic nie robią. Elementy usunięte z dokumentu na stałe komponent przestaje pamiętać; przeniesione w tym samym zadaniu zachowują zmiany. Jeden atrybut — jedna metoda: nie zapisuj `class`, `style` ani listy wartości przez `attr()`, gdy inny kod używa na nich `addClass()`, `style()` albo `toggleToken()`. |
 | `this.onDestroy(fn)` | Własne sprzątanie: timery, obserwatory, elementy dodane do `body`. |
 | `this.signal` | `AbortSignal` przerywany w `destroy()` — dla `fetch()` i sprawdzania po `await`. |
 | `this.emit(typ, detail, cancelable)` | Wysyła `pl:{typ}`; zwraca `false`, gdy anulowano. |
 
+### Reguły opcji
+
+`static schema` sprawdza opcje bez względu na to, skąd pochodzą — z atrybutu, JSON-a czy JavaScriptu:
+
+```js
+static schema = {
+  size: { type: 'number', min: 1, max: 10, integer: true },
+  mode: { values: ['a', 'b'] },
+  loop: { type: 'boolean' },
+  label: { type: 'string' },
+  items: { type: 'array', nullable: true },
+  duration: { type: 'number', min: 0, values: ['auto'] },
+  panel: { type: ['target', 'element'], nullable: true },
+  target: { type: 'string', validate: (value) => value.startsWith('#') || 'must be an id selector' },
+};
+```
+
+| Reguła | Przyjmuje |
+| --- | --- |
+| `type: 'number'` | Liczbę albo tekst z liczbą; `min` i `max` ją przycinają, `integer` zaokrągla. |
+| `type: 'boolean'` | Tylko `true` albo `false` — nie `1`, `"yes"` ani pustą wartość. |
+| `type: 'array'`, `'object'`, `'function'`, `'element'`, `'date'` | Dokładnie taką wartość (`element` to element DOM, `date` — obiekt `Date`). |
+| `type: 'string'` | Tekst; liczba albo `true` / `false` odczytane z atrybutu wracają do postaci tekstu. |
+| `type: 'selector'` | Tekst, który przyjmuje `querySelector()`. |
+| `type: 'target'` | Selektor w postaci, w jakiej komponenty przyjmują cele: także `next`, `prev`, `parent`, `> .dziecko` i `!.przodek`. |
+| `type: 'placement'` | `top`, `bottom`, `left` albo `right`, samo lub z `-start`, `-end`, `-center`. |
+| `type: 'class'` | Jedną nazwę klasy, bez spacji. |
+| `type: […]` | Wartość dowolnego z wymienionych typów. Gdy `number` stoi obok typu tekstowego, tekst zostaje tekstem. |
+| `values: […]` | Jedną z wymienionych wartości — samodzielnie albo dodatkowo obok `type` (`duration` wyżej przyjmuje liczbę albo `'auto'`). |
+| `nullable: true` | Także `null`. Pusta wartość w atrybucie liczy się jako `null`, chyba że opcja przyjmuje tekst. |
+| `validate(value, options)` | Własne sprawdzenie, wykonywane po typie i także dla wartości domyślnej: zwróć `true`, żeby przyjąć, albo `false` lub tekst błędu, żeby odrzucić. Dostaje wszystkie opcje, więc reguła może zależeć od innej opcji. |
+
+Wszystkie wbudowane komponenty opisują swoje opcje w ten sposób, więc literówka w wartości pojawia się w konsoli, zamiast po cichu zmieniać zachowanie.
+
 ## TypeScript
 
-Paczka zawiera deklaracje typów (`dist/plossy.d.ts`) — edytor podpowiada opcje i metody każdego komponentu, a kompilator wyłapuje literówki. Nie trzeba niczego doinstalowywać.
+Paczka zawiera deklaracje typów (`dist/plossy.d.ts`) — edytor podpowiada opcje i metody każdego komponentu, a kompilator wyłapuje literówki. Nie trzeba niczego doinstalowywać. [Adapter Bootstrapa](/docs/start/bootstrap/#adapter-javascript) ma własne deklaracje.
 
 ```ts
 import Plossy, { type PlossyEvent } from 'plossy';
@@ -180,6 +249,10 @@ function onChange(event: PlossyEvent<{ value: number; previous: number }>) {
 ```
 
 Funkcje `Plossy.nazwa()` zwracają `null`, gdy element nie istnieje — stąd `?.` w przykładzie. Typy opcji są dostępne pod nazwami `{Komponent}Options` (np. `ModalOptions`, `SliderOptions`).
+
+`Plossy.getInstance(el, 'modal')` wie, że zwraca `Modal`; dla własnego komponentu podaj klasę: `getInstance<MojWidget>(el, 'moj-widget')`.
+
+Importujesz tylko `plossy/core`? Jego obiekt `api` ma typ `PlossyCoreApi` — bez funkcji komponentów, bo nie ma ich, dopóki nie zaimportujesz komponentu (`import { modal } from 'plossy/modal'`).
 
 Masz [własny komponent](#własny-komponent)? Przedstaw go TypeScriptowi raz, a `Plossy.mojWidget()` dostanie takie same podpowiedzi jak wbudowane:
 
@@ -203,9 +276,10 @@ declare module 'plossy' {
 | `place(floating, reference, opcje)` | Pozycjonuje element pływający względem innego (z odbiciem i dosunięciem do krawędzi). |
 | `autoPlace(…)` | Jak wyżej, z aktualizacją przy przewijaniu; zwraca funkcję zatrzymującą. |
 | `showLayer(el)` / `hideLayer(el)` | Pokazuje element w warstwie wierzchniej (Popover API). |
-| `lockScroll()` / `unlockScroll()` | Blokada przewijania strony. |
+| `lockScroll()` / `unlockScroll()` | Blokada przewijania strony. Wywołania są liczone — strona przewija się znowu po tylu `unlockScroll()`, ile było `lockScroll()` — a licznik jest wspólny dla wszystkiego na stronie: pełnej paczki, pojedynczych modułów i adaptera Bootstrapa. |
 | `animateClass(el, klasa)` | Dodaje klasę, czeka na koniec animacji i ją zdejmuje. |
-| `focusables(el)` | Lista elementów możliwych do sfokusowania. |
+| `focusables(el)` | Elementy wewnątrz `el`, które mogą dostać fokus — z klawiatury albo z kodu: linki, przyciski, pola, `summary`, elementy edytowalne i wszystko z `tabindex` (także `tabindex="-1"`). Pomijane są: wyłączone kontrolki (także w wyłączonym `fieldset`), `inert`, ukryte i niewidoczne oraz zawartość zamkniętego `details`. |
+| `tabbables(el)` | Elementy, na których zatrzymuje się klawisz Tab, w kolejności Tab: najpierw dodatnie wartości `tabindex`, potem kolejność dokumentu; bez `tabindex="-1"`. Grupa przycisków radio to jeden przystanek — zaznaczony, a gdy żaden nie jest zaznaczony: ten, który ma fokus, w ostateczności pierwszy. Do kolejności Tab używaj tej funkcji, a `focusables()` do wszystkiego, co może dostać fokus z kodu. |
 | `debounce(fn, ms)`, `rafThrottle(fn)` | Ograniczanie częstotliwości wywołań. |
 | `animationsDone(el)` | Obietnica spełniana, gdy skończą się trwające animacje i przejścia CSS elementu. |
 | `t(key, vars, el)`, `langOf(el)` | Tekst interfejsu w języku elementu i znacznik tego języka (zob. [Języki](/docs/start/jezyki/)). |

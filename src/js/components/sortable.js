@@ -1,4 +1,5 @@
 import { Component, register, getInstance, prefersReducedMotion, t, isRtl } from '../core.js';
+import { composing, dismissable } from '../dismiss.js';
 
 const IGNORE = 'input, textarea, select, option, button, [contenteditable]:not([contenteditable="false"]), .pl-sortable-nodrag';
 const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
@@ -79,7 +80,15 @@ class Sortable extends Component {
     clsEmpty: 'pl-sortable-empty',
     threshold: 5,
   };
-  static schema = { animation: { type: 'number', min: 0, max: 600000 }, threshold: { type: 'number', min: 0, max: 1000 } };
+  static schema = {
+    animation: { type: 'number', min: 0, max: 600000 },
+    threshold: { type: 'number', min: 0, max: 1000 },
+    group: { type: 'string' },
+    handle: { type: 'selector' },
+    clsDrag: { type: 'class' },
+    clsPlaceholder: { type: 'class' },
+    clsEmpty: { type: 'class' },
+  };
   static primary = 'group';
 
   init() {
@@ -88,8 +97,8 @@ class Sortable extends Component {
     this.kb = null;
     this.kbMoving = false;
     this.suppressClick = 0;
-    el.classList.add('pl-sortable');
-    el.classList.toggle('pl-sortable-by-handle', Boolean(this.options.handle));
+    this.addClass(el, 'pl-sortable');
+    this.toggleClass(el, 'pl-sortable-by-handle', Boolean(this.options.handle));
 
     this.on(el, 'pointerdown', (event) => this.onDown(event));
     this.on(window, 'pointermove', (event) => this.onMove(event), { passive: false });
@@ -119,13 +128,6 @@ class Sortable extends Component {
       },
       true,
     );
-    this.on(window, 'keydown', (event) => {
-      if (event.key === 'Escape' && this.session?.started) {
-        event.preventDefault();
-        this.finishDrag(true);
-      }
-    });
-
     this.on(el, 'keydown', (event) => this.onKey(event));
     this.on(el, 'focusin', (event) => {
       const item = this.itemOf(event.target);
@@ -160,24 +162,25 @@ class Sortable extends Component {
 
   refresh() {
     const items = this.items.filter((item) => !item.classList.contains(this.options.clsDrag));
-    this.el.classList.toggle(this.options.clsEmpty, !items.length);
+    this.toggleClass(this.el, this.options.clsEmpty, !items.length);
     if (!items.length) return;
     const { helpText: help } = a11yNodes();
     const current = items.find((item) => item.dataset.plSortableTab === '0') || items[0];
     for (const item of items) {
       if (!item.dataset.plSortableTab && item.hasAttribute('tabindex')) continue; // author's tabindex
-      item.dataset.plSortableTab = item === current ? '0' : '-1';
-      item.tabIndex = item === current ? 0 : -1;
-      item.setAttribute('aria-roledescription', t('sortable.role', {}, this.el));
-      item.setAttribute('aria-describedby', help.id);
+      const stop = item === current ? '0' : '-1';
+      this.attr(item, 'data-pl-sortable-tab', stop);
+      this.attr(item, 'tabindex', stop);
+      this.attr(item, 'aria-roledescription', t('sortable.role', {}, this.el));
+      this.toggleToken(item, 'aria-describedby', help.id, true);
     }
   }
 
   setTabStop(item) {
     for (const other of this.items) {
       if (!other.dataset.plSortableTab) continue;
-      other.dataset.plSortableTab = other === item ? '0' : '-1';
-      other.tabIndex = other === item ? 0 : -1;
+      this.attr(other, 'data-pl-sortable-tab', other === item ? '0' : '-1');
+      this.attr(other, 'tabindex', other === item ? '0' : '-1');
     }
   }
 
@@ -246,6 +249,8 @@ class Sortable extends Component {
       return;
     }
     s.started = true;
+    // Esc cancels the drag before anything around it closes.
+    s.undismiss = dismissable(this.el, () => this.finishDrag(true), { first: 2 });
     s.origin = { parent: this.el, next: item.nextElementSibling, index };
     const rect = item.getBoundingClientRect();
     s.offsetX = s.x0 - rect.left;
@@ -391,6 +396,7 @@ class Sortable extends Component {
     this.session = null;
     clearTimeout(s.hold);
     if (!s.started) return;
+    s.undismiss();
     cancelAnimationFrame(s.frame);
     const { item, clone, origin } = s;
     const { options } = this;
@@ -508,10 +514,10 @@ class Sortable extends Component {
     } else if (key === ' ' || key === 'Enter') {
       event.preventDefault();
       this.dropKey();
-    } else if (key === 'Escape') {
+    } else if (key === 'Escape' && !composing(event)) {
       event.preventDefault();
       event.stopPropagation();
-      this.dropKey(true);
+      if (!event.repeat) this.dropKey(true);
     }
   }
 

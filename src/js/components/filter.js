@@ -22,7 +22,12 @@ class Filter extends Component {
     animation: 'slide', // slide | fade | delayed-fade | false
     duration: 250,
   };
-  static schema = { animation: { values: ['slide', 'fade', 'delayed-fade', false] }, duration: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    animation: { values: ['slide', 'fade', 'delayed-fade', false] },
+    duration: { type: 'number', min: 0, max: 600000 },
+    target: { type: ['selector', 'element', 'array', 'object'] },
+    selActive: { type: 'selector', values: [false], nullable: true },
+  };
   static primary = 'target';
 
   init() {
@@ -35,8 +40,8 @@ class Filter extends Component {
 
     for (const control of this.controls) {
       if (!control.matches('a, button') && !control.querySelector('a, button')) {
-        control.setAttribute('role', 'button');
-        if (!control.hasAttribute('tabindex')) control.tabIndex = 0;
+        this.attr(control, 'role', 'button');
+        if (!control.hasAttribute('tabindex')) this.attr(control, 'tabindex', '0');
       }
     }
 
@@ -115,7 +120,6 @@ class Filter extends Component {
     return this.setState(this.merge(control, this.getState()));
   }
 
-  /** Restores all items and the original filter order. */
   reset() {
     return this.setState({ filter: { '': '' }, sort: this.state.sort });
   }
@@ -132,8 +136,8 @@ class Filter extends Component {
       const button = control.matches('a, button, [role="button"]') ? control : control.querySelector('a, button');
       if (!button) continue;
       // aria-pressed is only allowed on buttons — a link control gets the button role.
-      if (button.matches('a') && !button.hasAttribute('role')) button.setAttribute('role', 'button');
-      button.setAttribute('aria-pressed', String(active));
+      if (button.matches('a') && !button.hasAttribute('role')) this.attr(button, 'role', 'button');
+      this.attr(button, 'aria-pressed', String(active));
     }
 
     this.finishAnimations();

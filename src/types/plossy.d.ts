@@ -51,6 +51,16 @@ export class Component<O = Record<string, any>> {
   on(target: EventTarget | null | undefined, type: string, handler: (event: any) => void, options?: boolean | AddEventListenerOptions): () => void;
   /** Registers a cleanup function run in `destroy()` (called immediately if already destroyed). */
   onDestroy(fn: () => void): void;
+  /** Sets an attribute (`null` removes it). `destroy()` brings back the value from before the component. */
+  attr(el: Element | null | undefined, name: string, value: string | number | boolean | null | undefined): void;
+  /** Adds classes. `destroy()` removes the ones that weren't there before. */
+  addClass(el: Element | null | undefined, ...names: string[]): void;
+  /** Toggles a class. `destroy()` brings back its state from before the component. */
+  toggleClass(el: Element | null | undefined, name: string, force?: boolean): boolean;
+  /** Adds or removes one value of a space-separated attribute (`aria-describedby`…), leaving the others alone. `destroy()` brings back its state from before the component. */
+  toggleToken(el: Element | null | undefined, attribute: string, token: string, force?: boolean): boolean;
+  /** Sets an inline style property (`null` removes it). `destroy()` brings back the previous value. */
+  style(el: HTMLElement | SVGElement | null | undefined, property: string, value: string | number | null | undefined): void;
   /** Dispatches `pl:{type}` on the element. Returns `false` if cancelled with `preventDefault()`. */
   emit(type: string, detail?: Record<string, any>, cancelable?: boolean): boolean;
   /**
@@ -65,10 +75,29 @@ export class Component<O = Record<string, any>> {
   configure(options?: Partial<O>): this;
 }
 
-/** A rule in `static schema`. */
-export type OptionRule =
-  | { type: 'number'; min?: number; max?: number; integer?: boolean; nullable?: boolean }
-  | { values: Array<string | number | boolean>; nullable?: boolean };
+/**
+ * What a rule's `type` can name. Besides the JavaScript types: `element` (an `Element`), `date` (a `Date`),
+ * `selector` (text `querySelector()` accepts), `target` (a selector as components take targets: also
+ * `next` / `prev` / `parent`, `> .child`, `!.ancestor`), `placement` (`top`, `bottom-start`…) and
+ * `class` (one class name).
+ */
+export type OptionType = 'number' | 'boolean' | 'string' | 'array' | 'object' | 'function' | 'element' | 'date' | 'selector' | 'target' | 'placement' | 'class';
+
+/** A rule in `static schema`. A value passes when it is one of `values` or matches one of the types. */
+export interface OptionRule {
+  /** One type or several. With `number`: numeric text counts as a number unless a text type is listed too. */
+  type?: OptionType | OptionType[];
+  /** Accepted as they are, also next to `type` — e.g. `{ type: 'number', values: ['auto'] }`. */
+  values?: Array<string | number | boolean>;
+  /** For numbers: out-of-range values are clamped. */
+  min?: number;
+  max?: number;
+  /** For numbers: rounds to an integer. */
+  integer?: boolean;
+  nullable?: boolean;
+  /** Extra check after the type: return `true` (or nothing) to accept, `false` or an error text to fall back to the default. */
+  validate?: (value: any, options: Record<string, any>) => boolean | string | void;
+}
 
 /** Global settings — `Plossy.config`. */
 export interface PlossyConfig {
@@ -84,6 +113,16 @@ export interface PlossyConfig {
    * closest ancestor or `<html lang>`; English when there is no translation.
    */
   locale: string | null;
+  /**
+   * Widths behind `@s`, `@m`… in `media` options, e.g. `{ m: 1024 }` (a number is px). Empty by default:
+   * the values come from the stylesheet (`--pl-breakpoint-*`, generated from Sass `$breakpoints`).
+   */
+  breakpoints: Record<string, number | string>;
+  /**
+   * Reacts to `data-pl-*` attributes on existing elements (default `false`): an added attribute starts
+   * the component, a changed one restarts it with the new options, a removed one destroys it.
+   */
+  observeAttributes: boolean;
 }
 
 /** Texts of one language: key → text with `{name}` placeholders, or plural forms (`Intl.PluralRules`). */
@@ -155,7 +194,7 @@ export interface ComboboxOptions {
 
 export interface CountdownOptions {
   /** Target date (ISO 8601 or a timestamp in ms). */
-  date?: number | string;
+  date?: number | string | Date;
   /** Alternatively: relative countdown in seconds. */
   seconds?: number;
   autostart?: boolean;
@@ -194,12 +233,12 @@ export interface DatepickerOptions {
   /** Initial value (ISO; range: "from/to"). */
   value?: string;
   /** 'YYYY-MM-DD', 'today' or an offset in days: '+7', '-30'. */
-  min?: string | null;
-  max?: string | null;
+  min?: string | number | Date | null;
+  max?: string | number | Date | null;
   /** Weekdays: 0 = Sunday … 6 = Saturday, e.g. "0,6". */
-  disabledDays?: string;
+  disabledDays?: string | number | Array<number | string>;
   /** Specific ISO dates, comma-separated. */
-  disabledDates?: string;
+  disabledDates?: string | string[];
   locale?: string | null;
   format?: string;
   /** Separator between range dates. */
@@ -219,7 +258,7 @@ export interface DatepickerOptions {
 
 export interface DropOptions {
   /** Toggle selector (default: previous element). */
-  toggle?: string | null;
+  toggle?: string | Element | null;
   /** click | hover (default click; hover for submenus). */
   mode?: 'click' | 'hover' | null;
   /** E.g. bottom-start (default; right-start for submenus). */
@@ -257,7 +296,7 @@ export interface AutosizeOptions {
 
 export interface PasswordToggleOptions {
   /** Field selector; default: the password field in the same wrapper. */
-  target?: string;
+  target?: string | Element;
   iconShow?: string;
   iconHide?: string;
   labelShow?: string | null;
@@ -268,7 +307,7 @@ export interface CharCountOptions {
   /** Limit; defaults to the maxlength attribute (0 = counter only). */
   max?: number;
   /** Counter element selector; default: .pl-form-count in the field or a new element. */
-  target?: string;
+  target?: string | Element;
   /** Fraction of the limit at which the counter warns. */
   warn?: number;
   template?: string;
@@ -276,7 +315,7 @@ export interface CharCountOptions {
 
 export interface FormClearOptions {
   /** Selector of the field to clear; default: the field in the same wrapper. */
-  target?: string;
+  target?: string | Element;
 }
 
 export interface FormValidateOptions {
@@ -404,7 +443,7 @@ export interface OtpOptions {
   autofocus?: boolean;
   /** Submits the form when the code is complete. */
   submit?: boolean;
-  label?: string;
+  label?: string | null;
 }
 
 export interface ParallaxOptions {
@@ -436,7 +475,7 @@ export interface PopoverOptions {
   title?: string;
   content?: string;
   /** Selector of an element that becomes the popover content. */
-  target?: string | null;
+  target?: string | Element | null;
   pos?: Placement;
   /** click | hover | focus. */
   mode?: string;
@@ -477,7 +516,7 @@ export interface RangeOptions {
   prefix?: string;
   suffix?: string;
   /** Selector of the element that receives the formatted value. */
-  output?: string;
+  output?: string | Element;
 }
 
 export interface RatingOptions {
@@ -488,7 +527,7 @@ export interface RatingOptions {
   readonly?: boolean;
   /** Clicking the selected star again clears the rating. */
   clearable?: boolean;
-  label?: string;
+  label?: string | null;
   /** Custom ARIA forms "one|few|many"; default: from the page language. */
   star?: string | null;
 }
@@ -499,7 +538,7 @@ export interface ScrollOptions {
   /** ms or 'auto' (based on distance). */
   duration?: number | 'auto';
   /** linear | ease-in | ease-out | ease-in-out | spring. */
-  easing?: string;
+  easing?: string | ((progress: number) => number);
   /** Update the URL. */
   hash?: boolean;
   /** Move focus to the target. */
@@ -561,8 +600,8 @@ export interface SlideshowOptions {
   pauseOnHover?: boolean;
   /** false = height from min-height only. */
   ratio?: string | false;
-  minHeight?: string;
-  maxHeight?: string;
+  minHeight?: string | number;
+  maxHeight?: string | number;
   finite?: boolean;
   draggable?: boolean;
   kenburns?: boolean;
@@ -615,17 +654,17 @@ export interface StrengthOptions {
   rules?: boolean;
   /** Text label. */
   label?: boolean;
-  labels?: string | string[];
+  labels?: string | string[] | null;
   /** Field selector when it lies outside the component. */
-  input?: string;
+  input?: string | Element;
   emptyLabel?: string;
 }
 
 export interface SwitcherOptions {
   /** Panels container selector; default: next sibling .pl-switcher. */
-  connect?: string | null;
+  connect?: string | Element | null;
   /** Items selector, e.g. '> *'; default '> li' or direct children. */
-  toggle?: string | null;
+  toggle?: string | Element | null;
   /** Index of the item active at start. */
   active?: number | null;
   /** true → subtle entrance; false → none; a class or "forward-class, back-class". */
@@ -638,7 +677,7 @@ export interface SwitcherOptions {
 
 export interface ToggleOptions {
   /** Selector, 'next', 'prev', 'parent', '> .x'; default: href or the next element. */
-  target?: string | null;
+  target?: string | Element | null;
   /** Class toggled on the target; without it the hidden attribute is toggled. */
   cls?: string;
   /** true → smooth height; an animation class (optionally "enter, leave"). */
@@ -695,7 +734,7 @@ export interface UploadOptions {
   /** Seconds without progress or a response before the upload fails, 0 = no limit. */
   timeout?: number;
   /** Selector of a custom file list. */
-  list?: string;
+  list?: string | Element;
   /** Show error messages under the drop zone. */
   messages?: boolean;
 }
@@ -706,7 +745,7 @@ export interface VideoOptions {
   /** Mute before autoplay (required by browsers). */
   automute?: boolean;
   /** Element reacting to the pointer ('!.x' → closest ancestor); default: the video. */
-  hoverTarget?: boolean;
+  hoverTarget?: string | false;
   /** Rewind after pausing. */
   rewind?: boolean;
   /** Visible fraction required (inview mode). */
@@ -1074,7 +1113,7 @@ export interface PlaceOptions {
 
 /**
  * Helpers used by the components. The documented ones (toggleHeight, place, autoPlace, showLayer, hideLayer,
- * lockScroll, unlockScroll, animateClass, animationsDone, focusables, debounce, rafThrottle, t, langOf,
+ * lockScroll, unlockScroll, animateClass, animationsDone, focusables, tabbables, debounce, rafThrottle, t, langOf,
  * prefersReducedMotion, isRtl) are public and stable; those marked @internal may change in any release.
  */
 export interface PlossyUtil {
@@ -1094,7 +1133,10 @@ export interface PlossyUtil {
   langOf(el?: Element | null): string;
   /** @internal Used by Plossy components; may change in any release. */
   queryTargets(el: Element, target: Target | null | undefined): Element[];
+  /** Elements inside `el` that can take focus, from the keyboard or from code (also `tabindex="-1"`); without disabled, inert, hidden and invisible ones. */
   focusables(el: Element): HTMLElement[];
+  /** The focusable elements the Tab key stops at, in Tab order: positive `tabindex` first, a radio group as one stop, without `tabindex="-1"`. */
+  tabbables(el: Element): HTMLElement[];
   animationsDone(el: Element): Promise<unknown>;
   animateClass(el: Element, className: string): Promise<void>;
   toggleHeight(el: HTMLElement, show: boolean, options?: { duration?: number; easing?: string }): Promise<unknown>;
@@ -1126,9 +1168,80 @@ export interface PlossyUtil {
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface PlossyCustomComponents {}
 
-export interface PlossyApi extends PlossyCustomComponents {
+/** Registered name (`data-pl-{name}`) → class, used by `getInstance()` to infer the type. */
+export interface PlossyComponents {
+  accordion: Accordion;
+  alert: Alert;
+  autosize: Autosize;
+  'char-count': CharCount;
+  combobox: Combobox;
+  countdown: Countdown;
+  counter: Counter;
+  datepicker: Datepicker;
+  drop: Drop;
+  filter: Filter;
+  'form-clear': FormClear;
+  'form-validate': FormValidate;
+  'height-match': HeightMatch;
+  'height-viewport': HeightViewport;
+  icon: Icon;
+  lightbox: Lightbox;
+  modal: Modal;
+  nav: Nav;
+  navbar: Navbar;
+  notification: Notification;
+  offcanvas: Offcanvas;
+  otp: Otp;
+  parallax: Parallax;
+  'password-toggle': PasswordToggle;
+  popover: Popover;
+  quantity: Quantity;
+  range: Range;
+  rating: Rating;
+  scroll: Scroll;
+  scrollspy: Scrollspy;
+  'scrollspy-nav': ScrollspyNav;
+  slider: Slider;
+  slideshow: Slideshow;
+  sortable: Sortable;
+  spotlight: Spotlight;
+  sticky: Sticky;
+  strength: Strength;
+  switcher: Switcher;
+  toggle: Toggle;
+  tooltip: Tooltip;
+  totop: Totop;
+  upload: Upload;
+  video: Video;
+}
+
+/** What `plossy/core` provides on its own; component functions appear as their modules are imported. */
+export interface PlossyCoreApi extends PlossyCustomComponents {
   /** Library version, e.g. `'0.8.7'` — useful in bug reports. */
   readonly version: string;
+  /** Registers a custom component as `data-pl-{name}` and `Plossy.{name}()`. */
+  register<T extends typeof Component<any>>(name: string, Class: T): T;
+  /** Starts auto-initialization: scans the document and watches it for changes (automatic on import in the browser). */
+  start(): void;
+  /** Stops watching the document. Running instances are kept; `start()` scans and watches again. */
+  stop(): void;
+  /** Initializes components inside a fragment (usually happens automatically). */
+  scan(root?: ParentNode): void;
+  /** Destroys every instance inside `root` (default: the whole document), the root element included. */
+  destroy(root?: ParentNode): void;
+  getInstance<K extends keyof PlossyComponents>(el: Element, name: K): PlossyComponents[K] | null;
+  getInstance<C = Component<any>>(el: Element, name: string): C | null;
+  /** Global settings. */
+  config: PlossyConfig;
+  /** Adds a language or overrides selected texts: `Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse' })`. */
+  addLocale(code: string, messages: PlossyMessages): void;
+  /** Built-in and added languages: `{ en: {…}, pl: {…} }`. */
+  locales: Record<string, PlossyMessages>;
+  Component: typeof Component;
+  util: PlossyUtil;
+}
+
+export interface PlossyApi extends PlossyCoreApi {
   accordion: Factory<Accordion, AccordionOptions>;
   alert: Factory<Alert, AlertOptions>;
   autosize: Factory<Autosize, AutosizeOptions>;
@@ -1182,21 +1295,6 @@ export interface PlossyApi extends PlossyCustomComponents {
     names(): string[];
     get(name: string): string | null;
   };
-
-  /** Registers a custom component as `data-pl-{name}` and `Plossy.{name}()`. */
-  register<T extends typeof Component<any>>(name: string, Class: T): T;
-  /** Initializes components inside a fragment (usually happens automatically). */
-  scan(root?: ParentNode): void;
-  getInstance<C = Component<any>>(el: Element, name: string): C | null;
-  /** Global settings. */
-  config: PlossyConfig;
-  /** Adds a language or overrides selected texts: `Plossy.addLocale('de', { 'combobox.empty': 'Keine Ergebnisse' })`. */
-  addLocale(code: string, messages: PlossyMessages): void;
-  /** Built-in and added languages: `{ en: {…}, pl: {…} }`. */
-  locales: Record<string, PlossyMessages>;
-  Component: typeof Component;
-  util: PlossyUtil;
-
 }
 
 declare const Plossy: PlossyApi;
@@ -1219,6 +1317,8 @@ export function localeOf(el?: Element | null): string;
 export const version: string;
 /** Starts auto-initialization (happens automatically on import in the browser). */
 export function start(): void;
+export const stop: PlossyApi['stop'];
+export const destroy: PlossyApi['destroy'];
 
 export const $: PlossyUtil['$'];
 export const $$: PlossyUtil['$$'];
@@ -1228,6 +1328,7 @@ export function camel(value: string): string;
 export const parseOptions: PlossyUtil['parseOptions'];
 export const queryTargets: PlossyUtil['queryTargets'];
 export const focusables: PlossyUtil['focusables'];
+export const tabbables: PlossyUtil['tabbables'];
 export const animationsDone: PlossyUtil['animationsDone'];
 export const animateClass: PlossyUtil['animateClass'];
 export const toggleHeight: PlossyUtil['toggleHeight'];

@@ -15,7 +15,13 @@ class Offcanvas extends Overlay {
     swipe: true, // close with a swipe (side panels, touch)
     anchorClose: true, // clicking an anchor link (#section) closes the panel
   };
-  static schema = { side: { values: ['left', 'right', 'top', 'bottom', 'start', 'end'] } };
+  static schema = {
+    ...Overlay.schema,
+    side: { values: ['left', 'right', 'top', 'bottom', 'start', 'end'] },
+    overlay: { type: 'boolean' },
+    swipe: { type: 'boolean' },
+    anchorClose: { type: 'boolean' },
+  };
 
   static primary = 'side';
   static panel = '.pl-offcanvas-bar';
@@ -26,9 +32,9 @@ class Offcanvas extends Overlay {
     const logical = { start: isRtl(el) ? 'right' : 'left', end: isRtl(el) ? 'left' : 'right' }[this.options.side];
     const side = logical || (SIDES.includes(this.options.side) ? this.options.side : 'left');
     this.side = side;
-    SIDES.forEach((name) => el.classList.toggle(`pl-offcanvas-${name}`, name === side));
-    el.classList.toggle('pl-offcanvas-no-overlay', !this.options.overlay);
-    if (!el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', t('offcanvas.label', {}, el));
+    SIDES.forEach((name) => this.toggleClass(el, `pl-offcanvas-${name}`, name === side));
+    this.toggleClass(el, 'pl-offcanvas-no-overlay', !this.options.overlay);
+    if (!el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) this.attr(el, 'aria-label', t('offcanvas.label', {}, el));
 
     this.on(el, 'click', (event) => {
       if (!this.options.anchorClose) return;

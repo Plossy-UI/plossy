@@ -2,6 +2,7 @@
 // Loaded after the core (and presets).
 @use 'compat/bootstrap';
 @use 'compat/bootstrap-components';
+@use 'compat/bootstrap-widgets';
 
 // The hidden attribute wins over display utilities (.d-flex, .d-block …).
 [hidden]:not([hidden='until-found']) {

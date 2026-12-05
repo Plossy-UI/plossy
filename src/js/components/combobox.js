@@ -1,4 +1,5 @@
 import { Component, register, uid, debounce, showLayer, hideLayer, autoPlace, animationsDone, t } from '../core.js';
+import { composing } from '../dismiss.js';
 import icons from '../icons-ui.js';
 
 const svg = (name) =>
@@ -43,7 +44,23 @@ class Combobox extends Component {
     createText: null,
   };
   static sameOrigin = ['source'];
-  static schema = { minLength: { type: 'number', min: 0, max: 100, integer: true }, delay: { type: 'number', min: 0, max: 600000 }, offset: { type: 'number', min: -1000, max: 1000 } };
+  static schema = {
+    minLength: { type: 'number', min: 0, max: 100, integer: true },
+    delay: { type: 'number', min: 0, max: 600000 },
+    offset: { type: 'number', min: -1000, max: 1000 },
+    placeholder: { type: 'string' },
+    clearable: { type: 'boolean' },
+    creatable: { type: 'boolean' },
+    search: { type: 'boolean' },
+    highlight: { type: 'boolean' },
+    closeOnSelect: { type: 'boolean', nullable: true },
+    options: { type: ['array', 'string'], nullable: true },
+    source: { type: ['string', 'function'], nullable: true },
+    placement: { type: 'placement' },
+    emptyText: { type: 'string', nullable: true },
+    loadingText: { type: 'string', nullable: true },
+    createText: { type: 'string', nullable: true },
+  };
 
   init() {
     const { el, options } = this;
@@ -88,38 +105,36 @@ class Combobox extends Component {
       input.type = 'text';
       const label = el.labels?.[0];
       if (label) {
-        label.id ||= uid('pl-combobox-label');
-        input.setAttribute('aria-labelledby', label.id);
+        if (!label.id) this.attr(label, 'id', uid('pl-combobox-label'));
+        this.attr(input, 'aria-labelledby', label.id);
       } else if (el.getAttribute('aria-label')) {
-        input.setAttribute('aria-label', el.getAttribute('aria-label'));
+        this.attr(input, 'aria-label', el.getAttribute('aria-label'));
       }
       this.placeholderOption = [...el.options].find((option) => option.value === '' && !option.closest('optgroup')) || null;
       el.after(wrapper);
-      el.classList.add('pl-combobox-native');
-      this.nativeTabIndex = el.getAttribute('tabindex');
-      el.tabIndex = -1;
-      el.setAttribute('aria-hidden', 'true');
+      this.addClass(el, 'pl-combobox-native');
+      this.attr(el, 'tabindex', '-1');
+      this.attr(el, 'aria-hidden', 'true');
     } else {
       input = el;
       el.before(wrapper);
-      this.hadInputClass = el.classList.contains('pl-input');
-      el.classList.remove('pl-input');
+      this.toggleClass(el, 'pl-input', false);
       const listAttr = el.getAttribute('list');
       this.datalist = listAttr ? document.getElementById(listAttr) : null;
-      if (this.datalist) el.removeAttribute('list');
+      if (this.datalist) this.attr(el, 'list', null);
     }
     this.input = input;
     this.placeholder =
       options.placeholder || el.getAttribute('placeholder') || el.dataset.placeholder || this.placeholderOption?.textContent.trim() || '';
-    input.classList.add('pl-combobox-input');
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    input.setAttribute('role', 'combobox');
-    input.setAttribute('aria-autocomplete', options.search ? 'list' : 'none');
-    input.setAttribute('aria-expanded', 'false');
-    input.setAttribute('aria-controls', listId);
-    input.setAttribute('aria-haspopup', 'listbox');
-    if (!options.search) input.readOnly = true;
+    this.addClass(input, 'pl-combobox-input');
+    this.attr(input, 'autocomplete', 'off');
+    this.attr(input, 'spellcheck', 'false');
+    this.attr(input, 'role', 'combobox');
+    this.attr(input, 'aria-autocomplete', options.search ? 'list' : 'none');
+    this.attr(input, 'aria-expanded', 'false');
+    this.attr(input, 'aria-controls', listId);
+    this.attr(input, 'aria-haspopup', 'listbox');
+    if (!options.search) this.attr(input, 'readonly', '');
     if (this.isSelect) input.disabled = el.disabled;
     wrapper.classList.toggle('pl-disabled', input.disabled);
 
@@ -153,19 +168,7 @@ class Combobox extends Component {
     this.onDestroy(() => {
       this.stopPlace?.();
       hideLayer(list);
-      if (this.isSelect) {
-        el.classList.remove('pl-combobox-native');
-        el.removeAttribute('aria-hidden');
-        if (this.nativeTabIndex === null) el.removeAttribute('tabindex');
-        else el.setAttribute('tabindex', this.nativeTabIndex);
-      } else {
-        wrapper.before(el);
-        el.classList.remove('pl-combobox-input');
-        if (this.hadInputClass) el.classList.add('pl-input');
-        for (const name of ['role', 'aria-autocomplete', 'aria-expanded', 'aria-controls', 'aria-haspopup', 'aria-activedescendant']) {
-          el.removeAttribute(name);
-        }
-      }
+      if (!this.isSelect) wrapper.before(el);
       wrapper.remove();
     });
   }
@@ -313,13 +316,13 @@ class Combobox extends Component {
         control.insertBefore(chip, input);
       }
       chips.forEach((chip) => chip.remove());
-      input.placeholder = this.selected.length ? '' : this.placeholder;
+      this.attr(input, 'placeholder', this.selected.length ? '' : this.placeholder);
       if (!this.isOpen) input.value = '';
     } else if (this.isSelect) {
-      input.placeholder = this.placeholder;
+      this.attr(input, 'placeholder', this.placeholder);
       if (!this.isOpen || !this.query) input.value = this.selected[0]?.label || '';
     } else {
-      input.placeholder = this.placeholder;
+      this.attr(input, 'placeholder', this.placeholder);
     }
     this.clearButton.hidden = !this.hasValue;
     this.wrapper.classList.toggle('pl-combobox-has-value', this.hasValue);
@@ -413,7 +416,6 @@ class Combobox extends Component {
     if (this.isOpen) this.refreshList();
   }
 
-  /** Replaces the item list. */
   setOptions(list, silent = false) {
     const items = normalize(list);
     if (this.isSelect) {
@@ -438,7 +440,6 @@ class Combobox extends Component {
     if (!silent && this.isOpen) this.refreshList();
   }
 
-  /** Reloads items and selection from the source element. */
   refresh() {
     this.readItems();
     this.renderValue();
@@ -505,13 +506,13 @@ class Combobox extends Component {
 
   setLoading(state) {
     this.wrapper.classList.toggle('pl-combobox-loading', state);
-    this.input.setAttribute('aria-busy', String(state));
+    this.attr(this.input, 'aria-busy', String(state));
   }
 
   renderMessage(text, loading = false) {
     this.visible = [];
     this.active = -1;
-    this.input.removeAttribute('aria-activedescendant');
+    this.attr(this.input, 'aria-activedescendant', null);
     this.list.innerHTML = `<div class="pl-combobox-empty${loading ? ' pl-combobox-empty-loading' : ''}" role="presentation">${loading ? '<span class="pl-combobox-spinner"></span>' : ''}${escapeHtml(text)}</div>`;
   }
 
@@ -576,7 +577,7 @@ class Combobox extends Component {
     }
     if (active < 0 && ((query && this.isSelect) || !options.search)) active = this.visible.findIndex((entry) => !entry.item.disabled);
     this.active = -1;
-    this.input.removeAttribute('aria-activedescendant');
+    this.attr(this.input, 'aria-activedescendant', null);
     if (active >= 0) this.setActive(active);
   }
 
@@ -612,11 +613,11 @@ class Combobox extends Component {
     this.active = index;
     const entry = this.visible[index];
     if (!entry) {
-      this.input.removeAttribute('aria-activedescendant');
+      this.attr(this.input, 'aria-activedescendant', null);
       return;
     }
     entry.el.classList.add('pl-active');
-    this.input.setAttribute('aria-activedescendant', entry.el.id);
+    this.attr(this.input, 'aria-activedescendant', entry.el.id);
     if (scroll && this.isOpen) entry.el.scrollIntoView({ block: 'nearest' });
   }
 
@@ -638,6 +639,7 @@ class Combobox extends Component {
   }
 
   onKeydown(event) {
+    if (composing(event)) return;
     const { input, options } = this;
     const { key } = event;
     switch (key) {
@@ -686,10 +688,10 @@ class Combobox extends Component {
         if (this.isOpen) {
           event.preventDefault();
           event.stopPropagation();
-          this.close();
+          if (!event.repeat) this.close();
         } else if (options.clearable && this.hasValue) {
           event.preventDefault();
-          this.clear();
+          if (!event.repeat) this.clear();
         }
         break;
       case 'Tab':
@@ -740,7 +742,7 @@ class Combobox extends Component {
       if (this.isSelect && !this.multiple && options.search) input.select();
     }
     this.wrapper.classList.add('pl-open');
-    input.setAttribute('aria-expanded', 'true');
+    this.attr(input, 'aria-expanded', 'true');
     list.classList.remove('pl-combobox-list-out');
     showLayer(list);
     this.refreshList();
@@ -758,8 +760,8 @@ class Combobox extends Component {
     this.setLoading(false);
     this.query = '';
     this.wrapper.classList.remove('pl-open');
-    input.setAttribute('aria-expanded', 'false');
-    input.removeAttribute('aria-activedescendant');
+    this.attr(input, 'aria-expanded', 'false');
+    this.attr(input, 'aria-activedescendant', null);
     if (this.isSelect) this.renderValue();
     this.emit('close');
     list.classList.add('pl-combobox-list-out');

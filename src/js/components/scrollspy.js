@@ -19,7 +19,15 @@ class Scrollspy extends Component {
     repeat: false,
     delay: 0, // delay between consecutive elements, ms
   };
-  static schema = { offsetTop: { type: 'number' }, offsetLeft: { type: 'number' }, delay: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    offsetTop: { type: 'number' },
+    offsetLeft: { type: 'number' },
+    delay: { type: 'number', min: 0, max: 600000 },
+    cls: { type: 'string' },
+    target: { type: 'string', nullable: true },
+    hidden: { type: 'boolean' },
+    repeat: { type: 'boolean' },
+  };
 
   static primary = 'cls';
 
@@ -63,14 +71,13 @@ class Scrollspy extends Component {
     this.onDestroy(() => {
       this.observer.disconnect();
       this.timers.forEach(clearTimeout);
-      this.waiting.forEach((target) => target.classList.remove('pl-invisible'));
       this.waiting.clear();
     });
   }
 
   conceal(target) {
     if (!this.options.hidden) return;
-    target.classList.add('pl-invisible');
+    this.addClass(target, 'pl-invisible');
     this.waiting.add(target);
   }
 
@@ -112,7 +119,7 @@ class Scrollspy extends Component {
     const run = () => {
       this.timers.delete(state.timer);
       state.timer = 0;
-      target.classList.remove('pl-invisible');
+      this.toggleClass(target, 'pl-invisible', false);
       this.waiting.delete(target);
       target.classList.add(...this.classesFor(target));
       fire(target, 'inview', { component: this, target });
@@ -152,6 +159,14 @@ class ScrollspyNav extends Component {
     offset: 0, // offset from the top, px
     overflow: true, // first item active even before the first section
     duration: 'auto',
+  };
+  static schema = {
+    cls: { type: 'string' },
+    closest: { type: ['selector', 'boolean'] },
+    scroll: { type: 'boolean' },
+    offset: { type: 'number' },
+    overflow: { type: 'boolean' },
+    duration: { type: 'number', min: 0, values: ['auto'] },
   };
 
   init() {
@@ -233,19 +248,19 @@ class ScrollspyNav extends Component {
 
   setActive(link) {
     if (link === this.active) return;
-    const classes = classList(this.options.cls);
+    const mark = (node, on) => classList(this.options.cls).forEach((name) => this.toggleClass(this.holder(node), name, on));
     if (this.active) {
-      this.holder(this.active).classList.remove(...classes);
-      this.active.removeAttribute('aria-current');
+      mark(this.active, false);
+      this.attr(this.active, 'aria-current', null);
     }
     // Also remove classes written in the HTML.
     for (const other of $$('a[href*="#"]', this.el)) {
-      if (other !== link) this.holder(other).classList.remove(...classes);
+      if (other !== link) mark(other, false);
     }
     this.active = link;
     if (!link) return;
-    this.holder(link).classList.add(...classes);
-    link.setAttribute('aria-current', 'location');
+    mark(link, true);
+    this.attr(link, 'aria-current', 'location');
     this.emit('active', { link, target: this.targetOf(link) });
   }
 }

@@ -15,14 +15,23 @@ class Otp extends Component {
     submit: false, // submit the form when complete
     label: null, // default: page language
   };
-  static schema = { length: { type: 'number', min: 1, max: 32, integer: true }, type: { values: ['numeric', 'alphanumeric'] }, separator: { type: 'number', min: 0, max: 32, integer: true } };
+  static schema = {
+    length: { type: 'number', min: 1, max: 32, integer: true },
+    type: { values: ['numeric', 'alphanumeric'] },
+    separator: { type: 'number', min: 0, max: 32, integer: true },
+    masked: { type: 'boolean' },
+    name: { type: 'string' },
+    autofocus: { type: 'boolean' },
+    submit: { type: 'boolean' },
+    label: { type: 'string', nullable: true },
+  };
   static primary = 'length';
 
   init() {
     const { el, options } = this;
     const length = clamp(Math.round(Number(options.length)) || 6, 1, 32);
     options.length = length;
-    el.classList.add('pl-otp');
+    this.addClass(el, 'pl-otp');
 
     // Source input — existing or created.
     this.ownInput = false;
@@ -34,16 +43,15 @@ class Otp extends Component {
       el.append(this.input);
       this.ownInput = true;
     } else {
-      this.inputBefore = { tabindex: this.input.getAttribute('tabindex'), 'aria-hidden': this.input.getAttribute('aria-hidden') };
-      this.input.classList.add('pl-otp-value');
-      this.input.tabIndex = -1;
-      this.input.setAttribute('aria-hidden', 'true');
+      this.addClass(this.input, 'pl-otp-value');
+      this.attr(this.input, 'tabindex', '-1');
+      this.attr(this.input, 'aria-hidden', 'true');
     }
     const disabled = this.input.disabled;
     const initial = this.sanitize(this.input.value || '');
 
-    el.setAttribute('role', 'group');
-    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) el.setAttribute('aria-label', options.label ?? t('otp.label', {}, el));
+    this.attr(el, 'role', 'group');
+    if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) this.attr(el, 'aria-label', options.label ?? t('otp.label', {}, el));
 
     this.boxes = [];
     this.generated = [];
@@ -173,12 +181,7 @@ class Otp extends Component {
 
     this.onDestroy(() => {
       this.generated.forEach((node) => node.remove());
-      if (this.ownInput) return this.input.remove();
-      this.input.classList.remove('pl-otp-value');
-      for (const [name, value] of Object.entries(this.inputBefore)) {
-        if (value === null) this.input.removeAttribute(name);
-        else this.input.setAttribute(name, value);
-      }
+      if (this.ownInput) this.input.remove();
     });
 
     if (initial) this.write(initial, true);
@@ -268,7 +271,6 @@ class Otp extends Component {
     this.write(code ?? '');
   }
 
-  /** Clears the boxes (and error / success state). */
   clear(focus = false) {
     this.reset();
     this.lastComplete = null;
@@ -283,11 +285,11 @@ class Otp extends Component {
   /** Error state with a shake; `clear: true` clears the code. */
   error({ clear = false } = {}) {
     const { el } = this;
-    el.classList.remove('pl-otp-success', 'pl-otp-shake');
+    for (const name of ['pl-otp-success', 'pl-otp-shake']) this.toggleClass(el, name, false);
     void el.offsetWidth;
-    el.classList.add('pl-otp-danger', 'pl-otp-shake');
+    this.addClass(el, 'pl-otp-danger', 'pl-otp-shake');
     this.boxes.forEach((box) => box.setAttribute('aria-invalid', 'true'));
-    setTimeout(() => el.classList.remove('pl-otp-shake'), 450);
+    setTimeout(() => this.toggleClass(el, 'pl-otp-shake', false), 450);
     if (clear) {
       this.lastComplete = null;
       this.boxes.forEach((box) => {
@@ -301,8 +303,8 @@ class Otp extends Component {
 
   /** Success state (a wave across the boxes). */
   success() {
-    this.el.classList.remove('pl-otp-danger', 'pl-otp-shake');
-    this.el.classList.add('pl-otp-success');
+    for (const name of ['pl-otp-danger', 'pl-otp-shake']) this.toggleClass(this.el, name, false);
+    this.addClass(this.el, 'pl-otp-success');
     this.boxes.forEach((box) => {
       box.removeAttribute('aria-invalid');
       box.classList.remove('pl-otp-pop');
@@ -310,7 +312,7 @@ class Otp extends Component {
   }
 
   reset() {
-    this.el.classList.remove('pl-otp-danger', 'pl-otp-success', 'pl-otp-shake');
+    for (const name of ['pl-otp-danger', 'pl-otp-success', 'pl-otp-shake']) this.toggleClass(this.el, name, false);
     this.boxes.forEach((box) => box.removeAttribute('aria-invalid'));
   }
 

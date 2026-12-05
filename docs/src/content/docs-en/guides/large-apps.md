@@ -11,7 +11,7 @@ In a large application, the UI layer has to survive thousands of view changes wi
 - **Framework-agnostic.** It works with server-rendered pages, SPA routers, web components and micro-frontends — anything that produces HTML. Plossy never owns your data or your routing.
 - **One API for everything:** `data-pl-*` attributes in markup, `Plossy.{component}(el)` in code, `pl:*` events that bubble, and [custom components](/docs/start/javascript/) on the same base.
 - **TypeScript types** for every component's options and methods ship with the package.
-- **Tested in CI:** about 400 Playwright tests on every push — accessibility (axe-core, WCAG 2.1 AA), color contrast in every style and theme, behavior, lifecycle and leaks.
+- **Tested in CI.** Playwright discovers 696 tests locally and 676 in CI configuration. The CI jobs use Chromium, Firefox and WebKit, with browser-specific skips. [Quality & Testing](/docs/start/quality/)
 
 ## Views kept in memory
 
@@ -86,6 +86,6 @@ Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting a view
 ## Honest limits
 
 - **Not an application framework** — no state management, data binding, routing or rendering. Plossy is the component layer.
-- **Bundle:** the full JavaScript is <!-- size:js -->84 kB<!-- /size --> (gzipped) with all components and icons. With a bundler you can [import single components](/docs/start/wprowadzenie/) — e.g. `plossy/modal` is about <!-- size:module -->11 kB<!-- /size --> including the shared core.
+- **Bundle:** the full JavaScript is <!-- size:js -->89 kB<!-- /size --> (gzipped) with all components and icons. With a bundler you can [import single components](/docs/start/wprowadzenie/) — e.g. `plossy/modal` is about <!-- size:module -->15 kB<!-- /size --> including the shared core.
 - **Young project** — version 0.x, one maintainer. The public API is documented and changes are listed in the changelog with a way to keep the old behavior, but plan for minor-version updates.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari).

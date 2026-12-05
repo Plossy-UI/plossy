@@ -55,16 +55,16 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
 1. **Load the files** in the shop's layout — CDN or your own server:
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
-   <script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
    ```
 
-   Use `plossy.core.min.css` (without the Bootstrap layer) when the shop theme already uses Bootstrap — Plossy's `pl-` prefix then never collides with the theme's classes. `plossy.pure.min.css` works the same way and adds all ten styles.
+   Plossy's own classes all start with `pl-`, so they never collide with a theme that uses Bootstrap. `plossy.core.min.css` has the default style, `plossy.min.css` all ten. Don't add the optional `plossy.bootstrap.min.css` to such a theme.
 
-   **Your theme's styles keep getting overridden?** Use `plossy.layered.min.css` instead. It looks exactly the same as `plossy.pure.min.css`, with one difference: when your theme and Plossy disagree about how something should look, **your theme always wins**. No `!important`, no hunting for stronger selectors.
+   **Your theme's styles keep getting overridden?** Use `plossy.layered.min.css` instead. It looks exactly the same as `plossy.min.css`, with one difference: when your theme and Plossy disagree about how something should look, **your theme always wins**. No `!important`, no hunting for stronger selectors.
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.layered.min.css">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.layered.min.css">
    ```
 
    Good to know:
@@ -103,4 +103,4 @@ Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting **1,00
 
 - **Not a store platform.** Plossy is the UI layer: it doesn't render products, manage a cart or talk to your API — your platform does, Plossy makes the result interactive.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari). If your analytics show a meaningful share of very old browsers, test first.
-- **Sizes:** the full CSS is <!-- size:css -->86 kB<!-- /size --> gzipped, the core <!-- size:core -->67 kB<!-- /size --> and the JavaScript <!-- size:js -->84 kB<!-- /size --> (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.
+- **Sizes:** the full CSS is <!-- size:css -->72 kB<!-- /size --> gzipped, the core <!-- size:core -->67 kB<!-- /size --> and the JavaScript <!-- size:js -->89 kB<!-- /size --> (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.

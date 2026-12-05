@@ -13,11 +13,18 @@ class Quantity extends Component {
     minusLabel: null, // default: page language
     plusLabel: null,
   };
-  static schema = { min: { type: 'number', nullable: true }, max: { type: 'number', nullable: true }, step: { type: 'number', min: 0, nullable: true } };
+  static schema = {
+    min: { type: 'number', nullable: true },
+    max: { type: 'number', nullable: true },
+    step: { type: 'number', min: 0, nullable: true },
+    repeat: { type: 'boolean' },
+    minusLabel: { type: 'string', nullable: true },
+    plusLabel: { type: 'string', nullable: true },
+  };
 
   init() {
     const { el, options } = this;
-    el.classList.add('pl-quantity');
+    this.addClass(el, 'pl-quantity');
     this.ownInput = false;
     this.input = $('input', el);
     if (!this.input) {
@@ -27,9 +34,9 @@ class Quantity extends Component {
       el.append(this.input);
       this.ownInput = true;
     }
-    this.input.classList.add('pl-quantity-input');
-    if (!this.input.hasAttribute('inputmode')) this.input.inputMode = 'numeric';
-    if (!this.input.hasAttribute('aria-label') && !this.input.labels?.length) this.input.setAttribute('aria-label', t('quantity.label', {}, el));
+    this.addClass(this.input, 'pl-quantity-input');
+    if (!this.input.hasAttribute('inputmode')) this.attr(this.input, 'inputmode', 'numeric');
+    if (!this.input.hasAttribute('aria-label') && !this.input.labels?.length) this.attr(this.input, 'aria-label', t('quantity.label', {}, el));
     if (this.input.closest('.bootstrap-touchspin')) console.warn('[Plossy] quantity: this field is also handled by Bootstrap TouchSpin — keep only one of them.', el);
     this.pressing = false;
     this.own = false;
@@ -95,7 +102,7 @@ class Quantity extends Component {
       this.stopRepeat();
       this.minus.remove();
       this.plus.remove();
-      this.input.classList.remove('pl-quantity-input', 'pl-quantity-up', 'pl-quantity-down');
+      this.input.classList.remove('pl-quantity-up', 'pl-quantity-down');
       if (this.ownInput) this.input.remove();
     });
 
@@ -218,7 +225,7 @@ class Quantity extends Component {
 
   disable(state = true) {
     this.input.disabled = !!state;
-    this.el.classList.toggle('pl-disabled', !!state);
+    this.toggleClass(this.el, 'pl-disabled', !!state);
     this.sync();
   }
 }

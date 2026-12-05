@@ -1313,3 +1313,46 @@ html {
 .docs-content :is(p, li, td) a {
   overflow-wrap: anywhere;
 }
+
+.docs-hex {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin-block: 1.25rem;
+}
+
+.docs-hex-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+
+  > .pl-input {
+    flex: 1;
+    min-width: 8rem;
+    font-family: var(--pl-font-mono);
+  }
+}
+
+.docs-hex-picker,
+.docs-hex-swatch {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius-md);
+}
+
+.docs-hex-picker {
+  padding: 0.15rem;
+  background: var(--pl-surface);
+  cursor: pointer;
+}
+
+.docs-hex-out {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: var(--pl-text-sm);
+  background: var(--pl-muted);
+  border-radius: var(--pl-radius-md);
+}

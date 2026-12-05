@@ -1,4 +1,5 @@
 import { Component, register, animationsDone, showLayer, hideLayer, place, isRtl } from '../core.js';
+import { dismissable } from '../dismiss.js';
 
 /**
  * Tooltip: short hint on hover or focus; on touch after a tap (element without an action)
@@ -33,9 +34,6 @@ function getTip(host) {
 function bindGlobals() {
   if (globalsBound) return;
   globalsBound = true;
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') current?.hide();
-  });
   window.addEventListener(
     'scroll',
     (event) => {
@@ -65,7 +63,14 @@ class Tooltip extends Component {
     cls: '', // extra bubble classes, e.g. pl-tooltip-light
     html: false, // insert the title as HTML (JavaScript only)
   };
-  static schema = { offset: { type: 'number', min: -1000, max: 1000 }, delay: { type: 'number', min: 0, max: 600000 } };
+  static schema = {
+    offset: { type: 'number', min: -1000, max: 1000 },
+    delay: { type: 'number', min: 0, max: 600000 },
+    title: { type: 'string' },
+    pos: { type: 'placement' },
+    cls: { type: 'string' },
+    html: { type: 'boolean' },
+  };
   static primary = 'title';
 
   init() {
@@ -80,8 +85,7 @@ class Tooltip extends Component {
     const native = el.getAttribute('title');
     if (native != null) {
       if (!options.title) options.title = native;
-      el.removeAttribute('title');
-      this.onDestroy(() => el.setAttribute('title', native));
+      this.attr(el, 'title', null);
     }
 
     // An element without text (e.g. an icon) gets its accessible name from the hint.
@@ -96,11 +100,9 @@ class Tooltip extends Component {
     ) {
       // aria-label needs a role: an element without one (e.g. an icon <span>) becomes an image.
       if (!el.hasAttribute('role') && !el.matches('a[href], button, summary, img, svg')) {
-        el.setAttribute('role', 'img');
-        this.onDestroy(() => el.removeAttribute('role'));
+        this.attr(el, 'role', 'img');
       }
-      el.setAttribute('aria-label', String(options.title));
-      this.onDestroy(() => el.removeAttribute('aria-label'));
+      this.attr(el, 'aria-label', String(options.title));
       this.labelled = true;
     }
 
@@ -180,7 +182,7 @@ class Tooltip extends Component {
   /** Changes the text (also while visible). */
   setTitle(title) {
     this.options.title = title;
-    if (this.labelled) this.el.setAttribute('aria-label', String(title));
+    if (this.labelled) this.attr(this.el, 'aria-label', String(title));
     if (this.visible) this.render();
   }
 
@@ -202,6 +204,8 @@ class Tooltip extends Component {
     if (current && current !== this) current.hide(true);
     current = this;
     this.visible = true;
+    // Esc hides the hint first and leaves focus alone.
+    this.undismiss = dismissable(el, () => this.hide(), { first: 1 });
     ++token;
 
     const node = this.render();
@@ -210,10 +214,7 @@ class Tooltip extends Component {
     node.dir = isRtl(el) ? 'rtl' : 'ltr';
     showLayer(node);
     place(node, el, { placement: options.pos, offset: options.offset });
-    if (!this.labelled) {
-      this.describedBy = el.getAttribute('aria-describedby');
-      el.setAttribute('aria-describedby', [this.describedBy, TIP_ID].filter(Boolean).join(' '));
-    }
+    if (!this.labelled) this.toggleToken(el, 'aria-describedby', TIP_ID, true);
     this.emit('show');
   }
 
@@ -224,11 +225,9 @@ class Tooltip extends Component {
     this.pressed = false;
     if (!this.visible) return;
     this.visible = false;
+    this.undismiss?.();
     const { el } = this;
-    if (!this.labelled) {
-      if (this.describedBy) el.setAttribute('aria-describedby', this.describedBy);
-      else el.removeAttribute('aria-describedby');
-    }
+    if (!this.labelled) this.toggleToken(el, 'aria-describedby', TIP_ID, false);
     if (current === this) current = null;
     lastHidden = performance.now();
     this.emit('hide');

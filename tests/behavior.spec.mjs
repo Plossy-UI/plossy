@@ -142,19 +142,28 @@ test('radio: the checked dot is centred', async ({ page }) => {
   expect(style.image).toContain('radial-gradient');
 });
 
-test('entrance animation releases the element, so hover can animate smoothly', async ({ page, browserName }) => {
-  test.fixme(browserName === 'webkit', 'fails in Playwright WebKit on CI — to investigate');
+test('entrance animation releases the element, so hover can animate smoothly', async ({ page }) => {
   await open(page, '/docs/utilities/animation/');
   await mount(page, '<div id="t-a" class="pl-animation-slide-up" style="width:80px;height:40px;transition:transform .3s">x</div>');
   await page.waitForFunction(() => document.getElementById('t-a').getAnimations().length === 0);
-  const moving = await page.evaluate(async () => {
+  const result = await page.evaluate(() => {
     const el = document.getElementById('t-a');
     el.style.transform = 'translateY(-10px)';
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    const y = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
-    return y < -0.5 && y > -9.5;
+    // Read on the transition's own clock, not after a sleep. Measured: a reading after a fixed 100 ms is
+    // "mid-way" only when it lands about 35–230 ms after the change. Probable, not proven, cause of the
+    // earlier WebKit failure on CI: delayed timers and frames put that reading outside the window.
+    const running = el.getAnimations().filter((animation) => animation.transitionProperty === 'transform');
+    const at = (time) => {
+      running[0].pause();
+      running[0].currentTime = time;
+      return new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
+    };
+    return { transitions: running.length, early: running.length ? at(50) : null, middle: running.length ? at(150) : null };
   });
-  expect(moving, 'the element is mid-transition, not at the end at once').toBe(true);
+  expect(result.transitions, 'the change of transform starts a transition').toBe(1);
+  expect(result.early, 'the element is on its way, not at the end at once').toBeLessThan(-0.1);
+  expect(result.middle).toBeLessThan(result.early);
+  expect(result.middle).toBeGreaterThan(-9.9);
 });
 
 test('ken burns: the image stays zoomed after finishing', async ({ page }) => {
@@ -277,7 +286,11 @@ test('nesting: a fragment with its own theme and style does not take on the page
   const token = (id, name) =>
     page.evaluate(([i, n]) => getComputedStyle(document.getElementById(i)).getPropertyValue(n).trim(), [id, name]);
   // Background lightness: > 0.9 = light, < 0.4 = dark.
-  const lightness = async (id) => Number((await token(id, '--pl-bg')).match(/oklch\(([\d.]+)/)[1]);
+  // CSS minifiers may serialize OKLCH lightness as either a number or a percentage.
+  const lightness = async (id) => {
+    const [, value, percent] = (await token(id, '--pl-bg')).match(/oklch\(\s*([\d.]+)(%?)/);
+    return Number(value) / (percent ? 100 : 1);
+  };
 
   expect(await lightness('n-tender-light'), 'light Tender in a dark page').toBeGreaterThan(0.9);
   expect(await lightness('n-flat-light'), 'light Flat').toBeGreaterThan(0.9);

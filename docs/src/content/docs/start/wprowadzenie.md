@@ -14,7 +14,7 @@ Plossy to kompletny zestaw do budowania stron i aplikacji: 96 gotowych komponent
 - **Zarządzany cykl życia: działa samo, także po doładowaniu treści** — komponenty uruchamiają się, gdy tylko pojawią się na stronie, także w treści doczytanej później (koszyk, filtry, kolejna strona produktów). Gdy znikną, Plossy sam po nich sprząta (nasłuchiwacze zdarzeń, liczniki czasu, trwające żądania), więc strona nie zwalnia z czasem i nie gubi pamięci.
 - **Lekki i nowoczesny** — korzysta z tego, co nowe przeglądarki potrafią same (np. natywne okna `<dialog>`), zamiast dokładać ciężkie biblioteki. Zero zależności: jeden plik CSS i jeden JS — albo tylko te komponenty, których używasz.
 - **Dla wszystkich** — obsługa klawiatury, czytników ekranu i ustawienia „ogranicz ruch”, teksty w języku strony, a także języki pisane od prawej, jak arabski. Wszystko sprawdzane automatycznymi testami.
-- **Zgodność z Bootstrapem** — znane klasy, jak `d-flex`, `my-2` czy `col-md-6`, działają od razu.
+- **Zgodność z Bootstrapem** — opcjonalna warstwa sprawia, że działają znane klasy (`d-flex`, `my-2`, `col-md-6`), a opcjonalny adapter uruchamia kod HTML pisany pod skrypty Bootstrapa (`data-bs-toggle="modal"` i pozostałe) bez Bootstrapa.
 
 ## Instalacja
 
@@ -40,31 +40,34 @@ Import JavaScriptu uruchamia automatyczną inicjalizację komponentów z atrybut
 Bez instalacji — dołącz pliki prosto ze strony:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
 ```
 
 Skrypt udostępnia globalny obiekt `window.Plossy`.
 
 ### Tylko to, czego używasz
 
-`plossy.min.css` zawiera wszystko, także warstwę zgodności z Bootstrapem. Nie używasz klas Bootstrapa? Załaduj zamiast niego `plossy.pure.min.css` — te same komponenty i wszystkie dziesięć stylów, bez tej warstwy:
+`plossy.min.css` zawiera wszystkie komponenty i dziesięć stylów — i tylko własne klasy Plossy `pl-*`.
+
+**Klasy Bootstrapa są opcjonalne i nie ma ich w `plossy.min.css`.** Jeśli chcesz, żeby działały nazwy klas z Bootstrapa (`d-flex`, `col-md-6`, `.btn`…), załaduj [warstwę zgodności](/docs/start/bootstrap/) jako drugi plik, po Plossy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.pure.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
 ```
 
 <!-- sizes -->
 | Plik | Co to jest | Zminifikowany | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Wszystko: rdzeń, wszystkie style, warstwa Bootstrapa | 626 kB | 86 kB | 62 kB |
-| `plossy.pure.min.css` | Rdzeń i wszystkie style, bez warstwy Bootstrapa | 506 kB | 72 kB | 56 kB |
-| `plossy.layered.min.css` | To samo co pure, w warstwach CSS — do istniejących motywów | 499 kB | 72 kB | 56 kB |
-| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 458 kB | 67 kB | 52 kB |
+| `plossy.min.css` | Rdzeń i wszystkie dziesięć stylów | 506 kB | 72 kB | 56 kB |
+| `plossy.layered.min.css` | To samo co `plossy.min.css`, w warstwach CSS — do istniejących motywów | 499 kB | 72 kB | 56 kB |
+| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 459 kB | 67 kB | 52 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~9 kB | ~2 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Klasy narzędziowe i siatka Bootstrapa | 194 kB | 25 kB | 18 kB |
-| `plossy.min.js` | Wszystkie komponenty z ikonami | 283 kB | 84 kB | 71 kB |
-| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 28 kB | 11 kB | 9 kB |
+| `plossy.bootstrap.min.css` | Opcjonalnie: klasy narzędziowe, siatka i style widżetów Bootstrapa | 259 kB | 35 kB | 26 kB |
+| `plossy.min.js` | Wszystkie komponenty z ikonami | 297 kB | 89 kB | 75 kB |
+| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 38 kB | 15 kB | 13 kB |
+| `plossy.bootstrap.min.js` | Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa | 36 kB | 12 kB | 11 kB |
 <!-- /sizes -->
 
 Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on faktycznie idzie przez sieć.
@@ -72,14 +75,14 @@ Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on 
 Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami — w tej kolejności:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.core.min.css" />
 <!-- opcjonalnie: wybrany styl (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/presets/flat.min.css" />
 <!-- opcjonalnie: klasy Bootstrapa (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
 ```
 
-Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->25 kB<!-- /size -->.
+Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->35 kB<!-- /size -->.
 
 ### Wybrane komponenty JavaScript
 
@@ -91,7 +94,7 @@ import { Drop } from 'plossy/drop';          // klasa — np. do instanceof albo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->11 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->84 kB<!-- /size -->.
+Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->15 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->89 kB<!-- /size -->.
 
 Wszystkie importy korzystają z jednego wspólnego rdzenia, więc można je mieszać z `import Plossy from 'plossy'` — żaden element nie uruchomi się dwa razy. `plossy/core` daje sam rdzeń: `register`, `Component`, `config`, `api` — do [własnych komponentów](/docs/start/javascript/#własny-komponent). Import pojedynczych komponentów nie tworzy globalnego `window.Plossy`.
 
@@ -115,12 +118,11 @@ Nazwy plików nie zawsze pokrywają się z nazwami komponentów — pola formula
 
 | Plik | Do czego |
 | --- | --- |
-| `dist/plossy.min.css` | Wszystko: rdzeń, wszystkie style i zgodność z Bootstrapem. |
-| `dist/plossy.pure.min.css` | Rdzeń i wszystkie style, bez zgodności z Bootstrapem. |
-| `dist/plossy.layered.min.css` | To samo co `pure`, w warstwach kaskady CSS — CSS twojego motywu zawsze wygrywa. Zob. [E-commerce → Dodanie do istniejącego sklepu](/docs/guides/ecommerce/#dodanie-do-istniejącego-sklepu). |
+| `dist/plossy.min.css` | Rdzeń i wszystkie dziesięć stylów. Bez klas Bootstrapa. |
+| `dist/plossy.layered.min.css` | To samo co `plossy.min.css`, w warstwach kaskady CSS — CSS twojego motywu zawsze wygrywa. Zob. [E-commerce → Dodanie do istniejącego sklepu](/docs/guides/ecommerce/#dodanie-do-istniejącego-sklepu). |
 | `dist/plossy.core.min.css` | Sam rdzeń: komponenty, narzędzia, motywy i akcenty. |
 | `dist/presets/{nazwa}.min.css` | Jeden styl (`flat`, `glass`, `pop`…), ładowany po rdzeniu. |
-| `dist/plossy.bootstrap.min.css` | Klasy Bootstrapa, ładowane po rdzeniu. |
+| `dist/plossy.bootstrap.min.css` | Opcjonalne klasy Bootstrapa, ładowane po `plossy.min.css` albo po rdzeniu. |
 | `dist/plossy.min.js` | Skrypt dla tagu `<script>` (globalne `Plossy`). |
 | `dist/esm/` | Moduły ES dla bundlerów: `import Plossy from 'plossy'`, `plossy/core` i `plossy/{komponent}`. |
 | `dist/plossy.esm.js` | Cała biblioteka w jednym module ES — do bezpośredniego ładowania, np. z CDN. |
@@ -174,6 +176,22 @@ Plossy korzysta z tego, co nowoczesne przeglądarki potrafią same, więc potrze
 | Firefox | 128 | 2024 |
 
 Minimum wyznacza najnowsza funkcja z listy: Popover API (podpowiedzi, menu rozwijane) w Chrome i Safari oraz `@property` (płynne animacje paska postępu) w Firefoksie. Starsze przeglądarki nie są blokowane, ale niektóre komponenty mogą w nich wyglądać lub działać gorzej. Każda zmiana jest testowana automatycznie w Chromium, Firefoksie i WebKicie (silniku Safari).
+
+### Co się dzieje w starszym Safari
+
+Starsze przeglądarki nie są blokowane — Plossy działa w nich na tyle, na ile pozwalają. Poniżej lista dla Safari, bo to tam stare wersje żyją najdłużej (iPhone'y i iPady bez aktualizacji systemu). Powstała z analizy kodu frameworka, nie z testów na urządzeniach — przed wdrożeniem dla takiej grupy klientów sprawdź sklep na prawdziwym sprzęcie.
+
+| Wersja Safari | Co działa inaczej | Skutek |
+| --- | --- | --- |
+| 17.0 – 17.4 | Brak `text-wrap: balance` (od 17.5) | Tylko kosmetyka: nagłówki i podpowiedzi łamią się zwyczajnie. |
+| 16.5 – 16.6 | Brak Popover API (od 17) | Podpowiedzi, menu rozwijane, popovery i powiadomienia działają, ale nie trafiają do warstwy górnej. O kolejności decyduje `z-index`, a przodek z `transform` albo `filter` może je przyciąć. |
+| 16.4 | Jak wyżej + brak `:user-invalid` (od 16.5) | W formularzu z samą klasą `pl-form-validate` (bez skryptu) pola nie zaznaczają błędów na czerwono. Walidacja ze skryptem `data-pl-form-validate` i klasa `pl-form-danger` działają. |
+| 16.2 – 16.3 | Jak wyżej + brak `@property` i `:dir()` (od 16.4) | Pasek postępu zmienia wartość skokowo, bez płynnej animacji. Odstęp klas `pl-position-*` dziedziczy się na zagnieżdżone elementy. Suwak `pl-range` w układzie RTL wypełnia się od złej strony. |
+| 16.0 – 16.1 | Jak wyżej + brak `color-mix()` (od 16.2) | **Poważne.** Z `color-mix()` liczone są wszystkie kolory pochodne: hover, tła „soft", ramki tonów, kolor tekstu tonów, pierścień fokusu. Bez niego te kolory znikają — przyciski nie reagują na hover, alerty i etykiety tracą tło, fokus jest niewidoczny. |
+| 15.4 – 15.6 | Jak wyżej + brak `overflow: clip` (od 16) | Dodatkowo drobne różnice w przycinaniu panelu offcanvas. Strona da się używać, ale wygląda wyraźnie gorzej. |
+| poniżej 15.4 | Brak `oklch()`, `:has()`, `@layer`, `<dialog>` | Plossy nie nadaje się do użycia: brak kolorów, okna modalne nie działają. |
+
+W praktyce: **Safari 16.2 i nowsze** pokazuje Plossy poprawnie z drobnymi brakami, a **Safari 16.1 i starsze** wymaga osobnej decyzji — jeśli w statystykach sklepu to zauważalna grupa, zostaw im dotychczasowy motyw albo podaj prostszy arkusz.
 
 ## Pod maską
 

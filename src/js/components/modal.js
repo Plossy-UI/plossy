@@ -1,4 +1,5 @@
 import { Component, register, api, $, uid, getInstance, scan, lockScroll, unlockScroll, animateClass, t } from '../core.js';
+import { dismissable } from '../dismiss.js';
 
 /**
  * Modal on a native <dialog>. Open with <button data-pl-modal-open="#id"> or data-pl-toggle.
@@ -28,6 +29,12 @@ export class Overlay extends Component {
     static: false, // backdrop click shakes the dialog instead of closing
     stack: false, // allow opening on top of another overlay
   };
+  static schema = {
+    backdropClose: { type: 'boolean' },
+    escClose: { type: 'boolean' },
+    static: { type: 'boolean' },
+    stack: { type: 'boolean' },
+  };
 
   /** Visible panel inside the <dialog>. */
   static panel = '.pl-modal-dialog';
@@ -48,8 +55,8 @@ export class Overlay extends Component {
 
     const title = el.querySelector(this.constructor.title);
     if (title && !el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-label')) {
-      title.id ||= uid(`pl-${name}-title`);
-      el.setAttribute('aria-labelledby', title.id);
+      if (!title.id) this.attr(title, 'id', uid(`pl-${name}-title`));
+      this.attr(el, 'aria-labelledby', title.id);
     }
 
     this.setup();
@@ -73,13 +80,7 @@ export class Overlay extends Component {
       this.pressed = null;
     });
 
-    this.on(el, 'keydown', (event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
-      event.preventDefault();
-      this.dismiss('esc');
-    });
-
-    // Closed by the browser (e.g. the back gesture).
+    // Closed by the browser (e.g. the back gesture); Esc goes through dismissable().
     this.on(el, 'cancel', (event) => {
       if (event.target !== el) return;
       event.preventDefault();
@@ -158,6 +159,7 @@ export class Overlay extends Component {
     }
     el.classList.add('pl-open');
     el.scrollTop = 0;
+    this.undismiss = dismissable(el, () => this.dismiss('esc'), { anchor: this.opener, modal: true });
     const opening = (this.opening = {});
     this.emit('show');
     await settle([el, this.panel]);
@@ -170,6 +172,7 @@ export class Overlay extends Component {
     if (this.state !== 'open') return Promise.resolve();
     if (!this.emit('beforehide', {}, true)) return Promise.resolve();
     this.state = 'closing';
+    this.undismiss?.();
     this.el.classList.add('pl-closing');
     this.emit('hide');
     const { signal } = this;
@@ -186,6 +189,7 @@ export class Overlay extends Component {
     const el = this.el;
     this.state = 'closed';
     this.closing = null;
+    this.undismiss?.();
     opened.delete(this);
     if (el.open) el.close();
     el.classList.remove('pl-closing', 'pl-open');
@@ -316,15 +320,10 @@ function ask(kind, message, options = {}, value = '') {
 }
 
 Object.assign(api.modal, {
-  /** Plossy.modal.dialog(html, options) → modal instance (removed after closing). */
   dialog,
-  /** Plossy.modal.alert('Text', options) → Promise<void>. */
   alert: (message, options) => ask('alert', message, options),
-  /** Plossy.modal.confirm('Text', options) → Promise<boolean>. */
   confirm: (message, options) => ask('confirm', message, options),
-  /** Plossy.modal.prompt('Question', 'value', options) → Promise<string|null>. */
   prompt: (message, value = '', options) => ask('prompt', message, options, value),
-  /** Default button labels — can be overridden globally. */
   labels,
 });
 

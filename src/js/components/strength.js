@@ -15,11 +15,18 @@ class Strength extends Component {
     input: '', // field selector when it lies outside the component
     emptyLabel: '',
   };
-  static schema = { minLength: { type: 'number', min: 0, max: 1000, integer: true } };
+  static schema = {
+    minLength: { type: 'number', min: 0, max: 1000, integer: true },
+    rules: { type: 'boolean' },
+    label: { type: 'boolean' },
+    labels: { type: ['string', 'array'], nullable: true },
+    input: { type: ['selector', 'element'] },
+    emptyLabel: { type: 'string' },
+  };
 
   init() {
     const { el, options } = this;
-    el.classList.add('pl-strength');
+    this.addClass(el, 'pl-strength');
     this.input = (options.input && $(options.input)) || $('input', el);
     options.labels ??= t('strength.levels', {}, el);
     if (typeof options.labels === 'string') options.labels = options.labels.split(',').map((label) => label.trim());
@@ -36,12 +43,16 @@ class Strength extends Component {
       this.created.push(bar);
     }
     if (!this.meter.children.length) {
-      for (let i = 0; i < 4; i++) this.meter.append(this.make('span', 'pl-strength-segment'));
+      for (let i = 0; i < 4; i++) {
+        const segment = this.make('span', 'pl-strength-segment');
+        this.meter.append(segment);
+        this.created.push(segment);
+      }
     }
-    this.meter.setAttribute('role', 'meter');
-    this.meter.setAttribute('aria-label', t('strength.meter', {}, el));
-    this.meter.setAttribute('aria-valuemin', '0');
-    this.meter.setAttribute('aria-valuemax', '4');
+    this.attr(this.meter, 'role', 'meter');
+    this.attr(this.meter, 'aria-label', t('strength.meter', {}, el));
+    this.attr(this.meter, 'aria-valuemin', '0');
+    this.attr(this.meter, 'aria-valuemax', '4');
 
     this.labelEl = $('.pl-strength-label', el);
     if (!this.labelEl && options.label) {
@@ -49,7 +60,7 @@ class Strength extends Component {
       (bar || el).append(this.labelEl);
       if (!bar) this.created.push(this.labelEl);
     }
-    this.labelEl?.setAttribute('aria-live', 'polite');
+    this.attr(this.labelEl, 'aria-live', 'polite');
 
     this.rulesEl = $('.pl-strength-rules', el);
     if (!this.rulesEl && options.rules) {
@@ -63,25 +74,17 @@ class Strength extends Component {
         item.dataset.rule = rule;
         item.textContent = t(`strength.rule.${rule}`, { n: options.minLength }, el);
         this.rulesEl.append(item);
+        this.created.push(item);
       }
     }
     if (this.rulesEl && this.input) {
-      this.rulesEl.id ||= uid('pl-strength');
-      const described = this.input.getAttribute('aria-describedby');
-      if (!described?.includes(this.rulesEl.id)) {
-        this.input.setAttribute('aria-describedby', [described, this.rulesEl.id].filter(Boolean).join(' '));
-      }
+      if (!this.rulesEl.id) this.attr(this.rulesEl, 'id', uid('pl-strength'));
+      this.toggleToken(this.input, 'aria-describedby', this.rulesEl.id, true);
     }
 
     this.on(this.input, 'input', () => this.update());
     this.on(this.input?.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.update()));
-    this.onDestroy(() => {
-      this.created.forEach((node) => node.remove());
-      if (!this.input || !this.created.includes(this.rulesEl)) return;
-      const ids = (this.input.getAttribute('aria-describedby') || '').split(' ').filter((id) => id && id !== this.rulesEl.id);
-      if (ids.length) this.input.setAttribute('aria-describedby', ids.join(' '));
-      else this.input.removeAttribute('aria-describedby');
-    });
+    this.onDestroy(() => this.created.forEach((node) => node.remove()));
     this.update(true);
   }
 
@@ -120,16 +123,16 @@ class Strength extends Component {
     const value = this.input?.value || '';
     const { score, rules } = this.check(value);
     const label = score ? this.options.labels[score - 1] || '' : this.options.emptyLabel;
-    this.el.dataset.score = score;
-    [...this.meter.children].forEach((segment, i) => segment.classList.toggle('pl-active', i < score));
-    this.meter.setAttribute('aria-valuenow', score);
-    this.meter.setAttribute('aria-valuetext', label || t('strength.empty', {}, this.el));
+    this.attr(this.el, 'data-score', score);
+    [...this.meter.children].forEach((segment, i) => this.toggleClass(segment, 'pl-active', i < score));
+    this.attr(this.meter, 'aria-valuenow', score);
+    this.attr(this.meter, 'aria-valuetext', label || t('strength.empty', {}, this.el));
     if (this.labelEl) this.labelEl.textContent = label;
     if (this.rulesEl) {
       for (const item of this.rulesEl.querySelectorAll('[data-rule]')) {
         const met = !!rules[item.dataset.rule];
-        item.classList.toggle('pl-active', met);
-        item.setAttribute('aria-label', `${item.textContent} — ${t(met ? 'strength.met' : 'strength.unmet', {}, this.el)}`);
+        this.toggleClass(item, 'pl-active', met);
+        this.attr(item, 'aria-label', `${item.textContent} — ${t(met ? 'strength.met' : 'strength.unmet', {}, this.el)}`);
       }
     }
     const changed = score !== this.score;

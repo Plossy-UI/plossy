@@ -14,6 +14,14 @@ class Switcher extends Component {
     swiping: true, // swipe changes the panel
     followHash: false, // sync with the URL (panel #id or item href)
   };
+  static schema = {
+    connect: { type: ['string', 'element'], nullable: true },
+    toggle: { type: ['string', 'element'], nullable: true },
+    active: { type: 'number', nullable: true },
+    animation: { type: ['boolean', 'string'] },
+    swiping: { type: 'boolean' },
+    followHash: { type: 'boolean' },
+  };
 
   static primary = 'connect';
 
@@ -77,7 +85,7 @@ class Switcher extends Component {
     requestAnimationFrame(() => {
       if (signal.aborted) return;
       this.setIndicator();
-      requestAnimationFrame(() => !signal.aborted && el.classList.add('pl-switcher-ready'));
+      requestAnimationFrame(() => !signal.aborted && this.addClass(el, 'pl-switcher-ready'));
     });
   }
 
@@ -247,12 +255,11 @@ class Switcher extends Component {
 
     const tablist = items.length && items.every((item) => this.tabOf(item) !== item || item.matches('a, button'));
     if (tablist) {
-      el.setAttribute('role', 'tablist');
-      if (this.vertical) el.setAttribute('aria-orientation', 'vertical');
-      else el.removeAttribute('aria-orientation');
+      this.attr(el, 'role', 'tablist');
+      this.attr(el, 'aria-orientation', this.vertical ? 'vertical' : null);
       // Headings and separators between tabs are not tabs.
       for (const child of el.children) {
-        if (!items.includes(child) && !child.hasAttribute('role')) child.setAttribute('role', 'presentation');
+        if (!items.includes(child) && !child.hasAttribute('role')) this.attr(child, 'role', 'presentation');
       }
     }
     const containers = this.containers;
@@ -260,14 +267,15 @@ class Switcher extends Component {
       const tab = this.tabOf(item);
       const active = i === index;
       item.classList.toggle('pl-active', active);
-      if (tab !== item) item.setAttribute('role', 'presentation');
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', String(active));
-      tab.tabIndex = active ? 0 : -1;
-      tab.id ||= uid('pl-tab');
-      if (this.disabled(item)) tab.setAttribute('aria-disabled', 'true');
+      if (tab !== item) this.attr(item, 'role', 'presentation');
+      this.attr(tab, 'role', 'tab');
+      this.attr(tab, 'aria-selected', String(active));
+      this.attr(tab, 'tabindex', active ? '0' : '-1');
+      if (!tab.id) this.attr(tab, 'id', uid('pl-tab'));
+      if (this.disabled(item)) this.attr(tab, 'aria-disabled', 'true');
       const panel = containers[0]?.children[i];
-      if (panel) tab.setAttribute('aria-controls', (panel.id ||= uid('pl-panel')));
+      if (panel && !panel.id) this.attr(panel, 'id', uid('pl-panel'));
+      if (panel) this.attr(tab, 'aria-controls', panel.id);
     });
 
     const token = ++this.token;
@@ -280,9 +288,9 @@ class Switcher extends Component {
         const active = i === index;
         const was = panel.classList.contains('pl-active');
         panel.classList.toggle('pl-active', active);
-        panel.setAttribute('role', 'tabpanel');
+        this.attr(panel, 'role', 'tabpanel');
         const tab = items[i] && this.tabOf(items[i]);
-        if (tab) panel.setAttribute('aria-labelledby', tab.id);
+        if (tab) this.attr(panel, 'aria-labelledby', tab.id);
         if (active && !was && animate) pending.push(this.animateIn(panel, forward));
       });
     }
@@ -309,7 +317,7 @@ class Switcher extends Component {
     let classes;
     if (animation === true) {
       classes = ['pl-switcher-enter'];
-      panel.style.setProperty('--pl-switcher-dir', forward ? '1' : '-1');
+      this.style(panel, '--pl-switcher-dir', forward ? '1' : '-1');
     } else {
       const [ahead, back] = String(animation).split(',').map((name) => name.trim().split(/\s+/).filter(Boolean));
       classes = forward || !back?.length ? ahead : back;
@@ -342,7 +350,7 @@ class Switcher extends Component {
     const scaleY = el.offsetHeight ? base.height / el.offsetHeight : 1;
     const x = (rect.left - base.left) / (scaleX || 1) - el.clientLeft + el.scrollLeft;
     const y = (rect.top - base.top) / (scaleY || 1) - el.clientTop + el.scrollTop;
-    const set = (name, value) => el.style.setProperty(`--pl-indicator-${name}`, `${Math.round(value * 100) / 100}px`);
+    const set = (name, value) => this.style(el, `--pl-indicator-${name}`, `${Math.round(value * 100) / 100}px`);
     set('x', x);
     set('y', y);
     set('w', item.offsetWidth);

@@ -1,4 +1,4 @@
-import { Component, register, mediaQuery, $, rafThrottle, animationsDone, prefersReducedMotion } from '../core.js';
+import { Component, register, mediaQuery, queryTargets, rafThrottle, animationsDone, prefersReducedMotion } from '../core.js';
 
 const classList = (value) => String(value || '').split(/[\s,]+/).filter(Boolean);
 
@@ -28,6 +28,18 @@ class Sticky extends Component {
     media: false, // active from this width (px, '@m', media query)
     zIndex: null,
   };
+  static schema = {
+    offset: { type: ['number', 'string'] },
+    top: { type: ['number', 'string'] },
+    bottom: { type: ['boolean', 'target'] },
+    end: { type: ['boolean', 'target'] },
+    clsActive: { type: 'string' },
+    clsInactive: { type: 'string' },
+    animation: { type: 'string', values: [false] },
+    showOnUp: { type: 'boolean' },
+    media: { type: ['number', 'string'], values: [false], nullable: true },
+    zIndex: { type: 'number', nullable: true },
+  };
 
   init() {
     const { el, options } = this;
@@ -45,7 +57,7 @@ class Sticky extends Component {
     this.placeholder.setAttribute('aria-hidden', 'true');
     this.placeholder.hidden = true;
 
-    el.classList.add('pl-sticky');
+    this.addClass(el, 'pl-sticky');
     this.setState(false, true);
 
     this.update = rafThrottle(() => this.refresh());
@@ -87,7 +99,6 @@ class Sticky extends Component {
     this.onDestroy(() => {
       this.unfix();
       this.placeholder.remove();
-      el.classList.remove('pl-sticky', 'pl-sticky-below', ...classList(options.clsActive), ...classList(options.clsInactive));
     });
 
     this.measure();
@@ -105,7 +116,7 @@ class Sticky extends Component {
     if (end === true || end === 'parent') return (this.fixed ? this.placeholder : this.el).parentElement;
     end = String(end);
     if (end.startsWith('!')) return this.el.parentElement?.closest(end.slice(1).trim()) || null;
-    return $(end);
+    return queryTargets(this.el, end)[0] || null;
   }
 
   /** Measures the element in its natural place (briefly unsticks it, without a repaint). */
@@ -149,7 +160,7 @@ class Sticky extends Component {
     let start = naturalTop - offset;
     const { top } = options;
     if (typeof top === 'string' && top && Number.isNaN(parseFloat(top))) {
-      const marker = $(top);
+      const marker = queryTargets(this.el, top)[0];
       if (marker) start = marker.getBoundingClientRect().bottom + scrollY - offset;
     } else if (top) {
       start += toPx(top, height);
@@ -197,15 +208,15 @@ class Sticky extends Component {
     if (this.fixed) {
       const live = this.placeholder.getBoundingClientRect();
       const shift = Math.min(0, end - scrollY);
-      el.style.top = `${offset + shift}px`;
-      el.style.left = `${live.left}px`;
-      el.style.width = `${live.width}px`;
-      el.classList.toggle('pl-sticky-end', shift < 0);
+      this.style(el, 'top', `${offset + shift}px`);
+      this.style(el, 'left', `${live.left}px`);
+      this.style(el, 'width', `${live.width}px`);
+      this.toggleClass(el, 'pl-sticky-end', shift < 0);
     }
 
     if (below !== this.below) {
       this.below = below;
-      el.classList.toggle('pl-sticky-below', below);
+      this.toggleClass(el, 'pl-sticky-below', below);
     }
   }
 
@@ -222,7 +233,7 @@ class Sticky extends Component {
       alignSelf: metrics.alignSelf,
       gridArea: metrics.gridArea,
     });
-    el.classList.add('pl-sticky-fixed');
+    this.addClass(el, 'pl-sticky-fixed');
     el.after(placeholder);
     placeholder.hidden = false;
     // Block elements follow the parent's width.
@@ -231,23 +242,23 @@ class Sticky extends Component {
       placeholder.style.width = '';
       if (Math.abs(placeholder.getBoundingClientRect().width - metrics.width) > 1) placeholder.style.width = `${metrics.width}px`;
     }
-    if (options.zIndex !== null && options.zIndex !== '') el.style.zIndex = options.zIndex;
+    if (options.zIndex !== null && options.zIndex !== '') this.style(el, 'z-index', options.zIndex);
     this.fixed = true;
     if (!silent) this.refreshPosition();
   }
 
   refreshPosition() {
     const live = this.placeholder.getBoundingClientRect();
-    this.el.style.left = `${live.left}px`;
-    this.el.style.width = `${live.width}px`;
+    this.style(this.el, 'left', `${live.left}px`);
+    this.style(this.el, 'width', `${live.width}px`);
   }
 
   unfix(silent = false) {
     const { el, placeholder } = this;
     if (!this.fixed) return;
     if (!silent) this.cancelLeave();
-    el.classList.remove('pl-sticky-fixed', 'pl-sticky-end');
-    for (const prop of ['top', 'left', 'width', 'zIndex']) el.style[prop] = '';
+    for (const name of ['pl-sticky-fixed', 'pl-sticky-end']) this.toggleClass(el, name, false);
+    for (const prop of ['top', 'left', 'width', 'z-index']) this.style(el, prop, null);
     placeholder.hidden = true;
     placeholder.remove();
     this.fixed = false;
@@ -289,8 +300,8 @@ class Sticky extends Component {
     this.active = active;
     const on = classList(this.options.clsActive);
     const off = classList(this.options.clsInactive);
-    this.el.classList.remove(...(active ? off : on));
-    this.el.classList.add(...(active ? on : off));
+    (active ? off : on).forEach((name) => this.toggleClass(this.el, name, false));
+    (active ? on : off).forEach((name) => this.toggleClass(this.el, name, true));
     if (!first) this.emit(active ? 'active' : 'inactive');
   }
 }

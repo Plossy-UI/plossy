@@ -1,4 +1,4 @@
-import { Component, register, $, queryTargets, rafThrottle } from '../core.js';
+import { Component, register, queryTargets, rafThrottle } from '../core.js';
 
 /**
  * Height match: equalizes the heights of elements.
@@ -7,6 +7,10 @@ class HeightMatch extends Component {
   static defaults = {
     target: '> *', // elements to equalize
     row: true, // equalize each visual row separately
+  };
+  static schema = {
+    target: { type: 'string' },
+    row: { type: 'boolean' },
   };
 
   static primary = 'target';
@@ -29,7 +33,6 @@ class HeightMatch extends Component {
     this.on(window, 'load', this.update);
     const { signal } = this;
     document.fonts?.ready.then(() => !signal.aborted && this.update()).catch(() => {});
-    this.onDestroy(() => this.targets.forEach((target) => (target.style.minHeight = '')));
 
     this.match();
   }
@@ -58,7 +61,7 @@ class HeightMatch extends Component {
     }
 
     // Measure natural heights (without the previous equalization).
-    targets.forEach((target) => (target.style.minHeight = ''));
+    targets.forEach((target) => this.style(target, 'min-height', null));
     const measured = targets.map((target) => {
       const rect = target.getBoundingClientRect();
       return { target, top: Math.round(rect.top), height: target.offsetHeight };
@@ -85,7 +88,7 @@ class HeightMatch extends Component {
         if (style.boxSizing !== 'border-box') {
           value -= parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
         }
-        target.style.minHeight = `${value}px`;
+        this.style(target, 'min-height', `${value}px`);
       }
     }
     this.emit('match', { targets });
@@ -105,6 +108,12 @@ class HeightViewport extends Component {
     expand: false, // stretch so the page fills the whole viewport
     min: 0, // minimum in px
   };
+  static schema = {
+    offsetTop: { type: ['boolean', 'number'] },
+    offsetBottom: { type: ['boolean', 'number', 'string'], nullable: true },
+    expand: { type: 'boolean' },
+    min: { type: 'number' },
+  };
 
   init() {
     this.update = rafThrottle(() => this.resize());
@@ -117,7 +126,6 @@ class HeightViewport extends Component {
       observer.observe(document.body);
       this.onDestroy(() => observer.disconnect());
     }
-    this.onDestroy(() => (this.el.style.minHeight = ''));
     this.resize();
   }
 
@@ -129,7 +137,7 @@ class HeightViewport extends Component {
     if (value === true) return `${el.nextElementSibling?.offsetHeight || 0}px`;
     if (typeof value === 'number') return value <= 100 ? `${value}${VH}` : `${value}px`;
     if (/^-?[\d.]+(px|vh|svh|dvh|rem|em)$/.test(value)) return value;
-    return `${$(value)?.offsetHeight || 0}px`;
+    return `${queryTargets(el, value)[0]?.offsetHeight || 0}px`;
   }
 
   resize() {
@@ -140,7 +148,7 @@ class HeightViewport extends Component {
 
     if (options.expand) {
       // Add as much as the page lacks to fill the viewport.
-      el.style.minHeight = '';
+      this.style(el, 'min-height', null);
       const missing = window.innerHeight - document.documentElement.offsetHeight;
       height = missing > 0 ? `${el.offsetHeight + missing}px` : '';
       if (min && (!height || parseFloat(height) < min)) height = `${min}px`;
@@ -159,7 +167,7 @@ class HeightViewport extends Component {
       height = min ? `max(${min}px, ${expression})` : expression;
     }
 
-    if (el.style.minHeight !== height) el.style.minHeight = height;
+    if (el.style.minHeight !== height) this.style(el, 'min-height', height || null);
     this.emit('resize', { height: el.offsetHeight });
   }
 }

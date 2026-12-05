@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DESKTOP, KEY_PAGES, STYLES, THEMES, allPages, open, slug } from './helpers.mjs';
+import { DESKTOP, KEY_PAGES, PHONE, STYLES, THEMES, allPages, open, slug } from './helpers.mjs';
 
 test.use({ viewport: DESKTOP });
 
@@ -71,3 +71,56 @@ for (const style of STYLES) {
     });
   }
 }
+
+// Opened through the API on the first example of the component's page.
+const OPENED = {
+  modal: ['/docs/overlays/modal/', 'show'],
+  offcanvas: ['/docs/overlays/offcanvas/', 'show'],
+  drop: ['/docs/overlays/drop/', 'show'],
+  tooltip: ['/docs/overlays/tooltip/', 'show'],
+  popover: ['/docs/overlays/popover/', 'show'],
+  lightbox: ['/docs/overlays/lightbox/', 'show'],
+  datepicker: ['/docs/forms/datepicker/', 'open'],
+  combobox: ['/docs/forms/combobox/', 'open'],
+};
+
+for (const [component, [path, method]] of Object.entries(OPENED)) {
+  test(`axe — open ${component}`, async ({ page }) => {
+    await open(page, path);
+    await page.evaluate(
+      async ([name, call]) => {
+        const el = document.querySelector(`.docs-preview [data-pl-${name}]`);
+        if (!el) throw new Error(`no [data-pl-${name}] example on the page`);
+        await window.Plossy[name](el)[call]();
+      },
+      [component, method],
+    );
+    await page.waitForTimeout(500);
+    expect(onlyNew(`open-${component}`, await audit(page)), 'new accessibility violations').toEqual([]);
+  });
+}
+
+test('axe — notification', async ({ page }) => {
+  await open(page, '/docs/overlays/notification/');
+  await page.evaluate(() => window.Plossy.notification({ message: 'Changes have been saved', status: 'success', timeout: 0 }));
+  await page.waitForTimeout(500);
+  expect(onlyNew('open-notification', await audit(page)), 'new accessibility violations').toEqual([]);
+});
+
+test.describe('phone', () => {
+  test.use({ viewport: PHONE, hasTouch: true });
+
+  for (const path of KEY_PAGES) {
+    test(`axe ${path}`, async ({ page }) => {
+      await open(page, path);
+      expect(onlyNew(`phone-${slug(path)}`, await audit(page)), 'new accessibility violations').toEqual([]);
+    });
+  }
+
+  test('axe — mobile menu open', async ({ page }) => {
+    await open(page, '/docs/elements/button/');
+    await page.locator('.docs-menu-btn').click();
+    await expect(page.locator('.docs-mobile-links a').first()).toBeInViewport();
+    expect(onlyNew('phone-menu', await audit(page)), 'new accessibility violations').toEqual([]);
+  });
+});

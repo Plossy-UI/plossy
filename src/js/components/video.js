@@ -1,4 +1,4 @@
-import { Component, register } from '../core.js';
+import { Component, register, queryTargets } from '../core.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -18,7 +18,13 @@ class Video extends Component {
     rewind: false, // rewind after pausing
     threshold: 0.25, // visible fraction required (inview mode)
   };
-  static schema = { autoplay: { values: ['inview', 'hover', true, false] }, threshold: { type: 'number', min: 0, max: 1 } };
+  static schema = {
+    autoplay: { values: ['inview', 'hover', true, false] },
+    threshold: { type: 'number', min: 0, max: 1 },
+    automute: { type: 'boolean' },
+    hoverTarget: { type: 'target', values: [false], nullable: true },
+    rewind: { type: 'boolean' },
+  };
 
   static primary = 'autoplay';
 
@@ -67,7 +73,7 @@ class Video extends Component {
 
     if (mode === 'hover') {
       const selector = String(options.hoverTarget || '');
-      const zone = !options.hoverTarget ? el : selector.startsWith('!') ? el.closest(selector.slice(1).trim()) || el : document.querySelector(selector) || el;
+      const zone = !options.hoverTarget ? el : selector.startsWith('!') ? el.closest(selector.slice(1).trim()) || el : queryTargets(el, selector)[0] || el;
       if (this.native) el.preload = el.getAttribute('preload') || 'metadata';
       this.on(zone, 'pointerenter', () => this.play());
       this.on(zone, 'pointerleave', () => this.pause());

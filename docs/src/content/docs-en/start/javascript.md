@@ -72,7 +72,7 @@ When a component's element is removed from the document (content swapped via AJA
 - **Moving doesn't destroy.** An element moved somewhere else (`append`, sorting, filtering) keeps its instance. The same goes for an element detached and reinserted within the same task — even after `await` on a promise that's already resolved. If you wait for the network, a timer, an animation frame or an event between detaching and reinserting, the instance is destroyed and then restored (see below) — unless you use `data-pl-persist`.
 - **Back in the document.** An element detached for longer (e.g. during an AJAX request) and inserted again gets the same instance back, with its original options — a reference held in your code keeps working. The instance does start fresh, though: whatever is in your HTML (field values, checked boxes) stays, but the component's own state resets — a carousel goes back to the first slide, an upload's list of selected files is cleared.
 - **An explicit `destroy()`** is final: after reinsertion the element won't get its code-created instance back (a component from a `data-pl-…` attribute will start over). Further `destroy()` calls do nothing.
-- **What `destroy()` leaves.** It removes behavior, listeners and the elements the component created. The state the user reached (an open section, the active tab) and the accessibility attributes on your own elements (`role`, `aria-expanded`, `tabindex`) stay as they are.
+- **What `destroy()` leaves.** It removes behavior, listeners and the elements the component created. Built-in components follow one rule: `destroy()` undoes everything the component added — including classes, attributes (`role`, `aria-*`, `tabindex`, generated `id`s) and inline styles on your own elements — and keeps what the user did: an open section, the active tab, the order after sorting, a filter result, a field's value. An attribute that was in the HTML before the component started returns to its value. Your own components get the same behavior through `this.attr()`, `this.addClass()`, `this.toggleClass()`, `this.toggleToken()` and `this.style()`.
 
 ```js
 const slider = Plossy.slider('#featured');
@@ -97,6 +97,40 @@ const html = await fetch('/cart').then((r) => r.text()); // as long as it takes
 container.append(cart);
 cart.removeAttribute('data-pl-persist');
 ```
+
+### Starting, stopping and cleaning up
+
+Plossy starts by itself, so most pages never need this. In a micro-frontend, an embedded widget or a test you can control it:
+
+| Call | What it does |
+| --- | --- |
+| `Plossy.start()` | Scans the document and starts watching it for added and removed elements. Runs automatically when the script loads. |
+| `Plossy.stop()` | Stops watching. Components that are running keep working; only instances of elements that had already left the document before the call are destroyed. `start()` scans and watches again. |
+| `Plossy.scan(root)` | Starts the components inside `root` once — useful while Plossy is stopped. |
+| `Plossy.destroy(root)` | Destroys every instance inside `root` (the root element included; the whole document when called without it). Final, like calling `destroy()` on each instance. |
+
+Stopping and destroying are separate on purpose: `stop()` alone leaves the page as it is, `destroy(root)` alone cleans a fragment while Plossy keeps watching the rest. To unmount an embedded app completely, call both:
+
+```js
+Plossy.stop();
+Plossy.destroy(appRoot);
+```
+
+### Attributes changed later
+
+By default Plossy reacts to elements being added and removed, not to `data-pl-*` attributes changing on an element that's already there. To change options of a running component use `configure()`; to start one on an existing element call `Plossy.tooltip(el)` or `Plossy.scan(el)`.
+
+If you'd rather have attributes drive everything, turn it on:
+
+```js
+Plossy.config.observeAttributes = true;
+
+el.setAttribute('data-pl-tooltip', 'Hello');          // starts the tooltip
+el.setAttribute('data-pl-tooltip', 'Hello again');    // restarts it with the new options
+el.removeAttribute('data-pl-tooltip');                // destroys it
+```
+
+It's off by default because every change restarts the component (just like `configure()`), and a framework that re-renders attributes often would restart components more than you expect. Removing the attribute doesn't destroy an instance you created from code.
 
 ## Events
 
@@ -149,19 +183,54 @@ Names are lowercase words with hyphens (`my-widget` → `Plossy.myWidget()`). A 
 | --- | --- |
 | `static defaults` | Default options; only these keys are read from the attribute. |
 | `static primary` | Name of the option that takes the attribute's bare value. |
-| `static schema` | Optional rules: `{ size: { type: 'number', min: 1, max: 10, integer: true }, mode: { values: ['a', 'b'] } }`. A wrong value falls back to the default, an out-of-range number is clamped — with a console warning. |
+| `static schema` | Optional rules — see [Option rules](#option-rules) below. A wrong value falls back to the default, an out-of-range number is clamped — with a console warning. |
 | `static scriptOnly` | Options accepted only from JavaScript, never from the attribute (e.g. ones that insert HTML). |
 | `static sameOrigin` | Address options: the attribute accepts only addresses on the same origin, JavaScript accepts any. |
 | `init()` | Entry point; set up instance state here. |
 | `this.el`, `this.options` | The element and the merged options. |
 | `this.on(target, type, fn)` | A listener cleaned up automatically in `destroy()`. |
+| `this.attr(el, name, value)`, `this.addClass(el, …names)`, `this.toggleClass(el, name, force)`, `this.toggleToken(el, attribute, token, force)`, `this.style(el, property, value)` | Change an element so that `destroy()` puts it back: the attribute or inline style returns to its value from before the component (with its `!important`), added classes are removed and toggled ones return to their earlier state. `toggleToken()` adds or removes one value of a space-separated attribute such as `aria-describedby` and leaves the other values alone — use it instead of `attr()` for attributes several components add to. Use them instead of `setAttribute` / `classList.add` / `el.style` for anything written on elements you didn't create. Two components can change the same attribute, class or style: when one is destroyed the other's value stays, and the original returns after the last one. A value written in the meantime by other code (the app, a framework) belongs to that code: `destroy()` leaves it alone, and when another component writes after it, that value is what returns when the component is destroyed. Styles that share a declaration (`margin` and `margin-top`, `overflow` and `overflow-y`) are handled together: the later write wins, and destroying either component leaves the other's value in place, in any order. After `destroy()` the helpers do nothing. Elements removed from the document for good are forgotten by the component; ones moved within the same task keep the changes. Use one helper per attribute: don't write `class`, `style` or a token list through `attr()` while other code uses `addClass()`, `style()` or `toggleToken()` on it. |
 | `this.onDestroy(fn)` | Your own cleanup: timers, observers, elements added to `body`. |
 | `this.signal` | An `AbortSignal` aborted in `destroy()` — for `fetch()` and checks after `await`. |
 | `this.emit(type, detail, cancelable)` | Dispatches `pl:{type}`; returns `false` if canceled. |
 
+### Option rules
+
+`static schema` checks options wherever they come from — the attribute, JSON or JavaScript:
+
+```js
+static schema = {
+  size: { type: 'number', min: 1, max: 10, integer: true },
+  mode: { values: ['a', 'b'] },
+  loop: { type: 'boolean' },
+  label: { type: 'string' },
+  items: { type: 'array', nullable: true },
+  duration: { type: 'number', min: 0, values: ['auto'] },
+  panel: { type: ['target', 'element'], nullable: true },
+  target: { type: 'string', validate: (value) => value.startsWith('#') || 'must be an id selector' },
+};
+```
+
+| Rule | Accepts |
+| --- | --- |
+| `type: 'number'` | A number or numeric text; `min`, `max` clamp it, `integer` rounds it. |
+| `type: 'boolean'` | Only `true` or `false` — not `1`, `"yes"` or an empty value. |
+| `type: 'array'`, `'object'`, `'function'`, `'element'`, `'date'` | Exactly that kind of value (`element` is a DOM element, `date` a `Date` object). |
+| `type: 'string'` | Text; a number or `true` / `false` read from an attribute is turned back into text. |
+| `type: 'selector'` | Text that `querySelector()` accepts. |
+| `type: 'target'` | A selector the way components take targets: also `next`, `prev`, `parent`, `> .child` and `!.ancestor`. |
+| `type: 'placement'` | `top`, `bottom`, `left` or `right`, alone or with `-start`, `-end`, `-center`. |
+| `type: 'class'` | One class name, without spaces. |
+| `type: […]` | A value of any of the listed types. When `number` stands next to a text type, text stays text. |
+| `values: […]` | One of the listed values — on its own, or in addition to `type` (`duration` above takes a number or `'auto'`). |
+| `nullable: true` | Also `null`. An empty attribute value counts as `null`, unless the option takes text. |
+| `validate(value, options)` | Your own check, run after the type and also on the default value: return `true` to accept, `false` or an error text to reject. It gets all options, so a rule can depend on another option. |
+
+All built-in components describe their options this way, so a typo in a value shows up in the console instead of silently changing behavior.
+
 ## TypeScript
 
-The package includes type declarations (`dist/plossy.d.ts`) — your editor suggests every component's options and methods, and the compiler catches typos. Nothing extra to install.
+The package includes type declarations (`dist/plossy.d.ts`) — your editor suggests every component's options and methods, and the compiler catches typos. Nothing extra to install. The [Bootstrap adapter](/docs/start/bootstrap/#javascript-adapter) has its own declarations.
 
 ```ts
 import Plossy, { type PlossyEvent } from 'plossy';
@@ -180,6 +249,10 @@ function onChange(event: PlossyEvent<{ value: number; previous: number }>) {
 ```
 
 Component functions like `Plossy.modal()` return `null` when the element doesn't exist — hence the `?.` in the example. Option types are available as `{Component}Options` (e.g. `ModalOptions`, `SliderOptions`).
+
+`Plossy.getInstance(el, 'modal')` knows it returns a `Modal`; for your own component pass the class: `getInstance<MyWidget>(el, 'my-widget')`.
+
+Importing only `plossy/core`? Its `api` object is typed as `PlossyCoreApi` — without component functions, because they aren't there until you import the component (`import { modal } from 'plossy/modal'`).
 
 Registered [your own component](#your-own-component)? Tell TypeScript about it once, and `Plossy.myWidget()` gets the same hints as the built-in ones:
 
@@ -203,9 +276,10 @@ declare module 'plossy' {
 | `place(floating, reference, options)` | Positions a floating element relative to another (with flipping and shifting to stay within the edges). |
 | `autoPlace(…)` | Same as above, updating on scroll; returns a stop function. |
 | `showLayer(el)` / `hideLayer(el)` | Shows an element in the top layer (Popover API). |
-| `lockScroll()` / `unlockScroll()` | Locks page scrolling. |
+| `lockScroll()` / `unlockScroll()` | Locks page scrolling. Calls are counted — the page scrolls again after as many `unlockScroll()` as there were `lockScroll()` — and the count is shared by everything on the page: the full bundle, single modules and the Bootstrap adapter. |
 | `animateClass(el, className)` | Adds a class, waits for the animation to end, then removes it. |
-| `focusables(el)` | List of focusable elements. |
+| `focusables(el)` | Elements inside `el` that can take focus, from the keyboard or from code — links, buttons, fields, `summary`, editable elements and anything with `tabindex` (also `tabindex="-1"`). Left out: disabled controls (also inside a disabled `fieldset`), `inert`, hidden and invisible ones, and the content of a closed `details`. |
+| `tabbables(el)` | The focusable elements the Tab key stops at, in Tab order: positive `tabindex` values first, then document order; without `tabindex="-1"`. A group of radio buttons is one stop — the checked one, otherwise the one that has focus, otherwise the first. Use it for Tab order; `focusables()` for anything that can take focus from code. |
 | `debounce(fn, ms)`, `rafThrottle(fn)` | Limit how often a function is called. |
 | `animationsDone(el)` | Promise resolved when the element's running CSS animations and transitions finish. |
 | `t(key, vars, el)`, `langOf(el)` | UI text in the element's language and its language tag (see [Localization](/docs/start/jezyki/)). |

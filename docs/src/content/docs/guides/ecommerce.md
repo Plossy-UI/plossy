@@ -57,16 +57,16 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 1. **Załaduj pliki** w layoucie sklepu — z CDN-u albo własnego serwera:
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
-   <script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
    ```
 
-   Użyj `plossy.core.min.css` (bez warstwy zgodności z Bootstrapem), gdy motyw sklepu już korzysta z Bootstrapa — prefiks `pl-` sprawi wtedy, że klasy Plossy nigdy nie zderzą się z klasami motywu. `plossy.pure.min.css` działa tak samo i dokłada wszystkie dziesięć stylów.
+   Własne klasy Plossy zaczynają się od `pl-`, więc nigdy nie zderzą się z motywem, który korzysta z Bootstrapa. `plossy.core.min.css` ma domyślny styl, `plossy.min.css` wszystkie dziesięć. Do takiego motywu nie dodawaj opcjonalnego `plossy.bootstrap.min.css`.
 
-   **Plossy nadpisuje style twojego motywu?** Użyj zamiast tego `plossy.layered.min.css`. Wygląda dokładnie tak samo jak `plossy.pure.min.css`, z jedną różnicą: gdy motyw i Plossy „spierają się” o wygląd jakiegoś elementu, **zawsze wygrywa motyw**. Bez `!important` i bez szukania mocniejszych selektorów.
+   **Plossy nadpisuje style twojego motywu?** Użyj zamiast tego `plossy.layered.min.css`. Wygląda dokładnie tak samo jak `plossy.min.css`, z jedną różnicą: gdy motyw i Plossy „spierają się” o wygląd jakiegoś elementu, **zawsze wygrywa motyw**. Bez `!important` i bez szukania mocniejszych selektorów.
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.layered.min.css">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.layered.min.css">
    ```
 
    Dobrze wiedzieć:
@@ -105,4 +105,4 @@ Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawi
 
 - **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
-- **Rozmiary:** pełny CSS to <!-- size:css -->86 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->67 kB<!-- /size -->, a JavaScript <!-- size:js -->84 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.
+- **Rozmiary:** pełny CSS to <!-- size:css -->72 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->67 kB<!-- /size -->, a JavaScript <!-- size:js -->89 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.

@@ -113,14 +113,45 @@ To react to every step (e.g. a live subtotal), listen to `pl:change` — see [Qu
 
 PrestaShop 9.2 ships two themes: Classic (Bootstrap 4 with jQuery widgets) and Hummingbird (Bootstrap 5.3). What this guide says about Classic applies to Hummingbird as well:
 
-- **Load `plossy.core.min.css` or `plossy.pure.min.css`, not `plossy.min.css`.** Hummingbird uses Bootstrap's class names too, so the Bootstrap layer would restyle its `.btn`, `.card` and `.form-control`.
+- **Don't add `plossy.bootstrap.min.css`.** Hummingbird uses Bootstrap's class names too, so the optional Bootstrap layer would restyle its `.btn`, `.card` and `.form-control`.
 - **Hummingbird's own widgets stay** — its modals, dropdowns and offcanvas are Bootstrap 5. Replace them with Plossy components template by template.
+- **A theme without Bootstrap, and modules.** If you remove Bootstrap from the theme completely, third-party modules whose markup uses `data-bs-toggle="modal"`, `dropdown`, `collapse`, `tab`, `tooltip` or a carousel stop responding. Add `plossy.bootstrap.min.css` and `plossy.bootstrap.min.js` then — the [Bootstrap adapter](/docs/start/bootstrap/#javascript-adapter) runs that markup without Bootstrap. Don't load the adapter next to real Bootstrap: it detects it and switches itself off.
 - **Language works the same** — Hummingbird renders `<html lang="{$language.locale}">`.
 - **Quantity fields** have their own markup and script in Hummingbird (`components/qty-input.tpl`) — see [Quantity fields](#quantity-fields) above.
+
+## Third-party modules
+
+A third-party module brings its own HTML, CSS and JavaScript, so whether it works with Plossy depends on what that module expects from the theme.
+
+### How to check a module
+
+Go through these steps on a copy of the shop, in the light and the dark theme, on a phone and on a desktop:
+
+1. **Browser console** — open a page where the module shows something. An error like `$(...).modal is not a function` or `bootstrap is not defined` means the module calls Bootstrap scripts the theme doesn't have — add the [adapter](/docs/start/bootstrap/#javascript-adapter).
+2. **Things that open** — click everything the module expands: dialogs, dropdowns, tabs, tooltips, carousels. Check closing with Esc and with a click on the backdrop too.
+3. **Look** — buttons, form fields and the grid. If the module uses Bootstrap classes (`btn`, `form-control`, `col-md-6`) and the theme doesn't have them, add `plossy.bootstrap.min.css`.
+4. **Content loaded by AJAX** — add a product to the cart, change a variant, filter a listing. The module's elements inserted after a page fragment is refreshed must keep working.
+5. **Checkout** — for payment and delivery modules, complete a whole order in the provider's test mode.
+6. **Events** — if the module measures something or reacts to page behavior (analytics, cookie consent), check in its panel that the data arrives.
+
+### Checked modules
+
+The list grows with every checked deployment. A module missing from the list only means nobody has checked it yet — not that it doesn't work.
+
+| Kind | Module and version | PrestaShop | Plossy | Result | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Payments | — | — | — | not checked yet | |
+| Delivery and carriers | — | — | — | not checked yet | |
+| Product reviews | Product Comments (`productcomments`) | 9 | 0.8 | works | Module templates overridden in the theme: stars are `data-pl-rating`, the list and the form use `pl-*` classes. Adding a review, moderation and the average grade work. [Demo shop](https://ecommerce.plossyui.com/). |
+| Cookie consent | — | — | — | not checked yet | |
+| Analytics (GA4, GTM) | — | — | — | not checked yet | |
+| Mega menu | — | — | — | not checked yet | |
+
+Checked a module? Report the result in a [GitHub issue](https://github.com/plossy-ui/plossy/issues) — with the module's name and version, the PrestaShop and Plossy versions, and what needed a fix.
 
 ## Honest limits
 
 - **Mixing Plossy into Classic changes plain elements.** Plossy's core includes a base stylesheet for `body`, headings, links, lists and form elements. Loaded into Classic, it adjusts typography and spacing across the shop. Loading Plossy *before* the theme's CSS (`priority: 10`) lets Classic win wherever it defines its own styles, but expect to review the pages. To make Classic win everywhere, whatever its selectors, load `plossy.layered.min.css` instead (Plossy inside CSS cascade layers; it also survives *Smart cache for CSS*) — see [Adding it to an existing shop](/docs/guides/ecommerce/#adding-it-to-an-existing-shop). The cleanest result is a theme built with Plossy from the start.
-- **Don't load `plossy.min.css` (with the Bootstrap layer) into Classic** — Classic ships Bootstrap 4, and the layer would restyle its `.btn`, `.card` and `.form-control`. Use `plossy.core.min.css`, `plossy.pure.min.css` if you want all ten styles, or `plossy.layered.min.css` if Classic should always win.
+- **Don't add `plossy.bootstrap.min.css` to Classic** — Classic ships Bootstrap 4, and the optional layer would restyle its `.btn`, `.card` and `.form-control`. Use `plossy.core.min.css`, `plossy.min.css` if you want all ten styles, or `plossy.layered.min.css` if Classic should always win.
 - **Classic's own JavaScript widgets stay** — its product images, modals and dropdowns are Bootstrap 4 + jQuery. Replace them with Plossy components template by template, or leave them be.
 - **Admin (back office) isn't a target** — Plossy is for the shop front.

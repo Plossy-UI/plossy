@@ -1,6 +1,6 @@
 // Security: user-controlled attributes and URLs must never run code.
 import { expect, test } from '@playwright/test';
-import { DESKTOP, open } from './helpers.mjs';
+import { bare, DESKTOP, open } from './helpers.mjs';
 
 test.use({ viewport: DESKTOP });
 
@@ -174,7 +174,7 @@ test('lightbox: images accept relative, blob: and data:image addresses', async (
   expect(result).toEqual([true, true]);
 });
 
-test('modal dialogs: no inline style attributes (strict CSP)', async ({ page }) => {
+test('modal dialogs: no inline style attributes', async ({ page }) => {
   await open(page, '/docs/overlays/modal/');
   const styled = await page.evaluate(async () => {
     window.Plossy.modal.alert('Hi');
@@ -182,4 +182,36 @@ test('modal dialogs: no inline style attributes (strict CSP)', async ({ page }) 
     return [...document.querySelectorAll('dialog[role="alertdialog"] [style]')].map((el) => el.className);
   });
   expect(styled).toEqual([]);
+});
+
+test('self-hosted modal and adapter tooltip work under a CSP without unsafe-inline or unsafe-eval', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    window.policyViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => window.policyViolations.push(event.effectiveDirective));
+  });
+  const errors = await bare(page, `
+    <link rel="stylesheet" href="/dist/plossy.bootstrap.min.css">
+    <script src="/dist/plossy.bootstrap.min.js"></script>
+    <button id="open" data-pl-modal-open="#modal">Open</button>
+    <dialog id="modal" class="pl-modal" data-pl-modal>
+      <div class="pl-modal-dialog"><button id="tip" title="Hint">Hint trigger</button></div>
+    </dialog>
+  `, { headers: { 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:" } });
+  await page.click('#open');
+  await expect(page.locator('#modal')).toBeVisible();
+  await expect(page.locator('.tooltip')).toHaveCount(0);
+  await page.evaluate(() => new bootstrap.Tooltip('#tip', { trigger: 'manual' }).show());
+  const tip = page.locator('#modal .tooltip');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveCSS('position', 'absolute');
+  await expect(tip).not.toHaveCSS('top', 'auto');
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await expect(page.locator('#modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#modal')).toBeHidden();
+  await expect(page.locator('#open')).toBeFocused();
+  expect(await page.evaluate(() => window.policyViolations)).toEqual([]);
+  expect(errors).toEqual([]);
 });

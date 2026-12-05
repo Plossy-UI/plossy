@@ -1,5 +1,5 @@
-// Builds dist/: plossy(.min).css (everything), plossy.pure (no Bootstrap), plossy.core (core only), plossy.layered,
-// plossy.bootstrap (compatibility), presets/{name}, plossy.js (IIFE), plossy.min.js, plossy.esm.js, esm/, plossy.d.ts, LICENSE-LUCIDE.
+// Builds dist/: plossy(.min).css (core + all styles), plossy.core (core only), plossy.layered,
+// plossy.bootstrap (optional compatibility layer), plossy.pure (deprecated copy of plossy.css), presets/{name}, plossy.js (IIFE), plossy.min.js, plossy.esm.js, esm/, plossy.d.ts, LICENSE-LUCIDE.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -112,11 +112,11 @@ const writeCss = async (name, css, head) => {
 
 // Full stylesheet and core only (without data-pl-style presets).
 await writeCss('plossy', compile('plossy.scss'), banner);
-await writeCss('plossy.pure', compile('plossy.pure.scss'), banner);
+await writeCss('plossy.pure', compile('plossy.pure.scss'), banner.replace(' | MIT License', ' | MIT License\n * Deprecated: plossy.pure.css is now the same file as plossy.css and will be removed in 1.0.'));
 await writeCss('plossy.core', compile('plossy.core.scss'), banner);
 
 // Cascade-layer version — for plugging into an existing theme or CMS. Two layers:
-//   plossy.core       everything in the same order as plossy.pure.css: tokens, base, components,
+//   plossy.core       everything in the same order as plossy.css: tokens, base, components,
 //                     normal utility declarations, [hidden], presets — so it looks identical;
 //   plossy.utilities  utility declarations that had !important — WITHOUT the flag: they beat the rest
 //                     of Plossy by layer order, and a theme overrides them with a normal rule.
@@ -132,10 +132,9 @@ const layeredCore = [
 await writeCss(
   'plossy.layered',
   `@charset "UTF-8";\n@layer plossy.core, plossy.utilities;\n\n@layer plossy.core {\n${layeredCore}\n}\n\n@layer plossy.utilities {\n${utilitiesImportant}\n}\n`,
-  // Clear header: the equivalent of plossy.pure.css — without Bootstrap classes (d-flex, col-md-6…).
   banner.replace(
     ' | MIT License',
-    ' | MIT License\n * plossy.layered.css: core + all 10 styles inside CSS cascade layers (plossy.core, plossy.utilities).\n * Same as plossy.pure.css — WITHOUT the Bootstrap compatibility layer (no d-flex, col-md-6…).',
+    ' | MIT License\n * plossy.layered.css: core + all 10 styles inside CSS cascade layers (plossy.core, plossy.utilities).\n * Same look as plossy.css.',
   ),
 );
 
@@ -147,7 +146,7 @@ const withoutTokens = (css) => (css.startsWith(tokensCss) ? css.slice(tokensCss.
 await writeCss(
   'plossy.bootstrap',
   withoutTokens(compile('plossy.bootstrap.scss')),
-  `/*! Plossy v${version} | Bootstrap class compatibility | MIT License | requires plossy.core.css */`,
+  `/*! Plossy v${version} | Bootstrap class compatibility | MIT License | requires plossy.css or plossy.core.css */`,
 );
 
 // Presets separately — loaded after the core.
@@ -170,8 +169,12 @@ await build({ ...common, format: 'iife', outfile: join(dist, 'plossy.js') });
 await build({ ...common, format: 'iife', minify: true, sourcemap: true, outfile: join(dist, 'plossy.min.js') });
 await build({ ...common, format: 'esm', outfile: join(dist, 'plossy.esm.js') });
 
+const adapter = { ...common, entryPoints: [join(root, 'src/js/bootstrap.js')], format: 'iife' };
+await build({ ...adapter, outfile: join(dist, 'plossy.bootstrap.js') });
+await build({ ...adapter, minify: true, sourcemap: true, outfile: join(dist, 'plossy.bootstrap.min.js') });
+
 // Type declarations (hand-maintained in src/types/).
-writeFileSync(join(dist, 'plossy.d.ts'), readFileSync(join(root, 'src/types/plossy.d.ts'), 'utf8'));
+for (const name of ['plossy.d.ts', 'plossy.bootstrap.d.ts']) writeFileSync(join(dist, name), readFileSync(join(root, 'src/types', name), 'utf8'));
 
 // Split ESM: `plossy`, `plossy/core` and `plossy/<component>` share one core (dist/esm/).
 const jsDir = join(root, 'src/js');
@@ -195,8 +198,9 @@ for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWi
   const missing = classes.filter((c) => !exported.has(c));
   if (missing.length) throw new Error(`${file}: missing class exports ${missing.join(', ')}`);
   entries[name] = [
-    `import { api, start } from ${JSON.stringify(join(jsDir, 'core.js'))};`,
-    `import { ${imports.join(', ')} } from ${JSON.stringify(join(jsDir, 'components', file))};`,
+    // Relative to resolveDir: an absolute path would end up in the published source maps.
+    "import { api, start } from './core.js';",
+    `import { ${imports.join(', ')} } from ${JSON.stringify(`./components/${file}`)};`,
     `export default ${main};`,
     `export { ${[...exported].join(', ')} };`,
     ...factories.map((f) => `export const ${f} = api.${f};`),
@@ -212,8 +216,8 @@ for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWi
 const locales = readdirSync(join(jsDir, 'locale')).filter((f) => f.endsWith('.js') && f !== 'en.js').map((f) => f.slice(0, -3));
 for (const code of locales) {
   entries[`locale/${code}`] = [
-    `import { addLocale } from ${JSON.stringify(join(jsDir, 'core.js'))};`,
-    `import messages from ${JSON.stringify(join(jsDir, 'locale', `${code}.js`))};`,
+    "import { addLocale } from './core.js';",
+    `import messages from ${JSON.stringify(`./locale/${code}.js`)};`,
     `addLocale(${JSON.stringify(code)}, messages);`,
     'export default messages;',
   ].join('\n');
@@ -254,11 +258,14 @@ await build({
   const program = ts.createProgram([dtsFile], { skipLibCheck: true });
   const checker = program.getTypeChecker();
   const all = checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(dtsFile))).map((s) => s.name);
-  const values = all.filter((name) => runtime.has(name)).sort();
+  const values = all.filter((name) => runtime.has(name) && name !== 'api').sort();
   const types = all.filter((name) => !runtime.has(name) && name !== 'default').sort();
   const missing = [...runtime].filter((name) => !all.includes(name));
   if (missing.length) throw new Error(`plossy.d.ts doesn't declare core exports: ${missing.join(', ')}`);
-  writeFileSync(join(esmDir, 'core.d.ts'), `export { ${values.join(', ')} } from '../plossy';\nexport type { ${types.join(', ')} } from '../plossy';\n`);
+  writeFileSync(
+    join(esmDir, 'core.d.ts'),
+    `import type { PlossyCoreApi } from '../plossy';\nexport { ${values.join(', ')} } from '../plossy';\nexport type { ${types.join(', ')} } from '../plossy';\nexport declare const api: PlossyCoreApi;\n`,
+  );
 }
 mkdirSync(join(esmDir, 'locale'), { recursive: true });
 for (const [name, dts] of Object.entries(types)) writeFileSync(join(esmDir, `${name}.d.ts`), `${dts}\n`);
@@ -268,6 +275,22 @@ const { editorData } = await import('./editor-data.mjs');
 console.log(`editor hints: ${await editorData()} attributes`);
 
 console.log('dist/ ready');
+
+// The package must not carry paths of a machine it was built on (source maps are published too):
+// this folder in any spelling, a user's home on Linux, macOS or Windows, or a source map that names
+// a source by an absolute path. A site address like example.com/home/ is not a path.
+const HOME = /(?<![\w.-])(?:\/(?:home|Users)\/[^/\s"'\\]+\/|\/root\/|[A-Za-z]:(?:\\{1,2}|\/)Users[\\/])/;
+const ABSOLUTE = /^(?:[/\\]|[A-Za-z]:[\\/]|file:)/;
+const here = [...new Set([root, root.replaceAll('\\', '/'), JSON.stringify(root).slice(1, -1)])];
+const leaks = [];
+for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !/\.(js|css|map|json|ts|html)$/.test(entry.name)) continue;
+  const file = join(entry.parentPath, entry.name);
+  const text = readFileSync(file, 'utf8');
+  const found = here.find((path) => text.includes(path)) || text.match(HOME)?.[0] || (entry.name.endsWith('.map') && JSON.parse(text).sources.find((source) => ABSOLUTE.test(source)));
+  if (found) leaks.push(`${file.slice(dist.length + 1)}: ${found}`);
+}
+if (leaks.length) throw new Error(`dist contains local paths:\n${leaks.join('\n')}`);
 
 // File sizes → tables in the README and the docs introduction.
 await import('./sizes.mjs');

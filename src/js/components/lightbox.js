@@ -1,4 +1,5 @@
 import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion, t, isRtl } from '../core.js';
+import { dismissable } from '../dismiss.js';
 
 /**
  * Lightbox: links inside [data-pl-lightbox] open in a full-screen gallery (image, video, iframe).
@@ -184,17 +185,16 @@ class LightboxPanel {
 
     el.addEventListener('keydown', (event) => {
       if (event.defaultPrevented) return;
-      const typing = event.target.matches?.('video, input, textarea, select');
+      if (event.target.matches?.('video, input, textarea, select')) return;
       const [back, forward] = isRtl(el) ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
       const actions = {
-        Escape: () => this.hide(),
-        [back]: () => !typing && this.prev(),
-        [forward]: () => !typing && this.next(),
-        Home: () => !typing && this.go(0),
-        End: () => !typing && this.go(this.items.length - 1),
+        [back]: () => this.prev(),
+        [forward]: () => this.next(),
+        Home: () => this.go(0),
+        End: () => this.go(this.items.length - 1),
       };
       const action = actions[event.key];
-      if (!action || (typing && event.key !== 'Escape')) return;
+      if (!action) return;
       event.preventDefault();
       action();
     });
@@ -507,6 +507,7 @@ class LightboxPanel {
       this.finish();
       return this;
     }
+    this.undismiss = dismissable(el, () => this.hide(), { anchor: this.opener, modal: true });
     const node = this.go(index, 1, true);
     this.emit('show');
     const zoomed = node ? await this.zoomIn(node, this.items[index].el ? this.origin(index) : null) : false;
@@ -519,6 +520,7 @@ class LightboxPanel {
   hide() {
     if (this.state !== 'open') return this.closing || Promise.resolve();
     this.state = 'closing';
+    this.undismiss?.();
     this.emit('hide');
     this.zoomOut();
     this.el.classList.add('pl-closing');
@@ -535,6 +537,7 @@ class LightboxPanel {
     const item = this.items[index];
     this.state = 'closed';
     this.closing = null;
+    this.undismiss?.();
     const el = this.el;
     if (el) {
       el.querySelectorAll('video').forEach((video) => video.pause());
@@ -565,7 +568,13 @@ class Lightbox extends Component {
     counter: true,
     sandbox: true, // true (player profile for YouTube/Vimeo, strict elsewhere), custom tokens, or false = none
   };
-  static schema = { animation: { values: ['slide', 'fade'] } };
+  static schema = {
+    animation: { values: ['slide', 'fade'] },
+    loop: { type: 'boolean' },
+    thumbs: { type: 'boolean' },
+    counter: { type: 'boolean' },
+    sandbox: { type: ['boolean', 'string'], nullable: true },
+  };
 
   init() {
     this.panel = null;

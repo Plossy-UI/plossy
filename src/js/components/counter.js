@@ -31,7 +31,21 @@ class Counter extends Component {
     once: true, // animate only on the first entry
     autostart: true, // start on entering the viewport
   };
-  static schema = { to: { type: 'number', nullable: true }, from: { type: 'number' }, duration: { type: 'number', min: 0, max: 600000 }, delay: { type: 'number', min: 0, max: 600000 }, decimals: { type: 'number', min: 0, max: 20, integer: true }, easing: { values: ['linear', 'ease-out', 'ease-in-out'] } };
+  static schema = {
+    to: { type: 'number', nullable: true },
+    from: { type: 'number' },
+    duration: { type: 'number', min: 0, max: 600000 },
+    delay: { type: 'number', min: 0, max: 600000 },
+    decimals: { type: 'number', min: 0, max: 20, integer: true },
+    easing: { values: ['linear', 'ease-out', 'ease-in-out'] },
+    separator: { type: 'string', nullable: true },
+    decimal: { type: 'string', nullable: true },
+    prefix: { type: 'string' },
+    suffix: { type: 'string' },
+    locale: { type: 'string', nullable: true },
+    once: { type: 'boolean' },
+    autostart: { type: 'boolean' },
+  };
 
   static primary = 'to';
 
@@ -87,13 +101,9 @@ class Counter extends Component {
     });
     // The original content comes back in destroy(): a remount reads the number again from it.
     const original = [...el.childNodes];
-    const numeric = el.style.fontVariantNumeric;
     el.replaceChildren(this.visual, this.label);
-    el.style.fontVariantNumeric = 'tabular-nums';
-    this.onDestroy(() => {
-      el.replaceChildren(...original);
-      el.style.fontVariantNumeric = numeric;
-    });
+    this.style(el, 'font-variant-numeric', 'tabular-nums');
+    this.onDestroy(() => el.replaceChildren(...original));
 
     this.render(this.from);
 
@@ -150,7 +160,6 @@ class Counter extends Component {
     this.render(this.from);
   }
 
-  /** Starts (or restarts), optionally to a new value. */
   start(to) {
     const { options } = this;
     if (Number.isFinite(to)) {

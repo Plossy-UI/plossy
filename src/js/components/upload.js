@@ -6,7 +6,6 @@ const svg = (name) =>
 
 const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** Human-readable size (1.4 MB). */
 export function formatSize(bytes, lang = 'en') {
   const units = ['B', 'KB', 'MB', 'GB'];
   let i = 0;
@@ -64,7 +63,20 @@ class Upload extends Component {
     timeout: 120, // seconds without progress or a response, 0 = no limit
   };
   static sameOrigin = ['url'];
-  static schema = { maxSize: { type: 'number', min: 0 }, maxFiles: { type: 'number', min: 0, integer: true }, timeout: { type: 'number', min: 0 } };
+  static schema = {
+    maxSize: { type: 'number', min: 0 },
+    maxFiles: { type: 'number', min: 0, integer: true },
+    timeout: { type: 'number', min: 0 },
+    multiple: { type: 'boolean', nullable: true },
+    accept: { type: 'string' },
+    url: { type: 'string' },
+    name: { type: 'string' },
+    method: { type: 'string' },
+    auto: { type: 'boolean' },
+    thumbnails: { type: 'boolean' },
+    list: { type: ['selector', 'element'] },
+    messages: { type: 'boolean' },
+  };
 
   init() {
     const { el, options } = this;
@@ -82,12 +94,13 @@ class Upload extends Component {
       this.input.setAttribute('aria-label', t('upload.choose', {}, el));
       this.input.hidden = true; // the zone itself is the button — the input must not be a second clickable element
       el.append(this.input);
-      if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
-      el.setAttribute('role', 'button');
+      this.onDestroy(() => this.input.remove());
+      if (!el.hasAttribute('tabindex')) this.attr(el, 'tabindex', '0');
+      this.attr(el, 'role', 'button');
     }
     if (options.multiple === null) options.multiple = this.input.multiple;
-    else this.input.multiple = !!options.multiple;
-    if (options.accept) this.input.accept = options.accept;
+    else this.attr(this.input, 'multiple', options.multiple ? '' : null);
+    if (options.accept) this.attr(this.input, 'accept', options.accept);
     else options.accept = this.input.accept || '';
 
     this.list =
@@ -99,7 +112,7 @@ class Upload extends Component {
       el.after(this.list);
       this.ownList = true;
     }
-    this.list.setAttribute('aria-live', 'polite');
+    this.attr(this.list, 'aria-live', 'polite');
 
     this.on(this.input, 'change', () => {
       const files = [...this.input.files];
@@ -122,7 +135,7 @@ class Upload extends Component {
       if (!this.hasFiles(event)) return;
       event.preventDefault();
       this.dragDepth++;
-      el.classList.add('pl-upload-dragover');
+      this.addClass(el, 'pl-upload-dragover');
     });
     this.on(el, 'dragover', (event) => {
       if (!this.hasFiles(event)) return;
@@ -131,13 +144,13 @@ class Upload extends Component {
     });
     this.on(el, 'dragleave', () => {
       this.dragDepth = Math.max(0, this.dragDepth - 1);
-      if (!this.dragDepth) el.classList.remove('pl-upload-dragover');
+      if (!this.dragDepth) this.toggleClass(el, 'pl-upload-dragover', false);
     });
     this.on(el, 'drop', (event) => {
       if (!this.hasFiles(event)) return;
       event.preventDefault();
       this.dragDepth = 0;
-      el.classList.remove('pl-upload-dragover');
+      this.toggleClass(el, 'pl-upload-dragover', false);
       if (!this.disabled) this.add([...event.dataTransfer.files]);
     });
 
@@ -157,7 +170,6 @@ class Upload extends Component {
       if (this.ownList) this.list.remove();
       this.errorEl?.remove();
       clearTimeout(this.invalidTimer);
-      el.classList.remove('pl-upload-has-files', 'pl-upload-dragover', 'pl-upload-invalid');
     });
 
     // After a remount or configure(): files that still pass the (possibly new) limits return, sent ones stay sent.
@@ -425,16 +437,16 @@ class Upload extends Component {
     } catch {
       /* no DataTransfer — the input keeps the last selection */
     }
-    this.el.classList.toggle('pl-upload-has-files', this.entries.length > 0);
+    this.toggleClass(this.el, 'pl-upload-has-files', this.entries.length > 0);
   }
 
   showErrors(errors) {
     const { el } = this;
-    el.classList.remove('pl-upload-invalid');
+    this.toggleClass(el, 'pl-upload-invalid', false);
     void el.offsetWidth;
-    el.classList.add('pl-upload-invalid');
+    this.addClass(el, 'pl-upload-invalid');
     clearTimeout(this.invalidTimer);
-    this.invalidTimer = setTimeout(() => el.classList.remove('pl-upload-invalid'), 1600);
+    this.invalidTimer = setTimeout(() => this.toggleClass(el, 'pl-upload-invalid', false), 1600);
     if (!this.options.messages) return;
     if (!this.errorEl) {
       this.errorEl = document.createElement('div');
@@ -447,7 +459,7 @@ class Upload extends Component {
 
   clearErrors() {
     this.errorEl?.remove();
-    this.el.classList.remove('pl-upload-invalid');
+    this.toggleClass(this.el, 'pl-upload-invalid', false);
   }
 }
 

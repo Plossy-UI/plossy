@@ -19,8 +19,9 @@ You don't have to rewrite everything at once. Pick the pace that suits the proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- After: Plossy with the Bootstrap compatibility layer -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
 ```
 
 This Bootstrap markup works unchanged — and a Plossy component sits right next to it:
@@ -60,7 +61,7 @@ This Bootstrap markup works unchanged — and a Plossy component sits right next
 
 ## Step 2: replace the JavaScript components
 
-Bootstrap's `data-bs-*` attributes aren't emulated — interactive components use Plossy's own markup and `data-pl-*` attributes. Most changes are mechanical:
+In the end, interactive components use Plossy's own markup and `data-pl-*` attributes. Most changes are mechanical — see the table below. During the move, or for code you can't rewrite (modules, ready-made templates), the [Bootstrap adapter](/docs/start/bootstrap/#javascript-adapter) runs `data-bs-*` attributes with no HTML changes.
 
 | Bootstrap | Plossy |
 | --- | --- |
@@ -105,10 +106,10 @@ Use the [theme builder](/kreator/) to get these lines, or switch the whole chara
 
 ## Step 4 (optional): drop the compatibility layer
 
-Once your templates use `pl-*` classes, load the core instead of the full file — about <!-- size:saving -->19 kB<!-- /size --> less gzipped:
+Once your templates use `pl-*` classes, remove the `plossy.bootstrap.min.css` line — about <!-- size:bootstrap -->35 kB<!-- /size --> less gzipped. `plossy.min.css` alone is all you need:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.7/dist/plossy.core.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
 ```
 
 ## Coming from UIkit
@@ -128,7 +129,7 @@ Differences worth knowing:
 
 ## Honest limits
 
-- **No `data-bs-*` emulation.** Interactive Bootstrap components need the small markup changes from step 2.
+- **`data-bs-*` only through the optional adapter.** Without `plossy.bootstrap.min.js`, interactive Bootstrap components need the small markup changes from step 2.
 - **Bootstrap's Sass API doesn't carry over** (variables, maps, mixins). Plossy is configured with CSS variables instead.
 - **Plugins built on Bootstrap's JavaScript** (e.g. jQuery plugins calling `$.fn.modal`) won't find it.
 - **Bootstrap Icons aren't included** — Plossy ships Lucide icons. Keep your icon font if you rely on it.
@@ -142,4 +143,4 @@ Differences worth knowing:
 3. Replace `bootstrap.*` calls and `*.bs.*` events in your scripts.
 4. Move Sass variables to CSS variables (or generate them in the [theme builder](/kreator/)).
 5. Set `<html lang="…">` — component texts follow it (see [Localization](/docs/start/jezyki/)).
-6. When you're done with Bootstrap classes, switch to `plossy.pure.min.css` (all ten styles) or `plossy.core.min.css` (the default style only).
+6. When you're done with Bootstrap classes, remove `plossy.bootstrap.min.css`. If you use only the default style, you can also switch to `plossy.core.min.css`.

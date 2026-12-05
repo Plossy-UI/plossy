@@ -15,7 +15,15 @@ class Range extends Component {
     suffix: '',
     output: '', // selector of the element receiving the formatted value
   };
-  static schema = { ticks: { type: 'number', min: 0, max: 101, integer: true }, gap: { type: 'number', min: 0 } };
+  static schema = {
+    ticks: { type: 'number', min: 0, max: 101, integer: true },
+    gap: { type: 'number', min: 0 },
+    dual: { type: 'boolean' },
+    tooltip: { type: 'boolean', values: ['always'] },
+    prefix: { type: 'string' },
+    suffix: { type: 'string' },
+    output: { type: ['string', 'element'] },
+  };
 
   init() {
     const { el, options } = this;
@@ -25,10 +33,7 @@ class Range extends Component {
     const authored = el.classList.contains('pl-range-dual');
     this.dual = !single && this.inputs.length === 2 && (Boolean(options.dual) || authored);
     if (!this.dual) this.inputs = [this.inputs[0]];
-    if (this.dual && !authored) {
-      el.classList.add('pl-range-dual');
-      this.onDestroy(() => el.classList.remove('pl-range-dual'));
-    }
+    if (this.dual && !authored) this.addClass(el, 'pl-range-dual');
 
     this.outputs = options.output ? queryTargets(el, options.output) : [];
     this.bubbles = [];
@@ -71,14 +76,6 @@ class Range extends Component {
       }
       this._host = null;
       this.numberFormat = null;
-      for (const input of this.inputs) {
-        input.style.removeProperty('--pl-range-ratio');
-        input.style.removeProperty('--pl-range-progress');
-        input.style.zIndex = '';
-        if (options.prefix || options.suffix) input.removeAttribute('aria-valuetext');
-      }
-      el.style.removeProperty('--pl-range-start');
-      el.style.removeProperty('--pl-range-end');
     });
     this.update();
   }
@@ -204,7 +201,7 @@ class Range extends Component {
   raise(index) {
     if (!this.dual) return;
     this.inputs.forEach((input, i) => {
-      input.style.zIndex = i === index ? '2' : '';
+      this.style(input, 'z-index', i === index ? '2' : null);
     });
   }
 
@@ -253,9 +250,9 @@ class Range extends Component {
     const decorated = this.options.prefix || this.options.suffix;
 
     this.inputs.forEach((input, index) => {
-      input.style.setProperty('--pl-range-ratio', ratios[index].toFixed(4));
-      input.style.setProperty('--pl-range-progress', `${(ratios[index] * 100).toFixed(2)}%`);
-      if (decorated) input.setAttribute('aria-valuetext', texts[index]);
+      this.style(input, '--pl-range-ratio', ratios[index].toFixed(4));
+      this.style(input, '--pl-range-progress', `${(ratios[index] * 100).toFixed(2)}%`);
+      if (decorated) this.attr(input, 'aria-valuetext', texts[index]);
       const bubble = this.bubbles[index];
       if (bubble) {
         bubble.style.setProperty('--pl-range-ratio', ratios[index].toFixed(4));
@@ -264,8 +261,8 @@ class Range extends Component {
     });
 
     if (this.dual) {
-      this.el.style.setProperty('--pl-range-start', ratios[0].toFixed(4));
-      this.el.style.setProperty('--pl-range-end', ratios[1].toFixed(4));
+      this.style(this.el, '--pl-range-start', ratios[0].toFixed(4));
+      this.style(this.el, '--pl-range-end', ratios[1].toFixed(4));
     }
 
     if (this.ticks) {
