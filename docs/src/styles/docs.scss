@@ -246,48 +246,82 @@ html {
   gap: 0.3rem;
   margin: 0 0.25rem;
 
-  @include up(s) {
+  @media (768px <= width < 960px), (width >= 1280px) {
     display: flex;
   }
 }
 
-// Między 960 a 1200 px pełne menu i kropki akcentów nie mieszczą się obok siebie — kropki ustępują.
-@media (min-width: 960px) and (max-width: 1199.98px) {
-  .docs-accents {
-    display: none;
-  }
-
-  // Wyszukiwarka zwija się do samej ikony.
+// Między wersją mobilną i pełnym nagłówkiem zostaje skrócony przycisk wyszukiwania.
+@media (960px <= width < 1280px) {
   .docs-search-btn {
     min-width: 0;
     margin-left: auto;
     padding: 0 0.6rem;
 
-    > :not([data-pl-icon], svg) {
-      display: none !important;
+    > .docs-search-btn-label {
+      @include visually-hidden;
+    }
+
+    > kbd {
+      display: none;
     }
   }
 }
 
-.docs-accent {
-  @include button-reset;
-  width: 1.05rem;
-  height: 1.05rem;
-  border-radius: 50%;
-  background: var(--pl-primary);
-  box-shadow: 0 0 0 0 var(--pl-primary);
-  transition:
-    transform var(--pl-dur-3) var(--pl-ease-spring),
-    box-shadow var(--pl-dur-2) var(--pl-ease);
-
-  &:hover {
-    transform: scale(1.2);
+@media (width < 400px) {
+  .docs-header-inner {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
   }
 
-  &.is-active {
-    box-shadow:
-      0 0 0 2px var(--pl-bg),
-      0 0 0 3.5px var(--pl-primary);
+  .docs-logo {
+    margin-inline-end: 0;
+  }
+}
+
+.docs-accent {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+
+  > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  > span {
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    border-radius: 50%;
+    background: var(--pl-primary);
+    pointer-events: none;
+  }
+
+  > input:checked + span {
+    box-shadow: 0 0 0 2px var(--pl-bg), 0 0 0 3.5px var(--pl-primary);
+  }
+
+  > input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    > span {
+      border: 1px solid CanvasText;
+    }
+
+    > input:checked + span {
+      border: 4px solid Highlight;
+    }
   }
 }
 

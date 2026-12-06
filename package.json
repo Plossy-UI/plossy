@@ -1,6 +1,6 @@
 {
   "name": "plossy",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "One framework, many personalities. A modular, runtime-themable UI framework: 96 components, 10 complete styles, an OKLCH design-token engine and vanilla JS with automatic lifecycle management — zero runtime dependencies.",
   "keywords": [
     "ui",
@@ -201,15 +201,15 @@
   "scripts": {
     "dev": "astro dev --root docs",
     "docs": "node build/clean-docs-cache.mjs && astro build --root docs",
-    "preview": "astro preview --root docs",
+    "preview": "astro preview --ignore-lock --root docs",
     "icons": "node build/icons.mjs",
     "dist": "node build/dist.mjs",
     "indexnow": "node build/indexnow.mjs",
     "build": "npm run dist && npm run docs",
     "prepublishOnly": "npm run dist && npm run typecheck",
-    "test": "npm run docs && playwright test",
+    "test": "npm run build && playwright test",
     "test:snapshots": "npm run docs && playwright test visual --update-snapshots",
-    "typecheck": "tsc -p tests/types",
+    "typecheck": "tsc -p tests/types && tsc -p tests/types --module nodenext --moduleResolution nodenext",
     "test:api-snapshot": "API_SNAPSHOT=1 playwright test api --workers=1",
     "test:layers": "LAYERS_FULL=1 playwright test layers",
     "test:performance": "PERFORMANCE=1 playwright test performance",

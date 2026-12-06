@@ -116,13 +116,13 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Core and all ten styles | 506 kB | 72 kB | 56 kB |
-| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 499 kB | 72 kB | 56 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 459 kB | 67 kB | 52 kB |
+| `plossy.min.css` | Core and all ten styles | 513 kB | 74 kB | 56 kB |
+| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 506 kB | 74 kB | 56 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 465 kB | 68 kB | 52 kB |
 | `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 259 kB | 35 kB | 26 kB |
-| `plossy.min.js` | All components, icons included | 297 kB | 89 kB | 75 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 38 kB | 15 kB | 13 kB |
+| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 264 kB | 36 kB | 26 kB |
+| `plossy.min.js` | All components, icons included | 299 kB | 90 kB | 76 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 39 kB | 15 kB | 13 kB |
 | `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 36 kB | 12 kB | 11 kB |
 <!-- /sizes -->
 
@@ -140,7 +140,7 @@ Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>
 
 ## Quality
 
-Playwright discovers **696 tests** in the local configuration and **676** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
+Playwright discovers **705 tests** in the local configuration and **685** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
 
 | Suite | Coverage |
 | --- | --- |
@@ -152,7 +152,7 @@ Playwright discovers **696 tests** in the local configuration and **676** in CI 
 
 The broad page and accessibility sweeps include English documentation and examples, Polish Start pages and the Polish examples index, plus public pages such as the home page and builder. Separate tests check links and metadata across both languages.
 
-Locally, run `npm run dist` and then `npm test` (Google Chrome by default). CI excludes the 20 visual tests, which use local baselines. Run `npm run test:performance` to enable the performance test. See the [Quality & Testing guide](https://plossyui.com/docs/start/quality/) for browser selection, test commands and the verified CSP scope.
+Locally, `npm test` builds the distribution and docs, then runs the tests (Google Chrome by default). CI excludes the 20 visual tests, which use local baselines. Run `npm run test:performance` to enable the performance test. See the [Quality & Testing guide](https://plossyui.com/docs/start/quality/) for browser selection, test commands and the verified CSP scope.
 
 ## Versioning and compatibility
 
@@ -205,7 +205,7 @@ npm run build   # dist/ bundles + static documentation
 npm test        # build the docs and run all tests
 ```
 
-Requires Node.js 22.12 or newer. More in [CONTRIBUTING.md](./CONTRIBUTING.md).
+Building this repository requires Node.js 22.23.4 or newer and npm 9.6.5 or newer (required by the locked Astro version). The published package declares Node.js 18 or newer for npm consumers; loading the built files in a browser needs no Node.js. More in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Author
 

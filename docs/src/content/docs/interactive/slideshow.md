@@ -185,6 +185,7 @@ Z `autoplay: true` slajdy zmieniają się co `autoplay-interval` ms, a u góry p
   </ul>
   <button class="pl-slidenav-previous" type="button" aria-label="Poprzedni" data-pl-slideshow-item="previous"></button>
   <button class="pl-slidenav-next" type="button" aria-label="Następny" data-pl-slideshow-item="next"></button>
+  <button class="docs-autoplay pl-button pl-button-small pl-position-bottom-right pl-position-small pl-position-z-index" type="button" data-pl-slideshow-item="toggle" aria-label="Autoodtwarzanie"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
 </div>
 ```
 
@@ -223,6 +224,7 @@ Autoodtwarzanie wstrzymuje się też przy fokusie z klawiatury, podczas przecią
     </li>
   </ul>
   <ul class="pl-slideshow-nav pl-slideshow-nav-inside pl-dotnav pl-dotnav-light"></ul>
+  <button class="docs-autoplay pl-button pl-button-small pl-position-bottom-right pl-position-small pl-position-z-index" type="button" data-pl-slideshow-item="toggle" aria-label="Autoodtwarzanie"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
 </div>
 ```
 

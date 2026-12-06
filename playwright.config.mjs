@@ -32,7 +32,8 @@ export default defineConfig({
     toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 },
   },
   webServer: {
-    command: `npx astro preview --root docs --port ${PORT}`,
+    // Keep the preview in the foreground so Playwright owns its lifetime.
+    command: `npm run preview -- --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: true,
     timeout: 60_000,

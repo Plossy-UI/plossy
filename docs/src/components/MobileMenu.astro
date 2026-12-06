@@ -50,8 +50,11 @@ const accents = [
       }
     </ul>
     <p class="docs-nav-label">{t('accent.label')}</p>
-    <div class="docs-mobile-accents" role="group" aria-label={t('accent.group')}>
-      {accents.map(([id, label]) => <button type="button" class="docs-accent" data-docs-accent={id} data-pl-accent={id} title={label} aria-label={t('accent.item', { name: label })} />)}
+    <div class="docs-mobile-accents" role="radiogroup" aria-label={t('accent.group')}>
+      {accents.map(([id, label]) => <label class="docs-accent" data-pl-accent={id} title={label}>
+            <input type="radio" name="docs-accent-mobile" data-docs-accent={id} checked={id === 'iris'} aria-label={t('accent.item', { name: label })} />
+            <span aria-hidden="true"></span>
+          </label>)}
     </div>
     <p class="docs-nav-label">{t('nav.language')}</p>
     <LangSwitch full />

@@ -250,3 +250,15 @@ a.pl-badge {
   background: color-mix(in oklab, var(--pl-on-tone) 22%, transparent);
   color: inherit;
 }
+
+@media (forced-colors: active) {
+  .pl-badge:not(:focus-visible) {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+
+  .pl-badge-dot {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

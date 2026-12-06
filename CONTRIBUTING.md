@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Requires Node.js 22.12 or newer. `npm run dev` starts the documentation with live reload — it is also the place where you look at your change.
+Building this repository requires Node.js 22.23.4 or newer and npm 9.6.5 or newer (required by the locked Astro version). The published package declares Node.js 18 or newer for npm consumers; loading the built files in a browser needs no Node.js. `npm run dev` starts the documentation with live reload — it is also the place where you look at your change.
 
 ## Making a change
 
@@ -52,7 +52,7 @@ npm run docs
 npx playwright test tests/behavior.spec.mjs --workers=1
 ```
 
-Run the test files that cover what you changed (the list is in [CONVENTIONS.md](./CONVENTIONS.md#testy)). Playwright discovers 696 tests locally and 676 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
+Run the test files that cover what you changed (the list is in [CONVENTIONS.md](./CONVENTIONS.md#testy)). Playwright discovers 705 tests locally and 685 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
 
 ## Pull requests
 

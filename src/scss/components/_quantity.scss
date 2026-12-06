@@ -10,7 +10,7 @@
   display: inline-flex;
   align-items: stretch;
   height: var(--pl-quantity-h);
-  border: var(--pl-border-w, 1px) solid var(--pl-border-strong);
+  border: var(--pl-border-w, 1px) solid color-mix(in oklab, var(--pl-border-strong), var(--pl-text) 45%);
   border-radius: var(--pl-quantity-radius);
   background: var(--pl-surface);
   box-shadow: var(--pl-shadow-xs);
@@ -22,7 +22,7 @@
     box-shadow var(--pl-dur-2) var(--pl-ease);
 
   &:focus-within {
-    border-color: var(--pl-primary);
+    border-color: color-mix(in oklab, var(--pl-primary), var(--pl-text) 30%);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--pl-primary) 22%, transparent);
   }
 }

@@ -106,7 +106,7 @@ Use the [theme builder](/kreator/) to get these lines, or switch the whole chara
 
 ## Step 4 (optional): drop the compatibility layer
 
-Once your templates use `pl-*` classes, remove the `plossy.bootstrap.min.css` line — about <!-- size:bootstrap -->35 kB<!-- /size --> less gzipped. `plossy.min.css` alone is all you need:
+Once your templates use `pl-*` classes, remove the `plossy.bootstrap.min.css` line — about <!-- size:bootstrap -->36 kB<!-- /size --> less gzipped. `plossy.min.css` alone is all you need:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">

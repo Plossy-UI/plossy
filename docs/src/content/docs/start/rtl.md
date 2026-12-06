@@ -2,7 +2,6 @@
 title: Języki pisane od prawej (RTL)
 description: Arabski, hebrajski, perski — Plossy odwraca układ sam po dodaniu dir="rtl". Jeden arkusz CSS dla obu kierunków, także dla fragmentów strony.
 order: 4.6
-badge: Nowy
 ---
 
 ## Jak włączyć

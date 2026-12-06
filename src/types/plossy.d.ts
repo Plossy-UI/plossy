@@ -1227,6 +1227,10 @@ export interface PlossyCoreApi extends PlossyCustomComponents {
   stop(): void;
   /** Initializes components inside a fragment (usually happens automatically). */
   scan(root?: ParentNode): void;
+  /** Announces plain text in a persistent status region without moving focus. */
+  announce(message: string): void;
+  /** Captures focus before a fragment is replaced. The returned function restores it when safe. */
+  captureFocus(container: Element): (replacement?: Element) => boolean;
   /** Destroys every instance inside `root` (default: the whole document), the root element included. */
   destroy(root?: ParentNode): void;
   getInstance<K extends keyof PlossyComponents>(el: Element, name: K): PlossyComponents[K] | null;
@@ -1319,6 +1323,8 @@ export const version: string;
 export function start(): void;
 export const stop: PlossyApi['stop'];
 export const destroy: PlossyApi['destroy'];
+export const announce: PlossyCoreApi['announce'];
+export const captureFocus: PlossyCoreApi['captureFocus'];
 
 export const $: PlossyUtil['$'];
 export const $$: PlossyUtil['$$'];

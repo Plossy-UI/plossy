@@ -184,6 +184,7 @@ With `autoplay: true`, slides change every `autoplay-interval` ms, and a progres
   </ul>
   <button class="pl-slidenav-previous" type="button" aria-label="Previous" data-pl-slideshow-item="previous"></button>
   <button class="pl-slidenav-next" type="button" aria-label="Next" data-pl-slideshow-item="next"></button>
+  <button class="docs-autoplay pl-button pl-button-small pl-position-bottom-right pl-position-small pl-position-z-index" type="button" data-pl-slideshow-item="toggle" aria-label="Autoplay"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
 </div>
 ```
 
@@ -222,6 +223,7 @@ Autoplay also pauses on keyboard focus, while dragging, off screen, and in a bac
     </li>
   </ul>
   <ul class="pl-slideshow-nav pl-slideshow-nav-inside pl-dotnav pl-dotnav-light"></ul>
+  <button class="docs-autoplay pl-button pl-button-small pl-position-bottom-right pl-position-small pl-position-z-index" type="button" data-pl-slideshow-item="toggle" aria-label="Autoplay"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
 </div>
 ```
 

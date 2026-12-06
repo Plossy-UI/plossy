@@ -182,12 +182,12 @@ Czym adapter różni się od Bootstrapa:
 
 ## Który plik załadować
 
-Warstwa jest zawsze osobnym plikiem, `plossy.bootstrap.min.css` (ok. <!-- size:bootstrap -->35 kB<!-- /size --> po gzip), ładowanym po jednym z tych:
+Warstwa jest zawsze osobnym plikiem, `plossy.bootstrap.min.css` (ok. <!-- size:bootstrap -->36 kB<!-- /size --> po gzip), ładowanym po jednym z tych:
 
 | Plik | Style | Po gzip |
 | --- | --- | --- |
-| `plossy.min.css` | wszystkie dziesięć | <!-- size:css -->72 kB<!-- /size --> |
-| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->67 kB<!-- /size --> |
+| `plossy.min.css` | wszystkie dziesięć | <!-- size:css -->74 kB<!-- /size --> |
+| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->68 kB<!-- /size --> |
 
 W Sassie: `@use 'pkg:plossy/scss/plossy';`, a potem `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
 

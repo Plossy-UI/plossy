@@ -22,19 +22,17 @@ export interface NavGroup {
 }
 
 export async function getPages(lang: Lang): Promise<Page[]> {
-  const t = useT(lang);
   const source = await getCollection('docs');
   const translated = lang === sourceLang ? [] : await getCollection(`docs-${lang}` as 'docs-en');
   const byId = new Map(translated.map((entry) => [entry.id, entry]));
   return source.map((original) => {
     const entry = byId.get(original.id) ?? original;
-    const badge = original.data.badge;
     return {
       id: original.id,
       href: pathFor(lang, `docs/${original.id}`),
       title: entry.data.title,
       description: entry.data.description,
-      badge: badge && badge !== 'JS' ? t(`badge.${badge}` as 'badge.Nowy') : badge,
+      badge: original.data.badge,
       order: original.data.order ?? 100,
       entry,
       fallback: entry === original && lang !== sourceLang,

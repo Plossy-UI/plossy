@@ -187,3 +187,11 @@ button:is(.pl-link-reset, .pl-link-muted, .pl-link-text) {
     border-radius: var(--pl-radius-xs);
   }
 }
+
+@media (forced-colors: active) {
+  .pl-link-arrow::after,
+  .pl-link-toggle .pl-link-arrow::after {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
+}

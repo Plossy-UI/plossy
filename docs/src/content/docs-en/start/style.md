@@ -23,6 +23,10 @@ Plossy's look has three independent axes, each controlled by an attribute — us
 
 You can switch styles live with the **Style** list in the docs header — every component on every page changes. In the [examples](/examples/), the same list sits in the floating bar in the bottom-left corner.
 
+### Optional shadows in Elegant
+
+Add `data-pl-elegant-shadows` to the same element as `data-pl-style="elegant"` to allow component shadows. Elegant's default shadow tokens still resolve to `none`. Set your own tokens, such as `--pl-shadow-sm`, or choose shadows in the builder, which includes the attribute and CSS in its export.
+
 ## Built-in styles
 
 The same HTML in ten styles:

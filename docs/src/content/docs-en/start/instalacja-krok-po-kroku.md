@@ -1,6 +1,6 @@
 ---
 title: Step-by-step installation
-description: Plossy from scratch on Windows, macOS and Linux — for people who don't know Node.js, npm or Git yet. Three ways, starting with the simplest, with files ready to copy.
+description: Your first website library, step by step on Windows, macOS or Linux. Start with an empty folder and a working HTML example.
 ---
 
 This page walks you through everything. You don't need to know Node.js, npm or Git — whatever you need is explained along the way. **None of the three ways needs Git.**
@@ -11,7 +11,7 @@ This page walks you through everything. You don't need to know Node.js, npm or G
 | --- | --- | --- |
 | [1. Link to the files (CDN)](#way-1-link-to-the-files-cdn) | nothing | You want to start in 5 minutes, or you're still learning. |
 | [2. Files on your own disk](#way-2-files-on-your-own-disk) | nothing | The page has to work offline, or you upload it to a server by FTP. |
-| [3. npm](#way-3-npm) | Node.js | You're building a project with Vite, Astro, React or Vue. |
+| [3. npm](#way-3-npm) | Node.js | Your project uses npm, for example with Vite, webpack, Astro, React or Vue. |
 
 Not sure? Start with way 1. You can move to the others later without changing your HTML.
 
@@ -114,8 +114,18 @@ The page now works offline. To publish it, upload the whole folder, including bo
 
 **Linux**
 
-1. Open a terminal (on Ubuntu: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>).
-2. Go to [nodejs.org/en/download](https://nodejs.org/en/download), choose **Linux** and run the commands listed there, one by one. The version from your system's repository (`apt install nodejs`) is often too old for current tools.
+On Linux, use **nvm** to keep several versions of Node.js installed and choose the version each project needs.
+
+1. Open a terminal (on Ubuntu: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>). If you already have nvm, go to step 3.
+2. Run the command from the [official nvm installation instructions](https://github.com/nvm-sh/nvm#install--update-script), then close and reopen the terminal.
+3. Check that nvm is available and install the latest long-term support (LTS) release of Node.js:
+
+   ```bash
+   nvm --version
+   nvm install --lts
+   ```
+
+The LTS release is now active in this terminal. If another project needs Node.js 22, for example, run `nvm install 22`. Use `nvm ls` to see installed versions and `nvm use 22` to select an already installed version in the current terminal. Run `nvm use --lts` to return to the latest installed LTS release.
 
 **Check that it works** — on any system, type in the terminal:
 
@@ -169,6 +179,27 @@ npm run dev
 The terminal prints an address, usually `http://localhost:5173`. Open it in your browser. The page refreshes on its own every time you save a file. Stop the server with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 To get a finished page for uploading to a server, run `npm run build` — the result goes into the `dist` folder.
+
+## Optional: upload less JavaScript to your own server
+
+If you upload files by hand, the simplest setup uses the two files from [way 2](#way-2-files-on-your-own-disk). If you only need a few interactive components, you can load individual modules directly in HTML.
+
+### Select JavaScript modules directly in HTML
+
+The ready-made distribution includes an `esm/` folder. Upload that entire folder, including its `chunks/` subfolder. The chunks are shared files that the selected modules import automatically. For example, with the CSS at `/plossy/plossy.min.css` and the module folder at `/plossy/build-1/esm/`, put this in your HTML:
+
+```html
+<link rel="stylesheet" href="/plossy/plossy.min.css" />
+<script type="module">
+  import '/plossy/build-1/esm/modal.js';
+  import '/plossy/build-1/esm/quantity.js';
+  import '/plossy/build-1/esm/slider.js';
+</script>
+```
+
+Use these imports in place of the line that loads the full `plossy.min.js`. For Polish component messages, add `import '/plossy/build-1/esm/locale/pl.js';` inside the same script. Open the page through a web server when using modules, as browsers can block module imports from a file opened by double-clicking it.
+
+**When updating by hand**, upload the new module tree to a new folder such as `/plossy/build-2/esm/` before changing the imports. Changed chunks can have new filenames. Copying over the same folder can leave old files behind, and cached pages may still need them. Remove the old folder once pages and caches have switched to the new one.
 
 ## Updating
 

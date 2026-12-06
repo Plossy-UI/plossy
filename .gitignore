@@ -8,6 +8,7 @@ docs/.astro/
 *.tgz
 plossy-docs.zip
 build/.indexnow-state.json
+/build/.bundle-variants/
 
 # Sekrety i ustawienia lokalne
 .env

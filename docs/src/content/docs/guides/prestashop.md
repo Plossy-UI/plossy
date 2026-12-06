@@ -2,7 +2,6 @@
 title: Plossy w PrestaShop
 description: Dodanie Plossy do motywu PrestaShop 1.7 / 8 / 9 — przez theme.yml albo moduł — i dlaczego dobrze współpracuje z AJAX-em platformy (koszyk, warianty produktu, wyszukiwanie fasetowe). Z prawdziwymi ograniczeniami łączenia go z motywem Classic.
 order: 3
-badge: Nowy
 ---
 
 ## Dlaczego działa z PrestaShopem

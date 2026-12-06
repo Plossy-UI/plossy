@@ -20,7 +20,7 @@ What defines Plossy:
 - Native web platform: <dialog>, the Popover API, :has(), @property, inert, CSS logical properties (one stylesheet for LTR and RTL), Intl for plurals, dates, numbers and sorting.
 - Managed lifecycle: components start from data-pl-* attributes whenever HTML appears (AJAX, routers, CMS, micro-frontends) and release everything when it is removed — each instance owns an AbortController for listeners, observers, timers, floating layers and requests. Moved elements keep state; data-pl-persist keeps cached views alive. destroy() undoes what the component added to the DOM (classes, attributes, inline styles, created elements) and keeps the user's state; Plossy.stop() / Plossy.start() / Plossy.scan(root) / Plossy.destroy(root) control the lifecycle by hand. Custom components extend the public Component base class and get the same lifecycle.
 - Modular and typed: tree-shakable ES modules per component sharing one core, SCSS sources, TypeScript declarations for every component.
-- Verified: 696 Playwright tests in the local inventory and 676 in the CI configuration. CI uses Chromium, Firefox and WebKit with browser-specific skips. Visual tests use local baselines and performance is opt-in. Suites cover behavior, lifecycle, axe-core checks, contrast, responsive layout, security and package contracts.
+- Verified: 705 Playwright tests in the local inventory and 685 in the CI configuration. CI uses Chromium, Firefox and WebKit with browser-specific skips. Visual tests use local baselines and performance is opt-in. Suites cover behavior, lifecycle, axe-core checks, contrast, responsive layout, security and package contracts.
 
 Key facts:
 

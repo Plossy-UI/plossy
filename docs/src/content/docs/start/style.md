@@ -2,7 +2,6 @@
 title: Style (presety)
 description: Jeden atrybut zmienia charakter całej biblioteki. Dziesięć gotowych stylów — od czystego flat po szkło i papier — a własny to kilkanaście zmiennych CSS.
 order: 3
-badge: Nowy
 ---
 
 > Wolisz ustawić wygląd suwakami? [Kreator motywu](/kreator/) pokazuje zmiany na żywo, pilnuje kontrastu i wypisuje gotowy CSS.
@@ -24,6 +23,10 @@ Wygląd Plossy ma trzy niezależne osie, każda sterowana atrybutem — zwykle n
 ```
 
 Styl przełączysz na żywo listą **Styl** w nagłówku dokumentacji — zmienia się każdy komponent na każdej stronie. W [przykładach](/examples/) ta sama lista jest w pływającym pasku w lewym dolnym rogu.
+
+### Opcjonalne cienie w stylu Elegant
+
+Dodaj `data-pl-elegant-shadows` na tym samym elemencie, co `data-pl-style="elegant"`, aby dopuścić cienie komponentów. Domyślne tokeny cieni Elegant nadal mają wartość `none`. Ustaw własne tokeny, np. `--pl-shadow-sm`, albo wybierz cienie w kreatorze, który dołączy atrybut i CSS do eksportu.
 
 ## Gotowe style
 

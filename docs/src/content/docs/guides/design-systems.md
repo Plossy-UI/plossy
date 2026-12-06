@@ -2,7 +2,6 @@
 title: Własny design system na Plossy
 description: Plossy jako fundament Twojego design systemu — tokeny zamiast nadpisywania, własny styl (preset), motywy dla sekcji i sposób, by dostarczyć całość do każdego produktu w firmie.
 order: 9
-badge: Nowy
 ---
 
 ## Dlaczego budować na Plossy

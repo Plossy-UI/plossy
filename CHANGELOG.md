@@ -5,6 +5,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-06
+
+### Added
+
+- `Plossy.captureFocus()` restores focus after an application replaces a fragment. `Plossy.announce()` sends a status message without moving focus.
+
+- Theme builder: customize borders and shadows in Flat and Elegant, including zero border width and zero shadow size. Elegant supports the `data-pl-elegant-shadows` opt-in.
+- Documentation examples show how to pause autoplay and how to use a CSS container query for an optional compact cart button.
+
+### Changed
+
+- Dotnav and the default slider and slideshow navigation retain compact visual markers with targets at least 24 × 24 CSS px.
+- Documentation search includes headings, descriptions and keywords. The header uses radio controls for accent selection and exposes the dark theme toggle state.
+- Repository builds require Node.js 22.23.4 and npm 9.6.5 or newer with the locked Astro dependencies. The published package still declares Node.js 18 or newer.
+- Custom CSS and JavaScript bundle generation remains experimental and is deferred from this patch. The shipped full distribution and individual ESM entries remain available.
+
+### Fixed
+
+- Forced colors: preserve selection markers, switch states, progress and range tracks, close icons, dot navigation, and form control focus indicators. Link arrows, list checks and badges stay visible.
+- Quantity controls have a stronger border in normal and focused states. Tender and Toy light accents have improved contrast for text on primary controls.
+- `captureFocus()` can restore the replacement root itself. `announce()` shares one status region per host across bundles and handles a single native modal without a focused control.
+- Published ESM declarations resolve under TypeScript NodeNext as well as bundler resolution.
+- Notifications are hosted in the focused native modal and move to the remaining modal or page when their host closes or automatic DOM cleanup detects its removal. Closing animations preserve any focus moved outside the notification.
+- Documentation section URLs redirect to a page in the same language. Apache serves the web manifest as `application/manifest+json`.
+
 ## [0.9.0] — 2026-12-05
 
 ### Added

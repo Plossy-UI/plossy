@@ -9,8 +9,8 @@ const docs = defineCollection({
     title: z.string(),
     description: z.string().optional(),
     order: z.number().optional(),
-    // Znaczek w nawigacji i nagłówku: „JS" dla komponentów ze skryptem, „Nowy" itp.
-    badge: z.string().optional(),
+    // Znaczek w nawigacji i nagłówku: „JS” dla komponentów ze skryptem.
+    badge: z.literal('JS').optional(),
   }),
 });
 

@@ -177,7 +177,7 @@ document.querySelector('#demo-notification-close-all').addEventListener('click',
 
 - Powiadomienia mają `role="status"` / `aria-live="polite"`, a ostrzeżenia i błędy — `role="alert"` / `aria-live="assertive"`.
 - Odliczanie wstrzymuje się po najechaniu kursorem oraz gdy fokus znajduje się wewnątrz powiadomienia; <kbd>Esc</kbd> zamyka sfokusowane powiadomienie.
-- Stos trafia do warstwy wierzchniej przeglądarki, więc jest widoczny i klikalny także nad otwartym modalem.
+- Stos trafia do natywnego modala, który zawiera fokus. Gdy fokus nie jest w modalu, stos trafia do jedynego otwartego natywnego modala albo do `body`. Ta sama reguła wyznacza nowe miejsce po zamknięciu modala lub gdy mechanizm automatycznego sprzątania DOM Plossy wykryje jego usunięcie. Powiadomienia zachowują swój stan. Przy kilku otwartych modalach i braku fokusu w którymkolwiek stos na `body` może być nieinteraktywny do zamknięcia dialogów.
 - Nie umieszczaj w powiadomieniach informacji krytycznych, które użytkownik musi przeczytać — do tego służy modal lub alert w treści strony.
 
 ## API

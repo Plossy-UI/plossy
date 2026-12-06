@@ -2,7 +2,6 @@
 title: Migracja z Bootstrapa i UIkita
 description: Przenieś istniejącą stronę na Plossy krok po kroku — bez przepisywania HTML-a pierwszego dnia. Co działa od razu, co wymaga drobnej zmiany i na co uważać.
 order: 1
-badge: Nowy
 ---
 
 ## Trzy drogi migracji
@@ -108,7 +107,7 @@ Te linijki wygeneruje [kreator motywu](/kreator/), a cały charakter strony zmie
 
 ## Krok 4 (opcjonalny): usuń warstwę zgodności
 
-Gdy szablony używają już klas `pl-*`, usuń linijkę z `plossy.bootstrap.min.css` — to około <!-- size:bootstrap -->35 kB<!-- /size --> mniej po kompresji gzip. Sam `plossy.min.css` w zupełności wystarczy:
+Gdy szablony używają już klas `pl-*`, usuń linijkę z `plossy.bootstrap.min.css` — to około <!-- size:bootstrap -->36 kB<!-- /size --> mniej po kompresji gzip. Sam `plossy.min.css` w zupełności wystarczy:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">

@@ -18,7 +18,7 @@ Plossy to kompletny zestaw do budowania stron i aplikacji: 96 gotowych komponent
 
 ## Instalacja
 
-Pierwszy raz z Plossy? Skorzystaj z [instalacji krok po kroku](/docs/start/instalacja-krok-po-kroku/) dla Windowsa, macOS i Linuksa. Nie musisz wcześniej znać Node.js, npm ani Gita.
+Pierwszy raz dodajesz bibliotekę do strony? [Instrukcja instalacji](/docs/start/instalacja-krok-po-kroku/) prowadzi krok po kroku od pustego folderu do działającej strony.
 
 ### NPM
 
@@ -60,13 +60,13 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 <!-- sizes -->
 | Plik | Co to jest | Zminifikowany | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Rdzeń i wszystkie dziesięć stylów | 506 kB | 72 kB | 56 kB |
-| `plossy.layered.min.css` | To samo co `plossy.min.css`, w warstwach CSS — do istniejących motywów | 499 kB | 72 kB | 56 kB |
-| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 459 kB | 67 kB | 52 kB |
+| `plossy.min.css` | Rdzeń i wszystkie dziesięć stylów | 513 kB | 74 kB | 56 kB |
+| `plossy.layered.min.css` | To samo co `plossy.min.css`, w warstwach CSS — do istniejących motywów | 506 kB | 74 kB | 56 kB |
+| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 465 kB | 68 kB | 52 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~9 kB | ~2 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Opcjonalnie: klasy narzędziowe, siatka i style widżetów Bootstrapa | 259 kB | 35 kB | 26 kB |
-| `plossy.min.js` | Wszystkie komponenty z ikonami | 297 kB | 89 kB | 75 kB |
-| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 38 kB | 15 kB | 13 kB |
+| `plossy.bootstrap.min.css` | Opcjonalnie: klasy narzędziowe, siatka i style widżetów Bootstrapa | 264 kB | 36 kB | 26 kB |
+| `plossy.min.js` | Wszystkie komponenty z ikonami | 299 kB | 90 kB | 76 kB |
+| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 39 kB | 15 kB | 13 kB |
 | `plossy.bootstrap.min.js` | Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa | 36 kB | 12 kB | 11 kB |
 <!-- /sizes -->
 
@@ -82,7 +82,7 @@ Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami —
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
 ```
 
-Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->35 kB<!-- /size -->.
+Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->36 kB<!-- /size -->.
 
 ### Wybrane komponenty JavaScript
 
@@ -94,7 +94,7 @@ import { Drop } from 'plossy/drop';          // klasa — np. do instanceof albo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->15 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->89 kB<!-- /size -->.
+Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->15 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->90 kB<!-- /size -->.
 
 Wszystkie importy korzystają z jednego wspólnego rdzenia, więc można je mieszać z `import Plossy from 'plossy'` — żaden element nie uruchomi się dwa razy. `plossy/core` daje sam rdzeń: `register`, `Component`, `config`, `api` — do [własnych komponentów](/docs/start/javascript/#własny-komponent). Import pojedynczych komponentów nie tworzy globalnego `window.Plossy`.
 

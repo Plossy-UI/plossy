@@ -2,7 +2,6 @@
 title: Plossy z Vue 3
 description: Komponenty Plossy w Vue 3 i Nuxt — atrybuty w szablonach, v-model przez zdarzenia, wywoływanie API przez template refy i o czym pamiętać, gdy Vue i Plossy dzielą DOM.
 order: 6
-badge: Nowy
 ---
 
 ## Jak to działa

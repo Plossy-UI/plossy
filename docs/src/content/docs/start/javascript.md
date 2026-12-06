@@ -99,6 +99,22 @@ kontener.append(koszyk);
 koszyk.removeAttribute('data-pl-persist');
 ```
 
+### Fokus i komunikat po podmianie fragmentu
+
+Zapisz fokus bezpośrednio przed podmianą zawartości. Użyj stabilnego `data-pl-focus-key`, identyfikatora `id` albo unikalnej w obrębie fragmentu pary nazwy i wartości pola. Po wstawieniu nowej zawartości zainicjalizuj komponenty i wywołaj zwróconą funkcję. Jeśli podmieniasz też sam kontener, przekaż nowy kontener do `przywrocFokus(nowyKontener)`.
+
+```js
+const przywrocFokus = Plossy.captureFocus(filtry);
+filtry.replaceChildren(noweKontrolki);
+Plossy.scan(filtry);
+przywrocFokus();
+Plossy.announce(`Liczba znalezionych produktów: ${liczba}.`);
+```
+
+Przykład zakłada, że aplikacja otrzymała już nowe kontrolki i liczbę wyników. Fokus wraca, gdy istnieje jeden pasujący element, który może go przyjąć, a w chwili wywołania funkcji żaden inny element nie ma fokusu. Jeżeli fokus był gdzie indziej, ale zdążył wrócić na `body`, przywrócenie nadal jest możliwe. Funkcja zwraca `false`, jeśli przywrócenie się nie uda. Jeśli fokus został utracony, aplikacja może wtedy wskazać cel zastępczy.
+
+`Plossy.announce(komunikat)` aktualizuje stały region statusu poza podmienianą zawartością i zachowuje fokus. Region na stronie, a także region w danym natywnym oknie modalnym, są współdzielone przez niezależne paczki Plossy. Komunikat trafia do natywnego modala z fokusem albo do jedynego otwartego natywnego modala, nawet gdy żadna kontrolka nie ma fokusu. Przy kilku otwartych modalach i braku fokusu w którymkolwiek wywołanie pomija komunikat. Przekaż zwykły tekst w języku strony.
+
 ### Uruchamianie, zatrzymywanie i sprzątanie
 
 Plossy uruchamia się sam, więc na większości stron nie trzeba tu nic robić. W mikrofrontendzie, osadzonym widżecie albo w teście możesz tym sterować:

@@ -2,7 +2,6 @@
 title: Plossy i agenci AI
 description: Jak dostać poprawny kod Plossy od asystentów AI, takich jak Claude, ChatGPT, Copilot czy Cursor — dokumentacja czytelna dla maszyn, gotowy plik z instrukcjami i polecenia, które działają.
 order: 10
-badge: Nowy
 ---
 
 ## Dlaczego Plossy jest łatwy dla agentów

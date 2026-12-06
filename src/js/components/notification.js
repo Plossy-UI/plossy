@@ -1,5 +1,6 @@
 import { Component, register, api, animationsDone, showLayer, hideLayer, prefersReducedMotion, t } from '../core.js';
 import { composing } from '../dismiss.js';
+import { onDetach } from '../detach.js';
 
 /**
  * Notification: stacked toasts.
@@ -31,11 +32,38 @@ const DEFAULTS = {
 
 const containers = new Map(); // pos → element
 const active = new Set();
+const hostCleanup = new WeakMap();
 
-/** Topmost open modal or <body> — outside a modal the document is inert. */
+/** Focus identifies the active modal; DOM order cannot tell us which dialog is on top. */
 function getHost() {
-  const modals = [...document.querySelectorAll('dialog[open]')].filter((dialog) => dialog.matches(':modal'));
-  return modals[modals.length - 1] || document.body;
+  const focusedModal = document.activeElement?.closest('dialog:modal');
+  if (focusedModal) return focusedModal;
+  const modals = document.querySelectorAll('dialog:modal');
+  return modals.length === 1 ? modals[0] : document.body;
+}
+
+function unbindHost(container) {
+  hostCleanup.get(container)?.();
+  hostCleanup.delete(container);
+}
+
+function moveContainer(container, host) {
+  unbindHost(container);
+  host.appendChild(container);
+  if (host === document.body) return;
+
+  const relocate = () => {
+    if (container.parentElement !== host || !container.childElementCount) return;
+    const next = getHost();
+    if (next !== host) moveContainer(container, next);
+    showLayer(container);
+  };
+  const unwatch = onDetach(host, relocate);
+  host.addEventListener('close', relocate);
+  hostCleanup.set(container, () => {
+    unwatch();
+    host.removeEventListener('close', relocate);
+  });
 }
 
 function getContainer(pos) {
@@ -47,20 +75,7 @@ function getContainer(pos) {
   }
   const host = getHost();
   if (container.parentElement !== host) {
-    host.appendChild(container);
-    if (host !== document.body) {
-      // After the modal closes the stack returns to <body>.
-      host.addEventListener(
-        'close',
-        () => {
-          if (container.parentElement === host && container.childElementCount) {
-            document.body.appendChild(container);
-            showLayer(container);
-          }
-        },
-        { once: true },
-      );
-    }
+    moveContainer(container, host);
   } else {
     // Showing again moves the stack to the top of the top layer.
     try {
@@ -74,6 +89,7 @@ function getContainer(pos) {
 
 function releaseContainer(container) {
   if (container.childElementCount) return;
+  unbindHost(container);
   hideLayer(container);
   container.remove();
 }
@@ -284,7 +300,6 @@ class Toast {
     const { item, el, container } = this;
     this.timer?.cancel();
     const reduced = prefersReducedMotion();
-    const hadFocus = el.contains(document.activeElement);
 
     if (swipe && !reduced) {
       const out = el.animate(
@@ -314,7 +329,8 @@ class Toast {
       await collapse.finished.catch(() => {});
     }
 
-    if (hadFocus) document.activeElement?.blur?.();
+    const focused = document.activeElement;
+    if (el.contains(focused)) focused.blur?.();
     item.remove();
     releaseContainer(container);
     this.options.onClose?.(this.handle);

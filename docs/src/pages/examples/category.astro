@@ -184,7 +184,7 @@ const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, m
                   <span data-pl-icon="sliders-horizontal"></span> Filters
                   <span class="pl-badge pl-badge-primary" id="filters-badge" hidden>0</span>
                 </button>
-                <p class="pl-margin-remove pl-text-muted" aria-live="polite">
+                <p class="pl-margin-remove pl-text-muted">
                   <strong class="pl-text-default" id="result-count">{products.length}</strong> <span id="result-noun">products</span>
                 </p>
               </div>
@@ -436,39 +436,46 @@ const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, m
 
       // Result count, sort label and active-filter chips.
       const noun = (n) => (n === 1 ? 'product' : 'products');
+      let previousCount = items.length;
       const render = () => {
         const state = filter.getState();
         const count = items.filter((item) => !item.hidden).length;
         document.querySelector('#result-count').textContent = count;
         document.querySelector('#result-count-mobile').textContent = count;
         document.querySelector('#result-noun').textContent = noun(count);
+        if (count !== previousCount) Plossy.announce(`Results: ${count} ${noun(count)}.`);
+        previousCount = count;
         const sortItem = root.querySelector('.pl-dropdown-nav > .pl-active a');
         if (sortItem) document.querySelector('#sort-label').textContent = sortItem.textContent;
 
         const active = [];
         const sub = /data-sub='(\w+)'/.exec(state.filter.sub || '');
-        if (sub) active.push({ label: subLabels[sub[1]], clear: () => filter.setState({ ...state, filter: { ...state.filter, sub: '' } }) });
+        if (sub) active.push({ key: `sub:${sub[1]}`, label: subLabels[sub[1]], clear: () => filter.setState({ ...state, filter: { ...state.filter, sub: '' } }) });
         for (const input of [...checked('color'), ...checked('material')]) {
-          active.push({ label: input.dataset.label, clear: () => { input.checked = false; sync(); } });
+          active.push({ key: `${input.name}:${input.value}`, label: input.dataset.label, clear: () => { input.checked = false; sync(); } });
         }
-        if (form.elements.stock.checked) active.push({ label: 'In stock', clear: () => { form.elements.stock.checked = false; sync(); } });
+        if (form.elements.stock.checked) active.push({ key: 'stock', label: 'In stock', clear: () => { form.elements.stock.checked = false; sync(); } });
         const rating = checked('rating')[0];
-        if (rating?.value) active.push({ label: rating.dataset.label, clear: () => { form.elements.rating.value = ''; sync(); } });
+        if (rating?.value) active.push({ key: `rating:${rating.value}`, label: rating.dataset.label, clear: () => { form.elements.rating.value = ''; sync(); } });
         if (state.filter.price) {
           active.push({
+            key: 'price',
             label: `$${minInput.value}–$${maxInput.value}`,
             clear: () => { Plossy.range(range)?.set([Number(minInput.min), Number(maxInput.max)]); sync(); },
           });
         }
 
+        const restoreFocus = Plossy.captureFocus(chips);
+        const focusedIndex = [...chips.querySelectorAll('button')].indexOf(document.activeElement);
         chips.replaceChildren(
-          ...active.map(({ label, clear }) => {
+          ...active.map(({ key, label, clear }) => {
             const chip = document.createElement('span');
             chip.className = 'pl-chip pl-chip-small pl-animation-scale-up pl-animation-fast';
             chip.textContent = label + ' ';
             const button = document.createElement('button');
             button.className = 'pl-chip-remove';
             button.type = 'button';
+            button.dataset.plFocusKey = key;
             button.setAttribute('aria-label', `Remove filter: ${label}`);
             button.addEventListener('click', clear);
             chip.append(button);
@@ -479,11 +486,19 @@ const usd = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, m
           const all = document.createElement('button');
           all.className = 'pl-button pl-button-text pl-button-small';
           all.type = 'button';
+          all.dataset.plFocusKey = 'clear-all';
           all.textContent = 'Clear all';
           all.addEventListener('click', clearAll);
           chips.append(all);
         }
         chips.hidden = active.length === 0;
+        if (focusedIndex >= 0 && !restoreFocus() && document.activeElement === document.body) {
+          const remaining = chips.querySelectorAll('button');
+          const fallback = wide.matches
+            ? form.querySelector('[data-filters-clear]')
+            : document.querySelector('[data-pl-offcanvas-open="#filters-offcanvas"]');
+          (remaining[Math.min(focusedIndex, remaining.length - 1)] || fallback)?.focus({ preventScroll: true });
+        }
         const badge = document.querySelector('#filters-badge');
         const formFilters = active.length - (sub ? 1 : 0);
         badge.textContent = formFilters;

@@ -2,7 +2,6 @@
 title: Plossy z Reactem
 description: Komponenty Plossy w React i Next.js — atrybuty w JSX, nasłuchiwanie zdarzeń Plossy małym hookiem, wywoływanie API przez refy i sposób, żeby React i Plossy nie wchodziły sobie w drogę.
 order: 5
-badge: Nowy
 ---
 
 ## Jak to działa

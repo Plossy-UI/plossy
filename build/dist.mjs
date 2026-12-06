@@ -207,8 +207,8 @@ for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWi
     'start();',
   ].join('\n');
   types[name] = [
-    "import type { PlossyApi } from '../plossy';",
-    `export { ${main} as default, ${classes.join(', ')} } from '../plossy';`,
+    "import type { PlossyApi } from '../plossy.js';",
+    `export { ${main} as default, ${classes.join(', ')} } from '../plossy.js';`,
     ...factories.map((f) => `export declare const ${f}: PlossyApi['${f}'];`),
   ].join('\n');
 }
@@ -264,7 +264,7 @@ await build({
   if (missing.length) throw new Error(`plossy.d.ts doesn't declare core exports: ${missing.join(', ')}`);
   writeFileSync(
     join(esmDir, 'core.d.ts'),
-    `import type { PlossyCoreApi } from '../plossy';\nexport { ${values.join(', ')} } from '../plossy';\nexport type { ${types.join(', ')} } from '../plossy';\nexport declare const api: PlossyCoreApi;\n`,
+    `import type { PlossyCoreApi } from '../plossy.js';\nexport { ${values.join(', ')} } from '../plossy.js';\nexport type { ${types.join(', ')} } from '../plossy.js';\nexport declare const api: PlossyCoreApi;\n`,
   );
 }
 mkdirSync(join(esmDir, 'locale'), { recursive: true });

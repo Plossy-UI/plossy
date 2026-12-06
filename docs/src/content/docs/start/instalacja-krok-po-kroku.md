@@ -1,6 +1,6 @@
 ---
 title: Instalacja krok po kroku
-description: Plossy od zera na Windowsie, macOS i Linuksie — dla osób, które nie znają jeszcze Node.js, npm ani Gita. Trzy sposoby, od najprostszego, z gotowymi plikami do skopiowania.
+description: Twoja pierwsza biblioteka na stronie, krok po kroku na Windowsie, macOS i Linuksie. Zacznij od pustego folderu i gotowego przykładu HTML.
 order: 1.5
 ---
 
@@ -12,7 +12,7 @@ Ta strona prowadzi za rękę. Nie musisz znać Node.js, npm ani Gita — wszystk
 | --- | --- | --- |
 | [1. Link do plików (CDN)](#sposób-1-link-do-plików-cdn) | nic | Chcesz zacząć w 5 minut albo dopiero się uczysz. |
 | [2. Pliki na własnym dysku](#sposób-2-pliki-na-własnym-dysku) | nic | Strona ma działać bez internetu albo wgrywasz ją na serwer przez FTP. |
-| [3. npm](#sposób-3-npm) | Node.js | Budujesz projekt z Vite, Astro, Reactem lub Vue. |
+| [3. npm](#sposób-3-npm) | Node.js | Korzystasz z npm w swoim projekcie, np. z Vite, Webpackiem, Astro, Reactem lub Vue. |
 
 Nie wiesz, co wybrać? Zacznij od sposobu 1. Do pozostałych można przejść później bez zmiany kodu HTML.
 
@@ -115,8 +115,18 @@ Strona działa teraz bez internetu. Na serwer wgrywasz cały folder, razem z obo
 
 **Linux**
 
-1. Otwórz terminal (w Ubuntu: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>).
-2. Wejdź na [nodejs.org/en/download](https://nodejs.org/en/download), wybierz **Linux** i wykonaj po kolei podane tam polecenia. Wersja z repozytorium systemu (`apt install nodejs`) bywa za stara dla nowych narzędzi.
+Na Linuksie użyj **nvm**. To narzędzie pozwala zainstalować kilka wersji Node.js obok siebie i wybrać wersję potrzebną w danym projekcie.
+
+1. Otwórz terminal (w Ubuntu: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>). Jeśli masz już nvm, przejdź do kroku 3.
+2. Wykonaj polecenie z [oficjalnej instrukcji instalacji nvm](https://github.com/nvm-sh/nvm#install--update-script), a potem zamknij terminal i otwórz go ponownie.
+3. Sprawdź nvm i zainstaluj najnowszą wersję Node.js z długim wsparciem (LTS):
+
+   ```bash
+   nvm --version
+   nvm install --lts
+   ```
+
+Wersja LTS jest od razu aktywna w tym terminalu. Gdy inny projekt wymaga np. Node.js 22, wpisz `nvm install 22`. Polecenie `nvm ls` pokazuje zainstalowane wersje, a `nvm use 22` wybiera już zainstalowaną wersję w bieżącym terminalu. Do najnowszej zainstalowanej wersji LTS wrócisz przez `nvm use --lts`.
 
 **Sprawdź, czy działa** — na każdym systemie wpisz w terminalu:
 
@@ -172,6 +182,28 @@ npm run dev
 Terminal wypisze adres, zwykle `http://localhost:5173`. Otwórz go w przeglądarce. Strona odświeża się sama po każdym zapisaniu pliku. Serwer zatrzymasz skrótem <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 Gotową stronę do wgrania na serwer tworzy polecenie `npm run build` — wynik trafia do folderu `dist`.
+
+## Opcjonalnie: wgraj mniej JavaScriptu na własny serwer
+
+Jeśli wgrywasz pliki ręcznie, najprostszy zestaw to dwa pliki ze [sposobu 2](#sposób-2-pliki-na-własnym-dysku). Jeśli potrzebujesz tylko kilku interaktywnych komponentów, możesz ładować moduły bezpośrednio w HTML-u.
+
+### Wybierz moduły JavaScript bezpośrednio w HTML-u
+
+Gotowa dystrybucja zawiera folder `esm/`. Wgraj go w całości, łącznie z podfolderem `chunks/`. Są w nim wspólne pliki, które wybrane moduły pobierają automatycznie. Jeśli CSS jest pod adresem `/plossy/plossy.min.css`, a folder modułów pod `/plossy/build-1/esm/`, dodaj do HTML-u:
+
+```html
+<link rel="stylesheet" href="/plossy/plossy.min.css" />
+<script type="module">
+  import '/plossy/build-1/esm/modal.js';
+  import '/plossy/build-1/esm/quantity.js';
+  import '/plossy/build-1/esm/slider.js';
+  import '/plossy/build-1/esm/locale/pl.js';
+</script>
+```
+
+Te importy zastępują wiersz wczytujący pełny `plossy.min.js`. Ostatni import dodaje polskie komunikaty komponentów. Stronę z modułami otwórz przez serwer WWW, bo przeglądarka może zablokować importy po otwarciu pliku dwuklikiem.
+
+**Przy ręcznej aktualizacji** najpierw wgraj cały nowy folder modułów pod nową ścieżkę, np. `/plossy/build-2/esm/`, a potem zmień importy. Zmienione pliki w `chunks/` mogą dostać nowe nazwy. Przy wgrywaniu do tego samego folderu stare pliki mogą się odkładać, a kopie stron z cache mogą ich jeszcze potrzebować. Usuń poprzedni folder, gdy strony i pamięć podręczna zaczną korzystać z nowego.
 
 ## Aktualizacja
 

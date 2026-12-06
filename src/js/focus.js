@@ -12,14 +12,47 @@ function collapsed(node) {
   return node.parentElement === details && node.matches('summary:first-of-type') ? collapsed(details) : true;
 }
 
+const canFocus = (node) =>
+  !node.matches(':disabled') && !node.closest('[inert]') && rendered(node) && !collapsed(node) && getComputedStyle(node).visibility === 'visible';
+
 /**
  * Elements inside `el` that can take focus — from the keyboard or from code (also tabindex="-1").
  * Left out: disabled controls (also through a disabled fieldset), inert, not rendered and invisible ones.
  */
 export function focusables(el) {
-  return [...el.querySelectorAll(CANDIDATES)].filter(
-    (node) => !node.matches(':disabled') && !node.closest('[inert]') && rendered(node) && !collapsed(node) && getComputedStyle(node).visibility === 'visible',
-  );
+  return [...el.querySelectorAll(CANDIDATES)].filter(canFocus);
+}
+
+/** Captures the active control in a fragment for an application-managed DOM replacement. */
+export function captureFocus(container) {
+  const tree = container.getRootNode();
+  const { ownerDocument: doc } = container;
+  const active = tree.activeElement;
+  if (!active || !container.contains(active)) return () => false;
+
+  const key = active.getAttribute('data-pl-focus-key');
+  const { id, localName, name, type, value } = active;
+  const matches = (node) => {
+    if (key) return node.getAttribute('data-pl-focus-key') === key;
+    if (id) return node.id === id;
+    return Boolean(name && node.localName === localName && node.name === name && node.type === type && node.value === value);
+  };
+
+  return (replacement = container) => {
+    if (!replacement.isConnected || replacement.getRootNode() !== tree) return false;
+    const current = tree.activeElement;
+    if (current === active) return replacement.contains(active);
+    if (current && current !== doc.body && current !== doc.documentElement) return false;
+    // A shadow root can have no active element when focus moved outside it.
+    if (!current && doc.activeElement && doc.activeElement !== tree.host && doc.activeElement !== doc.body) return false;
+
+    const candidates = focusables(replacement).filter(matches);
+    if (replacement.matches(CANDIDATES) && matches(replacement) && canFocus(replacement)) candidates.push(replacement);
+    if (candidates.length !== 1) return false;
+    const [target] = candidates;
+    target.focus({ preventScroll: true });
+    return tree.activeElement === target;
+  };
 }
 
 /**

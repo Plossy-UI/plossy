@@ -1,3 +1,9 @@
 // Docs stylesheet: Plossy plus the optional Bootstrap layer (the docs demonstrate both).
 @use '../../../src/scss/plossy';
 @use '../../../src/scss/plossy.bootstrap' as bootstrap;
+
+// Use the same autoplay toggle label for both states, with a matching visual icon.
+.docs-autoplay[aria-pressed='true'] [data-pl-icon='play'],
+.docs-autoplay:not([aria-pressed='true']) [data-pl-icon='pause'] {
+  display: none;
+}

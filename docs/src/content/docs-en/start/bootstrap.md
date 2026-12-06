@@ -181,12 +181,12 @@ How the adapter differs from Bootstrap:
 
 ## Which file to load
 
-The layer always comes as its own file, `plossy.bootstrap.min.css` (about <!-- size:bootstrap -->35 kB<!-- /size --> gzipped), loaded after one of these:
+The layer always comes as its own file, `plossy.bootstrap.min.css` (about <!-- size:bootstrap -->36 kB<!-- /size --> gzipped), loaded after one of these:
 
 | File | Styles | Gzipped |
 | --- | --- | --- |
-| `plossy.min.css` | all ten | <!-- size:css -->72 kB<!-- /size --> |
-| `plossy.core.min.css` | default only | <!-- size:core -->67 kB<!-- /size --> |
+| `plossy.min.css` | all ten | <!-- size:css -->74 kB<!-- /size --> |
+| `plossy.core.min.css` | default only | <!-- size:core -->68 kB<!-- /size --> |
 
 With Sass: `@use 'pkg:plossy/scss/plossy';` followed by `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
 

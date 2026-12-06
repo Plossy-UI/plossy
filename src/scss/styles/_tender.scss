@@ -73,7 +73,7 @@
   --pl-overlay: oklch(0.1 0.03 320 / 0.6);
 }
 
-@include preset-accent('tender', 0.62, 0.1, 33) {
+@include preset-accent('tender', 0.71, 0.1, 33) {
   // The pastel accent is too light for text on its own light background.
   --pl-primary-text: oklch(0.46 0.1 33);
 }

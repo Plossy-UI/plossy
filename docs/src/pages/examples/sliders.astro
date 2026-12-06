@@ -135,6 +135,7 @@ const tabs = [
         <button class="pl-slidenav-previous pl-slidenav-large pl-visible@s" type="button" aria-label="Previous" data-pl-slideshow-item="previous"></button>
         <button class="pl-slidenav-next pl-slidenav-large pl-visible@s" type="button" aria-label="Next" data-pl-slideshow-item="next"></button>
         <ul class="pl-slideshow-nav pl-slideshow-nav-inside pl-dotnav pl-dotnav-light"></ul>
+        <button class="docs-autoplay pl-button pl-button-small pl-position-bottom-right pl-position-small pl-position-z-index" type="button" data-pl-slideshow-item="toggle" aria-label="Autoplay"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
       </div>
     </section>
 
@@ -235,7 +236,7 @@ const tabs = [
           </div>
           <div class="pl-slider-arrows">
             <ul class="pl-slider-nav pl-dotnav pl-dotnav-spark"></ul>
-            <button class="pl-button pl-button-small pl-button-ghost" type="button" data-pl-slider-item="toggle"><span data-pl-icon="pause"></span> Autoplay</button>
+            <button class="docs-autoplay pl-button pl-button-small pl-button-ghost" type="button" data-pl-slider-item="toggle"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span> Autoplay</button>
             <button class="pl-slidenav-previous pl-slidenav-small" type="button" aria-label="Previous review" data-pl-slider-item="previous"></button>
             <button class="pl-slidenav-next pl-slidenav-small" type="button" aria-label="Next review" data-pl-slider-item="next"></button>
           </div>
@@ -262,6 +263,9 @@ const tabs = [
                 </li>
               ))}
             </ul>
+          </div>
+          <div class="pl-flex pl-flex-right pl-margin-small-top">
+            <button class="docs-autoplay pl-button pl-button-small" type="button" data-pl-slider-item="toggle" aria-label="Autoplay"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
           </div>
         </div>
       </div>
@@ -345,6 +349,7 @@ const tabs = [
             ))}
           </ul>
           <ul class="pl-slideshow-nav pl-slideshow-nav-inside pl-dotnav pl-dotnav-light"></ul>
+          <button class="docs-autoplay pl-button pl-button-small pl-position-bottom-right pl-position-small pl-position-z-index" type="button" data-pl-slideshow-item="toggle" aria-label="Autoplay"><span data-pl-icon="pause" aria-hidden="true"></span><span data-pl-icon="play" aria-hidden="true"></span></button>
         </div>
 
         <div class="pl-grid pl-child-width-1-1 pl-child-width-1-2@m pl-margin-top">

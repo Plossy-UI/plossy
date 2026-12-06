@@ -368,3 +368,10 @@ label.pl-list-group-item {
     }
   }
 }
+
+@media (forced-colors: active) {
+  .pl-list-check > *::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

@@ -7,7 +7,8 @@
  */
 import en from './locale/en.js';
 import { lockScroll, unlockScroll } from './scroll-lock.js';
-import { focusables, tabbables } from './focus.js';
+import { captureFocus, focusables, tabbables } from './focus.js';
+import { flushDetached } from './detach.js';
 
 const registry = new Map();
 /** element → Map(name → live instance) */
@@ -860,7 +861,11 @@ function flushRemoved() {
   const roots = [...removed];
   removed.clear();
   // Moved (or re-inserted in the same task) — already back in the document.
-  if (config.autoDestroy) roots.forEach(release);
+  if (config.autoDestroy && roots.length) {
+    // Let surviving content move out before destroying instances in removed subtrees.
+    flushDetached();
+    roots.forEach(release);
+  }
   roots.forEach(giveBack);
 }
 
@@ -1183,7 +1188,37 @@ export function autoPlace(floating, reference, options = {}) {
 }
 
 
-export { lockScroll, unlockScroll, focusables, tabbables };
+export { lockScroll, unlockScroll, captureFocus, focusables, tabbables };
+
+const ANNOUNCEMENTS = Symbol.for('plossy.announcements');
+
+/** Announces plain text without moving focus. A native modal needs its own live region. */
+export function announce(message) {
+  if (typeof document === 'undefined' || !document.body) return;
+  let host = document.activeElement?.closest('dialog:modal');
+  if (!host) {
+    const dialogs = document.querySelectorAll('dialog:modal');
+    // DOM order does not tell us which of several open dialogs is on top.
+    if (dialogs.length > 1) return;
+    host = dialogs[0] || document.body;
+  }
+  const announcements = (document[ANNOUNCEMENTS] ??= new WeakMap());
+  let state = announcements.get(host);
+  clearTimeout(state?.timer);
+  if (state?.region.parentNode !== host) {
+    const region = document.createElement('div');
+    region.setAttribute('role', 'status');
+    region.setAttribute('aria-atomic', 'true');
+    region.className = 'pl-visually-hidden';
+    host.append(region);
+    announcements.set(host, (state = { region }));
+  }
+  state.region.textContent = '';
+  if (message) {
+    // Give assistive technology time to observe the empty region, including for repeated text.
+    state.timer = setTimeout(() => (state.region.textContent = message), 100);
+  }
+}
 
 
 export function rafThrottle(fn) {
@@ -1217,6 +1252,8 @@ Object.assign(api, {
   start,
   stop,
   scan,
+  announce,
+  captureFocus,
   destroy,
   getInstance,
   config,

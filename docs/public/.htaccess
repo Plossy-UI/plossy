@@ -4,6 +4,7 @@ Options -Indexes
 
 # Wersje Markdown stron i pliki dla agentów AI (llms.txt) — jako tekst w UTF-8, nie do pobrania.
 AddType text/markdown .md
+AddType application/manifest+json .webmanifest
 AddCharset utf-8 .md .txt
 
 <IfModule mod_expires.c>
@@ -26,6 +27,20 @@ AddCharset utf-8 .md .txt
     AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml text/markdown text/plain application/json application/manifest+json
   </IfModule>
 </IfModule>
+
+# Wejścia do dokumentacji prowadzą do wprowadzenia w odpowiednim języku.
+RedirectMatch 301 ^/docs/?$ /docs/start/introduction/
+RedirectMatch 301 ^/pl/docs/?$ /pl/docs/start/wprowadzenie/
+RedirectMatch 301 ^/docs/start/?$ /docs/start/introduction/
+RedirectMatch 301 ^/pl/docs/start/?$ /pl/docs/start/wprowadzenie/
+RedirectMatch 301 ^/(pl/)?docs/guides/?$ /$1docs/guides/large-apps/
+RedirectMatch 301 ^/(pl/)?docs/layout/?$ /$1docs/layout/container/
+RedirectMatch 301 ^/(pl/)?docs/elements/?$ /$1docs/elements/button/
+RedirectMatch 301 ^/(pl/)?docs/navigation/?$ /$1docs/navigation/navbar/
+RedirectMatch 301 ^/(pl/)?docs/forms/?$ /$1docs/forms/form/
+RedirectMatch 301 ^/(pl/)?docs/overlays/?$ /$1docs/overlays/modal/
+RedirectMatch 301 ^/(pl/)?docs/interactive/?$ /$1docs/interactive/accordion/
+RedirectMatch 301 ^/(pl/)?docs/utilities/?$ /$1docs/utilities/text/
 
 # Od wersji wielojęzycznej angielski jest pod głównym adresem, polski pod /pl/.
 # Strony, których dawne polskie adresy mają teraz angielskie odpowiedniki pod inną nazwą, prowadzą do wersji polskiej.

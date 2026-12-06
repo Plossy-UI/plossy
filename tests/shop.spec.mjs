@@ -45,11 +45,11 @@ test('cart: every change replaces the list; one request per interaction, also wh
   expect(errors).toEqual([]);
 });
 
-test('product list: replacing it after filtering keeps miniatures working and leaves nothing behind', async ({ page }) => {
-  const errors = await bare(page, '<div id="list"></div>');
+test('product list: replacing it after filtering preserves focus and updates a persistent status', async ({ page }) => {
+  const errors = await bare(page, '<button id="outside">Outside</button><div id="list"></div>');
   const card = (i, text) => `<article class="pl-card" style="width: 12rem"><p>${text}</p>
     <div data-pl-rating="value: 4"></div>${quantity(1)}
-    <button class="pl-button" type="button" id="wish-${i}" data-pl-tooltip="Add to wishlist">♥</button></article>`;
+    <button class="pl-button" type="button" id="wish-${i}" data-pl-focus-key="wish-${i.split('-')[1]}" data-pl-tooltip="Add to wishlist">♥</button></article>`;
   const list = (round) =>
     `<div style="display: flex; align-items: flex-start; gap: 1rem" data-pl-height-match="target: .pl-card">${[0, 1, 2]
       .map((i) => card(`${round}-${i}`, i === 0 ? 'Long description '.repeat(12) : 'Short'))
@@ -65,8 +65,22 @@ test('product list: replacing it after filtering keeps miniatures working and le
       };
     });
   let first;
+  const status = page.locator('[role="status"]');
   for (let round = 0; round < 5; round++) {
-    await page.evaluate((html) => (document.getElementById('list').innerHTML = html), list(round));
+    if (round) await page.locator(`#wish-${round - 1}-1`).focus();
+    const restored = await page.evaluate(({ html, round }) => {
+      const root = document.getElementById('list');
+      const restore = window.Plossy.captureFocus(root);
+      root.innerHTML = html;
+      window.Plossy.scan(root);
+      window.Plossy.announce(`Results updated (request ${round + 1}).`);
+      window.statusRegion ??= document.querySelector('[role="status"]');
+      return restore();
+    }, { html: list(round), round });
+    expect(restored).toBe(round > 0);
+    if (round) await expect(page.locator(`#wish-${round}-1`)).toBeFocused();
+    await expect(status).toHaveText(`Results updated (request ${round + 1}).`);
+    expect(await status.evaluate((node) => node === window.statusRegion && !node.closest('#list'))).toBe(true);
     await page.locator(`#wish-${round}-1`).hover();
     await expect(page.locator('#pl-tooltip.pl-open')).toHaveText('Add to wishlist');
     await page.locator('#list .pl-quantity-plus').first().click();
@@ -80,6 +94,20 @@ test('product list: replacing it after filtering keeps miniatures working and le
   await page.evaluate(() => (document.getElementById('list').innerHTML = ''));
   await idle(page);
   expect(await page.locator('#pl-tooltip.pl-open').count()).toBe(0);
+
+  const radioResult = await page.evaluate(() => {
+    const root = document.getElementById('list');
+    root.innerHTML = '<input type="radio" name="color" value="blue">';
+    root.firstElementChild.focus();
+    let restore = window.Plossy.captureFocus(root);
+    root.innerHTML = '<input type="radio" name="color" value="red"><input type="radio" name="color" value="blue">';
+    const matched = restore() && document.activeElement.value === 'blue';
+    restore = window.Plossy.captureFocus(root);
+    document.getElementById('outside').focus();
+    root.innerHTML = '<input type="radio" name="color" value="blue">';
+    return { matched, intercepted: restore(), focus: document.activeElement.id };
+  });
+  expect(radioResult).toEqual({ matched: true, intercepted: false, focus: 'outside' });
   expect(errors).toEqual([]);
 });
 
@@ -131,4 +159,46 @@ test('mini cart: an offcanvas whose content is replaced stays open and closes wi
   await expect(page.locator('html')).not.toHaveClass(/pl-scroll-lock/);
   await expect(page.locator('#open')).toBeFocused();
   expect(errors).toEqual([]);
+});
+
+test('focus replacement can be the new focused control itself', async ({ page }) => {
+  await bare(page, '<button id="outside">Outside</button><button id="filter">Filter</button>');
+  await page.locator('#filter').focus();
+  const restored = await page.evaluate(() => {
+    const filter = document.querySelector('#filter');
+    const restore = window.Plossy.captureFocus(filter);
+    const replacement = filter.cloneNode(true);
+    filter.replaceWith(replacement);
+    return restore(replacement);
+  });
+  expect(restored).toBe(true);
+  await expect(page.locator('#filter')).toBeFocused();
+});
+
+test('independent bundles share the status region and its pending update in a native modal', async ({ page }) => {
+  await bare(page, '<button id="outside">Outside</button><dialog><button>Inside</button></dialog>');
+  await page.evaluate(async () => {
+    const { announce } = await import('/dist/esm/core.js');
+    window.announceFromESM = announce;
+    window.Plossy.announce('Pending full bundle message');
+    announce('Latest message');
+  });
+  const status = page.locator('[role="status"]');
+  await expect(status).toHaveCount(1);
+  await expect(status).toHaveText('Latest message');
+
+  await page.evaluate(() => {
+    const dialog = document.querySelector('dialog');
+    dialog.showModal();
+    document.activeElement.blur();
+  });
+  await expect(page.locator('dialog :focus')).toHaveCount(0);
+  await page.evaluate(() => {
+    window.announceFromESM('Pending modal message');
+    window.Plossy.announce('Modal result');
+  });
+  await expect(page.locator('dialog [role="status"]')).toHaveCount(1);
+  await expect(page.locator('dialog [role="status"]')).toHaveText('Modal result');
+  await expect(page.locator('body > [role="status"]')).toHaveText('Latest message');
+  await expect(page.locator('dialog :focus')).toHaveCount(0);
 });

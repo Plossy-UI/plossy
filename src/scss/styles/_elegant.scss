@@ -109,7 +109,7 @@
 }
 
 // ── Component tweaks
-[data-pl-style='elegant'] {
+[data-pl-style='elegant']:where(:not([data-pl-elegant-shadows])) {
   // Components' own glows and shadows (outside tokens) — off.
   :is(
       .pl-button, .pl-card, .pl-tile, .pl-alert, .pl-label, .pl-badge, .pl-chip, .pl-avatar, .pl-drop, .pl-popover,
@@ -120,7 +120,9 @@
   :is(.pl-button, .pl-card, .pl-tile, .pl-chip, .pl-pagination a, .pl-totop, .pl-slidenav-previous, .pl-slidenav-next):is(:hover, :active) {
     box-shadow: none !important;
   }
+}
 
+[data-pl-style='elegant'] {
   // Default button: outline only, fills with the text color on hover.
   .pl-button {
     --pl-button-px: 1.9em;

@@ -95,6 +95,58 @@ No `init()` calls after the swap, and no `destroy()` before it — the [lifecycl
 
 For PrestaShop specifically, see [Plossy for PrestaShop](/docs/guides/prestashop/). A working PrestaShop 9.2 store with a theme built on Plossy: [ecommerce.plossyui.com](https://ecommerce.plossyui.com/).
 
+## A button that adapts to the space in a card
+
+A product card can show just the cart icon when there is little room left after laying out the other controls. In this optional example, `@container` checks the width allocated to the button.
+
+```html
+<div class="product-actions">
+  <div class="product-cart-slot">
+    <button class="pl-button pl-button-primary" type="submit" aria-label="Add to cart">
+      <span data-pl-icon="shopping-cart" aria-hidden="true"></span>
+      <span class="product-cart-label">Add to cart</span>
+    </button>
+  </div>
+</div>
+```
+
+```css
+.product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5em;
+}
+
+.product-cart-slot {
+  flex: 1 1 0;
+  min-inline-size: 44px;
+  container: product-cart / inline-size;
+}
+
+.product-cart-slot > button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.product-cart-label {
+  white-space: nowrap;
+}
+
+@container product-cart (width < 10em) {
+  .product-cart-slot > button {
+    inline-size: 44px;
+    padding-inline: 0;
+  }
+
+  .product-cart-label {
+    display: none;
+  }
+}
+```
+
+Place the existing quantity field and any other controls beside `.product-cart-slot`. Keep your cart button’s existing attributes and behavior. Adjust the `10em` threshold for your font, spacing and longest label. The `aria-label` gives the button a name when the text is hidden. The row can wrap when there is too little space for a 44 px button.
+
 ## Performance
 
 Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting **1,000 product cards** — 3,000 components (quantity, tooltip, accordion) — including HTML parsing, layout and component start took about **175 ms**; removing them with automatic cleanup about **15 ms**. 100 cards take about 35 ms. A mid-range phone is several times slower, so paginate or lazy-load long lists as usual.
@@ -103,4 +155,4 @@ Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting **1,00
 
 - **Not a store platform.** Plossy is the UI layer: it doesn't render products, manage a cart or talk to your API — your platform does, Plossy makes the result interactive.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari). If your analytics show a meaningful share of very old browsers, test first.
-- **Sizes:** the full CSS is <!-- size:css -->72 kB<!-- /size --> gzipped, the core <!-- size:core -->67 kB<!-- /size --> and the JavaScript <!-- size:js -->89 kB<!-- /size --> (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.
+- **Sizes:** the full CSS is <!-- size:css -->74 kB<!-- /size --> gzipped, the core <!-- size:core -->68 kB<!-- /size --> and the JavaScript <!-- size:js -->90 kB<!-- /size --> (all components and icons). That's more than a minimal setup; in return you skip separate libraries for sliders, galleries, date pickers and selects.

@@ -1,5 +1,6 @@
 // Slider: carousel of several items (track moved with a transform by JS).
 @use '../abstracts' as *;
+@use '../abstracts/dotnav';
 
 .pl-slider {
   --pl-slider-arrow-offset: 0.75rem;
@@ -221,28 +222,5 @@
 }
 
 :where(.pl-slider-nav, .pl-slideshow-nav):where(:not(.pl-dotnav, .pl-thumbnav)) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
-
-  > :where(li) > :where(a, button) {
-    display: block;
-    width: 0.5rem;
-    height: 0.5rem;
-    overflow: hidden;
-    border-radius: var(--pl-radius-pill);
-    background: var(--pl-border-strong);
-    text-indent: 100%;
-    white-space: nowrap;
-    transition:
-      width var(--pl-dur-4) var(--pl-ease-spring),
-      background-color var(--pl-dur-2) var(--pl-ease);
-  }
-
-  > :where(li.pl-active) > :where(a, button) {
-    width: 1.5rem;
-    background: var(--pl-primary);
-  }
+  @include dotnav.targets;
 }

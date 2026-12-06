@@ -436,6 +436,65 @@ test.describe('lifecycle — real components', () => {
   });
 });
 
+test('ClientRouter: link navigation and browser history keep the current appearance and clean up views', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const slider = '/docs/interactive/slider/';
+  const combobox = '/docs/forms/combobox/';
+  await open(page, slider);
+  await page.evaluate(() => {
+    window.routerLoads = [];
+    window.previousWidgets = [];
+    document.addEventListener('astro:page-load', () => window.routerLoads.push(location.pathname));
+  });
+  const html = page.locator('html');
+  const theme = page.locator('[data-docs-theme]');
+  const style = page.locator('.docs-style-btn');
+  const chooseStyle = async (preset, label) => {
+    await style.click();
+    await page.locator(`.docs-style-drop [data-docs-style="${preset}"]`).click();
+    await expect(style).toContainText(label);
+    await expect(html).toHaveAttribute('data-pl-style', preset);
+  };
+  const retainWidget = async (name) => {
+    await expect.poll(() => page.evaluate((component) => {
+      const node = document.querySelector(`.docs-preview [data-pl-${component}]`);
+      const instance = node && window.Plossy.getInstance(node, component);
+      if (!instance) return false;
+      window.previousWidgets.push({ instance, name: component, node });
+      return true;
+    }, name)).toBe(true);
+  };
+  const expectRoute = async (path, loads, preset) => {
+    await expect.poll(() => page.evaluate(() => window.routerLoads)).toEqual(loads);
+    await expect(page).toHaveURL(new RegExp(`${path}(?:\\?.*)?$`));
+    await expect(html).toHaveAttribute('data-pl-style', preset);
+    await expect(html).toHaveAttribute('data-pl-theme', 'dark');
+    await expect(theme).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => page.evaluate(() => window.previousWidgets.every(({ node, instance, name }) =>
+      !node.isConnected && !instance._cleanup.length && !window.Plossy.getInstance(node, name),
+    ))).toBe(true);
+  };
+
+  await theme.click();
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  await chooseStyle('paper', 'Paper');
+  await retainWidget('slider');
+  await page.locator(`.docs-sidebar a[href="${combobox}"]`).click();
+  await expectRoute(combobox, [combobox], 'paper');
+  await chooseStyle('flat', 'Flat');
+  await retainWidget('combobox');
+
+  await page.goBack();
+  await expectRoute(slider, [combobox, slider], 'flat');
+  await retainWidget('slider');
+  await page.goForward();
+  await expectRoute(combobox, [combobox, slider, combobox], 'flat');
+  await expect(page.locator('.docs-preview [data-pl-combobox]').first()).toBeAttached();
+  expect(errors).toEqual([]);
+});
+
+
 /** Component pages with JS: detaching and re-inserting content neither duplicates DOM nor throws. */
 const JS_PAGES = [
   'elements/alert', 'elements/countdown', 'elements/icon', 'elements/totop',

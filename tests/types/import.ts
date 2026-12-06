@@ -56,6 +56,17 @@ core.api.stop();
 core.api.destroy(document.body);
 core.api.start();
 
+const restoreFocus = Plossy.captureFocus(document.body);
+const restored: boolean = restoreFocus(document.createElement('section'));
+Plossy.announce(restored ? 'Filters updated' : 'Results updated');
+const restoreCoreFocus = core.captureFocus(document.body);
+restoreCoreFocus();
+core.announce('One result');
+// @ts-expect-error — announcements are plain text
+core.announce({ count: 1 });
+// @ts-expect-error — focus is captured from an element
+Plossy.captureFocus('#results');
+
 getInstance(document.body, 'modal')?.show();
 getInstance(document.body, 'scrollspy-nav')?.destroy();
 getInstance<MyWidget>(document.body, 'my-widget')?.configure({ size: 1 });

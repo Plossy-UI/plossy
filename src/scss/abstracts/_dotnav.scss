@@ -1,0 +1,89 @@
+@use '../abstracts' as *;
+
+// The control provides a square hit area and its pseudo-element draws the marker.
+@mixin targets {
+  --pl-dotnav-size: 0.5rem;
+  --pl-dotnav-active: 1.5rem;
+  --pl-dotnav-gap: 0.5rem;
+  --pl-dotnav-color: var(--pl-border-strong);
+  --pl-dotnav-color-hover: var(--pl-text-subtle);
+  --pl-dotnav-color-active: var(--pl-primary);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(0px, calc(var(--pl-dotnav-gap) + var(--pl-dotnav-size) - 24px));
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+  }
+
+  > li > * {
+    @include button-reset;
+    --_pl-dot-width: var(--pl-dotnav-size);
+    --_pl-dot-height: var(--pl-dotnav-size);
+    --_pl-dot-color: var(--pl-dotnav-color);
+
+    position: relative;
+    display: block;
+    width: var(--_pl-dot-width);
+    height: var(--_pl-dot-height);
+    min-width: 24px;
+    min-height: 24px;
+    // Keep the text available to screen readers.
+    overflow: hidden;
+    text-indent: 100%;
+    white-space: nowrap;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: var(--_pl-dot-width);
+      height: var(--_pl-dot-height);
+      border-radius: var(--pl-radius-pill);
+      background: var(--_pl-dot-color);
+      pointer-events: none;
+      transition:
+        width var(--pl-dur-4) var(--pl-ease-spring),
+        height var(--pl-dur-4) var(--pl-ease-spring),
+        transform var(--pl-dur-3) var(--pl-ease-spring),
+        background-color var(--pl-dur-2) var(--pl-ease);
+    }
+
+    &:hover::before {
+      background: var(--pl-dotnav-color-hover);
+      transform: scale(1.3);
+    }
+
+    &:active::before {
+      transform: scale(0.9);
+    }
+
+    @include focus-visible(3px);
+  }
+
+  > li.pl-active > * {
+    --_pl-dot-width: var(--pl-dotnav-active);
+    --_pl-dot-color: var(--pl-dotnav-color-active);
+
+    &::before {
+      background: var(--_pl-dot-color);
+      transform: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    > li > *::before,
+    > li > *:hover::before {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    > li.pl-active > *::before {
+      background: Highlight;
+    }
+  }
+}

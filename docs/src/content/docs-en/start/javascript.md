@@ -98,6 +98,22 @@ container.append(cart);
 cart.removeAttribute('data-pl-persist');
 ```
 
+### Focus and status after replacing a fragment
+
+Capture focus immediately before replacing the content. Use a stable `data-pl-focus-key`, an ID or a unique field name and value inside the fragment. After inserting the new content, initialize any new components and call the returned function. If you also replaced the container, pass the new container to `restoreFocus(newContainer)`.
+
+```js
+const restoreFocus = Plossy.captureFocus(filters);
+filters.replaceChildren(nextControls);
+Plossy.scan(filters);
+restoreFocus();
+Plossy.announce(`Results: ${total} products.`);
+```
+
+The example assumes `nextControls` and `total` come from the completed update. Focus is restored when there is one matching control that can receive focus and no other control has focus when you call the restore function. If focus moved elsewhere and has since returned to `body`, restoration is still possible. The restore function returns `false` if it can't restore focus. The application can then choose a fallback if focus was lost.
+
+`Plossy.announce(message)` updates a persistent status region outside the replaced content without moving focus. Independent Plossy bundles share the page's region and each native modal dialog's region. The message goes to the native modal that contains focus, or to the only open native modal even when no control has focus. With several open native modals and focus in none of them, the call skips the message. Pass plain text in the page's language.
+
 ### Starting, stopping and cleaning up
 
 Plossy starts by itself, so most pages never need this. In a micro-frontend, an embedded widget or a test you can control it:

@@ -2,7 +2,6 @@
 title: Plossy w e-commerce
 description: Dlaczego Plossy pasuje do sklepów internetowych — listy produktów podmieniane AJAX-em, koszyki, które same się odświeżają, filtry, galerie i zamówienia — i jak dodać go do istniejącego sklepu bez przebudowy frontu.
 order: 2
-badge: Nowy
 ---
 
 ## Dlaczego pasuje
@@ -97,6 +96,58 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 
 O PrestaShopie piszemy osobno w przewodniku [Plossy w PrestaShop](/docs/guides/prestashop/). Działający sklep na PrestaShop 9.2 z motywem zbudowanym na Plossy: [ecommerce.plossyui.com](https://ecommerce.plossyui.com/).
 
+## Przycisk dopasowany do miejsca w karcie
+
+W karcie produktu przycisk „Do koszyka” może pokazywać samą ikonę, gdy po rozmieszczeniu pozostałych kontrolek zostaje mało miejsca. W tym opcjonalnym przykładzie `@container` sprawdza szerokość miejsca przydzielonego przyciskowi.
+
+```html
+<div class="product-actions">
+  <div class="product-cart-slot">
+    <button class="pl-button pl-button-primary" type="submit" aria-label="Do koszyka">
+      <span data-pl-icon="shopping-cart" aria-hidden="true"></span>
+      <span class="product-cart-label">Do koszyka</span>
+    </button>
+  </div>
+</div>
+```
+
+```css
+.product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5em;
+}
+
+.product-cart-slot {
+  flex: 1 1 0;
+  min-inline-size: 44px;
+  container: product-cart / inline-size;
+}
+
+.product-cart-slot > button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.product-cart-label {
+  white-space: nowrap;
+}
+
+@container product-cart (width < 10em) {
+  .product-cart-slot > button {
+    inline-size: 44px;
+    padding-inline: 0;
+  }
+
+  .product-cart-label {
+    display: none;
+  }
+}
+```
+
+Wstaw istniejące pole ilości i inne kontrolki obok `.product-cart-slot`. Zachowaj istniejące atrybuty i obsługę przycisku koszyka. Dopasuj próg `10em` do fontu, odstępów i najdłuższej etykiety, której używasz. `aria-label` zachowuje nazwę przycisku po ukryciu napisu. Gdy zabraknie miejsca na przycisk o szerokości 44 px, wiersz może się zawinąć.
+
 ## Wydajność
 
 Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawienie **1000 kart produktów** — 3000 komponentów (quantity, tooltip, accordion) — razem z parsowaniem HTML-a, układem strony i uruchomieniem komponentów zajęło około **175 ms**; usunięcie ich z automatycznym sprzątaniem około **15 ms**. 100 kart to około 35 ms. Telefon ze średniej półki jest kilka razy wolniejszy, więc długie listy jak zwykle dziel na strony albo doładowuj.
@@ -105,4 +156,4 @@ Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawi
 
 - **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
-- **Rozmiary:** pełny CSS to <!-- size:css -->72 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->67 kB<!-- /size -->, a JavaScript <!-- size:js -->89 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.
+- **Rozmiary:** pełny CSS to <!-- size:css -->74 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->68 kB<!-- /size -->, a JavaScript <!-- size:js -->90 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.

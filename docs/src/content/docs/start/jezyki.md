@@ -2,7 +2,6 @@
 title: Języki
 description: Teksty, które Plossy wstawia sam — etykiety przycisków, komunikaty walidacji, opisy dla czytników ekranu — dopasowują się do języka strony. Wbudowane są angielski i polski, kolejny język dodasz jedną funkcją.
 order: 4.5
-badge: Nowy
 ---
 
 ## Jak to działa

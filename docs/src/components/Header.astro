@@ -69,17 +69,20 @@ const accents = [
       </ul>
     </div>
 
-    <div class="docs-accents" role="group" aria-label={t('accent.group')}>
+    <div class="docs-accents" role="radiogroup" aria-label={t('accent.group')}>
       {
         accents.map(([id, label]) => (
-          <button type="button" class="docs-accent" data-docs-accent={id} data-pl-accent={id} title={label} aria-label={t('accent.item', { name: label })} />
+          <label class="docs-accent" data-pl-accent={id} title={label}>
+            <input type="radio" name="docs-accent-header" data-docs-accent={id} checked={id === 'iris'} aria-label={t('accent.item', { name: label })} />
+            <span aria-hidden="true"></span>
+          </label>
         ))
       }
     </div>
 
     <LangSwitch />
 
-    <button class="docs-icon-btn" type="button" data-docs-theme aria-label={t('theme.toggle')}>
+    <button class="docs-icon-btn" type="button" data-docs-theme aria-pressed="false" aria-label={t('theme.toggle')}>
       <span class="docs-theme-sun" data-pl-icon="sun"></span>
       <span class="docs-theme-moon" data-pl-icon="moon"></span>
     </button>

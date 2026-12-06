@@ -2,7 +2,6 @@
 title: Plossy z Tailwind CSS
 description: Tailwind do układu i odstępów, Plossy do gotowych, interaktywnych komponentów — modali, menu, kalendarzy, sliderów. Poprawna konfiguracja z warstwami CSS, wspólny tryb ciemny i kolory z Tailwinda jako tokeny Plossy.
 order: 7
-badge: Nowy
 ---
 
 ## Po co łączyć
@@ -128,5 +127,5 @@ Jeśli w niektórych miejscach wolisz krótszy HTML:
 
 - **Plossy stylizuje zwykłe elementy.** Rdzeń zawiera style bazowe nagłówków, linków, list i pól formularzy — w projekcie z Tailwindem `<h1>` bez klas dostanie rozmiar z Plossy zamiast resetu Tailwinda. Nadpisz je klasami narzędziowymi albo trzymaj takie elementy we własnych komponentach.
 - **Dwa systemy, dwa zestawy tokenów.** Skale odstępów i typografii się różnią; zsynchronizuj kolor marki, zaokrąglenie i krój pisma, jak wyżej.
-- **Rozmiar:** Tailwind generuje tylko to, czego używasz, a rdzeń Plossy to stałe <!-- size:core -->67 kB<!-- /size --> CSS i <!-- size:js -->89 kB<!-- /size --> JavaScriptu (pojedyncze komponenty z bundlerem — mniej) (po gzip). Opłaca się, gdy inaczej dołożyłbyś osobną bibliotekę komponentów; nie — gdy potrzebujesz tylko przycisku i karty.
+- **Rozmiar:** Tailwind generuje tylko to, czego używasz, a rdzeń Plossy to stałe <!-- size:core -->68 kB<!-- /size --> CSS i <!-- size:js -->90 kB<!-- /size --> JavaScriptu (pojedyncze komponenty z bundlerem — mniej) (po gzip). Opłaca się, gdy inaczej dołożyłbyś osobną bibliotekę komponentów; nie — gdy potrzebujesz tylko przycisku i karty.
 - **To nie narzędzie do migracji** — kod z Tailwinda nie zamienia się sam na Plossy; sięgaj po komponenty tam, gdzie oszczędzają pracę.

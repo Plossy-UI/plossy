@@ -176,7 +176,7 @@ document.querySelector('#demo-notification-close-all').addEventListener('click',
 
 - Notifications have `role="status"` / `aria-live="polite"`, while warnings and errors get `role="alert"` / `aria-live="assertive"`.
 - The countdown pauses on hover and while focus is inside the notification; <kbd>Esc</kbd> closes the focused notification.
-- The stack goes into the browser's top layer, so it's visible and clickable even above an open modal.
+- The stack is hosted in the native modal that contains focus. Without focus in a modal, it uses the only open native modal, if there is exactly one, or the document body. The stack uses the same rule again when its host closes or when Plossy’s automatic DOM cleanup detects that the host was removed. Pending notifications keep their state. With several open native modals and focus in none of them, a stack on the body can be inert until the dialogs close.
 - Don't put critical information the user must read into notifications — that's what a modal or an inline alert on the page is for.
 
 ## API

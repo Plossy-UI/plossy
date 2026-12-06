@@ -333,3 +333,35 @@
   --pl-tone: var(--pl-spark);
   --pl-on-tone: var(--pl-on-spark);
 }
+
+@media (forced-colors: active) {
+  .pl-progress,
+  .pl-progress-bar,
+  .pl-progress-ring {
+    --pl-tone: Highlight;
+    --pl-progress-track: Canvas;
+  }
+
+  .pl-progress,
+  .pl-progress-bar {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+
+  .pl-progress-fill {
+    color: HighlightText;
+
+    &:not(:only-child):not(:first-child) {
+      box-shadow: inset 1px 0 Canvas;
+    }
+  }
+
+  .pl-progress-ring {
+    --pl-progress-track: CanvasText;
+
+    &::before,
+    &::after {
+      forced-color-adjust: none;
+    }
+  }
+}

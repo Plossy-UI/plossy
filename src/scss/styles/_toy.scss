@@ -58,7 +58,7 @@
   --pl-on-secondary: oklch(0.2 0.06 292);
 }
 
-@include preset-accent('toy', 0.7, 0.18, 52, oklch(0.24 0.06 50)) {
+@include preset-accent('toy', 0.74, 0.18, 52, oklch(0.24 0.06 50)) {
   // Light orange is too light for text — links and accent text get a darker shade.
   --pl-primary-text: oklch(0.5 0.16 48);
 }

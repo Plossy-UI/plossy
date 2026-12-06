@@ -93,21 +93,21 @@ const fonts = [
             </div>
             <div class="pl-form-field">
               <label class="pl-form-label" for="k-b">{t('builder.border')} <output data-kreator-out="b"></output></label>
-              <input class="pl-range" data-pl-range id="k-b" name="b" type="range" min="0.5" max="3" step="0.5" value="1">
+              <input class="pl-range" data-pl-range id="k-b" name="b" type="range" min="0" max="3" step="0.5" value="1">
             </div>
             <div class="pl-form-field">
               <label class="pl-form-label" for="k-s">{t('builder.shadow')} <output data-kreator-out="s"></output></label>
               <input class="pl-range" data-pl-range id="k-s" name="s" type="range" min="0" max="2.5" step="0.05" value="1">
+            </div>
             <div class="pl-form-field">
               <label class="pl-form-label" for="k-sz">{t('builder.shadowSize')} <output data-kreator-out="sz"></output></label>
-              <input class="pl-range" data-pl-range id="k-sz" name="sz" type="range" min="0.25" max="2.5" step="0.05" value="1">
+              <input class="pl-range" data-pl-range id="k-sz" name="sz" type="range" min="0" max="2.5" step="0.05" value="1">
             </div>
             <label class="pl-form-check">
               <input class="pl-switch" type="checkbox" role="switch" name="tint">
               {t('builder.tint')}
             </label>
             <p class="pl-form-help" data-kreator-shadownote hidden></p>
-            </div>
           </div>
         </fieldset>
 
@@ -212,7 +212,7 @@ const fonts = [
             <h2 class="kreator-h2" id="k-export-title">{t('builder.export')}</h2>
             <div class="kreator-row">
               <button class="pl-button pl-button-small" type="button" data-kreator-copy="link"><span data-pl-icon="link"></span> {t('builder.copyLink')}</button>
-              <button class="pl-button pl-button-primary pl-button-small" type="button" data-kreator-copy="css"><span data-pl-icon="copy"></span> {t('builder.copyAll')}</button>
+              <button class="pl-button pl-button-primary pl-button-small" type="button" data-kreator-copy="css"><span data-pl-icon="copy"></span> <span data-kreator-copy-label>{t('builderJs.copyTags')}</span></button>
             </div>
           </div>
           <h3 class="kreator-h3">{t('builder.step1')}</h3>
@@ -506,7 +506,7 @@ const fonts = [
   const DEFAULTS = { style: 'soft', theme: 'light', accentOn: false, h: 282, c: 0.21, l: 0.52, shapeOn: false, r: 12, b: 1, s: 1, sz: 1, tint: false, fd: '', fs: '' };
   const NUMERIC = ['h', 'c', 'l', 'r', 'b', 's', 'sz'];
   // Style płaskie nie mają cieni wcale; Pop ma własne, twarde — tam działa tylko rozmiar.
-  const NO_SHADOW = ['flat', 'editorial'];
+  const NO_SHADOW = ['editorial'];
   const HARD_SHADOW = ['pop'];
   const store = {
     get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
@@ -568,6 +568,8 @@ const fonts = [
       }
     }
 
+    const elegantShadows = () => state.style === 'elegant' && state.shapeOn && state.s > 0 && state.sz > 0;
+
     /** Deklaracje CSS wynikające ze stanu: osobno akcent, osobno reszta. */
     function declarations() {
       const accent = state.accentOn ? [['--pl-accent-l', state.l], ['--pl-accent-c', state.c], ['--pl-accent-h', state.h]] : [];
@@ -595,6 +597,7 @@ const fonts = [
       if (state.style === 'soft') delete page.dataset.plStyle;
       else page.dataset.plStyle = state.style;
       store.set('plossy-style', state.style);
+      page.toggleAttribute('data-pl-elegant-shadows', elegantShadows());
       const label = document.querySelector('[data-docs-style-label]');
       if (label) label.textContent = form.elements.style.selectedOptions[0]?.textContent.split(' — ')[0] || label.textContent;
 
@@ -657,6 +660,7 @@ const fonts = [
       const { accent, rest } = declarations();
       const attrs = [`data-pl-theme="${state.theme}"`];
       if (state.style !== 'soft') attrs.unshift(`data-pl-style="${state.style}"`);
+      if (elegantShadows()) attrs.push('data-pl-elegant-shadows');
       if (state.accentOn) attrs.push('data-pl-accent="custom"');
       const block = (selector, list) => `${selector} {\n${list.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
       const css = [];
@@ -709,7 +713,7 @@ const fonts = [
       root.querySelector('[data-kreator-cssnote]').textContent = code.custom
         ? T.cssNote.replace('{file}', T.file)
         : T.emptyNote;
-      root.querySelector('[data-kreator-copy="css"]').lastChild.textContent = code.custom ? ' Kopiuj wszystko' : ' Kopiuj znaczniki';
+      root.querySelector('[data-kreator-copy-label]').textContent = code.custom ? T.copyAll : T.copyTags;
       root.querySelector('[data-kreator-fontnote]').hidden = !(state.fd || state.fs);
       history.replaceState(null, '', `${location.pathname}${location.search}${shareHash() ? `#${shareHash()}` : ''}`);
       // Kolory ustalają się po przeliczeniu stylów.
@@ -773,6 +777,7 @@ const fonts = [
       (event) => {
         observer.disconnect();
         for (const name of applied) page.style.removeProperty(name);
+        page.removeAttribute('data-pl-elegant-shadows');
         const next = event.newDocument.documentElement;
         if (next.dataset.plAccent === 'custom') {
           const saved = store.get('plossy-accent');

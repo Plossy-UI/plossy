@@ -5,15 +5,30 @@ import { useT, langFromPath } from '../i18n';
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
 const nav = await getNav(lang);
-const items = nav.flatMap((group) => group.items.map((item) => ({ t: item.title, h: item.href, g: group.label })));
+const keywords: Record<string, string> = {
+  'start/motywy': 'dark mode tryb ciemny theming motywy OKLCH',
+  'start/javascript': 'lifecycle cykl życia AJAX',
+  'guides/migration': 'migration migrate migracja',
+};
+const items = nav.flatMap((group) => group.items.map((item) => ({
+  t: item.title,
+  h: item.href,
+  g: group.label,
+  s: [
+    item.description,
+    keywords[item.id],
+    // Include document headings without indexing the contents of fenced examples.
+    ...(item.entry.body ?? '').replace(/^```[^\n]*\n[\s\S]*?^```[ \t]*$/gm, '').match(/^#{1,6} .+$/gm) ?? [],
+  ].filter(Boolean).join(' '),
+})));
 ---
 
 <dialog class="docs-search" data-docs-search aria-label={t('search.dialog')}>
   <div class="docs-search-field">
     <span data-pl-icon="search"></span>
-    <input type="text" placeholder={t('search.placeholder')} autocomplete="off" spellcheck="false" data-docs-search-input />
+    <input type="text" inputmode="search" aria-label={t('search.placeholder')} placeholder={t('search.placeholder')} autocomplete="off" spellcheck="false" data-docs-search-input />
     <kbd>Esc</kbd>
   </div>
   <ul class="docs-search-results" data-docs-search-results></ul>
-  <script type="application/json" data-docs-search-data set:html={JSON.stringify(items)} />
+  <script type="application/json" data-docs-search-data set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
 </dialog>

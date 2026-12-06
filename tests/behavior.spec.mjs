@@ -1,6 +1,6 @@
 // Component behaviour: keyboard, focus, events, animations and elements added after load.
 import { expect, test } from '@playwright/test';
-import { DESKTOP, open } from './helpers.mjs';
+import { DESKTOP, bare, open } from './helpers.mjs';
 
 test.use({ viewport: DESKTOP });
 
@@ -106,6 +106,128 @@ test('notification: a call from code shows and closes the notification', async (
   await expect(note).toHaveCount(0);
 });
 
+test('notification: uses the focused native modal and follows the stack on close', async ({ page }) => {
+  const errors = await bare(page, `
+    <button id="outside">Outside</button>
+    <dialog id="a"><button>Inside A</button></dialog>
+    <dialog id="b"><button>Inside B</button></dialog>`);
+  const a = page.locator('#a');
+  const b = page.locator('#b');
+  const stack = page.locator('.pl-notification');
+  const close = stack.locator('.pl-notification-close');
+  const action = stack.getByRole('button', { name: 'Undo' });
+  await page.evaluate(() => {
+    document.getElementById('b').showModal();
+    document.getElementById('a').showModal();
+    window.calls = { actions: 0, closed: 0 };
+    window.Plossy.notification({
+      message: 'Persistent',
+      timeout: 0,
+      action: { label: 'Undo', onClick: () => { window.calls.actions++; return false; } },
+      onClose: () => window.calls.closed++,
+    });
+  });
+  await expect(a.getByRole('button', { name: 'Inside A' })).toBeFocused();
+  await expect(a.locator('.pl-notification')).toHaveCount(1);
+  await expect(b.locator('.pl-notification')).toHaveCount(0);
+  await close.focus();
+  await expect(close).toBeFocused();
+  await action.click();
+  await expect(stack).toContainText('Persistent');
+  expect(await page.evaluate(() => window.calls)).toEqual({ actions: 1, closed: 0 });
+
+  await a.evaluate((dialog) => dialog.close());
+  await expect(a).toBeHidden();
+  await expect(b).toBeVisible();
+  await expect(b.locator('.pl-notification')).toHaveCount(1);
+  await action.click();
+  expect(await page.evaluate(() => window.calls)).toEqual({ actions: 2, closed: 0 });
+
+  await b.evaluate((dialog) => dialog.close());
+  await expect(page.locator('body > .pl-notification')).toHaveCount(1);
+  await close.focus();
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(stack).toHaveCount(0);
+  expect(await page.evaluate(() => window.calls)).toEqual({ actions: 2, closed: 1 });
+  expect(errors).toEqual([]);
+});
+
+test('notification: falls back to the sole native modal or body without a focused modal', async ({ page }) => {
+  await bare(page, '<dialog id="a"><button>A</button></dialog><dialog id="b"><button>B</button></dialog>');
+  await page.evaluate(() => {
+    document.getElementById('a').showModal();
+    document.activeElement.blur();
+    window.Plossy.notification({ message: 'One modal', timeout: 0 });
+  });
+  await expect(page.locator('dialog :focus')).toHaveCount(0);
+  await expect(page.locator('#a > .pl-notification')).toContainText('One modal');
+  await page.evaluate(() => {
+    document.getElementById('b').showModal();
+    document.activeElement.blur();
+    window.Plossy.notification({ message: 'No unambiguous modal', timeout: 0, pos: 'bottom-right' });
+  });
+  await expect(page.locator('dialog :focus')).toHaveCount(0);
+  await expect(page.locator('body > .pl-notification-bottom-right')).toContainText('No unambiguous modal');
+  await page.evaluate(() => {
+    document.getElementById('b').close();
+    document.getElementById('a').close();
+    window.Plossy.notification.closeAll();
+  });
+  await expect(page.locator('.pl-notification')).toHaveCount(0);
+});
+
+test('notification: a persistent stack survives native modal detachment', async ({ page }) => {
+  const errors = await bare(page, '<dialog id="under"><button>Under</button></dialog><div id="view"><dialog id="top"><button>Top</button></dialog></div>');
+  await page.evaluate(() => {
+    document.getElementById('under').showModal();
+    const host = document.getElementById('top');
+    host.showModal();
+    window.nativeCloseCount = 0;
+    host.addEventListener('close', () => window.nativeCloseCount++);
+    window.note = window.Plossy.notification({ message: 'Persistent', timeout: 0 });
+  });
+  const stack = page.locator('.pl-notification');
+  const top = page.locator('#top');
+  const under = page.locator('#under');
+  await expect(top.locator('.pl-notification')).toHaveCount(1);
+
+  expect(await top.evaluate((host) => host.matches(':modal'))).toBe(true);
+  await page.locator('#view').evaluate((view) => view.remove());
+  await expect(under.locator('.pl-notification')).toHaveCount(1);
+  expect(await stack.locator('.pl-notification-message').evaluate((node) => node === window.note.el)).toBe(true);
+  expect(await page.evaluate(() => window.nativeCloseCount)).toBe(0);
+  await under.evaluate((dialog) => dialog.close());
+  await expect(page.locator('body > .pl-notification')).toHaveCount(1);
+  await stack.locator('.pl-notification-close').click();
+  await expect(stack).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('notification: animated closure preserves focus moved to another control', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await bare(page, '<button id="outside">Outside</button>');
+  await page.evaluate(() => {
+    window.note = window.Plossy.notification({ message: 'Closing', timeout: 0 });
+  });
+  const close = page.locator('.pl-notification-close');
+  const outside = page.locator('#outside');
+  await close.focus();
+  await expect(close).toBeFocused();
+  const animating = await page.evaluate(() => {
+    const { el, close } = window.note;
+    window.notificationFinished = close();
+    const running = el.getAnimations().some((animation) => animation.playState === 'running');
+    document.getElementById('outside').focus();
+    return running;
+  });
+  expect(animating).toBe(true);
+  await expect(outside).toBeFocused();
+  await page.evaluate(() => window.notificationFinished);
+  await expect(page.locator('.pl-notification')).toHaveCount(0);
+  await expect(outside).toBeFocused();
+});
+
 test('auto-init: a component added after load starts on its own', async ({ page }) => {
   await open(page, '/docs/start/javascript/');
   await mount(page, '<span id="t-i" data-pl-icon="star"></span>');
@@ -194,13 +316,51 @@ test('upload: clicking the zone opens the file picker and the chosen file lands 
   expect(await page.evaluate(() => window.Plossy.upload('#t-u').files.map((file) => file.name))).toEqual(['invoice.txt']);
 });
 
-test('slider: nav dots have names and switch slides', async ({ page }) => {
+test('slider and slideshow: small dots have named 24px targets and switch slides', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/docs/interactive/slider/');
-  const slider = page.locator('.docs-preview [data-pl-slider]:has(.pl-dotnav)').first();
-  const dots = slider.locator('.pl-dotnav a');
-  await expect(dots.first()).toHaveAttribute('aria-label', /Slide 1/);
-  await dots.nth(1).click();
-  await expect(slider.locator('.pl-dotnav li').nth(1)).toHaveClass(/pl-active/);
+  await mount(page, `
+    <div class="pl-slideshow" data-pl-slideshow style="width: 240px">
+      <ul class="pl-slideshow-items"><li>One</li><li>Two</li></ul>
+      <ul class="pl-slideshow-nav"></ul>
+    </div>
+    <ul class="pl-dotnav pl-dotnav-small pl-dotnav-vertical">
+      <li><a href="#first">First</a></li>
+      <li class="pl-active"><a href="#second">Second</a></li>
+    </ul>`);
+
+  const checkTarget = async (control, markerWidth, markerHeight) => {
+    await expect.poll(() => control.evaluate((element) => parseFloat(getComputedStyle(element, '::before').width))).toBeCloseTo(markerWidth);
+    const target = await control.evaluate((element) => {
+      const { width, height, left, right, top, bottom } = element.getBoundingClientRect();
+      const marker = getComputedStyle(element, '::before');
+      const corners = [[left + 1, top + 1], [right - 1, top + 1], [left + 1, bottom - 1], [right - 1, bottom - 1]];
+      return {
+        width, height,
+        markerWidth: parseFloat(marker.width), markerHeight: parseFloat(marker.height),
+        allCornersHit: corners.every(([x, y]) => element.contains(document.elementFromPoint(x, y))),
+      };
+    });
+    expect(target.width).toBeGreaterThanOrEqual(24);
+    expect(target.height).toBeGreaterThanOrEqual(24);
+    expect(target.markerWidth).toBeCloseTo(markerWidth);
+    expect(target.markerHeight).toBeCloseTo(markerHeight, 1);
+    expect(target.allCornersHit).toBe(true);
+  };
+  for (const dots of [
+    page.locator('.docs-preview [data-pl-slider]:has(.pl-dotnav)').first().locator('.pl-dotnav a'),
+    page.locator('#test-box .pl-slideshow-nav a'),
+  ]) {
+    await expect(dots.first()).toHaveAttribute('aria-label', /Slide 1/);
+    await dots.nth(1).scrollIntoViewIfNeeded();
+    await checkTarget(dots.nth(1), 8, 8);
+    await dots.nth(1).click({ position: { x: 1, y: 1 } });
+    await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+    await checkTarget(dots.nth(1), 24, 8);
+  }
+  const vertical = page.locator('#test-box .pl-dotnav-vertical a');
+  await checkTarget(vertical.first(), 6, 6);
+  await checkTarget(vertical.nth(1), 6, 17.6);
 });
 
 test('datepicker: the field opens the calendar and announces its state', async ({ page }) => {

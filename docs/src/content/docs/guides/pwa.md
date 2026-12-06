@@ -2,7 +2,6 @@
 title: Plossy w aplikacjach PWA
 description: Budowanie instalowalnych aplikacji webowych działających offline z Plossy — dwa statyczne pliki do zapisania w pamięci podręcznej, komponenty jak z aplikacji (dolne panele, gest przesunięcia, przyklejone paski, powiadomienia) i motyw, który podąża za systemem.
 order: 8
-badge: Nowy
 ---
 
 ## Dlaczego pasuje
@@ -70,5 +69,5 @@ Serwuj Plossy z własnej domeny (skopiuj `dist/` z pakietu npm), a nie z CDN-u �
 ## Uczciwie o ograniczeniach
 
 - **Plossy nie zbuduje za Ciebie PWA** — nie ma service workera, manifestu, routingu ani przechowywania danych offline. Użyj wybranego narzędzia (np. Workbox), a Plossy zostaw interfejs.
-- **Rozmiar:** około <!-- size:css -->72 kB<!-- /size --> (pełny CSS) albo <!-- size:core -->67 kB<!-- /size --> (rdzeń) plus <!-- size:js -->89 kB<!-- /size --> JavaScriptu po kompresji gzip — zapisywane w pamięci podręcznej raz, ale przy pierwszej wizycie na wolnym łączu to się liczy.
+- **Rozmiar:** około <!-- size:css -->74 kB<!-- /size --> (pełny CSS) albo <!-- size:core -->68 kB<!-- /size --> (rdzeń) plus <!-- size:js -->90 kB<!-- /size --> JavaScriptu po kompresji gzip — zapisywane w pamięci podręcznej raz, ale przy pierwszej wizycie na wolnym łączu to się liczy.
 - **Tylko nowoczesne przeglądarki** — co w praktyce pokrywa się z przeglądarkami obsługującymi instalowalne PWA.

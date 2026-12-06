@@ -124,7 +124,9 @@ function init(signal) {
   });
 
   // ── Motyw i akcent ──────────────────────────────────────────────────────
-  document.querySelector('[data-docs-theme]')?.addEventListener('click', () => {
+  const themeButton = document.querySelector('[data-docs-theme]');
+  const markTheme = () => themeButton?.setAttribute('aria-pressed', String(root.dataset.plTheme === 'dark'));
+  themeButton?.addEventListener('click', () => {
     const next = root.dataset.plTheme === 'dark' ? 'light' : 'dark';
     const apply = () => {
       root.dataset.plTheme = next;
@@ -137,19 +139,26 @@ function init(signal) {
     }
   });
 
-  const accentButtons = [...document.querySelectorAll('[data-docs-accent]')];
+  const accentInputs = [...document.querySelectorAll('[data-docs-accent]')];
   const markAccent = () => {
     const current = root.dataset.plAccent || 'iris';
-    accentButtons.forEach((btn) => btn.classList.toggle('is-active', btn.dataset.docsAccent === current));
+    accentInputs.forEach((input) => { input.checked = input.dataset.docsAccent === current; });
   };
-  accentButtons.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      root.dataset.plAccent = btn.dataset.docsAccent;
-      store.set('plossy-accent', btn.dataset.docsAccent);
+  accentInputs.forEach((input) =>
+    input.addEventListener('change', () => {
+      root.dataset.plAccent = input.dataset.docsAccent;
+      store.set('plossy-accent', input.dataset.docsAccent);
       markAccent();
     }),
   );
+  markTheme();
   markAccent();
+  const themeObserver = new MutationObserver(() => {
+    markTheme();
+    markAccent();
+  });
+  themeObserver.observe(root, { attributes: true, attributeFilter: ['data-pl-theme', 'data-pl-accent'] });
+  signal.addEventListener('abort', () => themeObserver.disconnect(), { once: true });
 
   // ── Styl (preset) ───────────────────────────────────────────────────────
   const styleLinks = [...document.querySelectorAll('[data-docs-style]')];
@@ -358,14 +367,22 @@ function init(signal) {
   if (dialog) {
     const input = dialog.querySelector('[data-docs-search-input]');
     const list = dialog.querySelector('[data-docs-search-results]');
-    const data = JSON.parse(dialog.querySelector('[data-docs-search-data]').textContent || '[]');
     const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+    const data = JSON.parse(dialog.querySelector('[data-docs-search-data]').textContent || '[]').map((item) => ({
+      ...item,
+      title: norm(item.t),
+      searchable: norm([item.t, item.g, item.s].join(' ')),
+    }));
     let active = 0;
     let results = [];
 
     const render = () => {
       const q = norm(input.value.trim());
-      results = (q ? data.filter((d) => norm(d.t).includes(q) || norm(d.g).includes(q)) : data).slice(0, 60);
+      const words = q.split(/\s+/);
+      results = (q
+        ? data.filter((item) => words.every((word) => item.searchable.includes(word)))
+          .sort((a, b) => Number(b.title.includes(q)) - Number(a.title.includes(q)))
+        : data).slice(0, 60);
       active = Math.min(active, Math.max(0, results.length - 1));
       list.innerHTML = results.length
         ? results
