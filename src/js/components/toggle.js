@@ -42,17 +42,25 @@ class Toggle extends Component {
       this.attr(el, 'role', 'button');
       if (!el.hasAttribute('tabindex')) this.attr(el, 'tabindex', '0');
       this.on(el, 'keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (!this.enabled || (event.key !== 'Enter' && event.key !== ' ')) return;
         event.preventDefault();
         this.toggle();
       });
     }
 
+    let pointerType;
+    if (modes.includes('hover')) {
+      this.on(el, 'pointerdown', (event) => { pointerType = event.pointerType; });
+      this.on(el, 'pointercancel', () => { pointerType = undefined; });
+    }
     this.on(el, 'click', (event) => {
+      // WebKit can report a synthesized touch click as a mouse click.
+      const mouse = event.detail > 0 && (pointerType || event.pointerType) === 'mouse';
+      pointerType = undefined;
       if (!this.enabled) return;
       if (el.matches('a[href^="#"]') || this.targets.length) event.preventDefault();
       // In hover mode a mouse click doesn't toggle (state follows the pointer).
-      if (modes.includes('hover') && !modes.includes('click') && event.pointerType === 'mouse') return;
+      if (modes.includes('hover') && !modes.includes('click') && mouse) return;
       this.toggle();
     });
 

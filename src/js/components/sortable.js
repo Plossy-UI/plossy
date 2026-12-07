@@ -104,15 +104,6 @@ class Sortable extends Component {
     this.on(window, 'pointermove', (event) => this.onMove(event), { passive: false });
     this.on(window, 'pointerup', (event) => this.onUp(event));
     this.on(window, 'pointercancel', (event) => this.onUp(event, true));
-    // Once a touch drag starts, the page must not scroll.
-    this.on(
-      document,
-      'touchmove',
-      (event) => {
-        if (this.session?.started && event.cancelable) event.preventDefault();
-      },
-      { passive: false },
-    );
     this.on(el, 'contextmenu', (event) => {
       if (this.session) event.preventDefault();
     });
@@ -206,6 +197,7 @@ class Sortable extends Component {
       x: event.clientX,
       y: event.clientY,
       started: false,
+      touch,
       // Without a handle a finger scrolls first; a hold starts the drag.
       hold: touch && !handle ? setTimeout(() => this.startDrag(), HOLD) : 0,
       needsHold: touch && !handle,
@@ -249,6 +241,12 @@ class Sortable extends Component {
       return;
     }
     s.started = true;
+    if (s.touch) {
+      // Only an active touch drag blocks native scrolling.
+      s.stopTouchMove = this.on(document, 'touchmove', (event) => {
+        if (event.cancelable) event.preventDefault();
+      }, { passive: false });
+    }
     // Esc cancels the drag before anything around it closes.
     s.undismiss = dismissable(this.el, () => this.finishDrag(true), { first: 2 });
     s.origin = { parent: this.el, next: item.nextElementSibling, index };
@@ -260,6 +258,7 @@ class Sortable extends Component {
     clone.removeAttribute('id');
     clone.removeAttribute('tabindex');
     clone.setAttribute('aria-hidden', 'true');
+    clone.setAttribute('data-pl-sortable-clone', '');
     clone.classList.add(this.options.clsDrag);
     Object.assign(clone.style, {
       position: 'fixed',
@@ -396,6 +395,7 @@ class Sortable extends Component {
     this.session = null;
     clearTimeout(s.hold);
     if (!s.started) return;
+    s.stopTouchMove?.();
     s.undismiss();
     cancelAnimationFrame(s.frame);
     const { item, clone, origin } = s;

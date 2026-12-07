@@ -449,6 +449,7 @@ slider.el.addEventListener('pl:itemshow', (event) => {
 - Kontener dostaje `role="region"` i `aria-roledescription="karuzela"`; nazwij go przez `aria-label` lub `aria-labelledby`.
 - Każdy element ma `aria-roledescription="slajd"` i etykietę „3 z 8".
 - Lista ma `aria-live="polite"`, a w trakcie autoodtwarzania `off`, żeby czytnik nie przerywał.
+- <kbd>Spacja</kbd> uruchamia sfokusowaną kontrolkę slidera, w tym generowane kropki nawigacji.
 - Gdy fokus jest w sliderze, <kbd>←</kbd> / <kbd>→</kbd> przewijają, <kbd>Home</kbd> / <kbd>End</kbd> skaczą na początek i koniec.
 - Pionowe przesuwanie palcem zawsze przewija stronę (`touch-action: pan-y`), poziome przesuwa tor. Poziomy gest na gładziku też przesuwa tor.
 - Elementy wewnątrz slajdu, które nie powinny zaczynać przeciągania, oznacz klasą `.pl-drag-ignore`.

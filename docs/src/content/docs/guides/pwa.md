@@ -69,5 +69,5 @@ Serwuj Plossy z własnej domeny (skopiuj `dist/` z pakietu npm), a nie z CDN-u �
 ## Uczciwie o ograniczeniach
 
 - **Plossy nie zbuduje za Ciebie PWA** — nie ma service workera, manifestu, routingu ani przechowywania danych offline. Użyj wybranego narzędzia (np. Workbox), a Plossy zostaw interfejs.
-- **Rozmiar:** około <!-- size:css -->76 kB<!-- /size --> (pełny CSS) albo <!-- size:core -->72 kB<!-- /size --> (rdzeń) plus <!-- size:js -->90 kB<!-- /size --> JavaScriptu po kompresji gzip — zapisywane w pamięci podręcznej raz, ale przy pierwszej wizycie na wolnym łączu to się liczy.
+- **Rozmiar:** około <!-- size:css -->76 kB<!-- /size --> (pełny CSS) albo <!-- size:core -->73 kB<!-- /size --> (rdzeń) plus <!-- size:js -->91 kB<!-- /size --> JavaScriptu po kompresji gzip — zapisywane w pamięci podręcznej raz, ale przy pierwszej wizycie na wolnym łączu to się liczy.
 - **Tylko nowoczesne przeglądarki** — co w praktyce pokrywa się z przeglądarkami obsługującymi instalowalne PWA.

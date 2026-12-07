@@ -3,6 +3,34 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
+## [Unreleased]
+
+### Security
+
+- Strength no longer includes the password in `pl:change` event detail. The payload retains the score, label, rules and change flag.
+- The GitHub Release workflow requires the Chromium, Firefox and WebKit suites and TypeScript checks to pass before npm publishing.
+
+### Added
+
+- OTP accepts `letterCase` (`letter-case` in HTML), with `upper`, `lower` and `preserve` modes. The default remains `upper`.
+
+### Changed
+
+- Unnamed Ratings keep native radio navigation and no longer contribute generated names to form data. Set `name` explicitly to submit the rating.
+- A changed OTP value emits bubbling `input` and `change` events on its submitted field before the component events.
+- Tooltip stays visible while users move from the trigger onto the bubble or keep keyboard focus on the trigger. Escape dismisses it without moving focus.
+
+### Fixed
+
+- Modal and Offcanvas ignore stale native close events and reopen requests use the correct close operation.
+- Sortable keeps drag clones out of automatic initialization. It installs a non-passive touch listener only while dragging by touch and removes it when the drag ends.
+- Manual listener removal and signal abort remove their `Component.on()` cleanup entries.
+- Declarative option parsing preserves values such as `0012` and `null` in text options. Use JSON or JavaScript to pass a literal `null` to a nullable text option.
+- FormValidate marks and focuses the visible select Combobox and associates its error message. Combobox rejects unsuccessful HTTP responses before consuming their JSON.
+- Scroll resolves CSS selectors and fragment identifiers separately. Interrupted scrolls preserve the current URL.
+- Toggle respects its media query on keyboard activation. Toggle and Popover use the originating pointer when handling compatibility clicks in hover mode.
+- Space activates Slider pagination controls that have button semantics.
+
 ## [0.10.0] — 2026-12-07
 
 ### Added

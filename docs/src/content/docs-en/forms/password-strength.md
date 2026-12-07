@@ -160,7 +160,7 @@ Pass options in the attribute: `data-pl-strength="min-length: 10; rules: true"`.
 
 | Event | Description |
 | --- | --- |
-| `pl:change` | After every change to the field. `detail.score` (0–4), `detail.label`, `detail.rules`, `detail.value`, `detail.changed` (whether the score changed). |
+| `pl:change` | After every change to the field. `detail.score` (0–4), `detail.label`, `detail.rules`, `detail.changed` (whether the score changed). |
 
 ### Classes
 

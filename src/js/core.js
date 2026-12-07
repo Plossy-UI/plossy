@@ -28,6 +28,7 @@ let observeAttributes = false;
 
 /** Opts out of auto-destroy: on the detached element or on the container its children are taken from. */
 const PERSIST = 'data-pl-persist';
+const VISUAL_CLONE = '[data-pl-sortable-clone]';
 
 export const config = {
   /** Destroy instances of elements removed from the document. */
@@ -159,19 +160,24 @@ export function queryTargets(el, target) {
 
 
 
-function coerce(value) {
+function coerce(value, rule, fallback) {
   value = value.trim();
-  if (value === 'true') return true;
-  if (value === 'false') return false;
-  if (value === 'null') return null;
-  if (value !== '' && !Number.isNaN(Number(value))) return Number(value);
-  return value.replace(/^(['"])(.*)\1$/, '$2');
+  const quoted = /^(['"])(.*)\1$/.exec(value);
+  if (quoted) return quoted[2];
+  if (rule?.values?.includes(value)) return value;
+  const defaultType = typeof fallback;
+  const types = rule?.type ? [].concat(rule.type) : ['string', 'number', 'boolean'].includes(defaultType) ? [defaultType] : [];
+  const parsed = value === 'true' ? true : value === 'false' ? false : value === 'null' ? null :
+    value !== '' && Number.isFinite(Number(value)) ? Number(value) : value;
+  if (rule?.values?.includes(parsed)) return parsed;
+  if (parsed === null && rule?.nullable && !types.includes('string')) return null;
+  return types.length && !types.includes(typeof parsed) ? value : parsed;
 }
 
 /**
  * Parses "key: value; other-key: 2" or JSON. Without any known key, the value goes to `primary`.
  */
-export function parseOptions(str, defaults = {}, primary = null) {
+export function parseOptions(str, defaults = {}, primary = null, schema = {}) {
   const out = {};
   if (!str || !(str = str.trim())) return out;
   if (str.startsWith('{')) {
@@ -194,15 +200,15 @@ export function parseOptions(str, defaults = {}, primary = null) {
     const idx = part.indexOf(':');
     const key = idx > 0 ? camel(part.slice(0, idx).trim()) : null;
     if (key && Object.hasOwn(defaults, key)) {
-      out[key] = coerce(part.slice(idx + 1));
+      out[key] = coerce(part.slice(idx + 1), schema[key], defaults[key]);
       known = true;
     } else if (i === 0 && primary) {
-      out[primary] = coerce(part);
+      out[primary] = coerce(part, schema[primary], defaults[primary]);
     }
   }
   // No known key: the whole value (semicolons included) is the primary option.
   const whole = str.replace(/[;\s]+$/, '');
-  if (!known && primary && whole.includes(';')) out[primary] = coerce(whole);
+  if (!known && primary && whole.includes(';')) out[primary] = coerce(whole, schema[primary], defaults[primary]);
   return out;
 }
 
@@ -264,9 +270,25 @@ export class Component {
   /** addEventListener removed in destroy(). Returns a remover. */
   on(target, type, handler, options) {
     if (!target || meta.get(this)?.destroyed) return () => {};
+    const cleanup = this._cleanup;
+    const capture = typeof options === 'boolean' ? options : Boolean(options?.capture);
+    const signal = options?.signal;
+    if (signal?.aborted) return () => {};
+    let remove = () => {
+      target.removeEventListener(type, handler, capture);
+      signal?.removeEventListener('abort', off);
+    };
+    const off = () => {
+      if (!remove) return;
+      const detach = remove;
+      remove = null;
+      const index = cleanup.indexOf(off);
+      if (index >= 0) cleanup.splice(index, 1);
+      detach();
+    };
     target.addEventListener(type, handler, options);
-    const off = () => target.removeEventListener(type, handler, options);
-    this._cleanup.push(off);
+    cleanup.push(off);
+    signal?.addEventListener('abort', off, { once: true });
     return off;
   }
 
@@ -718,7 +740,7 @@ function mount(instance) {
   const C = instance.constructor;
   const el = instance.el;
   const state = meta.get(instance);
-  const fromAttribute = parseOptions(el.getAttribute(`data-pl-${C.componentName}`), C.defaults, C.primary);
+  const fromAttribute = parseOptions(el.getAttribute(`data-pl-${C.componentName}`), C.defaults, C.primary, C.schema);
   for (const key of C.scriptOnly) {
     if (!Object.hasOwn(fromAttribute, key)) continue;
     delete fromAttribute[key];
@@ -901,11 +923,13 @@ export function register(name, Class) {
  * Initializes components in `root`, reviving instances destroyed on detach first.
  */
 export function scan(root = document) {
+  if (root instanceof Element && root.closest(VISUAL_CLONE)) return;
   if (dormantCount) subtree(root).forEach((el) => wake(el));
   if (!selector) return;
   const nodes = [...root.querySelectorAll(selector)];
   if (root instanceof Element && root.matches(selector)) nodes.unshift(root);
   for (const el of nodes) {
+    if (el.closest(VISUAL_CLONE)) continue;
     for (const name of registry.keys()) {
       if (el.hasAttribute(`data-pl-${name}`) && !getInstance(el, name)) {
         try {
@@ -930,7 +954,7 @@ function observe() {
 }
 
 function attributeChanged(el, name, oldValue, before) {
-  if (!registry.has(name) || !el.isConnected) return;
+  if (!registry.has(name) || !el.isConnected || el.closest(VISUAL_CLONE)) return;
   const value = el.getAttribute(`data-pl-${name}`);
   const instance = getInstance(el, name);
   try {

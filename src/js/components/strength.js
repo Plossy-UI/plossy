@@ -83,7 +83,8 @@ class Strength extends Component {
     }
 
     this.on(this.input, 'input', () => this.update());
-    this.on(this.input?.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.update()));
+    const { signal } = this;
+    this.on(this.input?.form, 'reset', () => setTimeout(() => !signal.aborted && this.update()));
     this.onDestroy(() => this.created.forEach((node) => node.remove()));
     this.update(true);
   }
@@ -138,7 +139,7 @@ class Strength extends Component {
     const changed = score !== this.score;
     this.score = score;
     this.rules = rules;
-    if (!silent) this.emit('change', { score, label, rules, value, changed });
+    if (!silent) this.emit('change', { score, label, rules, changed });
   }
 }
 

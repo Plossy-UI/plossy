@@ -99,6 +99,8 @@ document.querySelector('#demo-scroll-js').addEventListener('click', async () => 
 });
 ```
 
+Na przycisku lub innym wyzwalaczu możesz ustawić selektor CSS lub kotwicę w `data-pl-scroll-target`. Selektory CSS takie jak `.contact` przewijają stronę bez zmiany adresu.
+
 ## API
 
 ### Opcje
@@ -108,7 +110,7 @@ document.querySelector('#demo-scroll-js').addEventListener('click', async () => 
 | `offset` | number | `0` | Odstęp nad celem, px. |
 | `duration` | number \| string | `auto` | Czas animacji w ms; `auto` dobiera go do dystansu (280–1100 ms). |
 | `easing` | string | `ease-in-out` | `linear`, `ease-in`, `ease-out`, `ease-in-out`, `spring`. |
-| `hash` | boolean | `true` | Dopisuje kotwicę do adresu strony. |
+| `hash` | boolean | `true` | Aktualizuje adres po zakończonym przewinięciu do kotwicy. |
 | `focus` | boolean | `true` | Przenosi fokus na cel po przewinięciu. |
 
 ### Metody

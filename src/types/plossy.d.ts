@@ -434,6 +434,7 @@ export interface OtpOptions {
   length?: number;
   /** numeric | alphanumeric. */
   type?: string;
+  letterCase?: 'upper' | 'lower' | 'preserve';
   /** Dash every N characters (0 = none). */
   separator?: number;
   /** Masks characters like a password field. */
@@ -978,7 +979,10 @@ export class Rating extends Component<RatingOptions> {
   disable(state?: boolean): void;
 }
 
-export class Scroll extends Component<ScrollOptions> {}
+export class Scroll extends Component<ScrollOptions> {
+  /** Smoothly scrolls to the given target or the one declared on the trigger. */
+  scrollTo(target?: Target): Promise<boolean>;
+}
 export class Scrollspy extends Component<ScrollspyOptions> {}
 export class ScrollspyNav extends Component<ScrollspyNavOptions> {}
 
@@ -1084,7 +1088,7 @@ export interface ModalFactory extends Factory<Modal, ModalOptions> {
 export interface ScrollToOptions {
   offset?: number;
   duration?: number | 'auto';
-  easing?: string;
+  easing?: ScrollOptions['easing'];
   container?: Target;
   [key: string]: any;
 }
@@ -1126,7 +1130,7 @@ export interface PlossyUtil {
   /** @internal Used by Plossy components; may change in any release. */
   clamp(value: number, min: number, max: number): number;
   /** @internal Used by Plossy components; may change in any release. */
-  parseOptions(value: string | null, defaults?: Record<string, any>, primary?: string | null): Record<string, any>;
+  parseOptions(value: string | null, defaults?: Record<string, any>, primary?: string | null, schema?: Record<string, OptionRule>): Record<string, any>;
   /** UI text in the element's language: `t('combobox.empty', {}, el)`; `{n}` also picks the plural form. */
   t(key: string, vars?: Record<string, string | number>, el?: Element | null): string;
   /** Element language tag: `Plossy.config.locale`, closest `[lang]`, `<html lang>` or `'en'`. */

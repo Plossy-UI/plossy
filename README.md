@@ -116,13 +116,13 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Core and all ten styles | 523 kB | 76 kB | 59 kB |
-| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 516 kB | 76 kB | 59 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
+| `plossy.min.css` | Core and all ten styles | 524 kB | 76 kB | 59 kB |
+| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 517 kB | 76 kB | 59 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 500 kB | 73 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 299 kB | 90 kB | 76 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 39 kB | 15 kB | 13 kB |
+| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 296 kB | 39 kB | 28 kB |
+| `plossy.min.js` | All components, icons included | 302 kB | 91 kB | 77 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 15 kB | 14 kB |
 | `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 40 kB | 14 kB | 12 kB |
 <!-- /sizes -->
 
@@ -140,7 +140,7 @@ Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>
 
 ## Quality
 
-Playwright discovers **791 tests** in the local configuration and **771** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
+Playwright discovers **808 tests** in the local configuration and **788** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
 
 | Suite | Coverage |
 | --- | --- |

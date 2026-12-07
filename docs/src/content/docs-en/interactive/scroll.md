@@ -98,6 +98,8 @@ document.querySelector('#demo-scroll-js').addEventListener('click', async () => 
 });
 ```
 
+For a button or another non-link trigger, set `data-pl-scroll-target` to a CSS selector or an anchor. CSS selectors such as `.contact` scroll without changing the address.
+
 ## API
 
 ### Options
@@ -107,7 +109,7 @@ document.querySelector('#demo-scroll-js').addEventListener('click', async () => 
 | `offset` | number | `0` | Space above the target, px. |
 | `duration` | number \| string | `auto` | Animation duration in ms; `auto` picks it based on distance (280–1100 ms). |
 | `easing` | string | `ease-in-out` | `linear`, `ease-in`, `ease-out`, `ease-in-out`, `spring`. |
-| `hash` | boolean | `true` | Adds the anchor to the page URL. |
+| `hash` | boolean | `true` | Updates the page URL after a completed scroll to an anchor. |
 | `focus` | boolean | `true` | Moves focus to the target after scrolling. |
 
 ### Methods

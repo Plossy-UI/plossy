@@ -192,7 +192,7 @@ Warstwa jest zawsze osobnym plikiem, `plossy.bootstrap.min.css` (ok. <!-- size:b
 | Plik | Style | Po gzip |
 | --- | --- | --- |
 | `plossy.min.css` | wszystkie dziesięć | <!-- size:css -->76 kB<!-- /size --> |
-| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->72 kB<!-- /size --> |
+| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->73 kB<!-- /size --> |
 
 W Sassie: `@use 'pkg:plossy/scss/plossy';`, a potem `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
 

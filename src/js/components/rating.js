@@ -41,6 +41,8 @@ class Rating extends Component {
       const input = document.createElement('input');
       input.type = 'radio';
       input.name = name;
+      // Keep native radio grouping while keeping unnamed ratings out of surrounding forms.
+      if (!options.name) input.setAttribute('form', '');
       input.value = String(value);
       input.className = value ? 'pl-rating-star' : 'pl-rating-zero';
       input.setAttribute('aria-label', value ? this.starLabel(value) : t('rating.none', {}, el));
@@ -53,7 +55,7 @@ class Rating extends Component {
     this.onDestroy(() => [this.zero, ...this.stars].forEach((node) => node.remove()));
 
     this.on(el, 'change', (event) => {
-      if (!event.target.matches('input[type="radio"]')) return;
+      if (event.target !== this.zero && !this.stars.includes(event.target)) return;
       this.set(Number(event.target.value), true);
     });
     // Clicking the checked star again clears the rating.

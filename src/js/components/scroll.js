@@ -1,4 +1,4 @@
-import { Component, register, api, $, clamp, prefersReducedMotion } from '../core.js';
+import { Component, register, api, clamp, prefersReducedMotion } from '../core.js';
 
 const EASINGS = {
   linear: (t) => t,
@@ -38,10 +38,10 @@ export function scrollParent(el) {
 export function scrollTo(target, options = {}) {
   const { offset = 0, duration = 'auto', easing = 'ease-in-out' } = options;
   const root = document.scrollingElement || document.documentElement;
-  const el = typeof target === 'number' ? null : $(target);
-  if (typeof target !== 'number' && !el) return Promise.resolve(false);
+  const { element: el, fragment } = resolveTarget(target);
+  if (typeof target !== 'number' && !el && !isTop(fragment)) return Promise.resolve(false);
 
-  const container = $(options.container) || (el ? scrollParent(el) : root);
+  const container = resolveTarget(options.container).element || (el ? scrollParent(el) : root);
   const isRoot = container === root;
   const start = container.scrollTop;
   let end;
@@ -49,7 +49,7 @@ export function scrollTo(target, options = {}) {
     const base = isRoot ? 0 : container.getBoundingClientRect().top + container.clientTop;
     end = start + el.getBoundingClientRect().top - base - offset;
   } else {
-    end = target - offset;
+    end = typeof target === 'number' ? target - offset : 0;
   }
   const viewport = isRoot ? window.innerHeight : container.clientHeight;
   end = clamp(Math.round(end), 0, Math.max(0, container.scrollHeight - viewport));
@@ -131,32 +131,30 @@ class Scroll extends Component {
 
   init() {
     this.on(this.el, 'click', (event) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.button) return;
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
       const link = this.el.matches('a[href]') ? this.el : event.target.closest('a[href]');
-      const href = link?.getAttribute('href') || this.el.getAttribute('data-pl-scroll-target') || '';
-      if (!href.startsWith('#')) return;
+      const href = link?.getAttribute('href') || '';
+      const target = this.el.getAttribute('data-pl-scroll-target') || fragmentOf(href);
+      if (!target) return;
       event.preventDefault();
-      this.scrollTo(href);
+      this.scrollTo(target);
     });
   }
 
   /** Scrolls to a target (selector / element); without one — to the href target. */
-  async scrollTo(target = this.el.getAttribute('href')) {
+  async scrollTo(target = this.el.getAttribute('data-pl-scroll-target') || fragmentOf(this.el.getAttribute('href'))) {
     const { offset, duration, easing, hash, focus } = this.options;
-    let el = null;
-    if (target instanceof Element) el = target;
-    else if (typeof target === 'string' && target.length > 1) {
-      el = document.getElementById(decodeHash(target.slice(1))) || (target !== '#top' ? safeQuery(target) : null);
-    }
-    const top = !el && (target === '#' || target === '#top');
-    if (!el && !top) return false;
+    const { element: el, fragment } = resolveTarget(target);
+    if (!el && !isTop(fragment)) return false;
     if (!this.emit('beforescroll', { target: el }, true)) return false;
 
     const { signal } = this;
     const done = await scrollTo(el || 0, { offset: el ? offset : 0, duration, easing });
     if (signal.aborted) return done;
-    if (hash && typeof target === 'string' && target.length > 1 && target !== location.hash) {
-      history.pushState(null, '', target);
+    if (done && hash && fragment?.length > 1 && fragment !== location.hash) {
+      const address = new URL(location.href);
+      address.hash = fragment;
+      history.pushState(null, '', address);
     }
     if (done && focus && el) focusTarget(el);
     this.emit('scrolled', { target: el, completed: done });
@@ -164,11 +162,36 @@ class Scroll extends Component {
   }
 }
 
-function safeQuery(selector) {
+const isTop = (fragment) => fragment === '#' || fragment === '#top';
+
+function fragmentOf(href) {
+  if (!href) return '';
+  if (href.startsWith('#')) return href;
+  const index = href.indexOf('#');
+  if (index < 0) return '';
   try {
-    return document.querySelector(selector);
+    const address = new URL(href, document.baseURI);
+    address.hash = '';
+    const current = new URL(location.href);
+    current.hash = '';
+    return address.href === current.href ? href.slice(index) : '';
   } catch {
-    return null;
+    return '';
+  }
+}
+
+function resolveTarget(target) {
+  if (target instanceof Element) return { element: target };
+  if (typeof target !== 'string') return {};
+  const selector = target.trim();
+  if (selector.startsWith('#')) {
+    const element = document.getElementById(decodeHash(selector.slice(1)));
+    if (element || isTop(selector)) return { element, fragment: selector };
+  }
+  try {
+    return { element: document.querySelector(selector) };
+  } catch {
+    return {};
   }
 }
 

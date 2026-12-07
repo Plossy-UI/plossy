@@ -448,6 +448,7 @@ slider.el.addEventListener('pl:itemshow', (event) => {
 - The container gets `role="region"` and `aria-roledescription="carousel"`; give it a name with `aria-label` or `aria-labelledby`.
 - Each item has `aria-roledescription="slide"` and a label like "3 of 8" (texts follow the page language).
 - The list has `aria-live="polite"`, switched to `off` during autoplay so the screen reader doesn't keep interrupting.
+- <kbd>Space</kbd> activates a focused slider control, including generated pagination dots.
 - When focus is inside the slider, <kbd>←</kbd> / <kbd>→</kbd> scroll, and <kbd>Home</kbd> / <kbd>End</kbd> jump to the start and end.
 - Vertical swipes always scroll the page (`touch-action: pan-y`); horizontal swipes move the track. A horizontal trackpad gesture moves the track too.
 - Mark elements inside a slide that shouldn't start dragging with the `.pl-drag-ignore` class.

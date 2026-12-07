@@ -12,10 +12,11 @@ const opened = new Set();
 export function settle(nodes, limit = 1500) {
   const animations = nodes.filter(Boolean).flatMap((node) => node.getAnimations());
   if (!animations.length) return Promise.resolve();
+  let timer;
   return Promise.race([
     Promise.allSettled(animations.map((animation) => animation.finished)),
-    new Promise((resolve) => setTimeout(resolve, limit)),
-  ]);
+    new Promise((resolve) => { timer = setTimeout(resolve, limit); }),
+  ]).finally(() => clearTimeout(timer));
 }
 
 /**
@@ -46,7 +47,9 @@ export class Overlay extends Component {
     const name = this.constructor.componentName;
     this.state = 'closed';
     this.opener = null;
+    this.opening = null;
     this.closing = null;
+    this.beforeHide = false;
     this.pressed = null;
 
     if (!(el instanceof HTMLDialogElement) || typeof el.showModal !== 'function') {
@@ -88,7 +91,8 @@ export class Overlay extends Component {
     });
 
     this.on(el, 'close', (event) => {
-      if (event.target === el && this.state !== 'closed') this.finish();
+      // Native close events arrive later, also when the same dialog has been reopened.
+      if (event.target === el && !el.open) this.finish();
     });
 
     this.onDestroy(() => this.finish(true));
@@ -126,22 +130,35 @@ export class Overlay extends Component {
 
   async show(opener) {
     const el = this.el;
-    if (this.state === 'closing') await this.closing;
-    if (this.state !== 'closed' || typeof el.showModal !== 'function') return;
+    if (this.state === 'closing') {
+      const { signal } = this;
+      await this.closing;
+      if (signal.aborted) return;
+    }
+    if (this.state !== 'closed' || this.opening || typeof el.showModal !== 'function') return;
 
     // An instance destroyed on detach is revived before its state is set.
     if (!alive(this)) scan(el);
     if (!alive(this)) return;
     if (!el.isConnected) document.body.append(el);
-    if (!this.emit('beforeshow', {}, true)) return;
+    const opening = (this.opening = {});
+    if (!this.emit('beforeshow', {}, true) || !el.isConnected) {
+      if (this.opening === opening) this.opening = null;
+      return;
+    }
 
     if (!this.options.stack) {
       [...opened].filter((other) => other !== this && !other.el.contains(el)).forEach((other) => other.hide());
+    }
+    if (this.opening !== opening || !el.isConnected) {
+      if (this.opening === opening) this.opening = null;
+      return;
     }
 
     this.opener = opener instanceof Element ? opener : document.activeElement;
     el.classList.remove('pl-closing');
     if (el.open) el.close(); // opened with the `open` attribute — switch to modal mode
+    if (this.opening !== opening) return;
     this.state = 'open';
     opened.add(this);
     lockScroll();
@@ -151,16 +168,15 @@ export class Overlay extends Component {
       el.scrollTop = 0;
       el.scrollLeft = 0;
     } catch (error) {
-      this.state = 'closed';
-      opened.delete(this);
-      unlockScroll();
+      if (this.opening === opening) this.finish(true);
       console.error('[Plossy] modal:', error);
       return;
     }
+    if (this.opening !== opening || this.state !== 'open') return;
+    if (!el.open) return this.finish();
     el.classList.add('pl-open');
     el.scrollTop = 0;
     this.undismiss = dismissable(el, () => this.dismiss('esc'), { anchor: this.opener, modal: true });
-    const opening = (this.opening = {});
     this.emit('show');
     await settle([el, this.panel]);
     if (this.opening === opening && this.state === 'open') this.emit('shown');
@@ -169,18 +185,23 @@ export class Overlay extends Component {
   hide() {
     if (!alive(this)) return Promise.resolve();
     if (this.state === 'closing') return this.closing;
-    if (this.state !== 'open') return Promise.resolve();
-    if (!this.emit('beforehide', {}, true)) return Promise.resolve();
+    if (this.state !== 'open' || this.beforeHide) return Promise.resolve();
+    const { signal } = this;
+    this.beforeHide = true;
+    const allowed = this.emit('beforehide', {}, true);
+    if (signal.aborted) return Promise.resolve();
+    this.beforeHide = false;
+    if (!allowed || this.state !== 'open') return Promise.resolve();
     this.state = 'closing';
     this.undismiss?.();
     this.el.classList.add('pl-closing');
+    const closing = (this.closing = Promise.resolve().then(async () => {
+      if (signal.aborted || this.closing !== closing) return;
+      await settle([this.el, this.panel]);
+      if (!signal.aborted && this.closing === closing) this.finish();
+    }));
     this.emit('hide');
-    const { signal } = this;
-    // After destroy() the dialog was finished in finish(true); a late close must not close a new opening.
-    this.closing = settle([this.el, this.panel]).then(() => {
-      if (!signal.aborted) this.finish();
-    });
-    return this.closing;
+    return closing;
   }
 
   /** Finishes after the animation (or immediately when the browser closed it). */
@@ -188,16 +209,20 @@ export class Overlay extends Component {
     if (this.state === 'closed') return;
     const el = this.el;
     this.state = 'closed';
+    this.opening = null;
     this.closing = null;
     this.undismiss?.();
+    this.undismiss = null;
     opened.delete(this);
-    if (el.open) el.close();
     el.classList.remove('pl-closing', 'pl-open');
     unlockScroll();
     const opener = this.opener;
     this.opener = null;
+    const { signal } = this;
+    if (el.open) el.close();
+    if (this.state !== 'closed') return;
     if (opener?.isConnected && opener !== document.body) opener.focus?.({ preventScroll: true });
-    if (!silent) this.emit('hidden');
+    if (!silent && !signal.aborted && this.state === 'closed') this.emit('hidden');
   }
 }
 

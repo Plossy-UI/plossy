@@ -79,6 +79,8 @@ Kolor wypełnienia zmieniają klasy `.pl-rating-primary`, `.pl-rating-danger` i 
 <div class="pl-rating pl-disabled" data-pl-rating="value: 2" aria-label="Ocena wyłączona"></div>
 ```
 
+Formularz przesyła tylko oceny z ustawioną opcją `name`. Oceny bez nazwy nadal obsługują natywną nawigację klawiaturą przycisków radiowych.
+
 ## API
 
 ### Opcje

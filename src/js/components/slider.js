@@ -123,6 +123,13 @@ export class Carousel extends Component {
     this.on(el, 'keydown', (event) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target.closest(NO_DRAG) || !this.owns(event.target)) return;
+      if (event.key === ' ') {
+        const button = event.target.closest('[role="button"]');
+        if (!button || button.matches('button, input') || !button.closest(`[${this.itemAttr}]`)) return;
+        event.preventDefault();
+        if (!event.repeat) button.click();
+        return;
+      }
       const count = this.slides.length;
       const [back, forward] = isRtl(this.el) ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight'];
       const target = { [back]: 'previous', [forward]: 'next', Home: 0, End: count - 1 }[event.key];

@@ -6,7 +6,7 @@ badge: JS
 
 ## Podstawowe użycie
 
-Dodaj atrybut `data-pl-tooltip` z treścią podpowiedzi. Tooltip pokazuje się po najechaniu kursorem oraz po sfokusowaniu klawiaturą, a znika po zjechaniu, kliknięciu, przewinięciu strony lub naciśnięciu <kbd>Esc</kbd>.
+Dodaj atrybut `data-pl-tooltip` z treścią podpowiedzi. Tooltip pojawia się po najechaniu kursorem lub po ustawieniu fokusu klawiaturą.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-tooltip="Zapisz zmiany w dokumencie">Najedź na mnie</button>
@@ -136,6 +136,8 @@ document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
   setTimeout(() => tooltip.hide(), 2000);
 });
 ```
+
+Podpowiedź pozostaje widoczna po przeniesieniu kursora z wyzwalacza na dymek oraz gdy fokus klawiatury pozostaje na wyzwalaczu. <kbd>Esc</kbd> zamyka dymek bez przenoszenia fokusu. Zobacz [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html).
 
 ## API
 

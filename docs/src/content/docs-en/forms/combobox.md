@@ -283,6 +283,8 @@ document.querySelector('#demo-combo-open').addEventListener('click', () => { com
 document.querySelector('#demo-combo-clear').addEventListener('click', () => combo.clear());
 ```
 
+When FormValidate checks a select-based Combobox, the native select supplies the validity and submitted value. Errors, focus and the error description reach the visible control. An unsuccessful HTTP response triggers `pl:error` even if it contains valid JSON.
+
 ## API
 
 ### Options

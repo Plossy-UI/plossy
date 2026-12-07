@@ -103,6 +103,7 @@ class Combobox extends Component {
     if (this.isSelect) {
       input = document.createElement('input');
       input.type = 'text';
+      input.setAttribute('data-pl-novalidate', '');
       const label = el.labels?.[0];
       if (label) {
         if (!label.id) this.attr(label, 'id', uid('pl-combobox-label'));
@@ -490,7 +491,10 @@ class Combobox extends Component {
       const result =
         typeof source === 'function'
           ? await source(query, { signal })
-          : await fetch(`${source}${encodeURIComponent(query)}`, { signal }).then((response) => response.json());
+          : await fetch(`${source}${encodeURIComponent(query)}`, { signal }).then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return response.json();
+          });
       if (signal.aborted || token !== this.request) return;
       const items = normalize(result);
       // Keep objects of already selected items.

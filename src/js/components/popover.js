@@ -97,6 +97,9 @@ class Popover extends Component {
 
     const { mode } = options;
     if (mode === 'hover') {
+      let pointerType;
+      this.on(el, 'pointerdown', (event) => { pointerType = event.pointerType; });
+      this.on(el, 'pointercancel', () => { pointerType = undefined; });
       this.on(el, 'pointerenter', (event) => {
         if (event.pointerType !== 'touch') this.schedule(true);
       });
@@ -109,7 +112,9 @@ class Popover extends Component {
       this.on(el, 'focusout', () => this.onFocusOut());
       this.on(el, 'click', (event) => {
         if (el.matches('a')) event.preventDefault();
-        if (event.pointerType === 'mouse') this.show();
+        const mouse = event.detail > 0 && (pointerType || event.pointerType) === 'mouse';
+        pointerType = undefined;
+        if (mouse) this.show();
         else this.toggle();
       });
     } else if (mode === 'focus') {

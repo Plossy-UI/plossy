@@ -3,6 +3,15 @@ import { Component, register, $, $$, uid, getInstance, queryTargets, t } from '.
 // Wrappers where a control lives together with an icon / buttons.
 const WRAPPERS = '.pl-form-icon, .pl-form-affix, .pl-input-group, .pl-form-floating, .pl-form-field';
 
+function selectCombobox(field) {
+  const instance = getInstance(field, 'combobox');
+  return instance?.isSelect ? instance : null;
+}
+
+function validationSurface(field) {
+  return selectCombobox(field)?.wrapper || field.closest('.pl-form-affix') || field;
+}
+
 /** Sets the value and notifies listeners like user input. */
 function setValue(input, value) {
   input.value = value;
@@ -317,10 +326,14 @@ class FormValidate extends Component {
     });
 
     this.on(el, 'focusout', (event) => {
-      if (!this.options.live || !this.isField(event.target)) return;
+      if (!this.options.live) return;
+      const wrapper = event.target.closest('.pl-combobox');
+      const combobox = wrapper && selectCombobox(wrapper.previousElementSibling);
+      const field = combobox?.input === event.target ? combobox.el : event.target;
+      if (!this.isField(field) || combobox?.wrapper.contains(event.relatedTarget)) return;
       // Don't judge empty, untouched fields on a mere focus pass.
-      if (!this.touched(event.target) && event.target.validity.valueMissing) return;
-      this.validateField(event.target);
+      if (!this.touched(field) && field.validity.valueMissing) return;
+      this.validateField(field);
     });
 
     const revalidate = (event) => {
@@ -353,7 +366,7 @@ class FormValidate extends Component {
   }
 
   marked(field) {
-    return this.group(field).some((item) => item.classList.contains('pl-form-danger'));
+    return this.group(field).some((item) => validationSurface(item).classList.contains('pl-form-danger') || item.classList.contains('pl-form-danger'));
   }
 
   /** Radios with the same name are one group. */
@@ -379,7 +392,7 @@ class FormValidate extends Component {
     if (this.options.shake) {
       for (const field of invalid) {
         for (const item of this.group(field)) {
-          const target = item.closest('.pl-form-affix') || item;
+          const target = validationSurface(item);
           target.classList.remove('pl-form-shake');
           void target.offsetWidth; // restart the animation
           target.classList.add('pl-form-shake');
@@ -387,7 +400,7 @@ class FormValidate extends Component {
         }
       }
     }
-    if (this.options.focus) invalid[0].focus({ preventScroll: false });
+    if (this.options.focus) (selectCombobox(invalid[0])?.input || invalid[0]).focus({ preventScroll: false });
     this.emit('invalid', { fields: invalid });
     return false;
   }
@@ -401,11 +414,11 @@ class FormValidate extends Component {
     const message = valid ? '' : messageFor(first);
 
     for (const item of group) {
-      const visual = item.closest('.pl-form-affix') || item;
+      const visual = validationSurface(item);
       visual.classList.toggle('pl-form-danger', !valid);
       visual.classList.toggle('pl-form-success', valid && this.options.success && this.touched(item));
-      if (valid) item.removeAttribute('aria-invalid');
-      else item.setAttribute('aria-invalid', 'true');
+      this.attr(item, 'aria-invalid', valid ? null : 'true');
+      this.attr(selectCombobox(item)?.input, 'aria-invalid', valid ? null : 'true');
     }
     this.setMessage(first, group, message);
     return valid;
@@ -417,7 +430,7 @@ class FormValidate extends Component {
       if (node) {
         node.remove();
         this.messages.delete(field);
-        for (const item of group) this.toggleToken(item, 'aria-describedby', node.id, false);
+        for (const item of group) this.describe(item, node.id, false);
       }
       return;
     }
@@ -433,24 +446,32 @@ class FormValidate extends Component {
       const anchor =
         ['.pl-input-group', '.pl-form-checks', '.pl-form-floating', '.pl-form-icon', '.pl-form-affix', '.pl-form-check', '.pl-form-card']
           .map((selector) => last.closest(selector))
-          .find((node) => node && this.el.contains(node)) || last;
+          .find((node) => node && this.el.contains(node)) || selectCombobox(last)?.wrapper || last;
       if (holder && group.length > 1) holder.append(node);
       else anchor.after(node);
-      for (const item of group) this.toggleToken(item, 'aria-describedby', node.id, true);
+      for (const item of group) this.describe(item, node.id, true);
     }
     if (node.textContent !== message) node.textContent = message;
+  }
+
+  describe(field, id, show) {
+    this.toggleToken(field, 'aria-describedby', id, show);
+    this.toggleToken(selectCombobox(field)?.input, 'aria-describedby', id, show);
   }
 
   reset() {
     for (const [field, node] of this.messages) {
       node.remove();
-      for (const item of this.group(field)) this.toggleToken(item, 'aria-describedby', node.id, false);
+      for (const item of this.group(field)) this.describe(item, node.id, false);
     }
     this.messages.clear();
     for (const node of $$('.pl-form-danger, .pl-form-success', this.el)) {
-      if (node.matches('input, select, textarea, .pl-form-affix')) node.classList.remove('pl-form-danger', 'pl-form-success');
+      if (node.matches('input, select, textarea, .pl-form-affix, .pl-combobox')) node.classList.remove('pl-form-danger', 'pl-form-success');
     }
-    for (const field of this.fields) field.removeAttribute('aria-invalid');
+    for (const field of this.fields) {
+      this.attr(field, 'aria-invalid', null);
+      this.attr(selectCombobox(field)?.input, 'aria-invalid', null);
+    }
   }
 }
 

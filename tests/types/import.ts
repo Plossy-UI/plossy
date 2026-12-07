@@ -2,6 +2,7 @@
 // the import alone must pass — catches class hierarchy inconsistencies (e.g. method name clashes).
 import Plossy, { Component, Modal, type Factory } from 'plossy';
 import { modal } from 'plossy/modal';
+import { otp } from 'plossy/otp';
 import { register, type ModalOptions } from 'plossy/core';
 import * as core from 'plossy/core';
 import { getInstance } from 'plossy';
@@ -9,6 +10,11 @@ import { getInstance } from 'plossy';
 const slider = Plossy.slider('#hero');
 slider?.configure({ autoplay: false }).update();
 modal('#m')?.show();
+otp('#code', { type: 'alphanumeric', letterCase: 'lower' })?.configure({ letterCase: 'preserve' });
+// @ts-expect-error — only upper, lower and preserve are supported
+Plossy.otp('#code', { letterCase: 'capitalize' });
+Plossy.scroll('#jump')?.scrollTo('.destination');
+Plossy.scroll.to('#endpoint', { easing: (progress) => progress * progress });
 const version: string = Plossy.version;
 
 class MyWidget extends Component<{ size: number }> {}

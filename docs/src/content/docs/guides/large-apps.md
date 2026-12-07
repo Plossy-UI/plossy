@@ -87,6 +87,6 @@ W przedpremierowym buildzie oznaczonym roboczo jako Plossy 0.9.2 RC, w Chromium 
 ## Uczciwie o ograniczeniach
 
 - **To nie framework aplikacji** — nie ma zarządzania stanem, wiązania danych, routingu ani renderowania. Plossy to warstwa komponentów.
-- **Paczka:** pełny JavaScript to <!-- size:js -->90 kB<!-- /size --> (po kompresji gzip) ze wszystkimi komponentami i ikonami. Z bundlerem możesz [importować pojedyncze komponenty](/docs/start/wprowadzenie/) — np. `plossy/modal` to około <!-- size:module -->15 kB<!-- /size --> razem ze wspólnym rdzeniem.
+- **Paczka:** pełny JavaScript to <!-- size:js -->91 kB<!-- /size --> (po kompresji gzip) ze wszystkimi komponentami i ikonami. Z bundlerem możesz [importować pojedyncze komponenty](/docs/start/wprowadzenie/) — np. `plossy/modal` to około <!-- size:module -->15 kB<!-- /size --> razem ze wspólnym rdzeniem.
 - **Młody projekt** — wersja 0.x, jeden opiekun. Publiczne API jest udokumentowane, a zmiany opisuje changelog razem ze sposobem na zachowanie dawnego działania, ale planuj aktualizacje wersji minor.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari).

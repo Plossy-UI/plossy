@@ -161,7 +161,7 @@ Opcje przekazujesz w atrybucie: `data-pl-strength="min-length: 10; rules: true"`
 
 | Zdarzenie | Opis |
 | --- | --- |
-| `pl:change` | Po każdej zmianie pola. `detail.score` (0–4), `detail.label`, `detail.rules`, `detail.value`, `detail.changed` (czy ocena się zmieniła). |
+| `pl:change` | Po każdej zmianie pola. `detail.score` (0–4), `detail.label`, `detail.rules`, `detail.changed` (czy ocena się zmieniła). |
 
 ### Klasy
 

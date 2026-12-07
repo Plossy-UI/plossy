@@ -52,9 +52,11 @@ npm run docs
 npx playwright test tests/behavior.spec.mjs --workers=1
 ```
 
-Run the test files in [`tests/`](./tests/) that cover what you changed. Playwright discovers 791 tests locally and 771 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
+Run the test files in [`tests/`](./tests/) that cover what you changed. Playwright discovers 808 tests locally and 788 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
 
 ## Pull requests
+
+The GitHub Release workflow runs the Chromium, Firefox and WebKit suites and the TypeScript check before its npm publish job can start.
 
 - One topic per pull request.
 - Say what changes for the user and how you checked it.

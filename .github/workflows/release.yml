@@ -8,10 +8,16 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
+  verify:
+    uses: ./.github/workflows/test.yml
+
   publish:
+    needs: verify
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

@@ -78,6 +78,8 @@ The `.pl-rating-primary`, `.pl-rating-danger` and `.pl-rating-ink` classes, or t
 <div class="pl-rating pl-disabled" data-pl-rating="value: 2" aria-label="Disabled rating"></div>
 ```
 
+Only ratings with an explicit `name` contribute a value to the form. Unnamed ratings still support native radio keyboard navigation.
+
 ## API
 
 ### Options

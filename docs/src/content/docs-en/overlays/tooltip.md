@@ -5,7 +5,7 @@ description: A short hint in an "ink" bubble — it shows up on hover or focus, 
 
 ## Basic usage
 
-Add a `data-pl-tooltip` attribute with the hint text. The tooltip appears on mouse hover and on keyboard focus, and disappears when the pointer leaves, on click, on page scroll, or when you press <kbd>Esc</kbd>.
+Add a `data-pl-tooltip` attribute with the hint text. The tooltip appears on mouse hover and on keyboard focus. Move the pointer across the gap onto the hint to keep it open. It stays open while the pointer is over the trigger or hint, or while keyboard focus stays on the trigger. <kbd>Esc</kbd> dismisses it without moving focus.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-tooltip="Save changes to the document">Hover over me</button>
@@ -135,6 +135,8 @@ document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
   setTimeout(() => tooltip.hide(), 2000);
 });
 ```
+
+For the hover and focus behavior, see [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). Tooltips provide supplementary text. Use a Popover for actions or form controls.
 
 ## API
 

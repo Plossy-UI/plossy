@@ -1,4 +1,4 @@
-import { Component, register, animationsDone, showLayer, hideLayer, place, isRtl } from '../core.js';
+import { Component, register, animationsDone, showLayer, hideLayer, autoPlace, isRtl } from '../core.js';
 import { dismissable } from '../dismiss.js';
 
 /**
@@ -25,6 +25,10 @@ function getTip(host) {
     tip.id = TIP_ID;
     tip.setAttribute('role', 'tooltip');
     tip.className = 'pl-tooltip';
+    tip.addEventListener('pointerenter', (event) => {
+      if (current && event.pointerType !== 'touch') current.hovering = true;
+    });
+    tip.addEventListener('pointerleave', (event) => current?.leave(event));
   }
   // Inside a modal the bubble must be its descendant (the rest of the document is inert).
   if (tip.parentElement !== host) host.appendChild(tip);
@@ -34,15 +38,6 @@ function getTip(host) {
 function bindGlobals() {
   if (globalsBound) return;
   globalsBound = true;
-  window.addEventListener(
-    'scroll',
-    (event) => {
-      // Scrolling inside the bubble itself doesn't close it.
-      if (current && event.target !== tip) current.hide();
-    },
-    { capture: true, passive: true },
-  );
-  window.addEventListener('resize', () => current?.hide(), { passive: true });
   document.addEventListener(
     'pointerdown',
     (event) => {
@@ -80,6 +75,9 @@ class Tooltip extends Component {
     this.lingerTimer = 0;
     this.visible = false;
     this.pressed = false;
+    this.hovering = false;
+    this.focused = false;
+    this.stopPlace = null;
 
     // Native title → option (otherwise two bubbles would show).
     const native = el.getAttribute('title');
@@ -108,11 +106,10 @@ class Tooltip extends Component {
 
     this.on(el, 'pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
+      this.hovering = true;
       this.schedule();
     });
-    this.on(el, 'pointerleave', (event) => {
-      if (event.pointerType !== 'touch') this.hide();
-    });
+    this.on(el, 'pointerleave', (event) => this.leave(event));
     this.on(el, 'pointerdown', (event) => {
       if (event.pointerType === 'touch') this.touchStart();
       else this.hide();
@@ -137,15 +134,28 @@ class Tooltip extends Component {
       { capture: true },
     );
     this.on(el, 'focusin', () => {
-      if (el.matches(':focus-visible') || el.querySelector(':focus-visible')) this.show();
+      if (!el.matches(':focus-visible') && !el.querySelector(':focus-visible')) return;
+      this.focused = true;
+      this.show();
     });
-    this.on(el, 'focusout', () => this.hide());
+    this.on(el, 'focusout', (event) => {
+      if (el.contains(event.relatedTarget)) return;
+      this.focused = false;
+      if (!this.hovering) this.hide();
+    });
 
     bindGlobals();
     this.onDestroy(() => {
       clearTimeout(this.pressTimer);
       this.hide(true);
     });
+  }
+
+  leave(event) {
+    if (event.pointerType === 'touch' || this.el.contains(event.relatedTarget) ||
+      (this.visible && current === this && tip?.contains(event.relatedTarget))) return;
+    this.hovering = false;
+    if (!this.focused) this.hide();
   }
 
   touchStart() {
@@ -199,7 +209,7 @@ class Tooltip extends Component {
     clearTimeout(this.timer);
     const { el, options } = this;
     if (this.visible || !options.title || !el.isConnected || el.matches(':disabled, .pl-disabled')) return;
-    if (!this.emit('beforeshow', {}, true)) return;
+    if (!this.emit('beforeshow', {}, true) || !el.isConnected) return;
 
     if (current && current !== this) current.hide(true);
     current = this;
@@ -212,8 +222,9 @@ class Tooltip extends Component {
     node.className = `pl-tooltip ${options.cls || ''} ${instant ? 'pl-tooltip-instant' : ''}`.trim();
     node.classList.add('pl-open');
     node.dir = isRtl(el) ? 'rtl' : 'ltr';
+    node.style.setProperty('--_pl-tooltip-bridge', `${Math.max(0, options.offset) + 2}px`);
     showLayer(node);
-    place(node, el, { placement: options.pos, offset: options.offset });
+    this.stopPlace = autoPlace(node, el, { placement: options.pos, offset: options.offset });
     if (!this.labelled) this.toggleToken(el, 'aria-describedby', TIP_ID, true);
     this.emit('show');
   }
@@ -225,22 +236,26 @@ class Tooltip extends Component {
     this.pressed = false;
     if (!this.visible) return;
     this.visible = false;
+    this.hovering = false;
     this.undismiss?.();
+    this.stopPlace?.();
+    this.stopPlace = null;
     const { el } = this;
     if (!this.labelled) this.toggleToken(el, 'aria-describedby', TIP_ID, false);
     if (current === this) current = null;
     lastHidden = performance.now();
+    const mine = ++token;
+    const { signal } = this;
     this.emit('hide');
+    if (mine !== token) return;
 
     if (immediate || !tip) {
       tip?.classList.remove('pl-open', 'pl-leave');
       if (tip) hideLayer(tip);
       return;
     }
-    const mine = ++token;
     tip.classList.add('pl-leave');
     tip.classList.remove('pl-open');
-    const { signal } = this;
     await animationsDone(tip);
     if (mine !== token) return;
     tip.classList.remove('pl-leave');

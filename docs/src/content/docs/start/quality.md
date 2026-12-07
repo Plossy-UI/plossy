@@ -6,7 +6,7 @@ order: 6
 
 ## Zakres testów
 
-Playwright wykrywa 791 testy w konfiguracji lokalnej i 771 w konfiguracji CI. Testy kontrastu obejmują wszystkie warianty przycisku głównego w stanie zwykłym, po najechaniu, przy naciśnięciu i z fokusem klawiatury, z nazwanymi i własnymi akcentami. Zagnieżdżanie sprawdzamy w pełnym arkuszu, arkuszu warstwowym i w rdzeniu z osobnymi presetami dla wszystkich 100 uporządkowanych par stylów w obu motywach.
+Playwright wykrywa 808 testów w konfiguracji lokalnej i 788 w konfiguracji CI. Testy kontrastu obejmują wszystkie warianty przycisku głównego w stanie zwykłym, po najechaniu, przy naciśnięciu i z fokusem klawiatury, z nazwanymi i własnymi akcentami. Zagnieżdżanie sprawdzamy w pełnym arkuszu, arkuszu warstwowym i w rdzeniu z osobnymi presetami dla wszystkich 100 uporządkowanych par stylów w obu motywach.
 
 Testy ograniczenia ruchu sprawdzają obliczone czasy przejść we wszystkich stylach na poziomie dokumentu i w zagnieżdżonych zakresach. Zmieniają preferencję na otwartej stronie w czterech wariantach CSS, w tym w rdzeniu z presetami wczytanymi osobno.
 

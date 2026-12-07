@@ -284,6 +284,8 @@ document.querySelector('#demo-combo-open').addEventListener('click', () => { com
 document.querySelector('#demo-combo-clear').addEventListener('click', () => combo.clear());
 ```
 
+Przy walidacji Comboboxa opartego na select FormValidate korzysta z poprawności i wartości natywnego pola. Komunikat, fokus i opis błędu trafiają do widocznej kontrolki. Odpowiedź HTTP z błędem wywołuje `pl:error`, nawet gdy zawiera poprawny JSON.
+
 ## API
 
 ### Opcje

@@ -27,7 +27,7 @@ Typing a character moves to the next box, <kbd>Backspace</kbd> goes back, and th
 
 ## Alphanumeric code
 
-By default only digits are accepted. `type: alphanumeric` allows letters too (converted to uppercase), e.g. for discount codes or backup codes.
+By default only digits are accepted. `type: alphanumeric` also accepts ASCII letters. The default `letter-case: upper` makes them uppercase. Use `lower` for lowercase or `preserve` for case-sensitive codes.
 
 ```html example center
 <div class="pl-otp" data-pl-otp="length: 8; type: alphanumeric; separator: 4" aria-label="Backup code">
@@ -142,6 +142,7 @@ Pass options in the attribute: `data-pl-otp="length: 6; separator: 3"`. A number
 | --- | --- | --- | --- |
 | `length` | number | `6` | Number of characters in the code. |
 | `type` | string | `'numeric'` | `numeric` = digits only, `alphanumeric` = digits and letters. |
+| `letter-case` | string | `'upper'` | `upper`, `lower` or `preserve` for alphanumeric codes. |
 | `separator` | number | `0` | Dash every N boxes (`0` = none). |
 | `masked` | boolean | `false` | Hides the typed characters. |
 | `name` | string | `''` | Name of the hidden field when the container has no `<input>` of its own. |
@@ -170,6 +171,8 @@ otp.error({ clear: true });
 | `disable(state)` | Disables (`true`) or enables (`false`) the boxes. |
 
 ### Events
+
+When the submitted value changes, its input emits bubbling `input` and `change` events before `pl:change`.
 
 | Event | Description |
 | --- | --- |

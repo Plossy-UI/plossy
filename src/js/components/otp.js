@@ -8,6 +8,7 @@ class Otp extends Component {
   static defaults = {
     length: 6,
     type: 'numeric', // numeric | alphanumeric
+    letterCase: 'upper',
     separator: 0, // dash every N characters (0 = none)
     masked: false, // mask like a password
     name: '', // hidden input name (when there is no own <input>)
@@ -18,6 +19,7 @@ class Otp extends Component {
   static schema = {
     length: { type: 'number', min: 1, max: 32, integer: true },
     type: { values: ['numeric', 'alphanumeric'] },
+    letterCase: { values: ['upper', 'lower', 'preserve'] },
     separator: { type: 'number', min: 0, max: 32, integer: true },
     masked: { type: 'boolean' },
     name: { type: 'string' },
@@ -76,7 +78,7 @@ class Otp extends Component {
       box.inputMode = options.type === 'numeric' ? 'numeric' : 'text';
       if (options.type === 'numeric') box.pattern = '[0-9]*';
       box.autocomplete = i === 0 ? 'one-time-code' : 'off';
-      box.autocapitalize = 'characters';
+      box.autocapitalize = options.letterCase === 'upper' ? 'characters' : 'off';
       box.spellcheck = false;
       box.disabled = disabled;
       box.style.setProperty('--pl-otp-index', i);
@@ -177,7 +179,8 @@ class Otp extends Component {
       }
     });
 
-    this.on(this.input.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.clear()));
+    const { signal } = this;
+    this.on(this.input.form, 'reset', () => setTimeout(() => !signal.aborted && this.clear()));
 
     this.onDestroy(() => {
       this.generated.forEach((node) => node.remove());
@@ -190,7 +193,9 @@ class Otp extends Component {
 
   sanitize(text) {
     const pattern = this.options.type === 'numeric' ? /[^0-9]/g : /[^0-9a-z]/gi;
-    return String(text).replace(pattern, '').toUpperCase();
+    const clean = String(text).replace(pattern, '');
+    if (this.options.letterCase === 'lower') return clean.toLowerCase();
+    return this.options.letterCase === 'upper' ? clean.toUpperCase() : clean;
   }
 
   chars() {
@@ -258,12 +263,17 @@ class Otp extends Component {
     this.input.value = value;
     if (this.el.classList.contains('pl-otp-danger') || this.el.classList.contains('pl-otp-success')) this.reset();
     if (silent) return;
-    this.input.dispatchEvent(new Event('input', { bubbles: false }));
+    const { input, signal } = this;
+    for (const type of ['input', 'change']) {
+      input.dispatchEvent(new Event(type, { bubbles: true }));
+      if (signal.aborted || input.value !== value) return;
+    }
     this.emit('change', { value, complete: this.complete });
+    if (signal.aborted || input.value !== value) return;
     if (this.complete && !(wasComplete && value === this.lastComplete)) {
       this.lastComplete = value;
       this.emit('complete', { value });
-      if (this.options.submit) this.input.form?.requestSubmit?.();
+      if (!signal.aborted && input.value === value && this.options.submit) input.form?.requestSubmit?.();
     }
   }
 

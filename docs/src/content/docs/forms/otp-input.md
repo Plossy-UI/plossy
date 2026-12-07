@@ -28,7 +28,7 @@ Wpisanie znaku przenosi do następnej kratki, <kbd>Backspace</kbd> cofa, strzał
 
 ## Kod alfanumeryczny
 
-Domyślnie przyjmowane są tylko cyfry. `type: alphanumeric` dopuszcza też litery (zamieniane na wielkie) — np. dla kodów rabatowych lub kodów zapasowych.
+Domyślnie przyjmowane są tylko cyfry. `type: alphanumeric` dopuszcza też litery ASCII. Domyślne `letter-case: upper` zamienia je na wielkie. Użyj `lower` dla małych liter lub `preserve`, gdy wielkość liter ma znaczenie.
 
 ```html example center
 <div class="pl-otp" data-pl-otp="length: 8; type: alphanumeric; separator: 4" aria-label="Kod zapasowy">
@@ -143,6 +143,7 @@ Opcje przekazujesz w atrybucie: `data-pl-otp="length: 6; separator: 3"`. Sama li
 | --- | --- | --- | --- |
 | `length` | number | `6` | Liczba znaków kodu. |
 | `type` | string | `'numeric'` | `numeric` — same cyfry, `alphanumeric` — cyfry i litery. |
+| `letter-case` | string | `'upper'` | `upper`, `lower` lub `preserve` dla kodów alfanumerycznych. |
 | `separator` | number | `0` | Kreska co N pól (`0` = brak). |
 | `masked` | boolean | `false` | Ukrywa wpisywane znaki. |
 | `name` | string | `''` | Nazwa pola ukrytego, gdy w kontenerze nie ma własnego `<input>`. |
@@ -171,6 +172,8 @@ otp.error({ clear: true });
 | `disable(stan)` | Wyłącza (`true`) lub włącza (`false`) pola. |
 
 ### Zdarzenia
+
+Po zmianie przesyłanej wartości jej pole emituje bąbelkujące zdarzenia `input` i `change` przed `pl:change`.
 
 | Zdarzenie | Opis |
 | --- | --- |
