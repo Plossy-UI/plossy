@@ -74,8 +74,8 @@ SCSS sources are included too: `@use 'pkg:plossy/scss/components/modal';` (Sass 
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -116,14 +116,14 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Core and all ten styles | 513 kB | 74 kB | 56 kB |
-| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 506 kB | 74 kB | 56 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 465 kB | 68 kB | 52 kB |
-| `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 264 kB | 36 kB | 26 kB |
+| `plossy.min.css` | Core and all ten styles | 523 kB | 76 kB | 59 kB |
+| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 516 kB | 76 kB | 59 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
+| `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
+| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
 | `plossy.min.js` | All components, icons included | 299 kB | 90 kB | 76 kB |
 | `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 39 kB | 15 kB | 13 kB |
-| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 36 kB | 12 kB | 11 kB |
+| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 40 kB | 14 kB | 12 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that is what actually travels over the network.
@@ -140,19 +140,19 @@ Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>
 
 ## Quality
 
-Playwright discovers **705 tests** in the local configuration and **685** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
+Playwright discovers **791 tests** in the local configuration and **771** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
 
 | Suite | Coverage |
 | --- | --- |
-| Pages, styles and contrast | Responsive layout and JavaScript errors on phone, tablet and desktop. Key pages and color pairs across ten styles and two themes. |
+| Pages, styles and contrast | Responsive layout and JavaScript errors on phone, tablet and desktop. Key pages and rendered primary-button contrast across ten styles, two themes, and four interaction states. |
 | Accessibility | axe-core checks selected WCAG 2.1 A/AA rules. Tests compare serious and critical findings with the known-violations baseline and cover opened components, selected phone layouts and key pages across styles and themes. |
 | Behavior and integrations | Keyboard, focus and events, lifecycle and resource cleanup, language navigation and RTL, security regressions, and the Bootstrap adapter. |
 | API and distribution | Public API snapshot, component options, ESM exports and TypeScript declarations. |
-| Visual and performance | Local screenshots for selected pages across styles and themes. The optional Chromium performance test measures startup and AJAX list replacement under CPU throttling. |
+| Visual and performance | Local screenshots for selected pages across styles and themes. Optional Chromium benchmarks measure throttled startup and AJAX list replacement, plus unthrottled product-card insertion and cleanup. |
 
 The broad page and accessibility sweeps include English documentation and examples, Polish Start pages and the Polish examples index, plus public pages such as the home page and builder. Separate tests check links and metadata across both languages.
 
-Locally, `npm test` builds the distribution and docs, then runs the tests (Google Chrome by default). CI excludes the 20 visual tests, which use local baselines. Run `npm run test:performance` to enable the performance test. See the [Quality & Testing guide](https://plossyui.com/docs/start/quality/) for browser selection, test commands and the verified CSP scope.
+Locally, `npm test` builds the distribution and docs, then runs the tests (Google Chrome by default). CI excludes the 20 visual tests, which use local baselines. Run `npm run test:performance` to run both benchmarks. See the [Quality & Testing guide](https://plossyui.com/docs/start/quality/) for browser selection, test commands and the verified CSP scope.
 
 ## Versioning and compatibility
 
@@ -161,7 +161,7 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
 - **patch** releases (`0.4.0 → 0.4.1`) contain fixes and backward-compatible additions — existing code keeps working. TypeScript types may get stricter when that catches real mistakes (like a typo in a component name); such changes are listed in the changelog.
 
-The CDN links above use `plossy@0.9`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.10`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
 The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
 
@@ -183,6 +183,8 @@ When part of the public interface is going away, it is first marked as deprecate
 - a snapshot test guards the public interface (class names, attributes, options, tokens, events) against accidental changes (done),
 - the options of every component have been reviewed for names and defaults that should not be carried into a stable version,
 - Plossy has run in production on at least one shop through two consecutive `0.x` minor upgrades (for example `0.8 → 0.9 → 0.10`) without manual fixes.
+
+Before 1.0, rerun the documentation’s performance benchmarks on the release candidate and record the measured version.
 
 How to report a bug or send a change: [CONTRIBUTING.md](./CONTRIBUTING.md).
 

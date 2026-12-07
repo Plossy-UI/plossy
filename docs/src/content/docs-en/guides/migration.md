@@ -19,9 +19,9 @@ You don't have to rewrite everything at once. Pick the pace that suits the proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- After: Plossy with the Bootstrap compatibility layer -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
 ```
 
 This Bootstrap markup works unchanged — and a Plossy component sits right next to it:
@@ -106,10 +106,10 @@ Use the [theme builder](/kreator/) to get these lines, or switch the whole chara
 
 ## Step 4 (optional): drop the compatibility layer
 
-Once your templates use `pl-*` classes, remove the `plossy.bootstrap.min.css` line — about <!-- size:bootstrap -->36 kB<!-- /size --> less gzipped. `plossy.min.css` alone is all you need:
+Once your templates use `pl-*` classes, remove the `plossy.bootstrap.min.css` line — about <!-- size:bootstrap -->39 kB<!-- /size --> less gzipped. `plossy.min.css` alone is all you need:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css">
 ```
 
 ## Coming from UIkit

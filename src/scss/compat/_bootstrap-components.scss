@@ -22,6 +22,8 @@
 .btn-close { @extend .pl-close !optional; }
 .btn-light { @extend .pl-button-soft !optional; }
 .btn-dark { @extend .pl-button-secondary !optional; }
+.btn-block { display: block; width: 100%; }
+.btn-block + .btn-block { margin-top: 0.5rem; }
 
 @each $tone in $tones {
   .btn-#{$tone} { @extend .pl-button-#{$tone} !optional; }
@@ -58,15 +60,19 @@
 // ── Forms
 .form-control { @extend .pl-input !optional; }
 textarea.form-control { @extend .pl-textarea !optional; }
-.form-select { @extend .pl-select !optional; }
+.form-select,
+.custom-select { @extend .pl-select !optional; }
 .form-label,
 .col-form-label { @extend .pl-form-label !optional; }
 .form-text { @extend .pl-form-help !optional; }
-.form-range { @extend .pl-range !optional; }
+.form-range,
+.custom-range { @extend .pl-range !optional; }
 .form-control-sm,
-.form-select-sm { @extend .pl-form-small !optional; }
+.form-select-sm,
+.custom-select-sm { @extend .pl-form-small !optional; }
 .form-control-lg,
-.form-select-lg { @extend .pl-form-large !optional; }
+.form-select-lg,
+.custom-select-lg { @extend .pl-form-large !optional; }
 .form-floating { @extend .pl-form-floating !optional; }
 .input-group { @extend .pl-input-group !optional; }
 .input-group-text { @extend .pl-input-group-text !optional; }

@@ -1,5 +1,6 @@
 // Placeholder: empty state (dashed border) and loading skeletons (.pl-skeleton).
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-placeholder {
   --pl-placeholder-p: 2.5rem;
@@ -33,7 +34,7 @@
   border: 1px solid var(--pl-border);
   border-radius: var(--pl-radius-md);
   background: var(--pl-surface);
-  box-shadow: var(--pl-shadow-sm);
+  box-shadow: style.depth(var(--pl-shadow-sm));
   color: var(--pl-text-muted);
   transition: transform var(--pl-dur-4) var(--pl-ease-spring);
 

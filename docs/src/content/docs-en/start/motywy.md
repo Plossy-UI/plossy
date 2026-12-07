@@ -38,6 +38,8 @@ The attribute works locally too: any part of the page can have its own theme.
 </div>
 ```
 
+The nearest `data-pl-theme` sets the palette mode at any depth. The palette belongs to the nearest `data-pl-style`. For example, a Toy style inside a light section of a dark page uses the light Toy palette. A theme-only scope keeps its inherited accent channels and recalculates the colors with the local theme's accent shift. Changing either attribute takes effect through CSS. A local `auto` scope follows the operating-system preference.
+
 ## Accent
 
 The `data-pl-accent` attribute picks one of the built-in accents: `iris` (default), `moss`, `coral`, `ocean`, `plum`, `ink`. Just like the theme, it works both globally and locally.
@@ -63,6 +65,8 @@ The accent is parametric — it's described by three numbers in the OKLCH space:
 }
 ```
 
+A `:root` rule overrides the default accent of the style on `<html>` in both themes. A nested style with its own default accent starts with its own palette. To set a section’s accent, choose a name with `data-pl-accent` or mark the section with `data-pl-accent="custom"` and set the three channels there. The custom marker recalculates the background, foreground and derived tokens using the current theme and style. Channels you omit inherit from the parent. Named accents and author CSS on the same element follow the normal cascade.
+
 #### Accent from a hex color
 
 Have your brand color as a hex value? Type it below — the converter gives you the three numbers to paste into your CSS. The "Apply to this page" button shows right away how the accent looks on components.
@@ -84,7 +88,20 @@ Have your brand color as a hex value? Type it below — the converter gives you 
 Two things worth knowing:
 
 - In the light theme `--pl-primary` is exactly the color you entered. In the dark theme Plossy lightens the accent by 0.1 (`--pl-accent-shift`) so it stays readable on a dark background.
-- The text color on the accent (`--pl-on-primary`) picks itself: light on a dark accent, dark on a light one.
+- Plossy selects separate text colors for the base accent (`--pl-on-primary`) and the solid primary button’s hover background (`--pl-on-primary-hover`). On displays reporting sRGB only, browsers with relative colors use an estimate of the displayed sRGB color when selecting the text. Plossy keeps the authored background in its original gamut. On other displays, Plossy uses `contrast-color()` where available or falls back to source luminance. Older browsers use an OKLab lightness approximation with the neutral crossover near 0.564.
+
+Browsers can map saturated colors differently across displays. The automatic choices remain estimates, especially for chromatic accents on older engines. Check normal and hovered text against the actual backgrounds on the browsers and displays you support. If either state has insufficient contrast, override the matching foreground on the same accent scope, for example on a light Toy section with the red accent `oklch(0.6 0.3 0)` tested in sRGB:
+
+```css
+#promo[data-pl-accent="custom"] {
+  --pl-accent-l: 0.6;
+  --pl-accent-c: 0.3;
+  --pl-accent-h: 0;
+  --pl-on-primary: black;
+  --pl-on-primary-hover: white;
+}
+```
+
 
 ## Colors
 
@@ -140,11 +157,11 @@ Each tone has a full set of tokens: `--pl-{tone}` (solid), `--pl-on-{tone}` (tex
 | `--pl-shadow-xs … -xl` | | Soft, layered shadows. |
 | `--pl-space-1 … -9` | 0.25 – 6 rem | Spacing scale. |
 | `--pl-control-h`, `-sm`, `-lg` | 2.5 / 2 / 3 rem | Control height. |
-| `--pl-dur-1 … -4` | 120 / 200 / 320 / 520 ms | Animation durations. |
+| `--pl-dur-1 … -4` | 140 / 220 / 380 / 560 ms | Default animation and transition durations. Elegant and Tender have their own values. |
 | `--pl-ease` | | Smooth ease-out — colors, shadows. |
 | `--pl-ease-spring` | | A spring with a slight overshoot — movement and scale. |
 
-When reduced motion is turned on in the system (`prefers-reduced-motion`), animation durations automatically drop to zero.
+With reduced motion enabled (`prefers-reduced-motion: reduce`), the built-in `--pl-dur-1`–`--pl-dur-4` tokens resolve to 1 ms in every style, including nested scopes. Changes to the preference take effect on the open page. If you set your own animation durations or override these tokens, place those rules inside `@media (prefers-reduced-motion: no-preference)` to respect the reduced-motion preference.
 
 ## Typography
 

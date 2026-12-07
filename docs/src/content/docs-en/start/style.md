@@ -23,9 +23,13 @@ Plossy's look has three independent axes, each controlled by an attribute — us
 
 You can switch styles live with the **Style** list in the docs header — every component on every page changes. In the [examples](/examples/), the same list sits in the floating bar in the bottom-left corner.
 
-### Optional shadows in Elegant
+The nearest `data-pl-style` sets the default shapes, typography, motion and component effects at any depth. The attribute also works directly on a component. The nearest `data-pl-theme` still selects the palette mode. You can override tokens on a style scope or inside it using ordinary CSS. Layout tokens such as `--pl-space-*` inherit across scopes. Author CSS rules follow their own selectors.
 
-Add `data-pl-elegant-shadows` to the same element as `data-pl-style="elegant"` to allow component shadows. Elegant's default shadow tokens still resolve to `none`. Set your own tokens, such as `--pl-shadow-sm`, or choose shadows in the builder, which includes the attribute and CSS in its export.
+### Optional shadows in Flat and Elegant
+
+Add `data-pl-elegant-shadows` to the same element as `data-pl-style="elegant"` to allow component shadows. Elegant's default shadows are invisible. Set your own tokens, such as `--pl-shadow-sm`, or choose shadows in the builder, which includes the attribute and CSS in its export.
+
+Flat disables shadows by default. Add `data-pl-flat-shadows` to the element with `data-pl-style="flat"` and set `--pl-shadow-scale` above zero to enable shadows on cards and other components that use these tokens. Set a positive strength and size in the builder. The preview also adds a shadow to its container, and the export includes the attribute and CSS settings.
 
 ## Built-in styles
 
@@ -257,34 +261,66 @@ All it takes is a CSS block with a name of your choice. The example below define
 
 ### In Sass
 
-The library's presets live in `src/scss/styles/` and are included in `plossy.scss` — remove the ones you don't need from there. In the NPM package, each preset is also a separate `dist/presets/{name}.min.css` file that loads after `plossy.core.min.css`; `plossy.min.css` is the core with all presets in one file. Add your own with the mixins from `_engine.scss`; they take care of recalculating derived colors (hover, "soft" backgrounds, shadows), even when the style is applied locally rather than on `<html>`.
+The library's presets live in `src/scss/styles/`. In a Sass build, load the core with `@use 'pkg:plossy/scss/plossy.core';` and add presets such as `@use 'pkg:plossy/scss/styles/toy';`. In the prebuilt CSS, Soft is part of the core. The other nine presets have separate `dist/presets/{name}.min.css` files that load after `plossy.core.min.css`. The `plossy.min.css` file includes the core and all styles.
+
+Use the [Sass package importer](/docs/start/wprowadzenie/#scss-sources) to define your own preset as shown below. The mixins recalculate derived colors in local style scopes too.
 
 ```scss
-@use 'engine' as *;
+@use 'pkg:plossy/scss/styles/engine' as *;
 
-// knobs + light palette
-@include preset('mine') {
+@include preset(
+  'mine',
+  $light: ('--pl-bg': oklch(0.98 0.01 90)),
+  $dark: ('--pl-bg': oklch(0.16 0.01 90))
+) {
+  // knobs shared by both themes
   --pl-radius-md: 4px;
   --pl-shadow-scale: 0.5;
   --pl-font-display: 'Fraunces', serif;
-  --pl-bg: oklch(0.98 0.01 90);
 }
 
-// dark palette and default accent (optional)
+// default accent (optional)
+@include preset-accent('mine', 0.55, 0.2, 30, $dark: (0.65, 0.18, 30));
+
+[data-pl-style='mine'] {
+  @include no-depth; // turns off components' own glows
+}
+
+// optionally add the mine-button class to a specific .pl-button
+.pl-button.mine-button { --pl-button-px: 2em; }
+```
+
+#### Migrating presets from 0.9.1
+
+The one-argument palette form `preset('mine')`, `preset-dark()`, and `preset-accent-dark()` are deprecated as of 0.10.0. They remain available through at least 0.11.0. The Sass compiler warns and points to the replacements.
+
+This example uses the old syntax for the same palette and accent settings as the map-based example above.
+
+```scss
+@use 'pkg:plossy/scss/styles/engine' as *;
+
+@include preset('mine') {
+  --pl-bg: oklch(0.98 0.01 90);
+  --pl-radius-md: 4px;
+  --pl-shadow-scale: 0.5;
+  --pl-font-display: 'Fraunces', serif;
+}
+
 @include preset-dark('mine') {
   --pl-bg: oklch(0.16 0.01 90);
 }
-@include preset-accent('mine', 0.55, 0.2, 30);
 
-// tweaks for individual components (optional)
-[data-pl-style='mine'] {
-  @include no-depth; // turns off components' own glows
-  .pl-button { --pl-button-px: 2em; }
-}
+@include preset-accent('mine', 0.55, 0.2, 30);
+@include preset-accent-dark('mine', 0.65, 0.18, 30);
 ```
+
+Move the palette declarations into the `$light` and `$dark` maps in `preset()`. Keep shape, typography and motion settings in the shared block. For a preset with only shared settings, pass an empty map with `$light: ()`. Pass the dark accent as `$dark` to `preset-accent()`. If the old block includes custom selectors or an explicit `$on` foreground for the dark accent alone, move those declarations to your own scoped CSS rule.
+
+Legacy mixins detect explicit themes with ancestor selectors. In deeply nested layouts, changing an ancestor's theme can produce a different result from a map-based preset. Put `data-pl-style` and `data-pl-theme` on the same legacy scope to choose its theme explicitly.
 
 ## Scope and limitations
 
 - Style, theme and accent **mix freely** — each style has its own light and dark palette and a default accent, but `data-pl-accent` still overrides it.
-- Tokens control the vast majority of the look. A few component details (e.g. their own glows) are adjusted by a preset with extra rules — the `no-depth` and `outline-button` mixins from `_engine.scss` handle that in bulk.
-- A preset changes the look, not the structure: layout, inner spacing and JavaScript behavior stay the same.
+- Isolation covers the rules and style defaults generated by Plossy. Explicit accents and token overrides follow the cascade, and a style without its own accent can inherit one. Author-written selectors, including nested selectors in Sass mixin blocks, keep their CSS scope. If a descendant selector matches several styles, the author controls where it applies.
+- The `no-depth` and `outline-button` mixins set component appearance within the style scope, including glows and outlines.
+- A preset can change dimensions such as button padding and field height. Components use the same HTML classes and JavaScript API across styles.

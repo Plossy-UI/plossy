@@ -1,6 +1,8 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-alert {
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
   --pl-tone: var(--pl-text);
   --pl-on-tone: var(--pl-on-ink);
   --pl-tone-soft: var(--pl-muted);

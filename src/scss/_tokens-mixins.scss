@@ -2,13 +2,49 @@
 // without emitting the tokens again (matters for plossy.layered.css and meta.load-css).
 @use 'sass:list';
 @use 'abstracts' as *;
+@use 'theme-palette' as theme;
 
-// Text color on the accent picks itself: light on a dark accent, dark on a light one
-// (lightness threshold 0.59 — above it white text loses the required 4.5:1 contrast).
+// Relative XYZ Y is linear luminance. At the WCAG black/white crossover
+// (sqrt(0.05 * 1.05) - 0.05), both foregrounds have the same ratio.
+@function luminance-foreground($background) {
+  $white: 'round(up, max(0, 0.17913 - y), 1)';
+  @return color(from #{$background} xyz-d65 calc(0.9504559 * #{$white}) #{$white} calc(1.0890578 * #{$white}));
+}
+
+@function srgb-luminance-foreground($background) {
+  @return luminance-foreground(color(from #{$background} srgb-linear clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)));
+}
+
+@function shadow($offset, $soft) {
+  $hard: calc($offset * var(--pl-shadow-size)) calc($offset * var(--pl-shadow-size)) 0 var(--pl-pop-shadow);
+  @return var(--_pl-soft-shadow, #{$soft}) var(--_pl-hard-shadow, #{$hard});
+}
+
 @mixin on-primary {
-  --pl-on-primary: oklch(
-    clamp(0.18, calc((0.59 - var(--pl-accent-l) - var(--pl-accent-shift)) * 1000), 0.99) 0.012 var(--pl-accent-h)
+  $lightness: calc(var(--pl-accent-l) + var(--pl-accent-shift));
+  $relative-luminance: '(color: color(from red xyz-d65 round(up, y, 1) y z))';
+  // Neutral OKLab L is the cube root of relative luminance.
+  $neutral-crossover: 0.564;
+  --pl-on-primary: oklab(clamp(0, calc((#{$neutral-crossover} - #{$lightness}) * 10000), 1) 0 0);
+  --pl-on-primary-hover: oklab(
+    clamp(0, calc((#{$neutral-crossover} - (#{$lightness} * 0.86 + var(--_pl-mix-lightness) * 0.14)) * 10000), 1) 0 0
   );
+  @supports #{$relative-luminance} {
+    --pl-on-primary: #{luminance-foreground(var(--pl-primary))};
+    --pl-on-primary-hover: #{luminance-foreground(var(--pl-primary-hover))};
+  }
+  @supports (color: contrast-color(white)) {
+    --pl-on-primary: contrast-color(var(--pl-primary));
+    --pl-on-primary-hover: contrast-color(var(--pl-primary-hover));
+  }
+  @supports #{$relative-luminance} {
+    @media (color-gamut: srgb) and (not (color-gamut: p3)) {
+      // Approximate the displayed sRGB color for luminance only. Keep the
+      // authored primary and hover backgrounds in their original gamut.
+      --pl-on-primary: #{srgb-luminance-foreground(var(--pl-primary))};
+      --pl-on-primary-hover: #{srgb-luminance-foreground(var(--pl-primary-hover))};
+    }
+  }
 }
 
 // Tokens computed from other variables must be redeclared wherever the theme, style or accent
@@ -26,102 +62,28 @@
   // Yellow is too light for text — warning mixes with the text color more than other tones.
   --pl-warning-text: color-mix(in oklab, var(--pl-warning) 40%, var(--pl-text));
 
+  $primary-text: color-mix(in oklab, var(--pl-primary) 78%, var(--pl-text));
+  --pl-primary-text: #{theme.choose(var(--_pl-style-accent-text, #{$primary-text}), $primary-text)};
+
   --pl-ring: 0 0 0 3px color-mix(in oklab, var(--pl-primary) 22%, transparent);
   // Shadow distance and blur scale with --pl-shadow-size, opacity with --pl-shadow-scale.
-  --pl-shadow-xs: 0 calc(1px * var(--pl-shadow-size)) calc(2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.07));
-  --pl-shadow-sm:
-    0 calc(1px * var(--pl-shadow-size)) calc(2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
-    0 calc(2px * var(--pl-shadow-size)) calc(8px * var(--pl-shadow-size)) calc(-2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.07));
-  --pl-shadow-md:
-    0 calc(2px * var(--pl-shadow-size)) calc(4px * var(--pl-shadow-size)) calc(-1px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
-    0 calc(10px * var(--pl-shadow-size)) calc(24px * var(--pl-shadow-size)) calc(-8px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.12));
-  --pl-shadow-lg:
-    0 calc(4px * var(--pl-shadow-size)) calc(8px * var(--pl-shadow-size)) calc(-2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
-    0 calc(22px * var(--pl-shadow-size)) calc(44px * var(--pl-shadow-size)) calc(-14px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.2));
-  --pl-shadow-xl:
-    0 calc(8px * var(--pl-shadow-size)) calc(16px * var(--pl-shadow-size)) calc(-6px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.08)),
-    0 calc(40px * var(--pl-shadow-size)) calc(80px * var(--pl-shadow-size)) calc(-24px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.3));
+  --pl-shadow-xs: #{shadow(2px, (0 calc(1px * var(--pl-shadow-size)) calc(2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.07))))};
+  --pl-shadow-sm: #{shadow(3px, (0 calc(1px * var(--pl-shadow-size)) calc(2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
+    0 calc(2px * var(--pl-shadow-size)) calc(8px * var(--pl-shadow-size)) calc(-2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.07))))};
+  --pl-shadow-md: #{shadow(4px, (0 calc(2px * var(--pl-shadow-size)) calc(4px * var(--pl-shadow-size)) calc(-1px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
+    0 calc(10px * var(--pl-shadow-size)) calc(24px * var(--pl-shadow-size)) calc(-8px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.12))))};
+  --pl-shadow-lg: #{shadow(6px, (0 calc(4px * var(--pl-shadow-size)) calc(8px * var(--pl-shadow-size)) calc(-2px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.05)),
+    0 calc(22px * var(--pl-shadow-size)) calc(44px * var(--pl-shadow-size)) calc(-14px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.2))))};
+  --pl-shadow-xl: #{shadow(8px, (0 calc(8px * var(--pl-shadow-size)) calc(16px * var(--pl-shadow-size)) calc(-6px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.08)),
+    0 calc(40px * var(--pl-shadow-size)) calc(80px * var(--pl-shadow-size)) calc(-24px * var(--pl-shadow-size)) oklch(var(--pl-shadow-color) / calc(var(--pl-shadow-strength) * var(--pl-shadow-scale) * 0.3))))};
 }
 
 @mixin light {
-  color-scheme: light;
-  --pl-spark: oklch(0.9 0.19 125);
-  --pl-on-spark: oklch(0.26 0.07 125);
-
-  --pl-bg: oklch(0.984 0.005 85);
-  --pl-surface: oklch(1 0 0);
-  --pl-surface-raised: oklch(1 0 0);
-  --pl-muted: oklch(0.962 0.007 85);
-  --pl-muted-strong: oklch(0.932 0.009 85);
-  --pl-border: oklch(0.905 0.009 85);
-  --pl-border-strong: oklch(0.83 0.011 85);
-
-  --pl-text: oklch(0.225 0.012 85);
-  --pl-text-muted: oklch(0.48 0.012 85);
-  --pl-text-subtle: oklch(0.535 0.011 85);
-
-  // "Ink" — inverted surface (dark sections, tooltips, secondary buttons).
-  --pl-ink: oklch(0.215 0.012 85);
-  --pl-on-ink: oklch(0.975 0.005 85);
-
-  --pl-accent-shift: 0;
-  --pl-mix-strong: black;
+  @include theme.fixed(light);
   @include on-primary;
-
-  --pl-secondary: oklch(0.235 0.012 85);
-  --pl-on-secondary: oklch(0.975 0.005 85);
-  --pl-success: oklch(0.535 0.14 152);
-  --pl-on-success: oklch(0.99 0.01 152);
-  --pl-warning: oklch(0.76 0.15 75);
-  --pl-on-warning: oklch(0.24 0.05 75);
-  --pl-danger: oklch(0.575 0.2 25);
-  --pl-on-danger: oklch(0.99 0.01 25);
-  --pl-info: oklch(0.545 0.13 235);
-  --pl-on-info: oklch(0.99 0.01 235);
-
-
-  --pl-overlay: oklch(0.2 0.02 85 / 0.45);
-  --pl-shadow-color: 0.25 0.03 85;
-  --pl-shadow-strength: 1;
 }
 
 @mixin dark {
-  color-scheme: dark;
-  --pl-spark: oklch(0.9 0.19 125);
-  --pl-on-spark: oklch(0.26 0.07 125);
-
-  --pl-bg: oklch(0.165 0.007 85);
-  --pl-surface: oklch(0.2 0.008 85);
-  --pl-surface-raised: oklch(0.235 0.009 85);
-  --pl-muted: oklch(0.235 0.009 85);
-  --pl-muted-strong: oklch(0.28 0.01 85);
-  --pl-border: oklch(0.29 0.01 85);
-  --pl-border-strong: oklch(0.38 0.012 85);
-
-  --pl-text: oklch(0.955 0.006 85);
-  --pl-text-muted: oklch(0.72 0.01 85);
-  --pl-text-subtle: oklch(0.625 0.01 85);
-
-  --pl-ink: oklch(0.955 0.006 85);
-  --pl-on-ink: oklch(0.2 0.01 85);
-
-  --pl-accent-shift: 0.1;
-  --pl-mix-strong: white;
+  @include theme.fixed(dark);
   @include on-primary;
-
-  --pl-secondary: oklch(0.94 0.006 85);
-  --pl-on-secondary: oklch(0.2 0.01 85);
-  --pl-success: oklch(0.7 0.16 152);
-  --pl-on-success: oklch(0.2 0.05 152);
-  --pl-warning: oklch(0.8 0.15 78);
-  --pl-on-warning: oklch(0.24 0.05 75);
-  --pl-danger: oklch(0.68 0.19 25);
-  --pl-on-danger: oklch(0.18 0.04 25);
-  --pl-info: oklch(0.72 0.13 235);
-  --pl-on-info: oklch(0.2 0.04 235);
-
-
-  --pl-overlay: oklch(0.08 0.01 85 / 0.66);
-  --pl-shadow-color: 0 0 0;
-  --pl-shadow-strength: 3;
 }

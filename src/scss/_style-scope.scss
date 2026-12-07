@@ -1,0 +1,39 @@
+// Presets inherit their component settings up to the next data-pl-style boundary.
+// Empty and initial values let each component choose between two declarations
+// while resolving both colors and geometry on the component itself.
+$effects: outline-button, pill-button, flat, elegant, tender, toy, pop, editorial, glass;
+
+@mixin select($effects...) {
+  @each $name in $effects {
+    --_pl-style-#{$name}: initial;
+    --_pl-style-no-#{$name}: #{' '};
+  }
+}
+
+@mixin reset {
+  @each $name in $effects {
+    --_pl-style-#{$name}: #{' '};
+    --_pl-style-no-#{$name}: initial;
+  }
+
+  --_pl-style-no-depth: initial;
+  --_pl-style-button-padding: initial;
+  --_pl-style-field-padding: initial;
+  --_pl-style-field-bg: initial;
+  --_pl-style-field-shadow: initial;
+  --_pl-style-texture: initial;
+  --_pl-style-label-tracking: initial;
+  --_pl-style-code-radius: initial;
+  --_pl-style-mark-radius: initial;
+}
+
+@function when($effect, $value, $fallback) {
+  @return var(--_pl-style-#{$effect}, #{$value}) var(--_pl-style-no-#{$effect}, #{$fallback});
+}
+
+@function depth($value, $editorial: false) {
+  @if $editorial {
+    $value: when(editorial, none, $value);
+  }
+  @return var(--_pl-style-no-depth, #{$value});
+}

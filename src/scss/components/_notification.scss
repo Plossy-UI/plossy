@@ -1,5 +1,6 @@
 // Notification: stack of toasts in a screen corner, created by Plossy.notification().
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 // Container for one position (top layer; [popover] styles reset).
 .pl-notification {
@@ -80,6 +81,7 @@
 }
 
 .pl-notification-message {
+  $glass-backdrop: style.when(glass, blur(22px) saturate(1.9), none);
   --pl-tone: var(--pl-text);
   --pl-on-tone: var(--pl-bg);
   --pl-tone-soft: var(--pl-muted);
@@ -91,9 +93,12 @@
   gap: var(--pl-space-3);
   box-sizing: border-box;
   padding: 0.8125rem 0.875rem 0.875rem;
-  border: 1px solid var(--pl-border);
+  border: 1px solid var(--pl-glass-edge, var(--pl-border));
   border-radius: calc(var(--pl-radius-md) + 2px);
   background: var(--pl-surface-raised);
+  background-image: style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none);
+  -webkit-backdrop-filter: $glass-backdrop;
+  backdrop-filter: $glass-backdrop;
   box-shadow: var(--pl-shadow-lg);
   font-size: var(--pl-text-sm);
   line-height: 1.45;
@@ -251,6 +256,8 @@
 .pl-notification-solid {
   border-color: transparent;
   background: var(--pl-tone);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   color: var(--pl-on-tone);
 
   &:hover {

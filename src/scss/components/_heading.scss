@@ -1,5 +1,6 @@
 // Heading: display headings and ornaments.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 [class*='pl-heading-'] {
   --pl-heading-accent: var(--pl-primary);
@@ -54,7 +55,7 @@
 .pl-heading-mark {
   padding: 0 0.12em;
   border-radius: 0.14em;
-  background: linear-gradient(transparent 58%, var(--pl-spark) 58%, var(--pl-spark) 92%, transparent 92%);
+  background: style.when(flat, linear-gradient(transparent 40%, var(--pl-spark) 40%, var(--pl-spark) 67%, transparent 67%), linear-gradient(transparent 58%, var(--pl-spark) 58%, var(--pl-spark) 92%, transparent 92%));
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }

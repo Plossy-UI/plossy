@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-comment,
 .pl-comment-list {
@@ -198,7 +199,7 @@
 // Comment as a card.
 .pl-comment-card {
   --pl-comment-pad: 1.125rem;
-  @include surface(var(--pl-radius-md), var(--pl-shadow-xs));
+  @include surface(var(--pl-radius-md), style.depth(var(--pl-shadow-xs)));
 }
 
 // ── List with replies

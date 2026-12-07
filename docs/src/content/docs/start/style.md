@@ -24,9 +24,13 @@ Wygląd Plossy ma trzy niezależne osie, każda sterowana atrybutem — zwykle n
 
 Styl przełączysz na żywo listą **Styl** w nagłówku dokumentacji — zmienia się każdy komponent na każdej stronie. W [przykładach](/examples/) ta sama lista jest w pływającym pasku w lewym dolnym rogu.
 
-### Opcjonalne cienie w stylu Elegant
+Najbliższy `data-pl-style` wybiera domyślne kształty, typografię, animacje i efekty komponentów na dowolnej głębokości. Atrybut działa również bezpośrednio na komponencie. Tryb palety nadal pochodzi z najbliższego `data-pl-theme`. Możesz nadpisać tokeny na danym zakresie lub wewnątrz niego zwykłym CSS. Tokeny układu, takie jak `--pl-space-*`, dziedziczą się między zakresami. Reguły CSS dodane przez autora podlegają własnym selektorom.
 
-Dodaj `data-pl-elegant-shadows` na tym samym elemencie, co `data-pl-style="elegant"`, aby dopuścić cienie komponentów. Domyślne tokeny cieni Elegant nadal mają wartość `none`. Ustaw własne tokeny, np. `--pl-shadow-sm`, albo wybierz cienie w kreatorze, który dołączy atrybut i CSS do eksportu.
+### Opcjonalne cienie w stylach Flat i Elegant
+
+Dodaj `data-pl-elegant-shadows` na tym samym elemencie, co `data-pl-style="elegant"`, aby dopuścić cienie komponentów. Cienie Elegant są domyślnie niewidoczne. Ustaw własne tokeny, np. `--pl-shadow-sm`, albo wybierz cienie w kreatorze, który dołączy atrybut i CSS do eksportu.
+
+Flat domyślnie wyłącza cienie. Ustaw `data-pl-flat-shadows` na elemencie z `data-pl-style="flat"` i zwiększ `--pl-shadow-scale` powyżej zera, aby włączyć cienie kart i innych komponentów korzystających z tych tokenów. W kreatorze ustaw dodatnią siłę i rozmiar. Podgląd pokaże cień również na swoim kontenerze, a eksport dołączy atrybut i ustawienia CSS.
 
 ## Gotowe style
 
@@ -258,34 +262,66 @@ Wystarczy blok CSS z własną nazwą. Poniższy przykład definiuje styl `brutal
 
 ### W Sass
 
-Presety biblioteki leżą w `src/scss/styles/` i są dołączane w `plossy.scss` — niepotrzebne możesz stamtąd usunąć. W paczce NPM każdy preset jest też osobnym plikiem `dist/presets/{nazwa}.min.css`, który ładuje się po `plossy.core.min.css`; `plossy.min.css` to rdzeń ze wszystkimi presetami w jednym pliku. Własny dodasz mixinami z `_engine.scss`; same dbają o przeliczenie kolorów pochodnych (hover, tła „soft", cienie), także gdy styl jest użyty lokalnie, a nie na `<html>`.
+Presety biblioteki leżą w `src/scss/styles/`. W kompilacji Sass możesz wczytać rdzeń przez `@use 'pkg:plossy/scss/plossy.core';` i dobrać presety, np. `@use 'pkg:plossy/scss/styles/toy';`. W gotowym CSS styl Soft jest częścią rdzenia, a pozostałe dziewięć presetów ma osobne pliki `dist/presets/{nazwa}.min.css`, które wczytujesz po `plossy.core.min.css`. Plik `plossy.min.css` zawiera rdzeń i wszystkie style.
+
+Własny preset możesz zdefiniować tak jak poniżej, korzystając z [importera paczek Sass](/docs/start/wprowadzenie/#źródła-scss). Mixiny przeliczają również kolory pochodne w lokalnych zakresach stylu.
 
 ```scss
-@use 'engine' as *;
+@use 'pkg:plossy/scss/styles/engine' as *;
 
-// pokrętła + paleta jasna
-@include preset('moj') {
+@include preset(
+  'moj',
+  $light: ('--pl-bg': oklch(0.98 0.01 90)),
+  $dark: ('--pl-bg': oklch(0.16 0.01 90))
+) {
+  // ustawienia wspólne dla obu motywów
   --pl-radius-md: 4px;
   --pl-shadow-scale: 0.5;
   --pl-font-display: 'Fraunces', serif;
-  --pl-bg: oklch(0.98 0.01 90);
 }
 
-// paleta ciemna i domyślny akcent (opcjonalnie)
+// domyślny akcent (opcjonalnie)
+@include preset-accent('moj', 0.55, 0.2, 30, $dark: (0.65, 0.18, 30));
+
+[data-pl-style='moj'] {
+  @include no-depth; // wyłącza własne poświaty komponentów
+}
+
+// opcjonalnie dodaj też klasę moj-przycisk do wybranego .pl-button
+.pl-button.moj-przycisk { --pl-button-px: 2em; }
+```
+
+#### Migracja presetów z 0.9.1
+
+Jednoargumentowa forma `preset('moj')` służąca do ustawiania palety, `preset-dark()` i `preset-accent-dark()` są oznaczone jako przestarzałe od 0.10.0. Pozostaną dostępne co najmniej do 0.11.0 włącznie. Kompilator Sass wskazuje zamienniki w komunikatach ostrzegawczych.
+
+Poniższy przykład w starej składni odpowiada ustawieniom palety i akcentu w przykładzie z mapami powyżej.
+
+```scss
+@use 'pkg:plossy/scss/styles/engine' as *;
+
+@include preset('moj') {
+  --pl-bg: oklch(0.98 0.01 90);
+  --pl-radius-md: 4px;
+  --pl-shadow-scale: 0.5;
+  --pl-font-display: 'Fraunces', serif;
+}
+
 @include preset-dark('moj') {
   --pl-bg: oklch(0.16 0.01 90);
 }
-@include preset-accent('moj', 0.55, 0.2, 30);
 
-// korekty pojedynczych komponentów (opcjonalnie)
-[data-pl-style='moj'] {
-  @include no-depth; // wyłącza własne poświaty komponentów
-  .pl-button { --pl-button-px: 2em; }
-}
+@include preset-accent('moj', 0.55, 0.2, 30);
+@include preset-accent-dark('moj', 0.65, 0.18, 30);
 ```
+
+Przenieś deklaracje palety do map `$light` i `$dark` w `preset()`. Pozostaw ustawienia takie jak promienie, typografia i ruch we wspólnym bloku. Jeśli preset ma tylko takie ustawienia, przekaż pustą mapę `$light: ()`. Podaj ciemny akcent jako `$dark` w `preset-accent()`. Jeśli stary blok zawiera własne selektory albo osobny kolor tekstu ustawiany przez `$on` tylko dla ciemnego akcentu, przenieś te deklaracje do własnej reguły CSS o odpowiednim zakresie.
+
+Stare mixiny wykrywają jawne motywy za pomocą selektorów przodków. W głęboko zagnieżdżonych układach samo przełączenie motywu u przodka może dać inny wynik niż w presecie opartym na mapach. Na elemencie ze starszym presetem możesz ustawić razem `data-pl-style` i `data-pl-theme`, aby wskazać motyw jawnie.
 
 ## Zasięg i ograniczenia
 
 - Styl, motyw i akcent **łączą się dowolnie** — każdy styl ma własną paletę jasną i ciemną oraz domyślny akcent, ale `data-pl-accent` nadal go nadpisuje.
-- Tokeny sterują zdecydowaną większością wyglądu. Nieliczne detale komponentów (np. własne poświaty) preset koryguje dodatkowymi regułami — mixiny `no-depth` i `outline-button` z `_engine.scss` robią to hurtem.
-- Preset zmienia wygląd, nie strukturę: układ, odstępy wewnętrzne i zachowanie JavaScript pozostają takie same.
+- Izolacja obejmuje reguły i domyślne tokeny stylu generowane przez Plossy. Jawnie ustawione akcenty i nadpisania podlegają kaskadzie, a styl bez własnego akcentu może go dziedziczyć. Zagnieżdżone selektory napisane przez autora, również wewnątrz bloków mixinów Sass, zachowują własny zasięg. Jeśli selektor potomka obejmuje kilka stylów, autor dobiera jego granice.
+- Mixiny `no-depth` i `outline-button` ustawiają wygląd komponentów w danym zakresie stylu, w tym ich poświaty i obrysy.
+- Preset może zmienić wymiary, np. odstępy wewnętrzne przycisków i wysokość pól. Komponenty korzystają z tych samych klas HTML i tego samego API JavaScript we wszystkich stylach.

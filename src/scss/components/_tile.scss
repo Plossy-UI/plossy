@@ -1,5 +1,6 @@
 // Tile: a block with background and padding for grid layouts.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 // Inverted palette (like section): tokens recomputed for the tile's background.
 @mixin on-tone {
@@ -22,6 +23,7 @@
 }
 
 .pl-tile {
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
   --pl-tile-p: var(--pl-space-6);
 
   display: flow-root;
@@ -67,7 +69,9 @@
 // ── Styles
 .pl-tile-default {
   background-color: var(--pl-surface);
-  box-shadow: inset 0 0 0 1px var(--pl-border);
+  box-shadow: style.depth(inset 0 0 0 1px var(--pl-border), $editorial: true);
+  background-image: var(--_pl-style-texture, none);
+  border-color: var(--pl-glass-edge, currentColor);
 }
 
 .pl-tile-muted {
@@ -102,7 +106,7 @@ a.pl-tile {
 
   &:hover {
     z-index: 1;
-    box-shadow: var(--pl-shadow-lg);
+    box-shadow: style.depth(var(--pl-shadow-lg));
     transform: translateY(-3px);
   }
 

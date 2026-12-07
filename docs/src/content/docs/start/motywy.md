@@ -39,6 +39,8 @@ Atrybut działa też lokalnie: dowolny fragment strony może mieć własny motyw
 </div>
 ```
 
+Najbliższy `data-pl-theme` wybiera wariant palety niezależnie od głębokości zagnieżdżenia. Paleta pochodzi z najbliższego `data-pl-style`. Przykładowo styl Toy wpisany w jasną sekcję ciemnej strony korzysta z jasnej palety Toy. Zakres z samym motywem dziedziczy kanały akcentu i przelicza kolory z przesunięciem jasności lokalnego motywu. Zmiany obu atrybutów od razu uwzględnia CSS. Lokalny `auto` podąża za ustawieniem systemowym.
+
 ## Akcent
 
 Atrybut `data-pl-accent` wybiera jeden z gotowych akcentów: `iris` (domyślny), `moss`, `coral`, `ocean`, `plum`, `ink`. Podobnie jak motyw, działa globalnie i lokalnie.
@@ -64,6 +66,8 @@ Akcent jest parametryczny — opisują go trzy liczby w przestrzeni OKLCH: jasno
 }
 ```
 
+Reguła `:root` zastępuje domyślny akcent stylu ustawionego na `<html>` w obu motywach. Zagnieżdżony styl z własnym domyślnym akcentem zaczyna od swojej palety. Aby ustawić akcent fragmentu, wybierz nazwę przez `data-pl-accent` albo ustaw na fragmencie `data-pl-accent="custom"` i podaj tam trzy kanały. Atrybut `custom` przelicza tło, tekst i tokeny pochodne w bieżącym stylu i motywie. Pominięte kanały są dziedziczone. Nazwany akcent i CSS autora na tym samym elemencie podlegają zwykłej kaskadzie.
+
 #### Akcent z koloru hex
 
 Masz kolor marki zapisany jako hex? Wpisz go poniżej — przelicznik poda trzy liczby do wklejenia w CSS. Przycisk „Zastosuj na tej stronie" pokazuje od razu, jak akcent wygląda na komponentach.
@@ -85,7 +89,20 @@ Masz kolor marki zapisany jako hex? Wpisz go poniżej — przelicznik poda trzy 
 Dwie rzeczy, o których warto wiedzieć:
 
 - W jasnym motywie `--pl-primary` ma dokładnie podany kolor. W ciemnym motywie Plossy rozjaśnia akcent o 0.1 (`--pl-accent-shift`), żeby był czytelny na ciemnym tle.
-- Kolor tekstu na akcencie (`--pl-on-primary`) dobiera się sam: jasny na ciemnym akcencie, ciemny na jasnym.
+- Plossy dobiera osobny kolor tekstu na bazowym akcencie (`--pl-on-primary`) i na tle wypełnionego przycisku po najechaniu (`--pl-on-primary-hover`). Na ekranach raportujących tylko sRGB przeglądarki obsługujące kolory względne dobierają tekst na podstawie przybliżonego koloru wyświetlanego w sRGB. Tło zachowuje gamut koloru podanego przez autora. Na pozostałych ekranach Plossy korzysta z `contrast-color()`, jeśli jest dostępne, albo z luminancji koloru źródłowego. Starsze silniki używają przybliżenia jasności OKLab z neutralnym punktem przejścia około 0,564.
+
+Mapowanie nasyconych kolorów może się różnić między ekranami i przeglądarkami. Automatyczny dobór pozostaje przybliżeniem, szczególnie dla barwnych akcentów w starszych silnikach. Sprawdź kontrast tekstu w spoczynku i po najechaniu na docelowych ekranach i przeglądarkach. Jeśli kontrast w danym stanie jest za niski, nadpisz odpowiadający mu token tekstu w tym samym zakresie akcentu. Przykład dla jasnego fragmentu Toy z czerwonym akcentem `oklch(0.6 0.3 0)` sprawdzonym w sRGB:
+
+```css
+#promo[data-pl-accent="custom"] {
+  --pl-accent-l: 0.6;
+  --pl-accent-c: 0.3;
+  --pl-accent-h: 0;
+  --pl-on-primary: black;
+  --pl-on-primary-hover: white;
+}
+```
+
 
 ## Kolory
 
@@ -141,11 +158,11 @@ Każdy ton ma komplet tokenów: `--pl-{ton}` (pełny), `--pl-on-{ton}` (tekst na
 | `--pl-shadow-xs … -xl` | | Miękkie, warstwowe cienie. |
 | `--pl-space-1 … -9` | 0.25 – 6 rem | Skala odstępów. |
 | `--pl-control-h`, `-sm`, `-lg` | 2.5 / 2 / 3 rem | Wysokość kontrolek. |
-| `--pl-dur-1 … -4` | 120 / 200 / 320 / 520 ms | Czasy animacji. |
+| `--pl-dur-1 … -4` | 140 / 220 / 380 / 560 ms | Domyślne czasy animacji i przejść. Elegant i Tender mają własne wartości. |
 | `--pl-ease` | | Płynne wyhamowanie — kolory, cienie. |
 | `--pl-ease-spring` | | Sprężyna z lekkim przestrzeleniem — przesunięcia i skala. |
 
-Przy włączonym w systemie ograniczeniu ruchu (`prefers-reduced-motion`) czasy animacji są automatycznie skracane do zera.
+Przy włączonym ograniczeniu ruchu (`prefers-reduced-motion: reduce`) wbudowane tokeny `--pl-dur-1`–`--pl-dur-4` przyjmują wartość 1 ms w każdym stylu, również w zagnieżdżonych zakresach. Zmiana preferencji działa od razu na otwartej stronie. Jeśli ustawiasz własne czasy animacji lub nadpisujesz te tokeny, umieść te reguły w `@media (prefers-reduced-motion: no-preference)`, aby zachować ograniczenie ruchu.
 
 ## Typografia
 

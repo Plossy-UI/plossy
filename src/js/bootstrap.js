@@ -11,6 +11,40 @@ const disabled = (el) => el.classList.contains('disabled') || el.disabled || el.
 const reflow = (el) => el.offsetHeight;
 const table = (entries) => Object.assign(Object.create(null), entries);
 
+function jsonObject(value) {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+const validTime = (value) => Number.isFinite(value) && value >= 0 && value <= 2147483647;
+const isBoolean = (value) => typeof value === 'boolean';
+const isString = (value) => typeof value === 'string';
+const oneOf = (...values) => (value) => values.includes(value);
+const isSelector = (value) => {
+  if (!isString(value)) return false;
+  try {
+    document.createDocumentFragment().querySelector(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const layerOptions = { backdrop: oneOf(true, false, 'static'), keyboard: isBoolean };
+const tipOptions = {
+  title: isString,
+  placement: oneOf('top', 'bottom', 'left', 'right', 'start', 'end'),
+  trigger: (value) => isString(value) && (value === 'manual' ||
+    (value.trim() !== '' && value.trim().split(/\s+/).every(oneOf('hover', 'focus', 'click')))),
+  delay: (value) => validTime(value) || (value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length > 0 && Object.entries(value).every(([key, time]) =>
+      (key === 'show' || key === 'hide') && validTime(time))),
+};
+
 function targetsOf(trigger) {
   let selector = data(trigger, 'target');
   if (!selector || selector === '#') {
@@ -95,12 +129,22 @@ class Base {
     const existing = el && instances.get(el)?.get(new.target);
     if (existing) {
       Object.assign(existing._config, config || {});
+      existing.checkPositioning(config);
       existing._fresh = false;
       return existing;
     }
     this._element = el;
     this._config = { ...(config || {}) };
     if (!el) return;
+    const raw = jsonObject(el.getAttribute('data-bs-config'));
+    this._dataConfig = table({});
+    if (raw) {
+      // Copy only widget options that are already safe to read from declarative attributes.
+      for (const [key, valid] of Object.entries(this.constructor.dataOptions || {})) {
+        if (Object.hasOwn(raw, key) && valid(raw[key])) this._dataConfig[key] = raw[key];
+      }
+    }
+    this.checkPositioning(config, raw);
     this._fresh = true;
     this._abort = new AbortController();
     if (!instances.has(el)) instances.set(el, new Map());
@@ -141,11 +185,23 @@ class Base {
     return this.getInstance(element) || new this(element, config);
   }
 
+  value(name) {
+    const key = name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
+    return this._config[key] ?? data(this._element, name) ?? this._dataConfig[key];
+  }
+
   option(name, fallback) {
-    // From JavaScript the name is camelCase (autoClose), in the attribute kebab-case (data-bs-auto-close).
-    const value = this._config[name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())] ?? data(this._element, name);
+    const value = this.value(name);
     if (value === undefined || value === null) return fallback;
     return value === 'true' ? true : value === 'false' ? false : value;
+  }
+
+  checkPositioning(config, raw) {
+    if (!this.constructor.positionsPopup || this._warnedPopperConfig) return;
+    if (config?.popperConfig == null && raw?.popperConfig == null &&
+        !this._element.hasAttribute('data-bs-popper-config')) return;
+    this._warnedPopperConfig = true;
+    console.warn('[Plossy] Bootstrap adapter: popperConfig requires Popper and is unsupported.');
   }
 
   dispose() {
@@ -163,10 +219,11 @@ class Base {
 // ── Collapse
 class Collapse extends Base {
   static METHODS = ['show', 'hide', 'toggle', 'dispose'];
+  static dataOptions = { parent: isSelector, toggle: isBoolean };
 
   constructor(element, config) {
     super(element, config);
-    if (this._element && config?.toggle !== false) this.toggle();
+    if (this._element && this.option('toggle', true) !== false) this.toggle();
   }
 
   get shown() {
@@ -249,6 +306,8 @@ const openDropdowns = new Set();
 
 class Dropdown extends Base {
   static METHODS = ['show', 'hide', 'toggle', 'update', 'dispose'];
+  static dataOptions = { autoClose: oneOf(true, false, 'inside', 'outside') };
+  static positionsPopup = true;
 
   get menu() {
     if (this._open) return this._open.menu;
@@ -519,6 +578,7 @@ class Layer extends Base {
 // ── Modal
 class Modal extends Layer {
   static METHODS = ['show', 'hide', 'toggle', 'handleUpdate', 'dispose'];
+  static dataOptions = layerOptions;
 
   static kind = 'modal';
 
@@ -563,6 +623,7 @@ class Modal extends Layer {
 // ── Offcanvas
 class Offcanvas extends Layer {
   static METHODS = ['show', 'hide', 'toggle', 'dispose'];
+  static dataOptions = { ...layerOptions, scroll: isBoolean };
 
   static kind = 'offcanvas';
 
@@ -678,6 +739,8 @@ function placeTip(tip, reference, wanted, kind) {
 
 class Tooltip extends Base {
   static METHODS = ['show', 'hide', 'toggle', 'enable', 'disable', 'toggleEnabled', 'update', 'setContent', 'dispose'];
+  static dataOptions = tipOptions;
+  static positionsPopup = true;
 
   static kind = 'tooltip';
   static trigger = 'hover focus';
@@ -696,19 +759,17 @@ class Tooltip extends Base {
     }
     this._enabled = true;
     const on = (type, handler) => this.listen(el, type, handler);
-    if (this.triggers.includes('click')) on('click', () => this.toggle());
-    const held = (reason, on) => {
-      this[reason] = on;
-      if (on) this.show();
-      else if (!this._hover && !this._focus) this.hide();
-    };
+    if (this.triggers.includes('click')) on('click', () => {
+      const active = this._hover || this._focus ? this._click : this._scheduledTip ?? this.shown;
+      this.triggerTip('click', !active);
+    });
     if (this.triggers.includes('hover')) {
-      on('mouseenter', () => held('_hover', true));
-      on('mouseleave', () => held('_hover', false));
+      on('mouseenter', () => this.triggerTip('hover', true));
+      on('mouseleave', () => this.triggerTip('hover', false));
     }
     if (this.triggers.includes('focus')) {
-      on('focusin', () => held('_focus', true));
-      on('focusout', () => held('_focus', false));
+      on('focusin', () => this.triggerTip('focus', true));
+      on('focusout', () => this.triggerTip('focus', false));
     }
     this._update = () => this.update();
   }
@@ -721,8 +782,43 @@ class Tooltip extends Base {
     return Boolean(this.tip?.isConnected) && !this._hiding;
   }
 
+  triggerTip(trigger, held) {
+    if (held && !this._enabled) return;
+    this[`_${trigger}`] = held;
+    const show = Boolean(this._hover || this._focus || this._click);
+    if (show === this._scheduledTip) return;
+    this.cancelTipDelay();
+    if (show === this.shown || (show && !this._enabled)) return;
+
+    let delay = this.option('delay', 0);
+    if (typeof delay === 'string') delay = jsonObject(delay) ?? Number(delay);
+    const state = show ? 'show' : 'hide';
+    const duration = delay && typeof delay === 'object'
+      ? Object.hasOwn(delay, state) && delay[state]
+      : delay;
+    if (!validTime(duration) || duration === 0) {
+      this[state]();
+      return;
+    }
+
+    this._scheduledTip = show;
+    watch(this, true);
+    this._tipDelay = setTimeout(() => {
+      this.cancelTipDelay();
+      if (this._element.isConnected) this[state]();
+      else this.dispose();
+    }, duration);
+  }
+
+  cancelTipDelay() {
+    if (this._scheduledTip === undefined) return;
+    this._scheduledTip = undefined;
+    clearTimeout(this._tipDelay);
+    watch(this, Boolean(this.tip?.isConnected));
+  }
+
   text(name) {
-    const value = this._config[name] ?? data(this._element, name);
+    const value = this.value(name);
     return typeof value === 'function' ? value.call(this._element, this._element) : value;
   }
 
@@ -754,17 +850,48 @@ class Tooltip extends Base {
   }
 
   build() {
+    const title = this.title();
+    if (!this.canShow()) return null;
     const tip = document.createElement('div');
     tip.className = 'tooltip fade';
     tip.innerHTML = '<div class="tooltip-arrow"></div><div class="tooltip-inner"></div>';
-    this.fill(tip.lastChild, this.title(), this.given('title'));
+    this.fill(tip.lastChild, title, this.given('title'));
     return tip;
   }
 
+  canShow() {
+    if (this._disposed) return false;
+    if (this._element.isConnected) return this._enabled;
+    // Let synchronous and microtask DOM moves finish before retiring a detached trigger.
+    this._detachCheck ||= setTimeout(() => {
+      this._detachCheck = 0;
+      if (this._element.isConnected) return;
+      this._gone = true;
+      this.dispose();
+    });
+    return false;
+  }
+
   show() {
+    if (this._showing || this._disposed || !this._enabled || !this._element?.isConnected) return;
+    this._showing = true;
+    let tip;
+    try {
+      tip = this.showTip();
+    } finally {
+      this._showing = false;
+    }
+    if (!tip) return;
+    const kind = this.constructor.kind;
+    this.after(tip, () => this.shown && fire(this._element, 'shown', kind));
+  }
+
+  showTip() {
     const el = this._element;
     const kind = this.constructor.kind;
-    if (this._disposed || !this._enabled || !this.hasContent()) return;
+    const hasContent = this.hasContent();
+    if (!this.canShow() || !hasContent) return;
+    this.cancelTipDelay();
     if (this.tip?.isConnected) {
       if (this._hiding) {
         clearTimeout(this._step);
@@ -775,13 +902,20 @@ class Tooltip extends Base {
       return;
     }
     this.remove();
-    if (!this.allow(el, 'show', kind, {})) return;
-    const tip = (this.tip = this.build());
+    const allowed = this.allow(el, 'show', kind, {});
+    if (!this.canShow() || !allowed) return;
+    const tip = this.build();
+    if (!this.canShow() || !tip) return;
+    this.tip = tip;
     tip.id = `${kind}-${++tipCount}`;
     tip.setAttribute('role', 'tooltip');
     const container = this._config.container;
     // Inside a native modal dialog the tip must be in the dialog: the rest of the page is under its layer.
     ((container instanceof Element ? container : typeof container === 'string' && document.querySelector(container)) || el.closest('dialog[open]') || document.body).append(tip);
+    if (!this.canShow()) {
+      this.remove();
+      return;
+    }
     watch(this, true);
     this._descriptionId = tip.id;
     el.setAttribute('aria-describedby', [el.getAttribute('aria-describedby'), this._descriptionId].filter(Boolean).join(' '));
@@ -789,11 +923,20 @@ class Tooltip extends Base {
     addEventListener('resize', this._update);
     this.registerTip(tip);
     fire(el, 'inserted', kind);
+    if (!this.canShow()) {
+      this.remove();
+      return;
+    }
     if (this.tip !== tip || !this.shown) return;
     this.update();
+    if (!this.canShow()) {
+      this.remove();
+      return;
+    }
+    if (this.tip !== tip || !this.shown) return;
     reflow(tip);
     tip.classList.add('show');
-    this.after(tip, () => this.shown && fire(el, 'shown', kind));
+    return tip;
   }
 
   registerTip(tip) {
@@ -804,11 +947,16 @@ class Tooltip extends Base {
   }
 
   hide() {
+    this.cancelTipDelay();
     const el = this._element;
     const kind = this.constructor.kind;
     const tip = this.tip;
-    if (!tip?.isConnected || this._hiding) return;
+    if (!tip?.isConnected || this._hiding) {
+      this._click = false;
+      return;
+    }
     if (!this.allow(el, 'hide', kind, {})) return;
+    this._hover = this._focus = this._click = false;
     this._hiding = true;
     this._undismiss?.();
     this._undismiss = null;
@@ -828,7 +976,7 @@ class Tooltip extends Base {
     this.tip = null;
     this._undismiss?.();
     this._undismiss = null;
-    watch(this, false);
+    watch(this, this._scheduledTip !== undefined);
     const descriptions = (el.getAttribute('aria-describedby') || '').match(/[^\t\n\f\r ]+/g) || [];
     if (descriptions.includes(this._descriptionId)) {
       const remaining = descriptions.filter((id) => id !== this._descriptionId);
@@ -847,7 +995,12 @@ class Tooltip extends Base {
   }
 
   update() {
-    if (this.tip?.isConnected) placeTip(this.tip, this._element, String(this.text('placement') ?? this.constructor.placement), this.constructor.kind);
+    const tip = this.tip;
+    if (!tip?.isConnected) return;
+    const placement = String(this.text('placement') ?? this.constructor.placement);
+    if (this.tip === tip && tip.isConnected && this._element.isConnected) {
+      placeTip(tip, this._element, placement, this.constructor.kind);
+    }
   }
 
   enable() {
@@ -856,10 +1009,13 @@ class Tooltip extends Base {
 
   disable() {
     this._enabled = false;
+    if (this._scheduledTip === true) this.cancelTipDelay();
+    if (!this.shown) this._click = false;
   }
 
   toggleEnabled() {
-    this._enabled = !this._enabled;
+    if (this._enabled) this.disable();
+    else this.enable();
   }
 
   setContent(content) {
@@ -873,6 +1029,8 @@ class Tooltip extends Base {
 
   dispose() {
     const el = this._element;
+    clearTimeout(this._detachCheck);
+    this.cancelTipDelay();
     if (!this._gone) retired[this.constructor.kind].add(el);
     this.remove();
     const original = el.getAttribute('data-bs-original-title');
@@ -885,6 +1043,7 @@ class Tooltip extends Base {
 }
 
 class Popover extends Tooltip {
+  static dataOptions = { ...tipOptions, content: isString };
   static kind = 'popover';
   static trigger = 'click';
   static placement = 'right';
@@ -894,17 +1053,21 @@ class Popover extends Tooltip {
   }
 
   hasContent() {
-    return Boolean(this.title() || this.content());
+    return Boolean(this.title() || (this.canShow() && this.content()));
   }
 
   build() {
+    const title = this.title();
+    if (!this.canShow()) return null;
+    const content = this.content();
+    if (!this.canShow()) return null;
     const tip = document.createElement('div');
     tip.className = 'popover fade';
     tip.innerHTML = '<div class="popover-arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div>';
     const [, header, body] = tip.children;
-    if (this.title()) this.fill(header, this.title(), this.given('title'));
+    if (title) this.fill(header, title, this.given('title'));
     else header.remove();
-    this.fill(body, this.content(), this.given('content'));
+    this.fill(body, content, this.given('content'));
     return tip;
   }
 }
@@ -918,13 +1081,13 @@ function lazyTip(event, trigger) {
   if (!Class || Class.getInstance(el) || retired[Class.kind].has(el)) return;
   const instance = new Class(el);
   if (!instance.triggers.includes(trigger)) return;
-  if (trigger !== 'click') instance[`_${trigger}`] = true;
-  instance.show();
+  instance.triggerTip(trigger, true);
 }
 
 // ── Toast
 class Toast extends Base {
   static METHODS = ['show', 'hide', 'isShown', 'dispose'];
+  static dataOptions = { autohide: isBoolean, delay: validTime };
 
   get shown() {
     return this._element.classList.contains('show');
@@ -957,7 +1120,8 @@ class Toast extends Base {
   schedule() {
     clearTimeout(this._timer);
     if (!this.shown || this.option('autohide', true) === false) return;
-    this._timer = setTimeout(() => this.hide(), Number(this.option('delay', 5000)) || 5000);
+    const delay = Number(this.option('delay', 5000));
+    this._timer = setTimeout(() => this.hide(), validTime(delay) ? delay : 5000);
   }
 
   hide() {
@@ -985,6 +1149,11 @@ const SLIDE_TO = '[data-bs-slide-to], [data-slide-to]';
 
 class Carousel extends Base {
   static METHODS = ['next', 'prev', 'nextWhenVisible', 'pause', 'cycle', 'to', 'dispose'];
+  static dataOptions = {
+    interval: (value) => value === false || validTime(value),
+    keyboard: isBoolean, pause: oneOf(false, 'hover'), ride: oneOf(true, false, 'carousel'),
+    touch: isBoolean, wrap: isBoolean,
+  };
 
   constructor(element, config) {
     super(element, config);
@@ -1128,6 +1297,7 @@ class Carousel extends Base {
 // ── ScrollSpy
 class ScrollSpy extends Base {
   static METHODS = ['refresh', 'dispose'];
+  static dataOptions = { target: isSelector, offset: Number.isFinite };
 
   constructor(element, config) {
     super(element, config);
@@ -1344,11 +1514,42 @@ function onKeydown(event) {
   }
 }
 
+const plugins = {
+  modal: [Modal, (instance, config) => config.show !== false && instance.show()],
+  collapse: [Collapse],
+  dropdown: [Dropdown],
+  tab: [Tab],
+  offcanvas: [Offcanvas],
+  alert: [Alert],
+  tooltip: [Tooltip],
+  popover: [Popover],
+  toast: [Toast],
+  scrollspy: [ScrollSpy],
+  carousel: [Carousel, (instance) => instance.cycle()],
+};
+const pluginNames = Object.keys(plugins);
+const bridged = new WeakSet();
+
+// Bootstrap assigns its class's own jQuery interface, with the constructor attached.
+function hasBootstrapPlugins($) {
+  const fn = $?.fn;
+  return !!fn && pluginNames.some((name) => {
+    const plugin = fn[name];
+    if (typeof plugin !== 'function') return false;
+    const Class = plugin.Constructor;
+    return typeof Class === 'function' &&
+      ((Class._jQueryInterface === plugin && /^4\./.test(Class.VERSION)) ||
+        (Class.jQueryInterface === plugin && /^5\./.test(Class.VERSION)));
+  });
+}
+
 // $('#id').modal('show') and friends — the Bootstrap 4 way.
 function bridge($) {
-  if (!$?.fn || $.fn.modal) return;
+  if (!$?.fn || bridged.has($.fn)) return;
+  bridged.add($.fn);
   const plugin = (Class, initial) =>
     function (argument, ...rest) {
+      if (!active()) return this;
       return this.each(function () {
         const config = typeof argument === 'object' && argument ? argument : {};
         const fresh = !Class.getInstance(this);
@@ -1359,26 +1560,14 @@ function bridge($) {
         else if (fresh) initial?.(instance, config);
       });
     };
-  const plugins = {
-    modal: [Modal, (instance, config) => config.show !== false && instance.show()],
-    collapse: [Collapse],
-    dropdown: [Dropdown],
-    tab: [Tab],
-    offcanvas: [Offcanvas],
-    alert: [Alert],
-    tooltip: [Tooltip],
-    popover: [Popover],
-    toast: [Toast],
-    scrollspy: [ScrollSpy],
-    carousel: [Carousel, (instance) => instance.cycle()],
-  };
-  for (const [name, [Class, initial]] of Object.entries(plugins)) {
-    const before = $.fn[name];
+  for (const name of pluginNames) {
+    if (name in $.fn) continue;
+    const [Class, initial] = plugins[name];
     const fn = plugin(Class, initial);
     fn.Constructor = Class;
     fn.plossy = true;
     fn.noConflict = () => {
-      $.fn[name] = before;
+      if ($.fn[name] === fn) delete $.fn[name];
       return fn;
     };
     $.fn[name] = fn;
@@ -1400,16 +1589,26 @@ const adapter = { Alert, Carousel, Collapse, Dropdown, Modal, Offcanvas, Popover
 
 // Real Bootstrap on the page (5: window.bootstrap, 4: jQuery plugins) keeps handling its own markup —
 // also when it loads after the adapter.
-const present = typeof window !== 'undefined' && (window.bootstrap || window.jQuery?.fn?.modal);
-const active = () => window.bootstrap === adapter && (!window.jQuery?.fn?.modal || window.jQuery.fn.modal.plossy === true);
+const present = typeof window !== 'undefined' && (window.bootstrap || hasBootstrapPlugins(window.jQuery));
+const active = () => window.bootstrap === adapter && !hasBootstrapPlugins(window.jQuery);
 // Bootstrap took over: what the adapter still holds open is closed, the rest is Bootstrap's.
-const guarded = (handler) => (event) => {
-  if (active()) return handler(event);
+const release = () => {
   for (const item of [...live]) item.dispose();
+};
+const guarded = (handler) => (event) => {
+  if (active()) {
+    bridge(window.jQuery);
+    return handler(event);
+  }
+  release();
 };
 
 if (typeof window !== 'undefined' && !present) {
   window.bootstrap = adapter;
+  document.addEventListener('click', () => {
+    // Bootstrap 5 handles data API clicks in capture. Clear any Plossy widgets first.
+    if (live.size && !active()) release();
+  }, true);
   document.addEventListener('click', guarded(onClick));
   document.addEventListener('click', guarded(onBackdropClick));
   document.addEventListener('mousedown', (event) => (pressed = event.target), true);
@@ -1422,7 +1621,12 @@ if (typeof window !== 'undefined' && !present) {
   const ready = () => active() && autoInit();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
-  addEventListener('load', () => active() && bridge(window.jQuery));
+  const syncLibraries = () => active() ? bridge(window.jQuery) : release();
+  addEventListener('load', syncLibraries);
+  // Dynamically loaded jQuery or Bootstrap may arrive after the page's load event.
+  document.addEventListener('load', (event) => {
+    if (event.target instanceof HTMLScriptElement) syncLibraries();
+  }, true);
 }
 
 export default adapter;

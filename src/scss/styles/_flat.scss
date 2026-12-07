@@ -1,8 +1,51 @@
 // "Flat" style: clean, flat fashion-store minimalism — black and white, one sans-serif,
 // square corners, hairline grey rules, no shadows, uppercase buttons.
 @use 'engine' as *;
+@use '../style-scope' as style;
 
-@include preset('flat') {
+$light: (
+  "--pl-bg": oklch(1 0 0),
+  "--pl-surface": oklch(1 0 0),
+  "--pl-surface-raised": oklch(1 0 0),
+  "--pl-muted": oklch(0.965 0 0),
+  "--pl-muted-strong": oklch(0.93 0 0),
+  "--pl-border": oklch(0.895 0 0),
+  "--pl-border-strong": oklch(0.74 0 0),
+  "--pl-text": oklch(0.21 0 0),
+  "--pl-text-muted": oklch(0.45 0 0),
+  "--pl-text-subtle": oklch(0.535 0 0),
+  "--pl-ink": oklch(0.15 0 0),
+  "--pl-on-ink": oklch(1 0 0),
+  "--pl-secondary": oklch(0.15 0 0),
+  "--pl-on-secondary": oklch(1 0 0),
+  "--pl-spark": oklch(0.925 0.018 85),
+  "--pl-on-spark": oklch(0.21 0 0),
+  "--pl-danger": oklch(0.575 0.22 25),
+  "--pl-overlay": oklch(0 0 0 / 0.45),
+);
+
+$dark: (
+  "--pl-danger": oklch(0.68 0.2 25),
+  "--pl-bg": oklch(0.13 0 0),
+  "--pl-surface": oklch(0.13 0 0),
+  "--pl-surface-raised": oklch(0.18 0 0),
+  "--pl-muted": oklch(0.19 0 0),
+  "--pl-muted-strong": oklch(0.24 0 0),
+  "--pl-border": oklch(0.27 0 0),
+  "--pl-border-strong": oklch(0.42 0 0),
+  "--pl-text": oklch(0.96 0 0),
+  "--pl-text-muted": oklch(0.74 0 0),
+  "--pl-text-subtle": oklch(0.595 0 0),
+  "--pl-ink": oklch(0.96 0 0),
+  "--pl-on-ink": oklch(0.13 0 0),
+  "--pl-secondary": oklch(0.96 0 0),
+  "--pl-on-secondary": oklch(0.13 0 0),
+  "--pl-spark": oklch(0.3 0.01 85),
+  "--pl-on-spark": oklch(0.96 0 0),
+  "--pl-overlay": oklch(0 0 0 / 0.7),
+);
+
+@include preset('flat', $light, $dark) {
   --pl-radius-xs: 0px;
   --pl-radius-sm: 0px;
   --pl-radius-md: 0px;
@@ -38,90 +81,16 @@
   --pl-text-5xl: clamp(2.6rem, 2rem + 3vw, 4rem);
 
   --pl-ease-spring: cubic-bezier(0.33, 0.5, 0.2, 1);
-
-  --pl-bg: oklch(1 0 0);
-  --pl-surface: oklch(1 0 0);
-  --pl-surface-raised: oklch(1 0 0);
-  --pl-muted: oklch(0.965 0 0);
-  --pl-muted-strong: oklch(0.93 0 0);
-  --pl-border: oklch(0.895 0 0);
-  --pl-border-strong: oklch(0.74 0 0);
-  --pl-text: oklch(0.21 0 0);
-  --pl-text-muted: oklch(0.45 0 0);
-  --pl-text-subtle: oklch(0.535 0 0);
-  --pl-ink: oklch(0.15 0 0);
-  --pl-on-ink: oklch(1 0 0);
-  --pl-secondary: oklch(0.15 0 0);
-  --pl-on-secondary: oklch(1 0 0);
-  --pl-spark: oklch(0.925 0.018 85);
-  --pl-on-spark: oklch(0.21 0 0);
-  --pl-danger: oklch(0.575 0.22 25);
-  --pl-overlay: oklch(0 0 0 / 0.45);
+  @include style.select(flat, outline-button);
+  --_pl-style-button-padding: 2.4em;
+  --_pl-style-field-bg: transparent;
+  --_pl-style-label-tracking: 0.04em;
+  --_pl-style-code-radius: 0px;
+  --_pl-style-mark-radius: 0px;
 }
 
-@include preset-dark('flat') {
-  --pl-danger: oklch(0.68 0.2 25);
-  --pl-bg: oklch(0.13 0 0);
-  --pl-surface: oklch(0.13 0 0);
-  --pl-surface-raised: oklch(0.18 0 0);
-  --pl-muted: oklch(0.19 0 0);
-  --pl-muted-strong: oklch(0.24 0 0);
-  --pl-border: oklch(0.27 0 0);
-  --pl-border-strong: oklch(0.42 0 0);
-  --pl-text: oklch(0.96 0 0);
-  --pl-text-muted: oklch(0.74 0 0);
-  --pl-text-subtle: oklch(0.595 0 0);
-  --pl-ink: oklch(0.96 0 0);
-  --pl-on-ink: oklch(0.13 0 0);
-  --pl-secondary: oklch(0.96 0 0);
-  --pl-on-secondary: oklch(0.13 0 0);
-  --pl-spark: oklch(0.3 0.01 85);
-  --pl-on-spark: oklch(0.96 0 0);
-  --pl-overlay: oklch(0 0 0 / 0.7);
-}
+@include preset-accent('flat', 0.17, 0, 0, $dark: (0.86, 0, 0));
 
-@include preset-accent('flat', 0.17, 0, 0);
-@include preset-accent-dark('flat', 0.86, 0, 0, oklch(0.13 0 0));
-
-[data-pl-style='flat'] {
-  @include no-depth;
-  @include outline-button;
-
-  .pl-button {
-    --pl-button-px: 2.4em;
-  }
-
-  .pl-button-icon {
-    --pl-button-px: 0;
-  }
-
-  // Badges like tags: rectangular, uppercase.
-  .pl-label,
-  .pl-badge:not(.pl-badge-dot),
-  .pl-chip {
-    border-radius: 0;
-  }
-
-  .pl-label {
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  mark,
-  :not(pre) > code {
-    border-radius: 0;
-  }
-
-  // The switch stays round — a square one reads like a checkbox.
-  .pl-switch,
-  .pl-switch::before,
-  .pl-switch::after {
-    border-radius: 999px;
-  }
-}
-
-// Baloo Tamma 2 has a very tall glyph box (~1.75em) with the baseline at ~65%,
-// so background-gradient underlines must be moved up.
-[data-pl-style='flat'] :is(.pl-heading-mark, .pl-text-highlight) {
-  background-image: linear-gradient(transparent 40%, var(--pl-text-highlight-color, var(--pl-spark)) 40%, var(--pl-text-highlight-color, var(--pl-spark)) 67%, transparent 67%);
+[data-pl-style='flat']:where(:not([data-pl-flat-shadows])) {
+  --_pl-style-no-depth: none;
 }

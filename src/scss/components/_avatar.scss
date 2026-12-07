@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-avatar {
   --pl-avatar-size: 2.5rem;
@@ -42,7 +43,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pl-text) 9%, transparent);
+    box-shadow: style.depth((inset 0 0 0 1px color-mix(in oklab, var(--pl-text) 9%, transparent)), $editorial: true);
     pointer-events: none;
   }
 
@@ -113,15 +114,13 @@ button.pl-avatar {
 
 // ── Ring
 .pl-avatar-ring {
-  box-shadow:
-    0 0 0 2px var(--pl-avatar-ring),
-    0 0 0 4px var(--pl-tone, var(--pl-primary));
+  box-shadow: style.depth((0 0 0 2px var(--pl-avatar-ring),
+    0 0 0 4px var(--pl-tone, var(--pl-primary))), $editorial: true);
 }
 
 .pl-avatar-ring-spark {
-  box-shadow:
-    0 0 0 2px var(--pl-avatar-ring),
-    0 0 0 4px var(--pl-spark);
+  box-shadow: style.depth((0 0 0 2px var(--pl-avatar-ring),
+    0 0 0 4px var(--pl-spark)), $editorial: true);
 }
 
 // ── Status
@@ -136,7 +135,7 @@ button.pl-avatar {
   height: var(--pl-avatar-status-size);
   border-radius: 50%;
   background: var(--pl-text-subtle);
-  box-shadow: 0 0 0 max(2px, calc(var(--pl-avatar-size) * 0.045)) var(--pl-avatar-ring);
+  box-shadow: style.depth((0 0 0 max(2px, calc(var(--pl-avatar-size) * 0.045)) var(--pl-avatar-ring)), $editorial: true);
 }
 
 .pl-avatar-rounded > .pl-avatar-status,
@@ -168,9 +167,8 @@ button.pl-avatar {
 .pl-avatar-status-away { background: var(--pl-warning); }
 .pl-avatar-status-offline {
   background: var(--pl-surface);
-  box-shadow:
-    inset 0 0 0 2px var(--pl-text-subtle),
-    0 0 0 max(2px, calc(var(--pl-avatar-size) * 0.045)) var(--pl-avatar-ring);
+  box-shadow: style.depth((inset 0 0 0 2px var(--pl-text-subtle),
+    0 0 0 max(2px, calc(var(--pl-avatar-size) * 0.045)) var(--pl-avatar-ring)), $editorial: true);
 }
 
 @keyframes pl-avatar-pulse {
@@ -202,7 +200,7 @@ button.pl-avatar {
   isolation: isolate;
 
   > .pl-avatar {
-    box-shadow: 0 0 0 2px var(--pl-avatar-ring);
+    box-shadow: style.depth((0 0 0 2px var(--pl-avatar-ring)), $editorial: true);
     transition:
       transform var(--pl-dur-3) var(--pl-ease-spring),
       margin var(--pl-dur-3) var(--pl-ease-spring);
@@ -233,7 +231,7 @@ button.pl-avatar {
   letter-spacing: -0.02em;
 
   &::after {
-    box-shadow: inset 0 0 0 1px var(--pl-border-strong);
+    box-shadow: style.depth((inset 0 0 0 1px var(--pl-border-strong)), $editorial: true);
   }
 }
 

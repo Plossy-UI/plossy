@@ -81,7 +81,7 @@ Plossy watches the DOM, so components inside JSX or templates start on their own
 
 ## Performance
 
-Measured with Plossy 0.4 in Chrome on a desktop (Ryzen 9 7900): inserting a view with **3,000 components** (1,000 cards × quantity, tooltip and accordion) — parsing, layout and start included — took about **175 ms**; removing it with automatic cleanup about **15 ms**. Expect several times more on mid-range phones; virtualize very long lists.
+In the prerelease build provisionally labeled Plossy 0.9.2 RC, on an Intel Core i9-12900H with Chromium 159 at native CPU speed, median insertion and removal took **16.4 ms** and **8.9 ms** for **100 cards**. For **1,000 cards** (3,000 components), they took **145.0 ms** and **49.0 ms**. The 90th percentiles for 1,000 cards were **193.1 ms** and **63.3 ms**, respectively. The historical 0.4 measurement used a Ryzen 9 7900. [Benchmark method](/docs/start/quality/#running-locally).
 
 ## Honest limits
 

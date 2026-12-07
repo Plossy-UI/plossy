@@ -5,6 +5,8 @@
 // Mixins (on-primary, derived, light, dark) are also available as tokens.derived etc.
 @forward 'tokens-mixins';
 @use 'tokens-mixins' as *;
+@use 'theme-palette' as theme;
+@use 'style-scope' as style;
 
 
 :root {
@@ -12,35 +14,21 @@
   @each $name, $value in $breakpoints {
     --pl-breakpoint-#{$name}: #{$value};
   }
+}
 
-  // ── Accent (parametric: lightness / chroma / hue)
+// Match the specificity of preset defaults so their later rules can override Iris.
+:where(:root) {
   --pl-accent-l: 0.52;
   --pl-accent-c: 0.21;
   --pl-accent-h: 282;
 }
 
-// Default style. data-pl-style="soft" restores it on a fragment of a page with another style
-// (the surrounding accent stays).
-:root,
-[data-pl-style='soft'] {
-  // ── Typography
-  --pl-font-sans: 'Baloo Tamma 2 Variable', 'Baloo Tamma 2', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --pl-font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', var(--pl-font-sans);
+// Global scale and layout tokens inherit through style scopes.
+:root {
   --pl-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-
   --pl-text-xs: 0.75rem;
   --pl-text-sm: 0.875rem;
   --pl-text-md: 1rem;
-  --pl-text-lg: 1.125rem;
-  --pl-text-xl: 1.375rem;
-  --pl-text-2xl: 1.75rem;
-  --pl-text-3xl: 2.25rem;
-  --pl-text-4xl: clamp(2.5rem, 2rem + 2.2vw, 3.5rem);
-  --pl-text-5xl: clamp(3rem, 2rem + 4.4vw, 5rem);
-  --pl-leading: 1.6;
-  --pl-leading-tight: 1.15;
-
-  // ── Spacing
   --pl-space-1: 0.25rem;
   --pl-space-2: 0.5rem;
   --pl-space-3: 0.75rem;
@@ -51,81 +39,103 @@
   --pl-space-8: 4rem;
   --pl-space-9: 6rem;
   --pl-gutter: 1.5rem;
+  --pl-dur-1: var(--_pl-reduced-motion-duration, 140ms);
+  --pl-ease: cubic-bezier(0.33, 0.5, 0.2, 1);
+  --pl-ease-in: cubic-bezier(0.4, 0, 0.8, 0.5);
+  --pl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --pl-z-sticky: 980;
+  --pl-z-navbar: 990;
+  --pl-z-drop: 1020;
+  --pl-z-tooltip: 1030;
+  --pl-z-notification: 1040;
+  --pl-container: 1200px;
+}
 
-  // ── Shape
+// Each style starts from the same typography, shape, motion and depth defaults.
+:root,
+[data-pl-style='soft'],
+:where([data-pl-style]) {
+  --pl-font-sans: 'Baloo Tamma 2 Variable', 'Baloo Tamma 2', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pl-font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', var(--pl-font-sans);
+  --pl-text-lg: 1.125rem;
+  --pl-text-xl: 1.375rem;
+  --pl-text-2xl: 1.75rem;
+  --pl-text-3xl: 2.25rem;
+  --pl-text-4xl: clamp(2.5rem, 2rem + 2.2vw, 3.5rem);
+  --pl-text-5xl: clamp(3rem, 2rem + 4.4vw, 5rem);
+  --pl-leading: 1.6;
   --pl-radius-xs: 6px;
   --pl-radius-sm: 8px;
   --pl-radius-md: 12px;
   --pl-radius-lg: 18px;
   --pl-radius-xl: 28px;
   --pl-radius-pill: 999px;
-
-  // ── Controls
   --pl-control-h: 2.5rem;
   --pl-control-h-sm: 2rem;
   --pl-control-h-lg: 3rem;
-
-  // ── Motion
-  --pl-dur-1: 140ms;
-  --pl-dur-2: 220ms;
-  --pl-dur-3: 380ms;
-  --pl-dur-4: 560ms;
-  --pl-ease: cubic-bezier(0.33, 0.5, 0.2, 1);
-  --pl-ease-in: cubic-bezier(0.4, 0, 0.8, 0.5);
-  --pl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  // Smooth settle without overshoot. Name kept for compatibility — a style may set its own curve.
+  --pl-dur-2: var(--_pl-reduced-motion-duration, 220ms);
+  --pl-dur-3: var(--_pl-reduced-motion-duration, 380ms);
+  --pl-dur-4: var(--_pl-reduced-motion-duration, 560ms);
   --pl-ease-spring: cubic-bezier(0.33, 0.5, 0.2, 1);
-
-  // ── Layers
-  --pl-z-sticky: 980;
-  --pl-z-navbar: 990;
-  --pl-z-drop: 1020;
-  --pl-z-tooltip: 1030;
-  --pl-z-notification: 1040;
-
-  --pl-container: 1200px;
-
-  // ── Style knobs (see styles/)
-  // Style presets (data-pl-style) override them together with radii, fonts and motion.
   --pl-shadow-scale: 1; // 0 = no shadows
-  --pl-shadow-size: 1; // shadow distance and blur multiplier
   --pl-gloss: 1; // button gloss and glow (0 = flat)
   --pl-lift: 1; // hover lift (0 = none)
   --pl-press: 0.965; // scale on press (1 = none)
   --pl-border-w: 1px; // control and card border width
   --pl-heading-weight: 620;
   --pl-heading-tracking: -0.022em;
-  --pl-heading-case: none;
   --pl-control-weight: 540;
   --pl-control-tracking: -0.006em;
   --pl-control-case: none;
   --pl-control-text: 0.9375rem;
-
-  @include light;
-  @include derived;
+  --pl-leading-tight: 1.15;
+  --pl-shadow-size: 1; // shadow distance and blur multiplier
+  --pl-heading-case: none;
+  --pl-body-weight: initial;
+  --pl-heading-tracking-h1: initial;
+  --pl-heading-tracking-h2: initial;
+  --pl-heading-tracking-h5: initial;
+  --pl-heading-tracking-h6: initial;
+  --pl-display-weight: initial;
+  --pl-display-tracking: initial;
+  @include style.reset;
 }
 
-[data-pl-theme='light'] {
-  @include light;
-  @include derived;
+:root,
+[data-pl-theme='light'],
+[data-pl-theme='auto'] {
+  @include theme.switch(light);
 }
 
 [data-pl-theme='dark'] {
-  @include dark;
-  @include derived;
-}
-
-// A default-style fragment inside a dark page stays dark (unless it is light itself).
-[data-pl-theme='dark'] [data-pl-style='soft']:not([data-pl-theme='light']) {
-  @include dark;
-  @include derived;
+  @include theme.switch(dark);
 }
 
 @media (prefers-color-scheme: dark) {
   [data-pl-theme='auto'] {
-    @include dark;
-    @include derived;
+    @include theme.switch(dark);
   }
+}
+
+:where([data-pl-style]) {
+  @include theme.reset-preset;
+}
+
+:where(:root, [data-pl-style]) {
+  --_pl-soft-shadow: initial;
+  --_pl-hard-shadow: #{' '};
+}
+
+:where([data-pl-style], [data-pl-accent]) {
+  --_pl-style-accent-text: initial;
+}
+
+:root,
+[data-pl-theme],
+[data-pl-style] {
+  @include theme.resolve;
+  @include on-primary;
+  @include derived;
 }
 
 // A local theme / style also sets the text color (otherwise it would inherit the page's).
@@ -141,7 +151,7 @@ $accents: (
   'coral': (0.57, 0.19, 32),
   'ocean': (0.53, 0.15, 245),
   'plum': (0.5, 0.19, 340),
-  'ink': (0.27, 0.015, 85),
+  'ink': (var(--_pl-ink-accent-lightness), 0.015, 85),
 );
 
 @each $name, $v in $accents {
@@ -154,19 +164,14 @@ $accents: (
   }
 }
 
-// In the dark theme the "ink" accent flips to light.
-[data-pl-theme='dark'][data-pl-accent='ink'],
-[data-pl-theme='dark'] [data-pl-accent='ink'] {
-  --pl-accent-l: 0.84;
-  --pl-on-primary: oklch(0.2 0.01 85);
+[data-pl-accent='custom'] {
+  @include on-primary;
   @include derived;
 }
 
+// The preference inherits through every style scope, including separately loaded presets.
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --pl-dur-1: 1ms;
-    --pl-dur-2: 1ms;
-    --pl-dur-3: 1ms;
-    --pl-dur-4: 1ms;
+    --_pl-reduced-motion-duration: 1ms;
   }
 }

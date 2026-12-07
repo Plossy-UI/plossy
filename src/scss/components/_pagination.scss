@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-pagination {
   --pl-pagination-size: 2.25rem;
@@ -69,9 +70,8 @@
     background: var(--pl-primary);
     color: var(--pl-on-primary);
     font-weight: 600;
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.16),
-      0 4px 12px -4px color-mix(in oklab, var(--pl-primary) 60%, transparent);
+    box-shadow: style.depth((inset 0 1px 0 oklch(1 0 0 / 0.16),
+      0 4px 12px -4px color-mix(in oklab, var(--pl-primary) 60%, transparent)), $editorial: true);
     cursor: default;
 
     &:hover {
@@ -130,7 +130,7 @@
   > li > button {
     border-color: var(--pl-border);
     background: var(--pl-surface);
-    box-shadow: var(--pl-shadow-xs);
+    box-shadow: style.depth((var(--pl-shadow-xs)), $editorial: true);
 
     &:hover {
       border-color: var(--pl-border-strong);
@@ -142,7 +142,7 @@
     border-color: var(--pl-primary);
     background: var(--pl-primary-soft);
     color: var(--pl-primary-text);
-    box-shadow: var(--pl-ring);
+    box-shadow: style.depth((var(--pl-ring)), $editorial: true);
 
     &:hover {
       background: var(--pl-primary-soft);
@@ -159,7 +159,7 @@
   border: 1px solid var(--pl-border);
   border-radius: calc(var(--pl-pagination-radius) + 0.25rem + 1px);
   background: var(--pl-surface);
-  box-shadow: var(--pl-shadow-xs);
+  box-shadow: style.depth((var(--pl-shadow-xs)), $editorial: true);
 
   &.pl-pagination-pill {
     border-radius: var(--pl-radius-pill);
@@ -228,7 +228,7 @@
     border: 1px solid var(--pl-border);
     border-radius: var(--pl-radius-md);
     background: var(--pl-surface);
-    box-shadow: var(--pl-shadow-xs);
+    box-shadow: style.depth((var(--pl-shadow-xs)), $editorial: true);
     color: var(--pl-text);
     text-decoration: none;
     transition:
@@ -256,7 +256,7 @@
 
     &:hover {
       border-color: var(--pl-border-strong);
-      box-shadow: var(--pl-shadow-md);
+      box-shadow: style.depth((var(--pl-shadow-md)), $editorial: true);
       transform: translateY(-2px);
 
       &::before {

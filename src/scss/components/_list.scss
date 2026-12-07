@@ -1,5 +1,6 @@
 // List: unstyled lists, bullets, dividers and list-group.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
 
@@ -151,7 +152,9 @@ $check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   margin: 0;
   padding: 0;
   list-style: none;
-  @include surface(var(--pl-list-group-radius), var(--pl-shadow-xs));
+  @include surface(var(--pl-list-group-radius), style.depth(var(--pl-shadow-xs)));
+  border-color: var(--pl-glass-edge, var(--pl-border));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
 }
 
 .pl-list-group-item {

@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-countdown {
   --pl-countdown-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
@@ -202,7 +203,7 @@
     position: relative;
     min-width: calc(var(--pl-countdown-size) * 1.9);
     padding: calc(var(--pl-countdown-size) * 0.32) calc(var(--pl-countdown-size) * 0.3) calc(var(--pl-countdown-size) * 0.26);
-    @include surface(var(--pl-radius-lg), var(--pl-shadow-sm));
+    @include surface(var(--pl-radius-lg), style.depth(var(--pl-shadow-sm)));
   }
 
   .pl-countdown-separator {

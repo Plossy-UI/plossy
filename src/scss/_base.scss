@@ -1,5 +1,6 @@
 // Plossy — base: reset and default look of HTML elements.
 @use 'abstracts' as *;
+@use 'style-scope' as style;
 
 *,
 *::before,
@@ -27,6 +28,7 @@ html {
 body {
   margin: 0;
   background: var(--pl-bg);
+  background-image: var(--_pl-style-texture, none);
   color: var(--pl-text);
   font-family: var(--pl-font-sans);
   font-size: var(--pl-text-md);
@@ -36,6 +38,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+// A local style also applies to ordinary inherited text. Component rules and
+// author declarations on the scope can still set their own typography.
+:where([data-pl-style]:not(:root)) {
+  font-family: var(--pl-font-sans);
+  font-size: var(--pl-text-md);
+  font-weight: var(--pl-body-weight, 400);
+  line-height: var(--pl-leading);
 }
 
 ::selection {
@@ -97,6 +108,19 @@ a {
   }
 }
 
+a:not([class]) {
+  text-decoration-color: style.when(editorial, currentColor, color-mix(in oklab, currentColor 30%, transparent));
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+h1 em, h2 em {
+  font-family: style.when(tender, var(--pl-font-display), inherit);
+  color: style.when(tender, var(--pl-primary-text), inherit);
+}
+
 b, strong {
   font-weight: 620;
 }
@@ -107,7 +131,7 @@ small {
 
 mark {
   padding: 0.05em 0.3em;
-  border-radius: var(--pl-radius-xs);
+  border-radius: var(--_pl-style-mark-radius, var(--pl-radius-xs));
   background: var(--pl-spark);
   color: var(--pl-on-spark);
 }
@@ -139,11 +163,14 @@ dd { margin-inline-start: 0; }
 
 blockquote {
   padding-block: 0.2em;
-  padding-inline: 1.25em 0;
-  border-inline-start: 2px solid var(--pl-primary);
+  padding-inline: style.when(editorial, 0, 1.25em 0);
+  border-inline-start: style.when(editorial, 0, 2px solid var(--pl-primary));
   font-family: var(--pl-font-display);
-  font-size: var(--pl-text-xl);
-  line-height: 1.4;
+  font-size: style.when(editorial, var(--pl-text-2xl), var(--pl-text-xl));
+  font-style: style.when(editorial, italic, style.when(elegant, italic, style.when(tender, italic, inherit)));
+  font-weight: style.when(elegant, 400, inherit);
+  color: style.when(tender, var(--pl-primary-text), inherit);
+  line-height: style.when(editorial, 1.15, 1.4);
   letter-spacing: -0.015em;
 
   footer {
@@ -173,7 +200,7 @@ code, kbd, samp, pre {
 :not(pre) > code {
   padding: 0.14em 0.4em;
   border: 1px solid var(--pl-border);
-  border-radius: var(--pl-radius-xs);
+  border-radius: var(--_pl-style-code-radius, var(--pl-radius-xs));
   background: var(--pl-muted);
   color: var(--pl-primary-text);
   white-space: nowrap;

@@ -1,5 +1,6 @@
 // Text: sizes, weights, colors, alignment, effects.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 // ── Styles
 .pl-text-lead {
@@ -210,12 +211,12 @@ td.pl-text-break {
   padding-inline: 0.12em;
   margin-inline: -0.12em;
   border-radius: 0.2em;
-  background-image: linear-gradient(
+  background-image: style.when(flat, linear-gradient(transparent 40%, var(--pl-text-highlight-color) 40%, var(--pl-text-highlight-color) 67%, transparent 67%), linear-gradient(
     transparent 62%,
     color-mix(in oklab, var(--pl-text-highlight-color) 78%, transparent) 62%,
     color-mix(in oklab, var(--pl-text-highlight-color) 78%, transparent) 92%,
     transparent 92%
-  );
+  ));
   background-repeat: no-repeat;
   background-size: 100% 100%;
   -webkit-box-decoration-break: clone;

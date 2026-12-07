@@ -29,6 +29,10 @@ cart.show();
 const same: InstanceType<typeof bootstrap.Modal> | null = bootstrap.Modal.getInstance('#cart');
 new bootstrap.Dropdown('#menu', { autoClose: 'outside' }).update();
 new bootstrap.Popover('#help', { html: true, content: '<b>…</b>' }).setContent({ '.popover-body': 'x' });
+new bootstrap.Tooltip('#hint', { delay: { show: 120, hide: 80 } }).show();
+new bootstrap.Popover('#help', { delay: 150, trigger: 'manual' }).hide();
+// @ts-expect-error — delay entries are milliseconds
+new bootstrap.Tooltip('#hint', { delay: { show: '120ms' } });
 const shown: boolean = new bootstrap.Toast('#saved', { delay: 2000 }).isShown();
 document.addEventListener('slid.bs.carousel', (event) => event.from + event.to);
 document.addEventListener('show.bs.modal', (event) => event.relatedTarget?.id);

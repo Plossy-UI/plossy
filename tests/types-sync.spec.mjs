@@ -175,8 +175,14 @@ test('plossy.bootstrap.d.ts declares what the adapter implements: classes, metho
   for (const match of source.matchAll(/\b(?:fire|allow)\([\w.]+, '(\w+)', (?:'(\w+)'|kind)[,)]/g)) {
     for (const kind of match[2] ? [match[2]] : kinds[owner(match.index)]) fired.add(`${match[1]}.bs.${kind}`);
   }
+  // The positioning diagnostic detects unsupported options to warn about them.
+  const diagnostic = source.match(/^  checkPositioning\(config, raw\) \{\n[\s\S]*?^  \}/m);
+  expect(diagnostic?.[0]).toContain('console.warn(');
+  const unsupported = [...diagnostic[0].matchAll(/\bconfig\?\.(\w+)/g)].map((match) => match[1]);
+  expect(unsupported).toEqual(['popperConfig']);
+  const implementation = source.replace(diagnostic[0], '');
   const read = new Set();
-  for (const match of source.matchAll(/\boption\('([\w-]+)'|\bthis\.(?:text|given)\('(\w+)'|\b(?:_config|config\?)\.(\w+)/g)) read.add(camel(match[1] || match[2] || match[3]));
+  for (const match of implementation.matchAll(/\boption\('([\w-]+)'|\bthis\.(?:text|given)\('(\w+)'|\b(?:_config|config\?)\.(\w+)/g)) read.add(camel(match[1] || match[2] || match[3]));
 
   // Declarations.
   const program = ts.createProgram([file], { skipLibCheck: true });
@@ -199,6 +205,7 @@ test('plossy.bootstrap.d.ts declares what the adapter implements: classes, metho
   expect([...declared.classes.keys()].sort()).toEqual(adapter.filter((name) => name !== 'plossy').sort());
   for (const [name, methods] of declared.classes) expect(methods, name).toEqual([...methodsOf(name)].sort());
   expect([...declared.events].sort()).toEqual([...fired].sort());
+  for (const name of unsupported) expect(declared.options.has(name), name).toBe(false);
   expect([...declared.options].sort()).toEqual([...read].sort());
 });
 

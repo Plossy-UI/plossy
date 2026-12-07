@@ -35,14 +35,14 @@ const page = (withPlossy) => `<!doctype html><html lang="pl"><head><meta charset
   ${withPlossy ? `<script>performance.mark('js-start');</script><script src="${ORIGIN}/plossy.min.js"></script><script>performance.mark('js-end');</script>` : ''}
   </body></html>`;
 
-async function prepare(browserPage, withPlossy) {
+async function prepare(browserPage, withPlossy, slowdown = CPU_SLOWDOWN) {
   await browserPage.route(`${ORIGIN}/**`, (route) => {
     const name = new URL(route.request().url()).pathname.slice(1);
     if (name === '') return route.fulfill({ contentType: 'text/html', body: page(withPlossy) });
     return route.fulfill({ contentType: name.endsWith('.css') ? 'text/css' : 'text/javascript', body: readFileSync(join(dist, name)) });
   });
   const cdp = await browserPage.context().newCDPSession(browserPage);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
   await browserPage.goto(`${ORIGIN}/`);
 }
 
@@ -88,4 +88,55 @@ test('JS performance — start and AJAX swap of 100 products', async ({ browser 
   report(`Swapping ${PRODUCTS} products — with Plossy`, plossy);
   report(`Plossy cost per swap`, plossy - baseline);
   report(`Plossy cost per product`, (plossy - baseline) / PRODUCTS);
+});
+
+test('historical benchmark — mount and remove 100 and 1000 product cards', async ({ page }) => {
+  test.slow();
+  await prepare(page, true, 1);
+  for (const count of [100, 1000]) {
+    const result = await page.evaluate(async (count) => {
+      const list = document.querySelector('#lista');
+      const card = `<article class="pl-card">
+        <div class="pl-quantity" data-pl-quantity><input type="number" value="1" min="1" aria-label="Quantity"></div>
+        <button class="pl-button" type="button" data-pl-tooltip="Add to cart">Add</button>
+        <div class="pl-accordion" data-pl-accordion><div class="pl-accordion-item">
+          <button type="button" class="pl-accordion-title">Details</button>
+          <div class="pl-accordion-content">Description</div>
+        </div></div>
+      </article>`;
+      const markup = card.repeat(count);
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+      const names = ['quantity', 'tooltip', 'accordion'];
+      const samples = { insert: [], remove: [] };
+      for (let round = 0; round < 18; round++) {
+        const start = performance.now();
+        list.innerHTML = markup;
+        const last = list.lastElementChild;
+        const widgets = names.map((name) => last.querySelector(`[data-pl-${name}]`));
+        await tick();
+        if (!widgets.every((el, i) => Plossy.getInstance(el, names[i]))) throw new Error('Insertion did not mount all widgets');
+        list.getBoundingClientRect();
+        const afterInsert = performance.now();
+        if (list.querySelectorAll('.pl-quantity button').length !== count * 2) throw new Error('Missing quantity controls');
+
+        const teardown = performance.now();
+        list.replaceChildren();
+        // The observer schedules cleanup after the mutation task.
+        await tick();
+        await tick();
+        if (widgets.some((el, i) => Plossy.getInstance(el, names[i]))) throw new Error('Removal did not release all widgets');
+        list.getBoundingClientRect();
+        const afterRemove = performance.now();
+        if (round >= 3) {
+          samples.insert.push(afterInsert - start);
+          samples.remove.push(afterRemove - teardown);
+        }
+      }
+      return Object.fromEntries(Object.entries(samples).map(([name, values]) => {
+        values.sort((a, b) => a - b);
+        return [name, { median: values[7], p90: values[13] }];
+      }));
+    }, count);
+    console.log(`Historical benchmark ${count} cards (ms): ${JSON.stringify(result)}`);
+  }
 });

@@ -4,6 +4,11 @@
 > **Don't patch. Understand.**  
 > **Don't complicate. Simplify.**  
 > **Don't claim. Prove.**
+> **Stability before expansion.**
+> **Usability before impressiveness.**
+> **Evidence before claims.**
+
+Our goal is not to build the largest UI framework, but one that developers can trust and genuinely enjoy working with.
 
 Plossy is built to earn and maintain the trust of developers for years to come. Every contribution must reflect this responsibility.
 

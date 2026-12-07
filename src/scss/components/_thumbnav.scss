@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-thumbnav {
   --pl-thumbnav-w: 5rem;
@@ -68,9 +69,8 @@
   > li.pl-active > * {
     opacity: 1;
     filter: none;
-    box-shadow:
-      0 0 0 2px var(--pl-thumbnav-ring-gap),
-      0 0 0 4px var(--pl-thumbnav-ring);
+    box-shadow: style.depth((0 0 0 2px var(--pl-thumbnav-ring-gap),
+      0 0 0 4px var(--pl-thumbnav-ring)));
     transform: none;
   }
 

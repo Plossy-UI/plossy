@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-slidenav-previous,
 .pl-slidenav-next {
@@ -19,9 +20,8 @@
   background: color-mix(in oklab, var(--pl-surface) 78%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.6);
   backdrop-filter: blur(12px) saturate(1.6);
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.25),
-    var(--pl-shadow-sm);
+  box-shadow: style.depth((inset 0 1px 0 oklch(1 0 0 / 0.25),
+    var(--pl-shadow-sm)));
   color: var(--pl-text);
   text-decoration: none;
   // Text (if any) stays only for screen readers.
@@ -47,9 +47,8 @@
   &:hover {
     border-color: var(--pl-border-strong);
     background: var(--pl-surface);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.25),
-      var(--pl-shadow-md);
+    box-shadow: style.depth((inset 0 1px 0 oklch(1 0 0 / 0.25),
+      var(--pl-shadow-md)));
     color: var(--pl-text);
     transform: scale(1.08);
   }

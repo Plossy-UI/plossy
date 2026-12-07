@@ -5,6 +5,7 @@
 // so each scope also includes the `derived` mixin (merged in the build).
 @use '../abstracts' as *;
 @use '../tokens-mixins' as tokens;
+@use '../theme-palette' as theme;
 
 // "secondary" and "ink" are tones inverted against the background. On the .pl-light
 // element ITSELF they are always dark (ink), so `.pl-background-secondary.pl-light`
@@ -43,6 +44,7 @@
 }
 
 .pl-light {
+  --_pl-style-accent-text: initial;
   @include tokens.dark;
   @include tokens.derived;
   @include ink-dark;
@@ -50,6 +52,7 @@
 }
 
 .pl-dark {
+  --_pl-style-accent-text: initial;
   @include tokens.light;
   @include tokens.derived;
   @include ink-light;
@@ -60,19 +63,9 @@
 // .pl-preserve-color inside an inverted scope returns to the page theme
 // (e.g. a white card in a dark section).
 .pl-preserve-color {
-  @include tokens.light;
+  --_pl-style-accent-text: initial;
+  @include theme.resolve($use-preset: false);
+  @include tokens.on-primary;
   @include tokens.derived;
   color: var(--pl-text);
-}
-
-[data-pl-theme='dark'] .pl-preserve-color {
-  @include tokens.dark;
-  @include tokens.derived;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-pl-theme='auto'] .pl-preserve-color {
-    @include tokens.dark;
-    @include tokens.derived;
-  }
 }

@@ -1,5 +1,6 @@
 // Totop: "back to top" button with an optional scroll progress ring.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5'/%3E%3Cpath d='m6 11 6-6 6 6'/%3E%3C/svg%3E");
 
@@ -19,7 +20,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   border: 1px solid var(--pl-border);
   border-radius: 50%;
   background: var(--pl-surface);
-  box-shadow: var(--pl-shadow-sm);
+  box-shadow: style.depth((var(--pl-shadow-sm)), $editorial: true);
   color: var(--pl-text-muted);
   text-decoration: none;
   cursor: pointer;
@@ -51,7 +52,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 
   &:hover {
     border-color: var(--pl-border-strong);
-    box-shadow: var(--pl-shadow-md);
+    box-shadow: style.depth((var(--pl-shadow-md)), $editorial: true);
     color: var(--pl-text);
     text-decoration: none;
     transform: translateY(-2px);
@@ -71,9 +72,8 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
 .pl-totop:is(.pl-totop-primary, .pl-totop-secondary, .pl-totop-success, .pl-totop-warning, .pl-totop-danger, .pl-totop-info) {
   border-color: transparent;
   background: var(--pl-tone);
-  box-shadow:
-    inset 0 1px 0 oklch(1 0 0 / 0.16),
-    0 8px 20px -8px color-mix(in oklab, var(--pl-tone) 70%, transparent);
+  box-shadow: style.depth((inset 0 1px 0 oklch(1 0 0 / 0.16),
+    0 8px 20px -8px color-mix(in oklab, var(--pl-tone) 70%, transparent)), $editorial: true);
   color: var(--pl-on-tone);
 
   &:hover {
@@ -109,7 +109,7 @@ $arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
   right: var(--pl-totop-x, 1.5rem);
   bottom: var(--pl-totop-y, 1.5rem);
   z-index: var(--pl-z-sticky);
-  box-shadow: var(--pl-shadow-lg);
+  box-shadow: style.depth((var(--pl-shadow-lg)), $editorial: true);
 
   &:not(.pl-active) {
     opacity: 0;

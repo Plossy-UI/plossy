@@ -1,4 +1,5 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-navbar-container {
   --pl-navbar-h: 4rem;
@@ -6,7 +7,8 @@
   --pl-navbar-bg: var(--pl-surface);
 
   position: relative;
-  border-bottom: 1px solid var(--pl-border);
+  border-bottom: 1px solid var(--pl-glass-edge, var(--pl-border));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
   background: var(--pl-navbar-bg);
   color: var(--pl-text);
   transition:
@@ -478,8 +480,8 @@
   --pl-navbar-bg: color-mix(in oklab, var(--pl-surface) 68%, transparent);
   --pl-navbar-hover: color-mix(in oklab, var(--pl-text) 8%, transparent);
   border-bottom-color: color-mix(in oklab, var(--pl-border) 70%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: style.when(glass, blur(22px) saturate(1.9), blur(18px) saturate(1.7));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), blur(18px) saturate(1.7));
 }
 
 // Floating pill — detached from the edge, rounded, with a shadow.
@@ -498,8 +500,8 @@
   box-shadow:
     inset 0 1px 0 oklch(1 0 0 / 0.12),
     var(--pl-shadow-md);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: style.when(glass, blur(22px) saturate(1.9), blur(18px) saturate(1.7));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), blur(18px) saturate(1.7));
 
   .pl-navbar-logo {
     padding-inline-start: 0.6rem;
@@ -529,8 +531,8 @@
   &.pl-navbar-transparent {
     --pl-navbar-bg: color-mix(in oklab, var(--pl-surface) 82%, transparent);
     border-bottom-color: var(--pl-border);
-    -webkit-backdrop-filter: blur(18px) saturate(1.7);
-    backdrop-filter: blur(18px) saturate(1.7);
+    -webkit-backdrop-filter: style.when(glass, blur(22px) saturate(1.9), blur(18px) saturate(1.7));
+    backdrop-filter: style.when(glass, blur(22px) saturate(1.9), blur(18px) saturate(1.7));
   }
 
   &.pl-navbar-floating {

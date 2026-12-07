@@ -1,7 +1,9 @@
 // Badge: counter / notification dot.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-badge {
+  --_pl-badge-radius: initial;
   --pl-tone: var(--pl-primary);
   --pl-on-tone: var(--pl-on-primary);
   --pl-tone-soft: var(--pl-primary-soft);
@@ -74,12 +76,13 @@ a.pl-badge {
 
 .pl-badge-outline {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pl-tone) 50%, transparent);
+  box-shadow: style.depth((inset 0 0 0 1px color-mix(in oklab, var(--pl-tone) 50%, transparent)), $editorial: true);
   color: var(--pl-tone-text);
 }
 
 // Less rounded (pill by default).
 .pl-badge-rounded {
+  --_pl-badge-radius: var(--pl-radius-xs);
   border-radius: var(--pl-radius-xs);
 }
 
@@ -181,16 +184,15 @@ a.pl-badge {
     top: 0;
     right: 0;
     z-index: 1;
-    box-shadow: 0 0 0 2px var(--pl-badge-ring);
+    box-shadow: style.depth((0 0 0 2px var(--pl-badge-ring)), $editorial: true);
     transform: translate(var(--pl-badge-offset), calc(var(--pl-badge-offset) * -1));
     pointer-events: none;
   }
 
   > .pl-badge-outline {
     background: var(--pl-badge-ring);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in oklab, var(--pl-tone) 50%, transparent),
-      0 0 0 2px var(--pl-badge-ring);
+    box-shadow: style.depth((inset 0 0 0 1px color-mix(in oklab, var(--pl-tone) 50%, transparent),
+      0 0 0 2px var(--pl-badge-ring)), $editorial: true);
   }
 
   > .pl-badge-bottom-right {
@@ -261,4 +263,12 @@ a.pl-badge {
     forced-color-adjust: none;
     background: Highlight;
   }
+}
+
+.pl-badge:not(.pl-badge-dot) {
+  border-radius: style.when(flat, 0, var(--_pl-badge-radius, var(--pl-radius-pill)));
+  text-transform: style.when(elegant, uppercase, none);
+  letter-spacing: style.when(elegant, 0.1em, -0.01em);
+  border: style.when(pop, 1.5px solid var(--pl-pop-edge), none);
+  font-weight: style.when(pop, 650, 600);
 }

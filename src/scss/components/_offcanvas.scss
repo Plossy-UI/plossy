@@ -1,6 +1,7 @@
 // Offcanvas: panel sliding in from a screen edge, on a native <dialog>.
 // Side: .pl-offcanvas-left|right|top|bottom (set by JS from the `side` option).
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-offcanvas {
   --pl-offcanvas-width: 21rem;
@@ -67,10 +68,11 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: var(--pl-surface);
+  border-color: var(--pl-glass-edge, currentColor);
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
+  background-image: var(--_pl-style-texture, #{style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none)});
   border-radius: var(--pl-offcanvas-radius);
-  box-shadow:
-    var(--pl-shadow-xl),
-    var(--pl-offcanvas-bleed) 0 0 var(--pl-surface);
+  box-shadow: style.depth((var(--pl-shadow-xl), var(--pl-offcanvas-bleed) 0 0 var(--pl-surface)));
   touch-action: pan-y;
 
   &:focus {

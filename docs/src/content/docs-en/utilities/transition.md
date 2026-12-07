@@ -190,4 +190,4 @@ The transition is also triggered by the `.pl-active` class on the `.pl-transitio
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `--pl-transition-duration` | `var(--pl-dur-3)` (320 ms) | Transition duration. |
+| `--pl-transition-duration` | `var(--pl-dur-3)` (380 ms) | Transition duration. |

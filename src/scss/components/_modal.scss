@@ -1,6 +1,7 @@
 // Modal on a native <dialog> (showModal). The <dialog> itself is a transparent full-screen layer;
 // the visible panel is .pl-modal-dialog.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-modal {
   --pl-modal-width: 36rem;
@@ -58,7 +59,10 @@
   background: var(--pl-surface);
   border: 1px solid var(--pl-border);
   border-radius: var(--pl-modal-radius);
-  box-shadow: var(--pl-shadow-xl);
+  box-shadow: style.depth(var(--pl-shadow-xl));
+  border-color: var(--pl-glass-edge, var(--pl-border));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
+  background-image: var(--_pl-style-texture, #{style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none)});
   transform-origin: 50% 40%;
 
   &:focus {

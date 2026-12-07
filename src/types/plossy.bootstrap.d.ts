@@ -83,8 +83,10 @@ type TipContent = string | Element | ((this: Element, element: Element) => strin
 export interface TooltipOptions {
   title?: TipContent;
   placement?: 'top' | 'bottom' | 'left' | 'right' | 'start' | 'end' | ((this: Element, element: Element) => string);
-  /** Space-separated: `hover`, `focus`, `click`. */
+  /** Space-separated `hover`, `focus`, `click`, or `manual` on its own. */
   trigger?: string;
+  /** Trigger delay in milliseconds. Explicit show(), hide(), and toggle() are immediate. */
+  delay?: number | { show?: number; hide?: number };
   /** Inserts text content as HTML. Works only from JavaScript; content still read from an attribute is sanitized. */
   html?: boolean;
   /** Where the tip is appended (default: `<body>`). */

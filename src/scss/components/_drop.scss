@@ -1,5 +1,6 @@
 // Drop: floating card attached to a toggle + dropdown menu (.pl-dropdown-nav).
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-drop {
   --pl-drop-width: 18rem;
@@ -10,6 +11,10 @@
   --pl-drop-ty: -8px;
 
   @include floating-surface(var(--pl-drop-radius));
+  box-shadow: style.depth(var(--pl-shadow-lg));
+  border-color: var(--pl-glass-edge, var(--pl-border));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
+  background-image: var(--_pl-style-texture, #{style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none)});
   // Hidden until JS opens it (no flash before init).
   display: none;
   box-sizing: border-box;

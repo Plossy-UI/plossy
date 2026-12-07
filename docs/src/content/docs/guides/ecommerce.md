@@ -56,8 +56,8 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 1. **Załaduj pliki** w layoucie sklepu — z CDN-u albo własnego serwera:
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.core.min.css">
-   <script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
    ```
 
    Własne klasy Plossy zaczynają się od `pl-`, więc nigdy nie zderzą się z motywem, który korzysta z Bootstrapa. `plossy.core.min.css` ma domyślny styl, `plossy.min.css` wszystkie dziesięć. Do takiego motywu nie dodawaj opcjonalnego `plossy.bootstrap.min.css`.
@@ -65,7 +65,7 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
    **Plossy nadpisuje style twojego motywu?** Użyj zamiast tego `plossy.layered.min.css`. Wygląda dokładnie tak samo jak `plossy.min.css`, z jedną różnicą: gdy motyw i Plossy „spierają się” o wygląd jakiegoś elementu, **zawsze wygrywa motyw**. Bez `!important` i bez szukania mocniejszych selektorów.
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.layered.min.css">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.layered.min.css">
    ```
 
    Dobrze wiedzieć:
@@ -150,10 +150,10 @@ Wstaw istniejące pole ilości i inne kontrolki obok `.product-cart-slot`. Zacho
 
 ## Wydajność
 
-Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawienie **1000 kart produktów** — 3000 komponentów (quantity, tooltip, accordion) — razem z parsowaniem HTML-a, układem strony i uruchomieniem komponentów zajęło około **175 ms**; usunięcie ich z automatycznym sprzątaniem około **15 ms**. 100 kart to około 35 ms. Telefon ze średniej półki jest kilka razy wolniejszy, więc długie listy jak zwykle dziel na strony albo doładowuj.
+W przedpremierowym buildzie oznaczonym roboczo jako Plossy 0.9.2 RC, w Chromium 159 na Intel Core i9-12900H bez spowolnienia CPU, mediana wstawiania **100 kart** wyniosła **16,4 ms**, a usuwania **8,9 ms**. Dla **1000 kart** (3000 komponentów) było to **145,0 ms** i **49,0 ms**. 90. percentyl dla 1000 kart wyniósł odpowiednio **193,1 ms** i **63,3 ms**. Historyczny pomiar 0.4 wykonywano na Ryzen 9 7900. [Metoda pomiaru](/pl/docs/start/quality/#uruchamianie-lokalne).
 
 ## Uczciwie o ograniczeniach
 
 - **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
-- **Rozmiary:** pełny CSS to <!-- size:css -->74 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->68 kB<!-- /size -->, a JavaScript <!-- size:js -->90 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw; w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów.
+- **Rozmiary:** pełny CSS to <!-- size:css -->76 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->72 kB<!-- /size -->, a JavaScript <!-- size:js -->90 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw, ale w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów, których dołączanie może znacząco zwiększyć łączny rozmiar CSS i JavaScript aplikacji.

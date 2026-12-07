@@ -1,56 +1,62 @@
 // "Glass" style: depth — translucent, blurred surfaces on a luminous background,
 // large radii and a soft glow.
 @use 'engine' as *;
+@use '../style-scope' as style;
 
-@include preset('glass') {
+$light: (
+  "--pl-shadow-color": 0.35 0.12 285,
+  "--pl-bg": oklch(0.93 0.045 285),
+  "--pl-surface": oklch(1 0 0 / 0.36),
+  "--pl-surface-raised": oklch(1 0 0 / 0.72),
+  "--pl-glass-edge": oklch(1 0 0 / 0.75),
+  "--pl-glass-shine": oklch(1 0 0 / 0.55),
+  "--pl-glass-glow": 1,
+  "--pl-muted": oklch(0.55 0.1 285 / 0.08),
+  "--pl-muted-strong": oklch(0.55 0.1 285 / 0.14),
+  "--pl-border": oklch(0.55 0.1 285 / 0.16),
+  "--pl-border-strong": oklch(0.5 0.08 285 / 0.3),
+  "--pl-text": oklch(0.24 0.04 285),
+  "--pl-text-muted": oklch(0.44 0.04 285),
+  "--pl-text-subtle": oklch(0.49 0.035 285),
+  "--pl-overlay": oklch(0.3 0.08 285 / 0.3),
+);
+
+$dark: (
+  "--pl-shadow-color": 0 0 0,
+  "--pl-bg": oklch(0.155 0.035 285),
+  "--pl-surface": oklch(1 0 0 / 0.07),
+  "--pl-glass-edge": oklch(1 0 0 / 0.18),
+  "--pl-glass-shine": oklch(1 0 0 / 0.14),
+  "--pl-glass-glow": 0.8,
+  "--pl-surface-raised": oklch(0.26 0.045 285 / 0.82),
+  "--pl-muted": oklch(1 0 0 / 0.07),
+  "--pl-muted-strong": oklch(1 0 0 / 0.12),
+  "--pl-border": oklch(1 0 0 / 0.14),
+  "--pl-border-strong": oklch(1 0 0 / 0.26),
+  "--pl-text": oklch(0.96 0.015 285),
+  "--pl-text-muted": oklch(0.78 0.025 285),
+  "--pl-text-subtle": oklch(0.69 0.03 285),
+  "--pl-overlay": oklch(0.08 0.03 285 / 0.6),
+);
+
+@include preset('glass', $light, $dark) {
   --pl-radius-xs: 8px;
   --pl-radius-sm: 12px;
   --pl-radius-md: 16px;
   --pl-radius-lg: 24px;
   --pl-radius-xl: 34px;
   --pl-shadow-scale: 1.35;
-  --pl-shadow-color: 0.35 0.12 285;
   --pl-lift: 1.4;
   --pl-heading-weight: 600;
 
-  --pl-bg: oklch(0.93 0.045 285);
-  --pl-surface: oklch(1 0 0 / 0.36);
-  --pl-surface-raised: oklch(1 0 0 / 0.72);
   // Glass edge and gloss (lighter than a regular border).
-  --pl-glass-edge: oklch(1 0 0 / 0.75);
-  --pl-glass-shine: oklch(1 0 0 / 0.55);
-  --pl-glass-glow: 1;
-  --pl-muted: oklch(0.55 0.1 285 / 0.08);
-  --pl-muted-strong: oklch(0.55 0.1 285 / 0.14);
-  --pl-border: oklch(0.55 0.1 285 / 0.16);
-  --pl-border-strong: oklch(0.5 0.08 285 / 0.3);
-  --pl-text: oklch(0.24 0.04 285);
-  --pl-text-muted: oklch(0.44 0.04 285);
-  --pl-text-subtle: oklch(0.49 0.035 285);
-  --pl-overlay: oklch(0.3 0.08 285 / 0.3);
-}
-
-@include preset-dark('glass') {
-  --pl-shadow-color: 0 0 0;
-  --pl-bg: oklch(0.155 0.035 285);
-  --pl-surface: oklch(1 0 0 / 0.07);
-  --pl-glass-edge: oklch(1 0 0 / 0.18);
-  --pl-glass-shine: oklch(1 0 0 / 0.14);
-  --pl-glass-glow: 0.8;
-  --pl-surface-raised: oklch(0.26 0.045 285 / 0.82);
-  --pl-muted: oklch(1 0 0 / 0.07);
-  --pl-muted-strong: oklch(1 0 0 / 0.12);
-  --pl-border: oklch(1 0 0 / 0.14);
-  --pl-border-strong: oklch(1 0 0 / 0.26);
-  --pl-text: oklch(0.96 0.015 285);
-  --pl-text-muted: oklch(0.78 0.025 285);
-  --pl-text-subtle: oklch(0.69 0.03 285);
-  --pl-overlay: oklch(0.08 0.03 285 / 0.6);
+  @include style.select(glass);
 }
 
 // Luminous page background: colored blobs spread across the viewport (not only corners),
 // so the glass has something to blur halfway down a long page too.
-[data-pl-style='glass'] body::before {
+:root[data-pl-style='glass'] body:not([data-pl-style])::before,
+body[data-pl-style='glass']::before {
   content: '';
   position: fixed;
   inset: 0 0 auto;
@@ -64,27 +70,4 @@
     radial-gradient(40rem 30rem at 78% 58%, color-mix(in oklab, var(--pl-primary) calc(34% * var(--pl-glass-glow)), transparent), transparent 66%),
     radial-gradient(42rem 32rem at 14% 62%, color-mix(in oklab, var(--pl-info) calc(44% * var(--pl-glass-glow)), transparent), transparent 66%),
     radial-gradient(50rem 36rem at 55% 108%, color-mix(in oklab, var(--pl-spark) calc(40% * var(--pl-glass-glow)), transparent), transparent 66%);
-}
-
-[data-pl-style='glass'] {
-  :is(
-      .pl-card, .pl-tile, .pl-drop, .pl-popover, .pl-modal-dialog, .pl-offcanvas-bar, .pl-notification,
-      .pl-navbar-container, .pl-input, .pl-textarea, .pl-select, .pl-list-group, .pl-alert, .pl-accordion-card > .pl-accordion-item,
-      .pl-button:not(.pl-button-ghost, .pl-button-text, .pl-button-link)
-    ) {
-    backdrop-filter: blur(22px) saturate(1.9);
-  }
-
-  // Glass edge — lighter at the top.
-  :is(.pl-card, .pl-modal-dialog, .pl-drop, .pl-popover, .pl-notification) {
-    background-image: linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%);
-  }
-
-  // Light pane edge instead of a regular border.
-  :is(
-      .pl-card:not(.pl-card-primary, .pl-card-secondary, .pl-card-ghost),
-      .pl-tile-default, .pl-modal-dialog, .pl-drop, .pl-popover, .pl-notification, .pl-navbar-container, .pl-list-group, .pl-offcanvas-bar
-    ) {
-    border-color: var(--pl-glass-edge);
-  }
 }

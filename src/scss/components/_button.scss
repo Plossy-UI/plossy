@@ -1,9 +1,26 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
+
+@function button-depth($fallback) {
+  @return style.depth(var(--_pl-button-toy-shadow, var(--_pl-button-pop-shadow, var(--_pl-button-tender-shadow, #{$fallback}))), $editorial: true);
+}
+
+@function button-transform($fallback) {
+  @return var(--_pl-button-group-transform, var(--_pl-button-toy-transform, var(--_pl-button-pop-transform, #{$fallback})));
+}
 
 .pl-button {
   --pl-button-h: var(--pl-control-h);
-  --pl-button-px: 1.05em;
-  --pl-button-radius: var(--pl-radius-md);
+  --pl-button-px: var(--_pl-style-button-padding, 1.05em);
+  --pl-button-radius: #{style.when(pill-button, var(--pl-radius-pill), var(--pl-radius-md))};
+  --_pl-button-group-transform: initial;
+  --_pl-button-border: initial;
+  --_pl-button-transition-ease: initial;
+  --_pl-button-tender-shadow: initial;
+  --_pl-button-toy-shadow: initial;
+  --_pl-button-pop-shadow: initial;
+  --_pl-button-toy-transform: initial;
+  --_pl-button-pop-transform: initial;
 
   position: relative;
   display: inline-flex;
@@ -13,10 +30,11 @@
   max-width: 100%;
   min-height: var(--pl-button-h);
   padding: 0.4em var(--pl-button-px);
-  border: var(--pl-border-w) solid var(--pl-border);
+  border: var(--pl-border-w) solid var(--_pl-button-border, var(--pl-border));
   border-radius: var(--pl-button-radius);
   background: var(--pl-surface);
-  box-shadow: var(--pl-shadow-xs);
+  box-shadow: button-depth(var(--pl-shadow-xs));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
   color: var(--pl-text);
   font-family: var(--pl-font-sans);
   font-size: var(--pl-control-text);
@@ -31,20 +49,21 @@
   user-select: none;
   cursor: pointer;
   transition:
-    background-color var(--pl-dur-2) var(--pl-ease),
-    border-color var(--pl-dur-2) var(--pl-ease),
-    color var(--pl-dur-2) var(--pl-ease),
+    background-color var(--pl-dur-2) var(--_pl-button-transition-ease, var(--pl-ease)),
+    border-color var(--pl-dur-2) var(--_pl-button-transition-ease, var(--pl-ease)),
+    color var(--pl-dur-2) var(--_pl-button-transition-ease, var(--pl-ease)),
     box-shadow var(--pl-dur-3) var(--pl-ease),
     transform var(--pl-dur-3) var(--pl-ease-spring);
 
   &:hover {
-    border-color: var(--pl-border-strong);
+    border-color: var(--_pl-button-border, var(--pl-border-strong));
     background: var(--pl-muted);
     text-decoration: none;
+    transform: button-transform(none);
   }
 
   &:active {
-    transform: scale(var(--pl-press));
+    transform: button-transform(scale(var(--pl-press)));
     transition-duration: var(--pl-dur-1);
   }
 
@@ -75,62 +94,87 @@
   }
 }
 
+.pl-button:not(.pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger, .pl-button-info, .pl-button-soft, .pl-button-outline, .pl-button-ghost, .pl-button-text, .pl-button-link) {
+  border-color: var(--_pl-button-border, #{style.when(outline-button, var(--pl-text), var(--pl-border))});
+  background-color: style.when(outline-button, transparent, var(--pl-surface));
+
+  &:hover {
+    border-color: var(--_pl-button-border, #{style.when(outline-button, var(--pl-text), var(--pl-border-strong))});
+    background-color: style.when(outline-button, var(--pl-text), var(--pl-muted));
+    color: style.when(outline-button, var(--pl-bg), var(--pl-text));
+  }
+}
+
 // ── Tones (solid fill)
 @include tones('pl-button');
 
 .pl-button:is(.pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger, .pl-button-info) {
-  border-color: transparent;
+  border-color: var(--_pl-button-border, transparent);
   background: var(--pl-tone);
   color: var(--pl-on-tone);
-  box-shadow:
+  box-shadow: button-depth((
     inset 0 1px 0 oklch(1 0 0 / calc(0.16 * var(--pl-gloss))),
     inset 0 -1px 0 oklch(0 0 0 / calc(0.08 * var(--pl-gloss))),
-    0 1px 2px color-mix(in oklab, var(--pl-tone) calc(40% * var(--pl-gloss)), transparent);
+    0 1px 2px color-mix(in oklab, var(--pl-tone) calc(40% * var(--pl-gloss)), transparent)
+  ));
 
   &:hover {
     background: color-mix(in oklab, var(--pl-tone), var(--pl-mix-strong) 10%);
-    box-shadow:
+    box-shadow: button-depth((
       inset 0 1px 0 oklch(1 0 0 / calc(0.16 * var(--pl-gloss))),
       inset 0 -1px 0 oklch(0 0 0 / calc(0.08 * var(--pl-gloss))),
-      0 8px 20px -8px color-mix(in oklab, var(--pl-tone) calc(70% * var(--pl-gloss)), transparent);
-    transform: translateY(calc(-1px * var(--pl-lift)));
+      0 8px 20px -8px color-mix(in oklab, var(--pl-tone) calc(70% * var(--pl-gloss)), transparent)
+    ));
+    transform: button-transform(translateY(calc(-1px * var(--pl-lift))));
   }
 
   &:active {
-    transform: scale(var(--pl-press));
+    transform: button-transform(scale(var(--pl-press)));
   }
+}
+
+:where(.pl-button).pl-button-primary:not(.pl-button-soft, .pl-button-outline, .pl-button-ghost, .pl-button-text, .pl-button-link):hover {
+  background: var(--pl-primary-hover);
+  color: var(--pl-on-primary-hover);
 }
 
 // ── Styles
 .pl-button.pl-button-soft {
+  --_pl-button-soft-text: initial;
   --pl-tone: var(--pl-text);
   --pl-tone-soft: var(--pl-muted);
   --pl-tone-text: var(--pl-text);
   border-color: transparent;
   background: var(--pl-tone-soft);
-  box-shadow: none;
-  color: var(--pl-tone-text);
+  box-shadow: button-depth(none);
+  color: var(--_pl-button-soft-text, var(--pl-tone-text));
 
   &:hover {
     background: color-mix(in oklab, var(--pl-tone) 20%, var(--pl-surface));
-    box-shadow: none;
-    transform: none;
+    box-shadow: button-depth(none);
+    transform: button-transform(none);
   }
+}
+
+// Soft primary surfaces are tinted too, so use more of the theme's text color
+// than on transparent primary buttons.
+.pl-button.pl-button-primary.pl-button-soft {
+  --_pl-button-soft-text: color-mix(in oklab, var(--pl-tone-text) 45%, var(--pl-text));
 }
 
 .pl-button.pl-button-outline {
   --pl-tone: var(--pl-text);
   --pl-tone-text: var(--pl-text);
-  border-color: color-mix(in oklab, var(--pl-tone) 45%, transparent);
+  border-color: var(--_pl-button-border, color-mix(in oklab, var(--pl-tone) 45%, transparent));
   background: transparent;
-  box-shadow: none;
+  box-shadow: button-depth(none);
   color: var(--pl-tone-text);
 
   &:hover {
-    border-color: var(--pl-tone);
+    border-color: var(--_pl-button-border, var(--pl-tone));
     background: color-mix(in oklab, var(--pl-tone) 9%, transparent);
-    box-shadow: none;
-    transform: none;
+    box-shadow: button-depth(none);
+    transform: button-transform(none);
   }
 }
 
@@ -141,6 +185,7 @@
   background: transparent;
   box-shadow: none;
   color: var(--pl-tone-text);
+  backdrop-filter: none;
 
   &:hover {
     background: color-mix(in oklab, var(--pl-tone) 10%, transparent);
@@ -158,6 +203,11 @@
   }
 }
 
+.pl-button.pl-button-primary:is(.pl-button-outline, .pl-button-ghost):hover {
+  --_pl-button-primary-text-hover: color-mix(in oklab, var(--pl-tone-text) 85%, var(--pl-text));
+  color: var(--_pl-button-primary-text-hover);
+}
+
 // Text button with an animated underline.
 .pl-button.pl-button-text {
   min-height: 0;
@@ -167,6 +217,7 @@
   background: none;
   box-shadow: none;
   color: var(--pl-text);
+  backdrop-filter: none;
 
   &::after {
     content: '';
@@ -200,6 +251,7 @@
   background: none;
   box-shadow: none;
   color: var(--pl-primary-text);
+  backdrop-filter: none;
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
   text-underline-offset: 0.22em;
@@ -210,19 +262,70 @@
   }
 }
 
+// Preset effects resolve on the button so its own tone and style scope apply.
+.pl-button:not(.pl-button-ghost, .pl-button-text, .pl-button-link) {
+  --pl-toy-edge: var(--pl-border-strong);
+  --_pl-button-transition-ease: #{style.when(toy, var(--pl-ease-spring), var(--pl-ease))};
+  --_pl-button-toy-shadow: #{style.when(toy, 0 4px 0 var(--pl-toy-edge), var(--_pl-no-style-value))};
+
+  &:hover {
+    --_pl-button-toy-shadow: #{style.when(toy, 0 6px 0 var(--pl-toy-edge), var(--_pl-no-style-value))};
+    --_pl-button-toy-transform: #{style.when(toy, translateY(-2px), var(--_pl-no-style-value))};
+  }
+
+  &:active {
+    --_pl-button-toy-shadow: #{style.when(toy, 0 1px 0 var(--pl-toy-edge), var(--_pl-no-style-value))};
+    --_pl-button-toy-transform: #{style.when(toy, translateY(3px), var(--_pl-no-style-value))};
+  }
+}
+
+.pl-button:not(.pl-button-ghost, .pl-button-text, .pl-button-link, .pl-button-soft) {
+  --_pl-button-border: #{style.when(pop, var(--pl-pop-edge), var(--_pl-no-style-value))};
+  --_pl-button-pop-shadow: #{style.when(pop, 2px 2px 0 var(--pl-pop-shadow), var(--_pl-no-style-value))};
+
+  &:hover {
+    --_pl-button-pop-shadow: #{style.when(pop, 3px 3px 0 var(--pl-pop-shadow), var(--_pl-no-style-value))};
+    --_pl-button-pop-transform: #{style.when(pop, translate(-1px, -1px), var(--_pl-no-style-value))};
+  }
+
+  &:active {
+    --_pl-button-pop-shadow: #{style.when(pop, 0 0 0 var(--pl-pop-shadow), var(--_pl-no-style-value))};
+    --_pl-button-pop-transform: #{style.when(pop, translate(2px, 2px), var(--_pl-no-style-value))};
+  }
+}
+
+.pl-button:is(.pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger, .pl-button-info):not(.pl-button-soft, .pl-button-outline) {
+  --pl-toy-edge: color-mix(in oklab, var(--pl-tone), black 28%);
+}
+
+.pl-button:is(.pl-button-soft, .pl-button-outline) {
+  --pl-toy-edge: color-mix(in oklab, var(--pl-tone, var(--pl-border-strong)) 35%, var(--pl-surface));
+}
+
+.pl-button.pl-button-primary:not(.pl-button-soft, .pl-button-outline, .pl-button-ghost, .pl-button-text, .pl-button-link) {
+  --_pl-button-tender-shadow: #{style.when(tender, 0 8px 28px -6px color-mix(in oklab, var(--pl-primary) 65%, transparent), var(--_pl-no-style-value))};
+  background-image: style.when(tender, linear-gradient(100deg, var(--pl-primary), color-mix(in oklch, var(--pl-primary) 40%, oklch(0.66 0.13 300))), none);
+  background-origin: style.when(tender, border-box, padding-box);
+
+  &:hover {
+    --_pl-button-tender-shadow: #{style.when(tender, 0 12px 34px -6px color-mix(in oklab, var(--pl-primary) 80%, transparent), var(--_pl-no-style-value))};
+    background-image: style.when(tender, linear-gradient(100deg, var(--pl-primary), color-mix(in oklch, var(--pl-primary) 40%, oklch(0.66 0.13 300))), none);
+  }
+}
+
 // ── Sizes and shapes
 .pl-button-small {
   --pl-button-h: var(--pl-control-h-sm);
-  --pl-button-px: 0.8em;
-  --pl-button-radius: var(--pl-radius-sm);
-  font-size: 0.8125rem;
+  --pl-button-px: var(--_pl-style-button-padding, 0.8em);
+  --pl-button-radius: #{style.when(pill-button, var(--pl-radius-pill), var(--pl-radius-sm))};
+  font-size: style.when(elegant, 0.6875rem, 0.8125rem);
 }
 
 .pl-button-large {
   --pl-button-h: var(--pl-control-h-lg);
-  --pl-button-px: 1.4em;
-  --pl-button-radius: calc(var(--pl-radius-md) * 1.17);
-  font-size: 1rem;
+  --pl-button-px: var(--_pl-style-button-padding, 1.4em);
+  --pl-button-radius: #{style.when(pill-button, var(--pl-radius-pill), calc(var(--pl-radius-md) * 1.17))};
+  font-size: style.when(elegant, 0.8125rem, 1rem);
 }
 
 .pl-button-pill {
@@ -275,6 +378,7 @@
   vertical-align: middle;
 
   > .pl-button {
+    --_pl-button-group-transform: #{style.when(toy, none, style.when(pop, none, var(--_pl-no-style-value)))};
     border-radius: 0;
 
     &:not(:first-child) {

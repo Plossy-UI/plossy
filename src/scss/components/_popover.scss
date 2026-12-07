@@ -1,5 +1,6 @@
 // Popover: floating card with an arrow, header and any content.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-popover {
   --pl-popover-width: 18rem;
@@ -20,6 +21,10 @@
   padding: 0;
   border-color: var(--pl-popover-border);
   background: var(--pl-popover-bg);
+  box-shadow: style.depth(var(--pl-shadow-lg));
+  border-color: var(--pl-glass-edge, var(--pl-popover-border));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
+  background-image: style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none);
   font-size: var(--pl-text-sm);
   line-height: 1.55;
   text-align: start;

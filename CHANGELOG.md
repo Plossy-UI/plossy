@@ -3,7 +3,40 @@
 All notable changes to Plossy are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/) (see [Versioning and compatibility](./README.md#versioning-and-compatibility)).
 
-## [Unreleased]
+## [0.10.0] — 2026-12-07
+
+### Added
+
+- The Bootstrap adapter accepts validated `data-bs-config` options and supports numeric and separate show/hide delays for Tooltip and Popover triggers.
+- The optional Bootstrap stylesheet supports selected Bootstrap 4 form, accessibility, grid, button and physical spacing aliases.
+- Flat keeps shadows off by default. The builder can enable them on the preview and cards, and includes the Flat shadow opt-in in its export.
+
+### Changed
+
+- Solid primary buttons use `--pl-primary-hover` and its matching foreground token `--pl-on-primary-hover`. The built-in foreground tokens choose black or white against each state in browsers with `contrast-color()`, with a relative-luminance fallback and an OKLab lightness approximation on older engines.
+- The Bootstrap adapter warns on supplied `popperConfig`. It keeps both modal attributes delegated in the bubble phase.
+- Custom Sass presets pass light and dark palette overrides to `preset()` and an optional dark accent to `preset-accent()`. See [the Sass migration example](./docs/src/content/docs-en/start/style.md#in-sass).
+
+### Deprecated
+
+- The one-argument palette form of `preset()`, `preset-dark()` and `preset-accent-dark()` retain their existing call syntax through at least 0.11.0. Use the `$light` and `$dark` maps in `preset()` and the `$dark` tuple in `preset-accent()`. Legacy theme selectors stop at other style scopes. Selectors supplied inside Sass blocks follow the ordinary CSS cascade.
+
+### Fixed
+
+- The Bootstrap adapter preserves unrelated jQuery plugins and yields to recognized Bootstrap plugins.
+- Remote combobox requests detach their lifecycle abort listeners when they settle.
+- Custom accent tokens on `:root` override style defaults in both themes, and primary foreground colors follow the effective accent.
+- Local `data-pl-accent="custom"` scopes recalculate foreground and derived tokens with or without a local style or theme.
+- On sRGB-only displays, primary text selection estimates the displayed sRGB luminance while keeping the authored accent unchanged. The OKLab lightness fallback uses the neutral crossover.
+- Disabling an adapter tooltip or popover leaves an already scheduled hide in place.
+- Nested theme and style scopes resolve their palettes from the closest applicable attributes. Local system theme changes also update their palettes.
+- Soft, outline, ghost, text and link primary buttons retain their own foreground on hover.
+- Adapter Tooltip and Popover stop opening when a callback removes the trigger, disposes the instance or disables it. A trigger moved within the same task keeps its instance.
+- The nearest style scope sets typography, shape, motion and component effects for nested styles. Flat and Elegant shadow opt-ins also work directly on components.
+- The four motion duration tokens resolve to 1 ms with reduced motion enabled, including in nested styles and separately loaded presets.
+- Glass notifications apply blur, shine and borders to each rounded message. Corners and gaps between messages keep the underlying background sharp.
+- Primary soft, outline and ghost buttons use stronger foreground contrast with tinted and composited backgrounds.
+- Builder exports and shared links preserve named accents. Shared configurations are validated and take precedence over stored preferences.
 
 ## [0.9.1] — 2026-12-06
 

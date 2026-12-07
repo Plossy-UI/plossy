@@ -7,11 +7,13 @@ order: 5
 **Warstwa Bootstrapa jest opcjonalna.** To osobny plik, a nie część `plossy.min.css` — załaduj go po Plossy, gdy chcesz, żeby działały nazwy klas z Bootstrapa:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
 ```
 
 Sam Plossy nie potrzebuje ani Bootstrapa, ani tej warstwy: każdy komponent działa na samych klasach `pl-*`.
+
+Arkusz CSS używa nazw z Bootstrapa 5 i klas wspólnych dla obu wersji, np. `.form-control`. Obsługuje też klasy Bootstrapa 4 `.sr-only`, `.sr-only-focusable`, `.custom-select` i jej rozmiary, `.custom-range`, `.no-gutters`, `.btn-block` oraz narzędzia lewego i prawego marginesu i wyrównania tekstu. Te dwie ostatnie grupy zachowują fizyczne strony w RTL. Kierunki logiczne zapewniają `.ms-*`, `.me-*`, `.text-start` i `.text-end`. Klasy takie jak `.close` i `.custom-control` wymagają odpowiedniej struktury Bootstrapa 5. Adapter JavaScript obsługuje opisane niżej widżety i atrybuty obu wersji.
 
 ## Narzędzia
 
@@ -143,7 +145,7 @@ Adapter jest samodzielny: nie wymaga `plossy.min.js`, ale wymaga `plossy.bootstr
 
 | Co działa | Szczegóły |
 | --- | --- |
-| Atrybuty | `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`, `data-bs-parent`, `data-bs-backdrop`, `data-bs-keyboard`, `data-bs-scroll`, `data-bs-auto-close`, `data-bs-placement`, `data-bs-trigger`, `data-bs-title`, `data-bs-content`, `data-bs-delay`, `data-bs-autohide`, `data-bs-ride`, `data-bs-interval`, `data-bs-slide`, `data-bs-slide-to`, `data-bs-spy`, `data-bs-offset` oraz ich odpowiedniki z Bootstrapa 4 bez `bs-` (`data-toggle`, `data-target`, `data-dismiss`…) |
+| Atrybuty | `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`, `data-bs-parent`, `data-bs-backdrop`, `data-bs-keyboard`, `data-bs-scroll`, `data-bs-auto-close`, `data-bs-placement`, `data-bs-trigger`, `data-bs-title`, `data-bs-content`, `data-bs-config` (Bootstrap 5), `data-bs-delay`, `data-bs-autohide`, `data-bs-ride`, `data-bs-interval`, `data-bs-slide`, `data-bs-slide-to`, `data-bs-spy`, `data-bs-offset` oraz odpowiedniki pojedynczych atrybutów z Bootstrapa 4 bez `bs-` (`data-toggle`, `data-target`, `data-dismiss`…) |
 | Widżety | modal, offcanvas, dropdown, collapse (też accordion i przycisk navbara), tab / pill / list, tooltip, popover, toast, carousel, scrollspy, zamykanie alertu, przycisk-przełącznik (`data-bs-toggle="button"`) |
 | Zdarzenia | `show` / `shown` / `hide` / `hidden` z końcówką `.bs.modal`, `.bs.offcanvas`, `.bs.dropdown`, `.bs.collapse`, `.bs.tab`, `.bs.tooltip`, `.bs.popover`, `.bs.toast`; `inserted.bs.tooltip` / `.bs.popover`; `slide.bs.carousel` / `slid.bs.carousel`; `activate.bs.scrollspy`; `hidePrevented.bs.modal`; `close.bs.alert` / `closed.bs.alert`. `preventDefault()` na `show`, `hide` i `slide` zatrzymuje akcję. Zdarzenia trafiają do `addEventListener` i, jeśli na stronie jest jQuery, do `$(…).on()` |
 | API | `bootstrap.Modal`, `Offcanvas`, `Dropdown`, `Collapse`, `Tab`, `Tooltip`, `Popover`, `Toast`, `Carousel`, `ScrollSpy`, `Alert` z `getInstance()`, `getOrCreateInstance()`, `dispose()` i metodami danego widżetu (`show()`, `hide()`, `toggle()`, `next()`, `prev()`, `to()`, `cycle()`, `pause()`, `refresh()`, `setContent()`…). Z jQuery także `$('#okno').modal('show')`, `.collapse('toggle')`, `.tab('show')`, `.tooltip()`, `.toast('show')`, `.carousel('next')` |
@@ -151,12 +153,15 @@ Adapter jest samodzielny: nie wymaga `plossy.min.js`, ale wymaga `plossy.bootstr
 
 Czym adapter różni się od Bootstrapa:
 
+- **Kolejność obsługi kliknięcia w modalu.** Zarówno `data-toggle="modal"`, jak i `data-bs-toggle="modal"` działają po dotarciu kliknięcia do dokumentu w fazie bąbelkowania. Bootstrap 5 obsługuje swój atrybut wcześniej, w fazie przechwytywania. W Plossy `stopPropagation()` w obsłudze przycisku blokuje przełączenie z atrybutu. Samo `preventDefault()` anuluje akcję domyślną przeglądarki, a anulowanie `show.bs.modal` lub `hide.bs.modal` blokuje akcję modala. Dla jednego kliknięcia wybierz jeden sposób otwierania: atrybut albo własny handler wywołujący `show()`. Połączenie obu sposobów może zamknąć okno zaraz po jego otwarciu.
 - **Tooltip i popover nie wymagają inicjalizacji.** W Bootstrapie trzeba wywołać `new bootstrap.Tooltip(el)` dla każdego elementu; tutaj wystarczy atrybut `data-bs-toggle="tooltip"` — instancja powstaje przy pierwszym najechaniu, fokusie albo kliknięciu. Kod, który inicjalizuje je ręcznie, działa bez zmian.
 - **HTML w tooltipie i popoverze tylko z JavaScriptu.** `data-bs-html="true"` jest ignorowane, bo atrybuty `data-*` w sklepach i CMS-ach mogą pochodzić od użytkowników. `new bootstrap.Popover(el, { html: true, content: '<b>…</b>' })` działa. Gdy przy `html: true` treść i tak jest czytana z atrybutu (`title`, `data-bs-title`, `data-bs-content`), adapter najpierw ją oczyszcza: zostaje proste formatowanie (`b`, `i`, `a`, `img`, listy…), a znikają skrypty, atrybuty `on*` i adresy `javascript:`. Treść przekazana z JavaScriptu trafia do dymka bez zmian.
-- **Bez Poppera.** Menu, tooltip i popover ustawiają się po wskazanej stronie i przenoszą na przeciwną tylko wtedy, gdy nie mieszczą się w oknie. Opcje Poppera (`popperConfig`, `offset`, `boundary`) są pomijane.
+- **Opcje JSON.** `data-bs-config='{"keyboard":false,"backdrop":"static"}'` podaje ustawienia domyślne widżetu. Pojedynczy atrybut ma pierwszeństwo przed JSON-em, a jawne opcje JavaScriptu mają pierwszeństwo przed oboma. Adapter sprawdza obsługiwane klucze i typy osobno dla każdego widżetu. Pomija błędny JSON, nieznane klucze i niepoprawne wartości. Tooltip i Popover nadal przyjmują zaufany HTML i własny kontener tylko z JavaScriptu.
+- **Opóźnienia.** W Toast `data-bs-delay` określa czas do automatycznego ukrycia. Tooltip i Popover przyjmują liczbę milisekund lub osobne opóźnienia pokazania i ukrycia, np. `data-bs-delay='{"show":150,"hide":80}'`. Opóźnienia dotyczą najechania, fokusu i kliknięcia. Wywołania `show()`, `hide()` i `toggle()` działają od razu. Wyłączenie tooltipa lub popovera blokuje jego otwarcie i anuluje oczekujące pokazanie. Zaplanowane ukrycie nadal następuje po swoim opóźnieniu.
+- **Pozycjonowanie.** Menu, tooltip i popover korzystają z pozycjonowania Plossy względem obszaru widocznego. Do Tooltip i Popover służy `placement`, a do menu klasy kierunku rozwijania. `popperConfig` zależy od modyfikatorów Poppera i po podaniu wyświetla ostrzeżenie. Opcje Poppera `offset` i `boundary` są pomijane.
 - **Karuzela** obsługuje przesuwanie i `carousel-fade`, strzałki, wskaźniki, autoodtwarzanie, pauzę po najechaniu i gest przesunięcia palcem.
 - **Navbar** to style (`.navbar`, `.navbar-nav`, `.navbar-toggler`, `.navbar-expand-{sm…xxl}`); jego przycisk działa przez collapse. Klasy kolorów `navbar-dark` / `navbar-light` / `bg-*` nie zmieniają kolorów — pasek bierze je z tokenów Plossy.
-- **Gdy na stronie jest prawdziwy Bootstrap** (`window.bootstrap` albo wtyczki jQuery Bootstrapa 4), adapter nic nie robi — nie ma podwójnej obsługi. Dotyczy to też Bootstrapa załadowanego później niż adapter: od tej chwili adapter przestaje reagować, a przy pierwszej interakcji użytkownika zamyka to, co sam jeszcze trzyma otwarte (modal, menu, dymek). Otwartych widżetów nie przekazuje Bootstrapowi — ładuj jedną z tych bibliotek, nie obie.
+- **Gdy na stronie jest prawdziwy Bootstrap** (`window.bootstrap` albo rozpoznane wtyczki jQuery Bootstrapa 4 lub 5), adapter nic nie robi — nie ma podwójnej obsługi. Dotyczy to też Bootstrapa załadowanego później niż adapter: od tej chwili adapter przestaje reagować i zamyka swoje otwarte widżety, gdy wykryje przejęcie obsługi po załadowaniu skryptu lub przy kolejnej interakcji. Otwartych widżetów nie przekazuje Bootstrapowi — ładuj jedną z tych bibliotek, nie obie. Adapter zachowuje istniejące wtyczki innych bibliotek, także wtyczkę o nazwie `modal`.
 - **Sprząta po sobie sam.** Gdy otwarty modal, offcanvas, dropdown albo element z tooltipem zniknie ze strony (np. podmieniony odpowiedzią AJAX), adapter usuwa tło, dymek i blokadę przewijania. `dispose()` zamyka widżet od razu, bez zdarzeń i także wtedy, gdy `hide.bs.*` zostało anulowane, oraz odpina wszystkie nasłuchy. `new bootstrap.Modal(el)` na elemencie, który ma już instancję, zwraca tę samą instancję. Metody instancji po `dispose()` nic nie robią, a `dispose()` wywołane w obsłudze `show.bs.*` anuluje otwarcie. Element przeniesiony w inne miejsce strony w tym samym zadaniu zachowuje instancję i stan.
 - **Fokus zostaje w otwartym modalu.** Poza nim może znaleźć się tylko w tym, co do modala należy: w natywnym `<dialog>` otwartym nad nim albo w okienku, którego wyzwalacz jest w modalu i wskazuje na nie przez `aria-describedby`, `aria-controls`, `aria-owns` lub `popovertarget` — także w okienku otwartym z takiego okienka. Klawisz Tab w takim okienku obsługuje ono samo; Tab w modalu dalej krąży po modalu.
 - **`bootstrap.Modal.VERSION`** ma wartość `5.3.3`, bo sprawdzają ją moduły — oznacza wersję API, na której adapter się wzoruje, a nie pełną zgodność z nią.
@@ -182,12 +187,12 @@ Czym adapter różni się od Bootstrapa:
 
 ## Który plik załadować
 
-Warstwa jest zawsze osobnym plikiem, `plossy.bootstrap.min.css` (ok. <!-- size:bootstrap -->36 kB<!-- /size --> po gzip), ładowanym po jednym z tych:
+Warstwa jest zawsze osobnym plikiem, `plossy.bootstrap.min.css` (ok. <!-- size:bootstrap -->39 kB<!-- /size --> po gzip), ładowanym po jednym z tych:
 
 | Plik | Style | Po gzip |
 | --- | --- | --- |
-| `plossy.min.css` | wszystkie dziesięć | <!-- size:css -->74 kB<!-- /size --> |
-| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->68 kB<!-- /size --> |
+| `plossy.min.css` | wszystkie dziesięć | <!-- size:css -->76 kB<!-- /size --> |
+| `plossy.core.min.css` | tylko domyślny | <!-- size:core -->72 kB<!-- /size --> |
 
 W Sassie: `@use 'pkg:plossy/scss/plossy';`, a potem `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
 

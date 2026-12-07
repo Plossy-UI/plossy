@@ -603,6 +603,7 @@
     "data-pl-empty",
     "data-pl-filter",
     "data-pl-filter-control",
+    "data-pl-flat-shadows",
     "data-pl-focus-key",
     "data-pl-form-clear",
     "data-pl-form-validate",
@@ -661,6 +662,7 @@
   ],
   "values": [
     "data-pl-accent=coral",
+    "data-pl-accent=custom",
     "data-pl-accent=ink",
     "data-pl-accent=iris",
     "data-pl-accent=moss",
@@ -3099,6 +3101,7 @@
     "--pl-on-info",
     "--pl-on-ink",
     "--pl-on-primary",
+    "--pl-on-primary-hover",
     "--pl-on-secondary",
     "--pl-on-spark",
     "--pl-on-success",

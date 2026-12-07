@@ -1,6 +1,8 @@
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 .pl-card {
+  --_pl-card-border: initial;
   --pl-card-p: 1.5rem;
   --pl-card-radius: var(--pl-radius-lg);
 
@@ -8,7 +10,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  @include surface(var(--pl-card-radius));
+  @include surface(var(--pl-card-radius), style.depth(var(--pl-shadow-sm), $editorial: true));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
   color: var(--pl-text);
   transition:
     transform var(--pl-dur-4) var(--pl-ease-spring),
@@ -140,6 +143,7 @@
 
 // ── Variants
 .pl-card-muted {
+  --_pl-card-border: transparent;
   border-color: transparent;
   background: var(--pl-muted);
   box-shadow: none;
@@ -175,7 +179,7 @@
 .pl-card-primary {
   --pl-tone: var(--pl-primary);
   --pl-on-tone: var(--pl-on-primary);
-  box-shadow: 0 16px 36px -18px color-mix(in oklab, var(--pl-primary) 80%, transparent);
+  box-shadow: style.depth(0 16px 36px -18px color-mix(in oklab, var(--pl-primary) 80%, transparent), $editorial: true);
 }
 
 .pl-card-secondary {
@@ -196,12 +200,21 @@
   }
 }
 
+.pl-card:not(.pl-card-primary, .pl-card-secondary, .pl-card-ghost) {
+  border-color: var(--pl-glass-edge, var(--_pl-card-border, var(--pl-border)));
+  background-image: var(--_pl-style-texture, #{style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none)});
+}
+
+.pl-card:is(.pl-card-primary, .pl-card-secondary, .pl-card-ghost) {
+  background-image: style.when(glass, linear-gradient(160deg, var(--pl-glass-shine), oklch(1 0 0 / 0) 48%), none);
+}
+
 // ── Interaction
 .pl-card-hover {
   &:hover {
     border-color: var(--pl-border-strong);
-    box-shadow: var(--pl-shadow-lg);
-    transform: translateY(calc(-4px * var(--pl-lift)));
+    box-shadow: style.depth(var(--pl-shadow-lg), $editorial: true);
+    transform: style.when(toy, translateY(-5px) rotate(-0.6deg), translateY(calc(-4px * var(--pl-lift))));
   }
 }
 

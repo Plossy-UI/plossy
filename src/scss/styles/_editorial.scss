@@ -1,10 +1,44 @@
 // "Editorial" style: monumental serif, cream pages, thin black rules,
 // no shadows or radii, red accent.
 @use 'engine' as *;
+@use '../style-scope' as style;
 
-@include preset('editorial') {
-  --pl-spark: oklch(0.91 0.17 100);
-  --pl-on-spark: oklch(0.2 0.02 100);
+$light: (
+  "--pl-spark": oklch(0.91 0.17 100),
+  "--pl-on-spark": oklch(0.2 0.02 100),
+  "--pl-bg": oklch(0.962 0.014 92),
+  "--pl-surface": oklch(0.962 0.014 92),
+  "--pl-surface-raised": oklch(0.98 0.01 92),
+  "--pl-muted": oklch(0.93 0.018 92),
+  "--pl-muted-strong": oklch(0.895 0.02 92),
+  "--pl-text": oklch(0.16 0.005 90),
+  "--pl-text-muted": oklch(0.38 0.008 90),
+  "--pl-text-subtle": oklch(0.515 0.008 90),
+  "--pl-border": oklch(0.16 0.005 90 / 0.85),
+  "--pl-border-strong": oklch(0.16 0.005 90),
+  "--pl-ink": oklch(0.16 0.005 90),
+  "--pl-on-ink": oklch(0.962 0.014 92),
+  "--pl-secondary": oklch(0.16 0.005 90),
+);
+
+$dark: (
+  "--pl-bg": oklch(0.13 0.004 90),
+  "--pl-surface": oklch(0.13 0.004 90),
+  "--pl-surface-raised": oklch(0.17 0.005 90),
+  "--pl-muted": oklch(0.18 0.005 90),
+  "--pl-muted-strong": oklch(0.23 0.006 90),
+  "--pl-text": oklch(0.955 0.014 92),
+  "--pl-text-muted": oklch(0.76 0.012 92),
+  "--pl-text-subtle": oklch(0.595 0.01 92),
+  "--pl-border": oklch(0.955 0.014 92 / 0.8),
+  "--pl-border-strong": oklch(0.955 0.014 92),
+  "--pl-ink": oklch(0.955 0.014 92),
+  "--pl-on-ink": oklch(0.13 0.004 90),
+  "--pl-secondary": oklch(0.955 0.014 92),
+  "--pl-on-secondary": oklch(0.13 0.004 90),
+);
+
+@include preset('editorial', $light, $dark) {
   --pl-radius-xs: 0px;
   --pl-radius-sm: 0px;
   --pl-radius-md: 0px;
@@ -37,76 +71,8 @@
   --pl-text-5xl: clamp(4rem, 2rem + 9vw, 9rem);
 
   --pl-ease-spring: cubic-bezier(0.33, 0.5, 0.2, 1);
-
-  --pl-bg: oklch(0.962 0.014 92);
-  --pl-surface: oklch(0.962 0.014 92);
-  --pl-surface-raised: oklch(0.98 0.01 92);
-  --pl-muted: oklch(0.93 0.018 92);
-  --pl-muted-strong: oklch(0.895 0.02 92);
-  --pl-text: oklch(0.16 0.005 90);
-  --pl-text-muted: oklch(0.38 0.008 90);
-  --pl-text-subtle: oklch(0.515 0.008 90);
-  --pl-border: oklch(0.16 0.005 90 / 0.85);
-  --pl-border-strong: oklch(0.16 0.005 90);
-  --pl-ink: oklch(0.16 0.005 90);
-  --pl-on-ink: oklch(0.962 0.014 92);
-  --pl-secondary: oklch(0.16 0.005 90);
+  @include style.select(editorial, outline-button);
+  --_pl-style-field-bg: transparent;
 }
 
-@include preset-dark('editorial') {
-  --pl-bg: oklch(0.13 0.004 90);
-  --pl-surface: oklch(0.13 0.004 90);
-  --pl-surface-raised: oklch(0.17 0.005 90);
-  --pl-muted: oklch(0.18 0.005 90);
-  --pl-muted-strong: oklch(0.23 0.006 90);
-  --pl-text: oklch(0.955 0.014 92);
-  --pl-text-muted: oklch(0.76 0.012 92);
-  --pl-text-subtle: oklch(0.595 0.01 92);
-  --pl-border: oklch(0.955 0.014 92 / 0.8);
-  --pl-border-strong: oklch(0.955 0.014 92);
-  --pl-ink: oklch(0.955 0.014 92);
-  --pl-on-ink: oklch(0.13 0.004 90);
-  --pl-secondary: oklch(0.955 0.014 92);
-  --pl-on-secondary: oklch(0.13 0.004 90);
-}
-
-@include preset-accent('editorial', 0.57, 0.22, 28);
-@include preset-accent-dark('editorial', 0.55, 0.2, 28);
-
-[data-pl-style='editorial'] {
-  :is(.pl-button, .pl-card, .pl-tile, .pl-chip, .pl-label, .pl-badge, .pl-avatar, .pl-switch, .pl-pagination a, .pl-totop, .pl-icon-box),
-  :is(.pl-button, .pl-card):is(:hover, :active) {
-    box-shadow: none !important;
-  }
-
-  .pl-button:not(
-      .pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger,
-      .pl-button-info, .pl-button-soft, .pl-button-ghost, .pl-button-text, .pl-button-link, .pl-button-outline
-    ) {
-    border-color: var(--pl-text);
-    background: transparent;
-
-    &:hover {
-      background: var(--pl-text);
-      color: var(--pl-bg);
-    }
-  }
-
-  .pl-input,
-  .pl-textarea,
-  .pl-select {
-    background-color: transparent;
-  }
-
-  a:not([class]) {
-    text-decoration-color: currentColor;
-  }
-
-  blockquote {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-    font-size: var(--pl-text-2xl);
-    font-style: italic;
-    line-height: 1.15;
-  }
-}
+@include preset-accent('editorial', 0.57, 0.22, 28, $dark: (0.55, 0.2, 28));

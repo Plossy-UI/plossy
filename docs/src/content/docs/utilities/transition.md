@@ -190,4 +190,4 @@ Przejście uruchamia też klasa `.pl-active` na kontenerze `.pl-transition-toggl
 
 | Zmienna | Domyślnie | Opis |
 | --- | --- | --- |
-| `--pl-transition-duration` | `var(--pl-dur-3)` (320 ms) | Czas przejścia. |
+| `--pl-transition-duration` | `var(--pl-dur-3)` (380 ms) | Czas przejścia. |

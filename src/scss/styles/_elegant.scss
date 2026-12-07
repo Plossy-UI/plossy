@@ -1,9 +1,48 @@
 // "Elegant" style: no shadows, sharp corners, thin fonts, serif headings,
 // letter-spaced uppercase buttons, cream and gold, calm motion without springs.
 // Use: <html data-pl-style="elegant"> (also works locally, on a fragment).
-@use '../tokens-mixins' as tokens;
+@use 'engine' as *;
+@use '../style-scope' as style;
 
-[data-pl-style='elegant'] {
+$light: (
+  "--pl-bg": oklch(0.975 0.008 85),
+  "--pl-surface": oklch(0.985 0.006 85),
+  "--pl-surface-raised": oklch(0.99 0.005 85),
+  "--pl-muted": oklch(0.955 0.012 85),
+  "--pl-muted-strong": oklch(0.925 0.015 85),
+  "--pl-border": oklch(0.885 0.016 85),
+  "--pl-border-strong": oklch(0.78 0.02 80),
+  "--pl-text": oklch(0.36 0.025 60),
+  "--pl-text-muted": oklch(0.47 0.022 65),
+  "--pl-text-subtle": oklch(0.53 0.02 70),
+  "--pl-ink": oklch(0.3 0.025 60),
+  "--pl-on-ink": oklch(0.97 0.01 85),
+  "--pl-secondary": oklch(0.3 0.025 60),
+  "--pl-on-secondary": oklch(0.97 0.01 85),
+  "--pl-spark": oklch(0.77 0.09 82),
+  "--pl-on-spark": oklch(0.27 0.04 70),
+  "--pl-overlay": oklch(0.3 0.03 60 / 0.4),
+);
+
+$dark: (
+  "--pl-bg": oklch(0.125 0.008 285),
+  "--pl-surface": oklch(0.15 0.008 285),
+  "--pl-surface-raised": oklch(0.18 0.009 285),
+  "--pl-muted": oklch(0.18 0.009 285),
+  "--pl-muted-strong": oklch(0.225 0.01 285),
+  "--pl-border": oklch(0.255 0.01 285),
+  "--pl-border-strong": oklch(0.35 0.012 285),
+  "--pl-text": oklch(0.93 0.022 85),
+  "--pl-text-muted": oklch(0.7 0.022 80),
+  "--pl-text-subtle": oklch(0.595 0.02 75),
+  "--pl-ink": oklch(0.93 0.022 85),
+  "--pl-on-ink": oklch(0.16 0.01 285),
+  "--pl-secondary": oklch(0.93 0.022 85),
+  "--pl-on-secondary": oklch(0.16 0.01 285),
+  "--pl-overlay": oklch(0.05 0.01 285 / 0.7),
+);
+
+@include preset('elegant', $light, $dark) {
   // Shape and depth
   --pl-radius-xs: 0px;
   --pl-radius-sm: 0px;
@@ -42,139 +81,19 @@
   --pl-text-5xl: clamp(3.5rem, 2.2rem + 5.4vw, 6rem);
 
   // Motion: slower, no overshoot
-  --pl-dur-2: 260ms;
-  --pl-dur-3: 420ms;
-  --pl-dur-4: 640ms;
+  --pl-dur-2: var(--_pl-reduced-motion-duration, 260ms);
+  --pl-dur-3: var(--_pl-reduced-motion-duration, 420ms);
+  --pl-dur-4: var(--_pl-reduced-motion-duration, 640ms);
   --pl-ease-spring: cubic-bezier(0.33, 0.5, 0.2, 1);
-
-  // Palette (light): cream, warm brown, gold spark
-  --pl-bg: oklch(0.975 0.008 85);
-  --pl-surface: oklch(0.985 0.006 85);
-  --pl-surface-raised: oklch(0.99 0.005 85);
-  --pl-muted: oklch(0.955 0.012 85);
-  --pl-muted-strong: oklch(0.925 0.015 85);
-  --pl-border: oklch(0.885 0.016 85);
-  --pl-border-strong: oklch(0.78 0.02 80);
-  --pl-text: oklch(0.36 0.025 60);
-  --pl-text-muted: oklch(0.47 0.022 65);
-  --pl-text-subtle: oklch(0.53 0.02 70);
-  --pl-ink: oklch(0.3 0.025 60);
-  --pl-on-ink: oklch(0.97 0.01 85);
-  --pl-secondary: oklch(0.3 0.025 60);
-  --pl-on-secondary: oklch(0.97 0.01 85);
-  --pl-spark: oklch(0.77 0.09 82);
-  --pl-on-spark: oklch(0.27 0.04 70);
-  --pl-overlay: oklch(0.3 0.03 60 / 0.4);
-
-  @include tokens.derived;
+  @include style.select(elegant, outline-button);
+  --_pl-style-button-padding: 1.9em;
+  --_pl-style-field-bg: transparent;
+  --_pl-style-label-tracking: 0.1em;
+  --_pl-style-code-radius: 0px;
 }
 
-// Default accent of the style (unless data-pl-accent picks another).
-[data-pl-style='elegant']:not([data-pl-accent]) {
-  --pl-accent-l: 0.34;
-  --pl-accent-c: 0.03;
-  --pl-accent-h: 60;
-  @include tokens.derived;
-}
+@include preset-accent('elegant', 0.34, 0.03, 60, $dark: (0.67, 0.09, 82));
 
-// Dark palette: deep black, cream text, gold accent.
-[data-pl-theme='dark'][data-pl-style='elegant'],
-[data-pl-theme='dark'] [data-pl-style='elegant']:not([data-pl-theme='light']),
-[data-pl-style='elegant'] [data-pl-theme='dark']:not([data-pl-style]) {
-  --pl-bg: oklch(0.125 0.008 285);
-  --pl-surface: oklch(0.15 0.008 285);
-  --pl-surface-raised: oklch(0.18 0.009 285);
-  --pl-muted: oklch(0.18 0.009 285);
-  --pl-muted-strong: oklch(0.225 0.01 285);
-  --pl-border: oklch(0.255 0.01 285);
-  --pl-border-strong: oklch(0.35 0.012 285);
-  --pl-text: oklch(0.93 0.022 85);
-  --pl-text-muted: oklch(0.7 0.022 80);
-  --pl-text-subtle: oklch(0.595 0.02 75);
-  --pl-ink: oklch(0.93 0.022 85);
-  --pl-on-ink: oklch(0.16 0.01 285);
-  --pl-secondary: oklch(0.93 0.022 85);
-  --pl-on-secondary: oklch(0.16 0.01 285);
-  --pl-overlay: oklch(0.05 0.01 285 / 0.7);
-  @include tokens.derived;
-}
-
-[data-pl-theme='dark'][data-pl-style='elegant']:not([data-pl-accent]),
-[data-pl-theme='dark'] [data-pl-style='elegant']:not([data-pl-accent], [data-pl-theme='light']) {
-  --pl-accent-l: 0.67;
-  --pl-accent-c: 0.09;
-  --pl-accent-h: 82;
-  --pl-on-primary: oklch(0.16 0.01 285);
-  @include tokens.derived;
-}
-
-// ── Component tweaks
 [data-pl-style='elegant']:where(:not([data-pl-elegant-shadows])) {
-  // Components' own glows and shadows (outside tokens) — off.
-  :is(
-      .pl-button, .pl-card, .pl-tile, .pl-alert, .pl-label, .pl-badge, .pl-chip, .pl-avatar, .pl-drop, .pl-popover,
-      .pl-tooltip, .pl-notification, .pl-modal-dialog, .pl-offcanvas-bar, .pl-navbar-container, .pl-pagination a,
-      .pl-pagination span, .pl-totop, .pl-slidenav-previous, .pl-slidenav-next, .pl-list-group, .pl-icon-box,
-      .pl-accordion-item, .pl-comment, .pl-countdown-number, .pl-placeholder, .pl-switch, .pl-thumbnav a
-    ),
-  :is(.pl-button, .pl-card, .pl-tile, .pl-chip, .pl-pagination a, .pl-totop, .pl-slidenav-previous, .pl-slidenav-next):is(:hover, :active) {
-    box-shadow: none !important;
-  }
-}
-
-[data-pl-style='elegant'] {
-  // Default button: outline only, fills with the text color on hover.
-  .pl-button {
-    --pl-button-px: 1.9em;
-  }
-
-  .pl-button:not(
-      .pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger,
-      .pl-button-info, .pl-button-soft, .pl-button-ghost, .pl-button-text, .pl-button-link, .pl-button-outline
-    ) {
-    border-color: var(--pl-text);
-    background: transparent;
-
-    &:hover {
-      border-color: var(--pl-text);
-      background: var(--pl-text);
-      color: var(--pl-bg);
-    }
-  }
-
-  .pl-button-icon {
-    --pl-button-px: 0;
-  }
-
-  .pl-button-small {
-    font-size: 0.6875rem;
-  }
-
-  .pl-button-large {
-    font-size: 0.8125rem;
-  }
-
-  // Fields: transparent, border only.
-  .pl-input,
-  .pl-textarea,
-  .pl-select {
-    background-color: transparent;
-  }
-
-  // Small labels — letter-spaced uppercase.
-  .pl-label,
-  .pl-badge:not(.pl-badge-dot) {
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  // Italic quotes — typical of a serif typeface.
-  blockquote {
-    font-style: italic;
-    font-weight: 400;
-  }
-
-  :not(pre) > code {
-    border-radius: 0;
-  }
+  --_pl-style-no-depth: none;
 }

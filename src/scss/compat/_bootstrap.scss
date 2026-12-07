@@ -88,6 +88,11 @@ $bs-container-names: ();
   }
 }
 
+.row.no-gutters {
+  --bs-gutter-x: 0px;
+  --bs-gutter-y: 0px;
+}
+
 @include bs-each-breakpoint using ($i) {
   .col#{$i} {
     flex: 1 0 0%;
@@ -203,6 +208,9 @@ $bs-container-names: ();
     .me#{$i}-#{$key} { margin-inline-end: $value !important; }
     .mb#{$i}-#{$key} { margin-bottom: $value !important; }
     .ms#{$i}-#{$key} { margin-inline-start: $value !important; }
+    // Bootstrap 4 left/right utilities are physical, including in an RTL document.
+    .ml#{$i}-#{$key} { margin-left: $value !important; }
+    .mr#{$i}-#{$key} { margin-right: $value !important; }
 
     .p#{$i}-#{$key} { padding: $value !important; }
     .px#{$i}-#{$key} { padding-inline-end: $value !important; padding-inline-start: $value !important; }
@@ -225,6 +233,8 @@ $bs-container-names: ();
       .me#{$i}-n#{$key} { margin-inline-end: -$value !important; }
       .mb#{$i}-n#{$key} { margin-bottom: -$value !important; }
       .ms#{$i}-n#{$key} { margin-inline-start: -$value !important; }
+      .ml#{$i}-n#{$key} { margin-left: -$value !important; }
+      .mr#{$i}-n#{$key} { margin-right: -$value !important; }
     }
   }
 
@@ -235,10 +245,14 @@ $bs-container-names: ();
   .me#{$i}-auto { margin-inline-end: auto !important; }
   .mb#{$i}-auto { margin-bottom: auto !important; }
   .ms#{$i}-auto { margin-inline-start: auto !important; }
+  .ml#{$i}-auto { margin-left: auto !important; }
+  .mr#{$i}-auto { margin-right: auto !important; }
 
   // text
   .text#{$i}-start { text-align: start !important; }
   .text#{$i}-end { text-align: end !important; }
+  .text#{$i}-left { text-align: left !important; }
+  .text#{$i}-right { text-align: right !important; }
   .text#{$i}-center { text-align: center !important; }
 
   // sticky position
@@ -520,6 +534,8 @@ $bs-radii: (
   clear: both;
 }
 
+.sr-only:not(.sr-only-focusable),
+.sr-only.sr-only-focusable:not(:focus):not(:active),
 .visually-hidden,
 .visually-hidden-focusable:not(:focus):not(:focus-within) {
   @include visually-hidden;

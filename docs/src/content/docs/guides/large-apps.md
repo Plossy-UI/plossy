@@ -82,7 +82,7 @@ Plossy obserwuje DOM, więc komponenty w JSX-ie czy szablonach uruchamiają się
 
 ## Wydajność
 
-Pomiar dla Plossy 0.4 w Chrome na komputerze stacjonarnym (Ryzen 9 7900): wstawienie widoku z **3000 komponentów** (1000 kart × quantity, tooltip i accordion) — razem z parsowaniem, układem strony i uruchomieniem — zajęło około **175 ms**; usunięcie go z automatycznym sprzątaniem około **15 ms**. Na telefonach ze średniej półki licz się z kilkukrotnie dłuższym czasem; bardzo długie listy wirtualizuj.
+W przedpremierowym buildzie oznaczonym roboczo jako Plossy 0.9.2 RC, w Chromium 159 na Intel Core i9-12900H bez spowolnienia CPU, mediana wstawiania **100 kart** wyniosła **16,4 ms**, a usuwania **8,9 ms**. Dla **1000 kart** (3000 komponentów) było to **145,0 ms** i **49,0 ms**. 90. percentyl dla 1000 kart wyniósł odpowiednio **193,1 ms** i **63,3 ms**. Historyczny pomiar 0.4 wykonywano na Ryzen 9 7900. [Metoda pomiaru](/pl/docs/start/quality/#uruchamianie-lokalne).
 
 ## Uczciwie o ograniczeniach
 

@@ -481,7 +481,9 @@ class Combobox extends Component {
     // Own controller per request, also aborted by destroy() through the lifecycle signal.
     const controller = new AbortController();
     this.pending = controller;
-    this.signal.addEventListener('abort', () => controller.abort(), { once: true, signal: controller.signal });
+    const lifecycle = this.signal;
+    const abort = () => controller.abort();
+    lifecycle.addEventListener('abort', abort, { once: true, signal: controller.signal });
     const { signal } = controller;
     try {
       const source = options.source;
@@ -490,7 +492,6 @@ class Combobox extends Component {
           ? await source(query, { signal })
           : await fetch(`${source}${encodeURIComponent(query)}`, { signal }).then((response) => response.json());
       if (signal.aborted || token !== this.request) return;
-      this.pending = null;
       const items = normalize(result);
       // Keep objects of already selected items.
       this.items = items.map((item) => this.selected.find((other) => other.value === item.value) || item);
@@ -501,6 +502,9 @@ class Combobox extends Component {
       this.setLoading(false);
       this.renderMessage(t('combobox.error', {}, this.el));
       this.emit('error', { error });
+    } finally {
+      lifecycle.removeEventListener('abort', abort);
+      if (this.pending === controller) this.pending = null;
     }
   }
 

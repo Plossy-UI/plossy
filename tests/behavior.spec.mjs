@@ -429,6 +429,140 @@ test('builder: settings change the preview, and exported CSS gives the same look
   await expect(page.locator('html')).toHaveAttribute('data-pl-style', 'flat');
 });
 
+test('builder: named, default and custom accents round-trip with validated settings', async ({ page, browser }) => {
+  const clean = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/builder/', { style: 'toy', theme: 'dark' });
+    const accent = page.locator('#k-accent');
+    const custom = page.locator('input[name=accentOn]');
+    const exportHtml = page.locator('[data-kreator-html]');
+    await expect(accent).toHaveValue('default');
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: async (text) => { window.builderCopiedLink = text; },
+      }});
+    });
+    await page.locator('[data-kreator-copy="link"]').click();
+    expect(await page.evaluate(() => new URL(window.builderCopiedLink).hash)).toBe('#style=toy&theme=dark&accent=default');
+    expect(new URL(page.url()).hash).toBe('');
+    await accent.selectOption('plum');
+    await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'plum');
+    await expect(exportHtml).toContainText('data-pl-accent="plum"');
+    const named = page.url();
+    const namedMarkup = await exportHtml.textContent();
+    const namedPrimary = await page.locator('[data-kreator-preview] .pl-button-primary').first()
+      .evaluate((element) => getComputedStyle(element).getPropertyValue('--pl-primary').trim());
+
+    await custom.check();
+    await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'custom');
+    await page.locator('#k-h').fill('124');
+    await expect(page.locator('[data-kreator-css]')).toContainText('--pl-accent-h: 124');
+    const customLink = page.url();
+    await custom.uncheck();
+    await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'plum');
+
+    await accent.selectOption('default');
+    await expect(exportHtml).not.toContainText('data-pl-accent');
+    const defaultLink = page.url();
+    await clean.addInitScript(() => {
+      localStorage.setItem('plossy-accent', 'moss');
+      localStorage.setItem('plossy-theme', 'light');
+      localStorage.setItem('plossy-style', 'glass');
+    });
+    for (const [link, attr] of [[named, 'plum'], [customLink, 'custom'], [defaultLink, null]]) {
+      await clean.goto(link);
+      const root = clean.locator('html');
+      await expect(root).toHaveAttribute('data-pl-theme', 'dark');
+      await expect(root).toHaveAttribute('data-pl-style', 'toy');
+      await expect.poll(() => root.getAttribute('data-pl-accent')).toBe(attr);
+      if (attr === 'custom') {
+        await expect(clean.locator('#k-h')).toHaveValue('124');
+        await clean.locator('input[name=accentOn]').uncheck();
+        await expect(root).toHaveAttribute('data-pl-accent', 'plum');
+      }
+    }
+    await clean.goto(new URL('/builder/#style=paper&theme=dark&accentOn=1&h=150&l=.65', named).href);
+    await expect(clean.locator('html')).toHaveAttribute('data-pl-accent', 'custom');
+    await expect(clean.locator('#k-h')).toHaveValue('150');
+    await expect(clean.locator('#k-l')).toHaveValue('0.65');
+
+    await clean.goto(new URL('/builder/#style=unknown&theme=invalid&accent=custom&accentPreset=unknown&l=NaN&c=99&h=&fd=unknown', named).href);
+    await expect(clean.locator('#k-style')).toHaveValue('soft');
+    await expect(clean.locator('html')).toHaveAttribute('data-pl-theme', 'light');
+    await expect(clean.locator('#k-accent')).toHaveValue('default');
+    await expect(clean.locator('#k-l')).toHaveValue('0.52');
+    await expect(clean.locator('#k-c')).toHaveValue('0.21');
+    await expect(clean.locator('#k-h')).toHaveValue('282');
+    await expect(clean.locator('#k-fd')).toHaveValue('');
+
+    await bare(clean, '<button id="exported" class="pl-button pl-button-primary">Exported</button>');
+    const exportedPrimary = await clean.locator('#exported').evaluate((element, html) => {
+      for (const [, name, value] of html.matchAll(/(data-pl-[a-z]+)="([^"]*)"/g)) document.documentElement.setAttribute(name, value);
+      return getComputedStyle(element).getPropertyValue('--pl-primary').trim();
+    }, namedMarkup);
+    expect(exportedPrimary).toBe(namedPrimary);
+  } finally {
+    await clean.close();
+  }
+});
+
+test('builder: Flat shadows are opt-in and exported with the preview settings', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/builder/', { style: 'flat', theme: 'light' });
+  const root = page.locator('html');
+  const preview = page.locator('[data-kreator-preview]');
+  const card = preview.locator('.pl-card').first();
+  const shape = page.locator('input[name=shapeOn]');
+  const strength = page.locator('#k-s');
+  const size = page.locator('#k-sz');
+  const exportHtml = page.locator('[data-kreator-html]');
+  const attr = 'data-pl-flat-shadows';
+
+  await expect(preview).toHaveCSS('box-shadow', 'none');
+  await expect(card).toHaveCSS('box-shadow', 'none');
+  await shape.check();
+  await expect(strength).toHaveValue('0');
+  await expect(exportHtml).not.toContainText(attr);
+  await strength.fill('1.5');
+  await size.fill('1.6');
+  await expect(root).toHaveAttribute(attr, '');
+  await expect(preview).not.toHaveCSS('box-shadow', 'none');
+  await expect(card).not.toHaveCSS('box-shadow', 'none');
+  await expect(exportHtml).toContainText(attr);
+
+  await size.fill('0');
+  await expect(exportHtml).not.toContainText(attr);
+  await expect(preview).toHaveCSS('box-shadow', 'none');
+  await expect(card).toHaveCSS('box-shadow', 'none');
+  await size.fill('1.6');
+  await page.locator('[data-kreator-theme=dark]').click();
+  await expect(root).toHaveAttribute('data-pl-theme', 'dark');
+  const value = await preview.evaluate((element) => getComputedStyle(element).boxShadow);
+  expect(value).not.toBe('none');
+  await expect(card).toHaveCSS('box-shadow', value);
+
+  const shared = page.url();
+  await page.goto(shared);
+  await expect(root).toHaveAttribute(attr, '');
+  await expect(card).toHaveCSS('box-shadow', value);
+  const css = await page.locator('[data-kreator-css]').textContent();
+  expect(css).toContain('--pl-shadow-scale: 1.5');
+  expect(css).toContain('--pl-shadow-size: 1.6');
+
+  await shape.uncheck();
+  await expect(exportHtml).not.toContainText(attr);
+  await expect(card).toHaveCSS('box-shadow', 'none');
+  await bare(page, `<style>${css}</style><div class="pl-card" id="exported">Card</div>`);
+  await page.evaluate((attr) => {
+    const root = document.documentElement;
+    root.dataset.plStyle = 'flat';
+    root.dataset.plTheme = 'dark';
+    root.setAttribute(attr, '');
+  }, attr);
+  await expect(page.locator('#exported')).toHaveCSS('box-shadow', value);
+});
+
 test('nesting: a fragment with its own theme and style does not take on the page look', async ({ page }) => {
   // Page: Tender, dark. Fragments inside must keep their own look.
   await open(page, '/docs/start/javascript/', { style: 'tender', theme: 'dark' });
@@ -667,6 +801,53 @@ test('combobox: a response for an older query never shows after the user typed f
   expect(result.aborted).toContain('kot');
   expect(result.final.join('|')).toContain('kotek — result');
   expect(result.final.join('|')).not.toContain('kot — result');
+});
+
+test('combobox: settled requests detach from cancellation across destroy and remount', async ({ page }) => {
+  const errors = await bare(page, '<select id="remote" aria-label="Search"></select>');
+  const result = await page.evaluate(async () => {
+    const aborted = [];
+    const respond = new Map();
+    const source = (query, { signal }) => {
+      signal.addEventListener('abort', () => aborted.push(query));
+      if (query === 'failure') return Promise.reject(new Error('Unavailable'));
+      if (query.startsWith('pending')) return new Promise((resolve) => respond.set(query, resolve));
+      return [query];
+    };
+    const mount = () => window.Plossy.combobox('#remote', { source });
+    const first = mount();
+    for (let i = 0; i < 8; i++) await first.fetch(`success ${i}`);
+    await first.fetch('failure');
+    const stale = first.fetch('pending stale');
+    const beforeConfigure = first.fetch('pending configure');
+    respond.get('pending stale')(['stale']);
+    await stale;
+
+    const oldLifecycle = first.signal;
+    first.configure({});
+    const reconfigured = first.signal !== oldLifecycle && oldLifecycle.aborted;
+    const pending = first.fetch('pending destroy');
+    respond.get('pending configure')(['old configuration']);
+    await beforeConfigure;
+    first.destroy();
+
+    const second = mount();
+    const current = second.fetch('pending remount');
+    respond.get('pending destroy')(['old instance']);
+    await pending;
+    respond.get('pending remount')(['current']);
+    await current;
+    const labels = second.items.map((item) => item.label);
+    second.destroy();
+    return { aborted, labels, reconfigured, remounted: first !== second };
+  });
+  expect(result).toEqual({
+    aborted: ['pending stale', 'pending configure', 'pending destroy'],
+    labels: ['current'],
+    reconfigured: true,
+    remounted: true,
+  });
+  expect(errors).toEqual([]);
 });
 
 test.describe('video', () => {

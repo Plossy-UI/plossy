@@ -1,5 +1,6 @@
 // Form: text fields, select, checkbox, radio, switch, groups, validation, layouts.
 @use '../abstracts' as *;
+@use '../style-scope' as style;
 
 // Mark masks (mask color doesn't matter — only alpha counts).
 $check-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.6 8.4 2.9 2.9 5.9-6.4'/%3E%3C/svg%3E");
@@ -83,7 +84,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 // Select: custom arrow drawn with gradients (takes its color from a token).
 .pl-select {
   --pl-select-chevron: var(--pl-text-muted);
-  padding-inline-end: calc(var(--pl-form-px) + 1.5rem);
+  --_pl-select-padding-start: var(--pl-form-px);
+  --_pl-select-padding-end: calc(var(--pl-form-px) + 1.5rem);
   background-image:
     linear-gradient(45deg, transparent calc(50% - 1.3px), var(--pl-select-chevron) calc(50% - 0.8px), var(--pl-select-chevron) calc(50% + 0.8px), transparent calc(50% + 1.3px)),
     linear-gradient(135deg, transparent calc(50% - 1.3px), var(--pl-select-chevron) calc(50% - 0.8px), var(--pl-select-chevron) calc(50% + 0.8px), transparent calc(50% + 1.3px));
@@ -117,6 +119,8 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
   &[multiple],
   &[size]:not([size='1']) {
+    --_pl-select-padding-start: 0.35rem;
+    --_pl-select-padding-end: 0.35rem;
     height: auto;
     padding: 0.35rem;
     background-image: none;
@@ -127,6 +131,42 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
       border-radius: var(--pl-radius-xs);
     }
   }
+}
+
+.pl-input,
+.pl-textarea,
+.pl-select {
+  border-width: style.when(toy, 2px, style.when(pop, 1.5px, 1px));
+  border-color: var(--pl-pop-edge, var(--pl-form-border));
+  background-color: var(--_pl-style-field-bg, var(--pl-form-bg));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
+  box-shadow: var(--_pl-style-field-shadow, var(--pl-shadow-xs));
+
+  &:hover {
+    border-color: var(--pl-pop-edge, var(--pl-form-border-hover));
+  }
+
+  &:focus {
+    border-color: var(--pl-pop-edge, var(--pl-form-accent));
+    box-shadow: style.when(pop, 3px 3px 0 color-mix(in oklab, var(--pl-primary) 55%, transparent), var(--_pl-style-field-shadow, var(--pl-form-ring)));
+  }
+
+  &:disabled,
+  &.pl-disabled,
+  &[readonly] {
+    border-color: var(--pl-pop-edge, var(--pl-border));
+    background-color: var(--_pl-style-field-bg, var(--pl-muted));
+    box-shadow: var(--_pl-style-field-shadow, none);
+  }
+}
+
+.pl-input {
+  padding-inline: var(--_pl-style-field-padding, var(--pl-form-px));
+}
+
+.pl-select {
+  padding-inline-start: var(--_pl-style-field-padding, var(--_pl-select-padding-start));
+  padding-inline-end: var(--_pl-style-field-padding, var(--_pl-select-padding-end));
 }
 
 // ── Native types
@@ -348,9 +388,9 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   height: var(--pl-switch-h);
   margin: 0;
   border: 0;
-  border-radius: var(--pl-radius-pill);
+  border-radius: style.when(flat, 999px, var(--pl-radius-pill));
   background: var(--pl-border-strong);
-  box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.08);
+  box-shadow: style.depth(inset 0 1px 2px oklch(0 0 0 / 0.08), $editorial: true);
   vertical-align: -0.3em;
   appearance: none;
   cursor: pointer;
@@ -365,7 +405,7 @@ $dash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
     inset-inline-start: var(--pl-switch-gap);
     width: calc(var(--pl-switch-thumb) + var(--pl-switch-stretch));
     height: var(--pl-switch-thumb);
-    border-radius: var(--pl-radius-pill);
+    border-radius: style.when(flat, 999px, var(--pl-radius-pill));
     background: oklch(1 0 0);
     box-shadow:
       0 1px 2px oklch(0 0 0 / 0.2),

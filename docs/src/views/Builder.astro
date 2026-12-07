@@ -60,6 +60,13 @@ const fonts = [
 
         <fieldset class="kreator-group">
           <legend>{t('builder.accent')}</legend>
+          <div class="pl-form-field">
+            <label class="pl-form-label" for="k-accent">{t('accent.label')}</label>
+            <select class="pl-select" id="k-accent" name="accentPreset">
+              <option value="default">{t('builder.fromStyle')}</option>
+              {['Iris', 'Moss', 'Coral', 'Ocean', 'Plum', 'Ink'].map((name) => <option value={name.toLowerCase()}>{name}</option>)}
+            </select>
+          </div>
           <label class="pl-form-check">
             <input class="pl-switch" type="checkbox" role="switch" name="accentOn">
             {t('builder.accentOn')}
@@ -439,6 +446,10 @@ const fonts = [
     }
   }
 
+  [data-pl-style='flat'][data-pl-flat-shadows] .kreator-preview {
+    box-shadow: var(--pl-shadow-sm);
+  }
+
   .kreator-row {
     display: flex;
     flex-wrap: wrap;
@@ -503,11 +514,12 @@ const fonts = [
   // Kreator steruje wyglądem całej strony (tak jak przełączniki w nagłówku), więc to, co widać,
   // jest dokładnie tym, co da wyeksportowany kod — bez zagnieżdżania stylu w stylu.
   const RADIUS = { xs: 0.33, sm: 0.67, md: 1, lg: 1.5, xl: 2.33 };
-  const DEFAULTS = { style: 'soft', theme: 'light', accentOn: false, h: 282, c: 0.21, l: 0.52, shapeOn: false, r: 12, b: 1, s: 1, sz: 1, tint: false, fd: '', fs: '' };
+  const DEFAULTS = { style: 'soft', theme: 'light', accent: 'default', accentPreset: 'default', h: 282, c: 0.21, l: 0.52, shapeOn: false, r: 12, b: 1, s: 1, sz: 1, tint: false, fd: '', fs: '' };
   const NUMERIC = ['h', 'c', 'l', 'r', 'b', 's', 'sz'];
-  // Style płaskie nie mają cieni wcale; Pop ma własne, twarde — tam działa tylko rozmiar.
+  // Editorial nie ma cieni. Flat i Elegant dopuszczają je po włączeniu, a w Pop działa tylko rozmiar.
   const NO_SHADOW = ['editorial'];
   const HARD_SHADOW = ['pop'];
+  const OPTIONAL_SHADOW = ['flat', 'elegant'];
   const store = {
     get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
     set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* tryb prywatny */ } },
@@ -525,24 +537,49 @@ const fonts = [
     const state = { ...DEFAULTS };
     let applied = []; // nazwy zmiennych ustawionych przez kreator na <html>
     let writing = false; // true, gdy atrybuty zmienia sam kreator
+    const customAccent = () => state.accent === 'custom';
+    const selectValue = (name, value) => [...form.elements[name].options].some((option) => option.value === value)
+      ? value : DEFAULTS[name];
+    const themeValue = (value) => value === 'dark' ? 'dark' : 'light';
+
+    function importedValue(key, value) {
+      if (typeof DEFAULTS[key] === 'boolean') return value === '1';
+      if (key === 'theme') return themeValue(value);
+      if (key === 'accent') return value === 'custom' ? value : selectValue('accentPreset', value);
+      if (!NUMERIC.includes(key)) return selectValue(key, value);
+      const input = form.elements[key];
+      const number = Number(value);
+      if (value.trim() === '' || !Number.isFinite(number) || number < Number(input.min) || number > Number(input.max)) return DEFAULTS[key];
+      input.value = String(number);
+      return input.valueAsNumber;
+    }
+
+    function readSharedSettings() {
+      const hash = new URLSearchParams(location.hash.slice(1));
+      if (!Object.keys(DEFAULTS).some((key) => hash.has(key)) && !hash.has('accentOn')) return false;
+      Object.assign(state, DEFAULTS);
+      for (const key of Object.keys(DEFAULTS)) {
+        if (hash.has(key)) state[key] = importedValue(key, hash.get(key));
+      }
+      if (!hash.has('accent') && hash.get('accentOn') === '1') state.accent = 'custom';
+      if (!customAccent()) state.accentPreset = state.accent;
+      return true;
+    }
 
     // ── Stan z adresu albo z bieżącego wyglądu strony ──
-    const hash = new URLSearchParams(location.hash.slice(1));
-    if ([...hash.keys()].length) {
-      for (const key of Object.keys(DEFAULTS)) {
-        if (!hash.has(key)) continue;
-        const value = hash.get(key);
-        state[key] = typeof DEFAULTS[key] === 'boolean' ? value === '1' : NUMERIC.includes(key) ? Number(value) : value;
-      }
-    } else {
-      state.style = page.dataset.plStyle || 'soft';
-      state.theme = page.dataset.plTheme === 'dark' ? 'dark' : 'light';
+    const sharedSettings = readSharedSettings();
+    if (!sharedSettings) {
+      state.style = selectValue('style', page.dataset.plStyle);
+      state.theme = themeValue(page.dataset.plTheme);
+      state.accent = selectValue('accentPreset', page.dataset.plAccent);
+      state.accentPreset = state.accent;
     }
 
     function writeForm() {
       form.elements.style.value = state.style;
       for (const key of [...NUMERIC, 'fd', 'fs']) form.elements[key].value = state[key];
-      form.elements.accentOn.checked = state.accentOn;
+      form.elements.accentPreset.value = state.accentPreset;
+      form.elements.accentOn.checked = customAccent();
       form.elements.shapeOn.checked = state.shapeOn;
       form.elements.tint.checked = state.tint;
       // Suwaki Plossy odświeżają wypełnienie toru po zmianie wartości z kodu.
@@ -568,21 +605,23 @@ const fonts = [
       }
     }
 
-    const elegantShadows = () => state.style === 'elegant' && state.shapeOn && state.s > 0 && state.sz > 0;
+    const shadowAttribute = () => OPTIONAL_SHADOW.includes(state.style) && state.shapeOn && state.s > 0 && state.sz > 0
+      ? `data-pl-${state.style}-shadows`
+      : null;
 
     /** Deklaracje CSS wynikające ze stanu: osobno akcent, osobno reszta. */
     function declarations() {
-      const accent = state.accentOn ? [['--pl-accent-l', state.l], ['--pl-accent-c', state.c], ['--pl-accent-h', state.h]] : [];
+      const accent = customAccent() ? [['--pl-accent-l', state.l], ['--pl-accent-c', state.c], ['--pl-accent-h', state.h]] : [];
       const rest = [];
       if (state.shapeOn) {
         for (const [size, factor] of Object.entries(RADIUS)) rest.push([`--pl-radius-${size}`, `${Math.round(state.r * factor)}px`]);
         rest.push(['--pl-border-w', `${state.b}px`]);
-        const flat = NO_SHADOW.includes(state.style);
+        const noShadow = NO_SHADOW.includes(state.style);
         const hard = HARD_SHADOW.includes(state.style);
-        if (!flat && !hard) rest.push(['--pl-shadow-scale', state.s]);
-        if (!flat && state.sz !== 1) rest.push(['--pl-shadow-size', state.sz]);
+        if (!noShadow && !hard) rest.push(['--pl-shadow-scale', state.s]);
+        if (!noShadow && state.sz !== 1) rest.push(['--pl-shadow-size', state.sz]);
         // Trzy liczby (jasność, nasycenie, odcień) — odcień idzie za akcentem.
-        if (!flat && !hard && state.tint) rest.push(['--pl-shadow-color', '0.5 0.17 var(--pl-accent-h)']);
+        if (!noShadow && !hard && state.tint) rest.push(['--pl-shadow-color', '0.5 0.17 var(--pl-accent-h)']);
       }
       if (state.fd) rest.push(['--pl-font-display', state.fd]);
       if (state.fs) rest.push(['--pl-font-sans', state.fs]);
@@ -593,21 +632,18 @@ const fonts = [
     function applyPage() {
       writing = true;
       page.dataset.plTheme = state.theme;
-      store.set('plossy-theme', state.theme);
       if (state.style === 'soft') delete page.dataset.plStyle;
       else page.dataset.plStyle = state.style;
-      store.set('plossy-style', state.style);
-      page.toggleAttribute('data-pl-elegant-shadows', elegantShadows());
+      const activeShadow = shadowAttribute();
+      for (const style of OPTIONAL_SHADOW) {
+        const attribute = `data-pl-${style}-shadows`;
+        page.toggleAttribute(attribute, attribute === activeShadow);
+      }
       const label = document.querySelector('[data-docs-style-label]');
       if (label) label.textContent = form.elements.style.selectedOptions[0]?.textContent.split(' — ')[0] || label.textContent;
 
-      // Znacznik „custom" wyłącza domyślny akcent stylu, żeby kolor tekstu na akcencie dobrał się sam.
-      if (state.accentOn) page.dataset.plAccent = 'custom';
-      else if (page.dataset.plAccent === 'custom') {
-        const saved = store.get('plossy-accent');
-        if (saved) page.dataset.plAccent = saved;
-        else delete page.dataset.plAccent;
-      }
+      if (state.accent === 'default') delete page.dataset.plAccent;
+      else page.dataset.plAccent = state.accent;
       for (const name of applied) page.style.removeProperty(name);
       const { accent, rest } = declarations();
       applied = [...accent, ...rest].map(([name, value]) => {
@@ -660,8 +696,9 @@ const fonts = [
       const { accent, rest } = declarations();
       const attrs = [`data-pl-theme="${state.theme}"`];
       if (state.style !== 'soft') attrs.unshift(`data-pl-style="${state.style}"`);
-      if (elegantShadows()) attrs.push('data-pl-elegant-shadows');
-      if (state.accentOn) attrs.push('data-pl-accent="custom"');
+      const activeShadow = shadowAttribute();
+      if (activeShadow) attrs.push(activeShadow);
+      if (state.accent !== 'default') attrs.push(`data-pl-accent="${state.accent}"`);
       const block = (selector, list) => `${selector} {\n${list.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
       const css = [];
       if (accent.length) css.push(block("[data-pl-accent='custom']", accent));
@@ -679,30 +716,31 @@ const fonts = [
     }
 
     function shareHash() {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({ style: state.style, theme: state.theme, accent: state.accent });
       for (const [key, value] of Object.entries(state)) {
+        if (params.has(key)) continue;
         if (value === DEFAULTS[key]) continue;
-        if (!state.accentOn && ['h', 'c', 'l'].includes(key)) continue;
+        if (!customAccent() && ['accentPreset', 'h', 'c', 'l'].includes(key)) continue;
         if (!state.shapeOn && ['r', 'b', 's', 'sz', 'tint'].includes(key)) continue;
         params.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
       }
       return params.toString();
     }
 
-    function render() {
+    function render(updateLink = true) {
       applyPage();
-      for (const sub of root.querySelectorAll('[data-kreator-sub]')) sub.hidden = !state[sub.dataset.kreatorSub];
+      for (const sub of root.querySelectorAll('[data-kreator-sub]')) sub.hidden = !(sub.dataset.kreatorSub === 'accentOn' ? customAccent() : state.shapeOn);
       for (const button of root.querySelectorAll('[data-kreator-theme]')) button.setAttribute('aria-pressed', String(button.dataset.kreatorTheme === state.theme));
       const out = { h: `${Math.round(state.h)}°`, c: Number(state.c).toFixed(3), l: Number(state.l).toFixed(3), r: `${state.r}px`, b: `${state.b}px`, s: `×${Number(state.s).toFixed(2)}`, sz: `×${Number(state.sz).toFixed(2)}` };
       for (const el of root.querySelectorAll('[data-kreator-out]')) el.textContent = out[el.dataset.kreatorOut];
-      const flat = NO_SHADOW.includes(state.style);
+      const noShadow = NO_SHADOW.includes(state.style);
       const hard = HARD_SHADOW.includes(state.style);
-      form.elements.s.disabled = flat || hard;
-      form.elements.tint.disabled = flat || hard;
-      form.elements.sz.disabled = flat;
+      form.elements.s.disabled = noShadow || hard;
+      form.elements.tint.disabled = noShadow || hard;
+      form.elements.sz.disabled = noShadow;
       const note = root.querySelector('[data-kreator-shadownote]');
-      note.hidden = !(flat || hard);
-      note.textContent = flat
+      note.hidden = !(noShadow || hard);
+      note.textContent = noShadow
         ? T.flatNote
         : T.hardNote;
       const code = exportCode();
@@ -715,7 +753,7 @@ const fonts = [
         : T.emptyNote;
       root.querySelector('[data-kreator-copy-label]').textContent = code.custom ? T.copyAll : T.copyTags;
       root.querySelector('[data-kreator-fontnote]').hidden = !(state.fd || state.fs);
-      history.replaceState(null, '', `${location.pathname}${location.search}${shareHash() ? `#${shareHash()}` : ''}`);
+      if (updateLink) history.replaceState(null, '', `${location.pathname}${location.search}#${shareHash()}`);
       // Kolory ustalają się po przeliczeniu stylów.
       requestAnimationFrame(renderContrast);
     }
@@ -725,12 +763,20 @@ const fonts = [
       if (!name) return;
       if (name === 'tint') {
         state.tint = event.target.checked;
-      } else if (name === 'accentOn' || name === 'shapeOn') {
-        state[name] = event.target.checked;
-        if (event.target.checked) seedFromStyle(name === 'accentOn' ? 'accent' : 'shape');
+      } else if (name === 'accentPreset') {
+        state.accent = state.accentPreset = selectValue(name, event.target.value);
+        writeForm();
+      } else if (name === 'accentOn') {
+        state.accent = event.target.checked ? 'custom' : state.accentPreset;
+        if (customAccent()) seedFromStyle('accent');
+        writeForm();
+      } else if (name === 'shapeOn') {
+        state.shapeOn = event.target.checked;
+        if (state.shapeOn) seedFromStyle('shape');
         writeForm();
       } else {
-        state[name] = NUMERIC.includes(name) ? Number(event.target.value) : event.target.value;
+        state[name] = importedValue(name, event.target.value);
+        if (name === 'style') store.set('plossy-style', state.style);
       }
       render();
     });
@@ -741,6 +787,7 @@ const fonts = [
       const copy = event.target.closest('[data-kreator-copy]');
       if (theme) {
         state.theme = theme.dataset.kreatorTheme;
+        store.set('plossy-theme', state.theme);
         render();
       } else if (event.target.closest('[data-kreator-reset]')) {
         Object.assign(state, DEFAULTS);
@@ -748,7 +795,9 @@ const fonts = [
         render();
       } else if (copy) {
         const code = exportCode();
-        const text = copy.dataset.kreatorCopy === 'link' ? location.href : code.custom ? `${code.html}\n\n${code.css}` : code.html;
+        const sharedUrl = new URL(location.href);
+        sharedUrl.hash = shareHash();
+        const text = copy.dataset.kreatorCopy === 'link' ? sharedUrl.href : code.custom ? `${code.html}\n\n${code.css}` : code.html;
         try {
           await navigator.clipboard.writeText(text);
           window.Plossy?.notification(copy.dataset.kreatorCopy === 'link' ? T.linkCopied : T.codeCopied, { status: 'success', timeout: 2200 });
@@ -761,23 +810,32 @@ const fonts = [
     });
 
     // Przełączniki w nagłówku (styl, motyw, akcent) zmieniają te same atrybuty — kreator idzie za nimi.
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((records) => {
       if (writing) return;
-      state.style = page.dataset.plStyle || 'soft';
-      state.theme = page.dataset.plTheme === 'dark' ? 'dark' : 'light';
-      if (page.dataset.plAccent !== 'custom') state.accentOn = false;
+      if (records.some(({ attributeName }) => attributeName === 'data-pl-style')) state.style = selectValue('style', page.dataset.plStyle);
+      if (records.some(({ attributeName }) => attributeName === 'data-pl-theme')) state.theme = themeValue(page.dataset.plTheme);
+      if (records.some(({ attributeName }) => attributeName === 'data-pl-accent') && page.dataset.plAccent !== 'custom') {
+        state.accent = state.accentPreset = selectValue('accentPreset', page.dataset.plAccent);
+      }
       writeForm();
       render();
     });
     observer.observe(page, { attributes: true, attributeFilter: ['data-pl-style', 'data-pl-theme', 'data-pl-accent'] });
+    const onHashChange = () => {
+      if (!readSharedSettings()) return;
+      writeForm();
+      render();
+    };
+    window.addEventListener('hashchange', onHashChange);
 
     // Wyjście z kreatora: własne zmienne i znacznik „custom" nie idą na inne strony (styl i motyw zostają).
     document.addEventListener(
       'astro:before-swap',
       (event) => {
         observer.disconnect();
+        window.removeEventListener('hashchange', onHashChange);
         for (const name of applied) page.style.removeProperty(name);
-        page.removeAttribute('data-pl-elegant-shadows');
+        for (const style of OPTIONAL_SHADOW) page.removeAttribute(`data-pl-${style}-shadows`);
         const next = event.newDocument.documentElement;
         if (next.dataset.plAccent === 'custom') {
           const saved = store.get('plossy-accent');
@@ -789,7 +847,7 @@ const fonts = [
     );
 
     writeForm();
-    render();
+    render(sharedSettings);
   }
 
   document.addEventListener('astro:page-load', setup);

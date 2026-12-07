@@ -280,6 +280,6 @@ replay(document.querySelector('#komunikat'), 'pl-animation-shake');
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `--pl-animation-duration` | `var(--pl-dur-4)` (520 ms) | Duration. |
+| `--pl-animation-duration` | `var(--pl-dur-4)` (560 ms) | Duration. |
 | `--pl-animation-distance` | `1.5rem` | Distance of the `slide` animations. |
 | `--pl-animation-stroke` | `1` | Path length for `stroke`. |

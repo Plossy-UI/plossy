@@ -13,6 +13,69 @@ const RECORD = `<script>
 const open = (page, body) => bare(page, ASSETS + RECORD + body);
 const events = (page) => page.evaluate(() => window.events);
 
+test('Bootstrap 4 CSS aliases are isolated and physical spacing keeps its side in RTL', async ({ page }) => {
+  const errors = await bare(page, `
+    <div id="host" style="width: 300px">
+      <a href="#" id="skip" class="sr-only sr-only-focusable">Skip</a>
+      <div id="margins" class="ml-2 mr-4 text-left">Margins</div>
+      <div id="logical" class="ms-2 me-4">Logical</div>
+      <div class="row no-gutters"><div class="col" id="column">No gutters</div></div>
+      <select class="custom-select custom-select-sm" id="select"><option>Choose</option></select>
+      <button class="btn btn-block" id="block">Block</button>
+    </div>
+  `);
+  const margins = page.locator('#margins');
+  await expect(margins).toHaveCSS('margin-left', '0px');
+  await expect(page.locator('#skip')).not.toHaveCSS('position', 'absolute');
+  await page.addStyleTag({ url: '/dist/plossy.bootstrap.min.css' });
+  const size = await page.evaluate(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    return { two: rem / 2 + 'px', four: rem * 1.5 + 'px' };
+  });
+  await expect(page.locator('#skip')).toHaveCSS('position', 'absolute');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#skip')).toBeFocused();
+  await expect(page.locator('#skip')).not.toHaveCSS('position', 'absolute');
+  for (const dir of ['ltr', 'rtl']) {
+    await page.evaluate((dir) => { document.documentElement.dir = dir; }, dir);
+    await expect(margins).toHaveCSS('margin-left', size.two);
+    await expect(margins).toHaveCSS('margin-right', size.four);
+    await expect(margins).toHaveCSS('text-align', 'left');
+    await expect(page.locator('#logical')).toHaveCSS('margin-left', dir === 'ltr' ? size.two : size.four);
+  }
+  await expect(page.locator('#column')).toHaveCSS('padding-left', '0px');
+  await expect(page.locator('#column')).toHaveCSS('padding-right', '0px');
+  await expect(page.locator('#select')).toHaveCSS('appearance', 'none');
+  await expect(page.locator('#block')).toHaveCSS('width', '300px');
+  expect(errors).toEqual([]);
+});
+
+test('Bootstrap primary button aliases use the foreground of their variant on hover', async ({ page }) => {
+  await open(page, `<main data-pl-theme="light" data-pl-style="soft" data-pl-accent="custom"
+    style="--pl-accent-l:.32; --pl-accent-c:0; --pl-accent-h:0">
+    <style>button { transition: none !important; }</style>
+    <button class="btn btn-primary">Solid</button>
+    <button class="btn btn-outline-primary">Outline</button>
+    <button class="btn btn-primary btn-link">Link</button>
+  </main>`);
+  const foregrounds = {
+    Solid: 'var(--pl-on-primary-hover)',
+    Outline: 'color-mix(in oklab, var(--pl-primary-text) 85%, var(--pl-text))',
+    Link: 'var(--pl-primary-text)',
+  };
+  for (const [label, expectedColor] of Object.entries(foregrounds)) {
+    const button = page.getByRole('button', { name: label });
+    await button.hover();
+    const colors = await button.evaluate((element, expectedColor) => {
+      const sample = document.createElement('span');
+      sample.style.color = expectedColor;
+      element.append(sample);
+      return { actual: getComputedStyle(element).color, expected: getComputedStyle(sample).color };
+    }, expectedColor);
+    expect(colors.actual).toBe(colors.expected);
+  }
+});
+
 test('modal: opens from data-bs-toggle, closes with Esc, fires events and returns focus', async ({ page }) => {
   const errors = await open(
     page,
@@ -200,6 +263,332 @@ test('tooltip and popover: work from the attribute alone and through the API', a
   expect(errors).toEqual([]);
 });
 
+test('tooltip delay combines hover and focus and cancels superseded timers', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+  const errors = await open(page, `<div style="padding: 48px"><button id="tip" data-bs-toggle="tooltip"
+    data-bs-title="Delayed" data-bs-delay='{"show":100,"hide":200}'>Trigger</button><button id="outside">Outside</button></div>`);
+  const tip = page.locator('.tooltip');
+  const trigger = page.locator('#tip');
+  await trigger.dispatchEvent('mouseover');
+  await page.clock.runFor(90);
+  await trigger.dispatchEvent('mouseleave');
+  await page.clock.runFor(20);
+  await expect(tip).toHaveCount(0);
+
+  await trigger.focus();
+  await trigger.dispatchEvent('mouseenter');
+  await page.clock.runFor(99);
+  await expect(tip).toHaveCount(0);
+  await page.clock.runFor(1);
+  await expect(tip).toBeVisible();
+  await trigger.dispatchEvent('mouseleave');
+  await page.clock.runFor(200);
+  await expect(tip).toBeVisible();
+  await page.locator('#outside').focus();
+  await page.clock.runFor(199);
+  await expect(tip).toBeVisible();
+  await trigger.focus();
+  await page.clock.runFor(1);
+  await expect(tip).toBeVisible();
+  await page.locator('#outside').focus();
+  await page.clock.runFor(200);
+  await expect(tip).toHaveCount(0);
+  await expect(trigger).not.toHaveAttribute('aria-describedby');
+  expect(errors).toEqual([]);
+});
+
+test('disabling a tooltip cancels a pending show and preserves a pending hide', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+  const errors = await open(page, '<div style="padding: 48px"><button id="tip">Trigger</button></div>');
+  const trigger = page.locator('#tip');
+  const tip = page.locator('.tooltip');
+  await page.evaluate(() => {
+    new bootstrap.Tooltip('#tip', { title: 'Delayed', trigger: 'hover', delay: { show: 100, hide: 200 } });
+  });
+  await trigger.dispatchEvent('mouseenter');
+  await page.clock.runFor(90);
+  await page.evaluate(() => bootstrap.Tooltip.getInstance('#tip').disable());
+  await page.clock.runFor(20);
+  await expect(tip).toHaveCount(0);
+
+  await page.evaluate(() => bootstrap.Tooltip.getInstance('#tip').enable());
+  await trigger.dispatchEvent('mouseenter');
+  await page.clock.runFor(100);
+  await expect(tip).toBeVisible();
+  await trigger.dispatchEvent('mouseleave');
+  await page.clock.runFor(50);
+  await page.evaluate(() => {
+    const tooltip = bootstrap.Tooltip.getInstance('#tip');
+    tooltip.disable();
+    tooltip.show();
+  });
+  await page.clock.runFor(149);
+  await expect(tip).toBeVisible();
+  await page.clock.runFor(1);
+  await expect(tip).toHaveCount(0);
+  await expect(trigger).not.toHaveAttribute('aria-describedby');
+  await trigger.dispatchEvent('mouseenter');
+  await page.clock.runFor(100);
+  await expect(tip).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('popover delay handles click, explicit API, disposal and delayed DOM removal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await open(page, `<button id="click" data-bs-toggle="popover" data-bs-content="Click"
+    data-bs-delay="80">Click</button><button id="manual">Manual</button>`);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+  const click = page.locator('#click');
+  const popover = page.locator('.popover');
+  await click.dispatchEvent('click');
+  await page.clock.runFor(79);
+  await expect(popover).toHaveCount(0);
+  await click.dispatchEvent('click');
+  await page.clock.runFor(1);
+  await expect(popover).toHaveCount(0);
+  await click.dispatchEvent('click');
+  await page.clock.runFor(80);
+  await expect(popover).toBeVisible();
+  await click.dispatchEvent('click');
+  await page.clock.runFor(40);
+  await click.dispatchEvent('click');
+  await page.clock.runFor(80);
+  await expect(popover).toBeVisible();
+  await click.dispatchEvent('click');
+  await page.clock.runFor(79);
+  await expect(popover).toBeVisible();
+  await page.clock.runFor(1);
+  await expect(popover).toHaveCount(0);
+
+  await page.evaluate(() => bootstrap.Popover.getInstance('#click').show());
+  await click.dispatchEvent('click');
+  await page.clock.runFor(80);
+  await expect(popover).toHaveCount(0);
+  await page.evaluate(() => {
+    const tip = bootstrap.Popover.getInstance('#click');
+    tip.disable();
+    document.querySelector('#click').click();
+    tip.enable();
+  });
+  await click.dispatchEvent('click');
+  await page.clock.runFor(80);
+  await expect(popover).toBeVisible();
+  await page.evaluate(() => bootstrap.Popover.getInstance('#click').hide());
+
+  await page.evaluate(() => {
+    const manual = bootstrap.Popover.getOrCreateInstance('#manual', { trigger: 'manual', content: 'Manual', delay: 1000 });
+    document.querySelector('#manual').click();
+    manual.show();
+  });
+  await expect(popover).toBeVisible();
+  await page.evaluate(() => bootstrap.Popover.getInstance('#manual').hide());
+  await expect(popover).toHaveCount(0);
+
+  await click.dispatchEvent('click');
+  await page.evaluate(() => bootstrap.Popover.getInstance('#click').dispose());
+  await page.clock.runFor(100);
+  await expect(popover).toHaveCount(0);
+  await page.evaluate(() => {
+    const button = document.querySelector('#click');
+    const pending = bootstrap.Popover.getOrCreateInstance(button);
+    button.click();
+    button.remove();
+    window.getRemoved = () => bootstrap.Popover.getInstance(button);
+    window.removedInstance = pending;
+  });
+  await page.clock.runFor(1);
+  expect(await page.evaluate(() => window.getRemoved())).toBeNull();
+  await page.evaluate(() => window.removedInstance.show());
+  await page.clock.runFor(100);
+  await expect(popover).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+for (const name of ['Tooltip', 'Popover']) {
+  test(`${name} revalidates the trigger after show callbacks`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = await open(page, '<main id="host"></main>');
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await page.evaluate((name) => {
+      const Class = bootstrap[name];
+      const kind = name.toLowerCase();
+      const host = document.querySelector('#host');
+      const handlers = new WeakMap();
+      // Exercise the adapter's jQuery dispatch alongside its native CustomEvent dispatch.
+      window.jQuery = (element) => ({ trigger: (event) => handlers.get(element)?.(event) });
+      window.jQuery.Event = (type) => {
+        let prevented = false;
+        return { type, preventDefault: () => { prevented = true; }, isDefaultPrevented: () => prevented };
+      };
+
+      const cases = [];
+      const setup = (label, config = {}) => {
+        const el = document.createElement('button');
+        el.textContent = label;
+        el.setAttribute('aria-describedby', 'existing');
+        host.append(el);
+        const instance = new Class(el, { title: 'Title', content: 'Body', trigger: 'manual', ...config });
+        const events = [];
+        for (const type of ['inserted', 'shown']) el.addEventListener(`${type}.bs.${kind}`, () => events.push(type));
+        cases.push({ label, el, instance, events });
+        return cases.at(-1);
+      };
+
+      for (const source of ['native', 'jQuery']) {
+        for (const action of ['cancel', 'remove', 'remove and cancel', 'dispose', 'disable']) {
+          const { el, instance } = setup(`${source}: ${action}`);
+          const handle = (event) => {
+            if (event.type !== `show.bs.${kind}`) return;
+            if (action.includes('remove')) el.remove();
+            if (action.includes('cancel')) event.preventDefault();
+            if (action === 'dispose') instance.dispose();
+            if (action === 'disable') instance.disable();
+          };
+          if (source === 'native') el.addEventListener(`show.bs.${kind}`, handle);
+          else handlers.set(el, handle);
+          instance.show();
+        }
+      }
+
+      const early = setup('initial content removes', { title() { this.remove(); return 'Title'; } });
+      early.instance.show();
+      const changed = setup('show updates content to a callback');
+      changed.el.addEventListener(`show.bs.${kind}`, () => {
+        const selector = kind === 'tooltip' ? '.tooltip-inner' : '.popover-body';
+        changed.instance.setContent({ [selector]: () => { changed.instance.dispose(); return 'Content'; } });
+      });
+      changed.instance.show();
+      const placement = setup('placement removes', { placement() { this.remove(); return 'top'; } });
+      placement.instance.show();
+      const inserted = setup('inserted disposes');
+      inserted.el.addEventListener(`inserted.bs.${kind}`, () => inserted.instance.dispose());
+      inserted.instance.show();
+
+      const delayed = setup('delayed show removes', { trigger: 'hover', delay: 50 });
+      delayed.el.addEventListener(`show.bs.${kind}`, () => delayed.el.remove(), { once: true });
+      delayed.el.dispatchEvent(new Event('mouseenter'));
+
+      const moved = setup('synchronous move');
+      moved.el.addEventListener(`show.bs.${kind}`, () => host.append(moved.el), { once: true });
+      moved.instance.show();
+      moved.instance.hide();
+      const reinserted = setup('microtask reinsertion');
+      reinserted.el.addEventListener(`show.bs.${kind}`, () => {
+        reinserted.el.remove();
+        queueMicrotask(() => host.append(reinserted.el));
+      }, { once: true });
+      reinserted.instance.show();
+
+      window.tipResults = () => cases.map(({ label, el, instance, events }) => ({
+        label, events, description: el.getAttribute('aria-describedby'), retained: Class.getInstance(el) === instance,
+      }));
+      window.reopenTip = () => {
+        reinserted.el.addEventListener(`shown.bs.${kind}`, () => {
+          reinserted.instance.hide();
+          reinserted.instance.show();
+        }, { once: true });
+        reinserted.instance.show();
+        return reinserted.events;
+      };
+      window.remountDelayedTip = () => {
+        host.append(delayed.el);
+        const fresh = new Class(delayed.el, { title: 'Remounted', trigger: 'manual' });
+        fresh.show();
+        return fresh !== delayed.instance && Class.getInstance(delayed.el) === fresh;
+      };
+    }, name);
+    await expect(page.locator('.tooltip, .popover')).toHaveCount(0);
+    await page.clock.runFor(60);
+    const results = await page.evaluate(() => window.tipResults());
+    for (const { label, events, description, retained } of results) {
+      const removed = label.includes('remove') || label.includes('dispose') || label === 'show updates content to a callback';
+      const eventsBeforeAbort = ['placement removes', 'inserted disposes'].includes(label) ? ['inserted'] : [];
+      expect({ events, description, retained }, label).toEqual({
+        events: label === 'synchronous move' ? ['inserted', 'shown'] : eventsBeforeAbort,
+        description: 'existing', retained: !removed,
+      });
+    }
+    await expect(page.locator('.tooltip, .popover')).toHaveCount(0);
+    expect(await page.evaluate(() => window.reopenTip())).toEqual(['inserted', 'shown', 'inserted', 'shown']);
+    await expect(page.locator('.tooltip.show, .popover.show')).toHaveCount(1);
+    expect(await page.evaluate(() => window.remountDelayedTip())).toBe(true);
+    await expect(page.locator('.tooltip.show, .popover.show')).toHaveCount(2);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('data-bs-config validates JSON and yields to individual attributes and JavaScript options', async ({ page }) => {
+  const errors = await open(page, `
+    ${MODAL('json', `data-bs-config='{"backdrop":false,"keyboard":false}'`)}
+    ${MODAL('attributes', `data-bs-config='{"backdrop":false,"keyboard":false}' data-bs-backdrop="true" data-bs-keyboard="true"`)}
+    ${MODAL('js', `data-bs-config='{"backdrop":false}' data-bs-backdrop="true"`)}
+    ${MODAL('wrong-type', `data-bs-config='{"backdrop":"false","keyboard":[],"__proto__":{"backdrop":false}}'`)}
+    ${MODAL('wrong-object', `data-bs-config='[{"backdrop":false}]'`)}
+    ${MODAL('malformed', `data-bs-config='{"backdrop":false'`)}
+    <div id="collapse" class="collapse" data-bs-config='{"toggle":false,"parent":"["}'>Collapsed</div>
+  `);
+  const backdrop = page.locator('.modal-backdrop');
+  for (const [id, count, config] of [
+    ['json', 0], ['attributes', 1], ['js', 0, { backdrop: false }], ['wrong-type', 1], ['wrong-object', 1], ['malformed', 1],
+  ]) {
+    const modal = page.locator('#' + id);
+    await modal.evaluate((el, config) => bootstrap.Modal.getOrCreateInstance(el, config).show(), config);
+    await expect(backdrop).toHaveCount(count);
+    await expect(modal).toBeVisible();
+    if (id === 'json' || id === 'attributes') {
+      await page.keyboard.press('Escape');
+      if (id === 'json') await expect(modal).toBeVisible();
+      else await expect(modal).toBeHidden();
+    }
+    await modal.evaluate((el) => bootstrap.Modal.getInstance(el).hide());
+    await expect(modal).toBeHidden();
+    await expect(backdrop).toHaveCount(0);
+  }
+  await page.evaluate(() => new bootstrap.Collapse('#collapse'));
+  await expect(page.locator('#collapse')).toBeHidden();
+  await page.evaluate(() => bootstrap.Collapse.getInstance('#collapse').show());
+  await expect(page.locator('#collapse')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('data-bs-config keeps tip HTML and custom containers restricted to JavaScript', async ({ page }) => {
+  const warnings = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning') warnings.push(message.text());
+  });
+  const errors = await open(page, `
+    <section id="container"></section>
+    <button id="tip" data-bs-toggle="popover" data-bs-title="Individual"
+      data-bs-config='{"title":"From JSON","content":"<b>Bold</b><a href=javascript:alert(1)>Link</a>","trigger":"click","html":true,"container":"#container","popperConfig":{"strategy":"fixed"}}'>Tip</button>
+  `);
+  await page.click('#tip');
+  const popover = page.locator('.popover');
+  await expect(popover.locator('.popover-header')).toHaveText('Individual');
+  await expect(popover.locator('.popover-body')).toHaveText('<b>Bold</b><a href=javascript:alert(1)>Link</a>');
+  await expect(popover.locator('a, b')).toHaveCount(0);
+  await expect(page.locator('#container .popover')).toHaveCount(0);
+  await page.evaluate(() => {
+    const instance = bootstrap.Popover.getInstance('#tip');
+    instance.dispose();
+    new bootstrap.Popover('#tip', { html: true, container: '#container', title: 'Trusted JS' }).show();
+  });
+  const trusted = page.locator('#container .popover');
+  await expect(trusted.locator('.popover-header')).toHaveText('Trusted JS');
+  await expect(trusted.locator('b')).toHaveText('Bold');
+  await expect(trusted.locator('a')).not.toHaveAttribute('href');
+  expect(warnings).toEqual([
+    '[Plossy] Bootstrap adapter: popperConfig requires Popper and is unsupported.',
+    '[Plossy] Bootstrap adapter: popperConfig requires Popper and is unsupported.',
+  ]);
+  expect(errors).toEqual([]);
+});
+
 test('toast: shows, hides on its own and from data-bs-dismiss', async ({ page }) => {
   const errors = await open(
     page,
@@ -290,9 +679,137 @@ test('the adapter stays off next to real Bootstrap', async ({ page }) => {
 
 const MODAL = (id, attributes = '') =>
   `<div class="modal fade" id="${id}" tabindex="-1" ${attributes}><div class="modal-dialog"><div class="modal-content"><div class="modal-body"><button id="${id}-in">Inside</button></div></div></div></div>`;
+
+for (const prefix of ['data-', 'data-bs-']) {
+  test(`modal: ${prefix}toggle bubbles after custom click handlers`, async ({ page }) => {
+    const errors = await open(page, `<button id="open" ${prefix}toggle="modal" ${prefix}target="#m">Open</button>${MODAL('m')}`);
+    const modal = page.locator('#m');
+    const trigger = page.locator('#open');
+    await trigger.evaluate((button) => {
+      button.addEventListener('click', (event) => event.stopPropagation(), { once: true });
+    });
+    await trigger.click();
+    await expect(modal).toBeHidden();
+    expect(await events(page)).toEqual([]);
+
+    await trigger.evaluate((button) => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.events.push('button click');
+      }, { once: true });
+    });
+    await trigger.click();
+    await expect.poll(() => events(page)).toEqual(['button click', 'show.bs.modal', 'shown.bs.modal']);
+    await modal.evaluate((element) => {
+      element.addEventListener('hide.bs.modal', (event) => event.preventDefault(), { once: true });
+      bootstrap.Modal.getInstance(element).hide();
+    });
+    await expect(modal).toBeVisible();
+    await modal.evaluate((element) => bootstrap.Modal.getInstance(element).toggle());
+    await expect(modal).toBeHidden();
+    await expect(trigger).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+}
+
 const locked = (page) =>
   page.evaluate(() => document.documentElement.classList.contains('pl-scroll-lock') || document.body.classList.contains('modal-open') || document.body.style.overflow === 'hidden');
 const wait = (page, ms) => page.evaluate((time) => new Promise((resolve) => setTimeout(resolve, time)), ms);
+
+// Minimal jQuery surface for adapter tests. Real Bootstrap attaches its static interface to $.fn.
+const JQUERY = `window.jQuery = Object.assign(
+  (element) => Object.assign(Object.create(jQuery.fn), {
+    each(callback) { callback.call(element); return this; },
+    trigger() {},
+  }),
+  { fn: {}, Event: () => ({ isDefaultPrevented: () => false }) },
+);`;
+const PLUGIN = `window.foreignModal = function () {}; window.foreignTooltip = function () {};
+Object.assign(jQuery.fn, { modal: foreignModal, tooltip: foreignTooltip });`;
+const TRIGGER = '<button id="open" data-bs-toggle="modal" data-bs-target="#m">Open</button>';
+
+test('preserves unrelated jQuery plugins and bridges available names once', async ({ page }) => {
+  const errors = await bare(page, `<script>${JQUERY}${PLUGIN}</script>${ASSETS}${TRIGGER}${MODAL('m')}`);
+  const state = await page.evaluate(() => {
+    const collapse = jQuery.fn.collapse;
+    const released = collapse.noConflict() === collapse;
+    window.dispatchEvent(new Event('load'));
+    const tooltip = jQuery.fn.tooltip === foreignTooltip;
+    const modal = jQuery.fn.modal === foreignModal;
+    document.querySelector('#open').click();
+    return { modal, tooltip, released, restored: !('collapse' in jQuery.fn), opened: !!bootstrap.Modal.getInstance('#m') };
+  });
+  expect(state).toEqual({ modal: true, tooltip: true, released: true, restored: true, opened: true });
+  expect(errors).toEqual([]);
+});
+
+test('bridges jQuery loaded after page load and preserves later replacements', async ({ page }) => {
+  const errors = await open(page, TRIGGER + MODAL('m'));
+  await page.route('http://audit.test/jquery-test.js', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: JQUERY }));
+  await page.evaluate(async () => {
+    const script = document.createElement('script');
+    script.src = '/jquery-test.js';
+    const loaded = new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = reject;
+    });
+    document.head.append(script);
+    await loaded;
+  });
+  expect(await page.evaluate(() => jQuery.fn.modal?.plossy)).toBe(true);
+  const retained = await page.evaluate(() => {
+    const bridge = jQuery.fn.modal;
+    const unrelated = () => {};
+    jQuery.fn.modal = unrelated;
+    return bridge.noConflict() === bridge && jQuery.fn.modal === unrelated;
+  });
+  expect(retained).toBe(true);
+  await page.click('#open');
+  await expect(page.locator('#m')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+for (const [version, method] of [['4.6.2', '_jQueryInterface'], ['5.3.6', 'jQueryInterface']]) {
+  const install = `{
+    class BootstrapModal {
+      static VERSION = '${version}';
+      static ${method}() {}
+    }
+    const fn = BootstrapModal.${method};
+    fn.Constructor = BootstrapModal;
+    jQuery.fn.modal = fn;
+  }`;
+
+  test(`Bootstrap ${version} jQuery interface prevents initial activation without a global`, async ({ page }) => {
+    const errors = await bare(page, `<script>${JQUERY}${install}</script>${ASSETS}${TRIGGER}${MODAL('m')}`);
+    await page.click('#open');
+    await expect(page.locator('#m')).toBeHidden();
+    expect(await page.evaluate(() => [typeof window.bootstrap, jQuery.fn.modal.Constructor.VERSION])).toEqual(['undefined', version]);
+    expect(errors).toEqual([]);
+  });
+
+  test(`Bootstrap ${version} jQuery interface takes over from an active adapter`, async ({ page }) => {
+    const errors = await bare(page, `<script>${JQUERY}</script>${ASSETS}${TRIGGER}${MODAL('m')}`);
+    await page.click('#open');
+    await expect(page.locator('#m')).toBeVisible();
+    await page.addScriptTag({ content: install });
+    const alreadyOpen = await page.evaluate(() => {
+      let alreadyOpen;
+      document.addEventListener('click', () => {
+        alreadyOpen = !!document.querySelector('.modal.show');
+      }, { capture: true, once: true });
+      document.querySelector('#open').click();
+      return alreadyOpen;
+    });
+    expect(alreadyOpen).toBe(false);
+    await expect(page.locator('#m')).toBeHidden();
+    await expect(page.locator('.modal-backdrop')).toHaveCount(0);
+    expect(await locked(page)).toBe(false);
+    expect(await page.evaluate(() => jQuery.fn.modal.Constructor.VERSION)).toBe(version);
+    expect(errors).toEqual([]);
+  });
+}
 
 test.describe('lifecycle', () => {
   test('an open modal removed from the page leaves no backdrop or scroll lock', async ({ page }) => {

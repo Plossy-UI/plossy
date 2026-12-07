@@ -27,7 +27,7 @@ Building this repository requires Node.js 22.23.4 or newer and npm 9.6.5 or newe
 
 ## Making a change
 
-The project rules are in [CONVENTIONS.md](./CONVENTIONS.md) (in Polish): file layout, naming, SCSS and JavaScript patterns. The short version:
+Follow the [engineering principles](./AGENTS.md) and the existing file layout, naming, and SCSS and JavaScript patterns.
 
 - **Names:** classes `pl-*`, attributes `data-pl-*`, tokens `--pl-*`, events `pl:*`.
 - **Styles** use design tokens, never fixed colors, radii or shadows — every component has to work in all ten styles, both themes and both text directions (logical properties, no `left` / `right`).
@@ -52,7 +52,7 @@ npm run docs
 npx playwright test tests/behavior.spec.mjs --workers=1
 ```
 
-Run the test files that cover what you changed (the list is in [CONVENTIONS.md](./CONVENTIONS.md#testy)). Playwright discovers 705 tests locally and 685 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
+Run the test files in [`tests/`](./tests/) that cover what you changed. Playwright discovers 791 tests locally and 771 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
 
 ## Pull requests
 

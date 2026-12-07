@@ -1,59 +1,75 @@
-// Style preset engine — mixins defining data-pl-style="name".
-//
-//   @use 'engine' as *;
-//   @include preset('mine') { --pl-radius-md: 4px; … }        // knobs + light palette
-//   @include preset-dark('mine') { --pl-bg: …; }               // dark palette (optional)
-//   @include preset-accent('mine', 0.55, 0.2, 30);             // default accent (optional)
-//   [data-pl-style='mine'] .pl-button { … }                    // component tweaks (optional)
-//
-// Every block ends by recomputing derived tokens, so a style also works locally
-// (on a fragment of the page), not only on <html>.
+// Style presets set shared knobs plus optional light/dark palette overrides.
+@use 'sass:list';
+@use '../theme-palette' as theme;
+@use '../style-scope' as style;
 @use '../tokens-mixins' as tokens;
 
-// Nesting: a fragment with its own theme or style must not get an ancestor's palette:
-//   • a light fragment (data-pl-theme="light") in a dark page stays light,
-//   • a fragment with another style (data-pl-style) doesn't inherit the page style's palette.
-@mixin preset($name) {
-  [data-pl-style='#{$name}'],
-  [data-pl-style='#{$name}'] [data-pl-theme='light']:not([data-pl-style]) {
-    @content;
-    @include tokens.derived;
+// Legacy blocks can be reapplied on a theme boundary within their own style.
+// The selector must never reach into another style's local theme.
+@function -legacy-local-theme($scope, $mode) {
+  $other-style: "[data-pl-style]:not(#{$scope})";
+  @return "#{$scope} [data-pl-theme='#{$mode}']:not([data-pl-style]):not(:where(#{$scope} #{$other-style} *))";
+}
+
+@mixin preset($name, $light: null, $dark: null) {
+  $scope: "[data-pl-style='#{$name}']";
+  @if $light == null and $dark == null {
+    @warn "Plossy: the one-argument palette form of preset() is deprecated. Pass palette overrides as $light and $dark maps. Use $light: () for a preset with no palette overrides.";
+    #{$scope},
+    #{-legacy-local-theme($scope, light)} {
+      @content;
+      @include tokens.derived;
+    }
+  } @else {
+    #{$scope} {
+      @include theme.preset($light or (), $dark or ());
+      @content;
+    }
   }
 }
 
 @mixin preset-dark($name) {
-  [data-pl-theme='dark'][data-pl-style='#{$name}'],
-  [data-pl-theme='dark'] [data-pl-style='#{$name}']:not([data-pl-theme='light']),
-  [data-pl-style='#{$name}'] [data-pl-theme='dark']:not([data-pl-style]) {
+  @warn "Plossy: preset-dark() is deprecated. Pass the dark palette as the $dark map to preset().";
+  $scope: "[data-pl-style='#{$name}']";
+  [data-pl-theme='dark']#{$scope},
+  [data-pl-theme='dark'] #{$scope}:not([data-pl-theme='light']),
+  #{-legacy-local-theme($scope, dark)} {
     @content;
     @include tokens.derived;
   }
 }
 
-// Default accent of the style — yields to an explicit data-pl-accent.
-@mixin preset-accent($name, $l, $c, $h, $on: null) {
-  [data-pl-style='#{$name}']:not([data-pl-accent]) {
-    --pl-accent-l: #{$l};
-    --pl-accent-c: #{$c};
-    --pl-accent-h: #{$h};
-    @if $on {
-      --pl-on-primary: #{$on};
-    } @else {
-      @include tokens.on-primary;
+// Channels stay at the style boundary. Author rules such as :root can override them.
+@mixin preset-accent($name, $l, $c, $h, $on: null, $dark: ($l, $c, $h), $light-text: null) {
+  $light: ($l, $c, $h);
+  $scope: "[data-pl-style='#{$name}']:not([data-pl-accent])";
+  :where(#{$scope}) {
+    @each $channel, $index in (l: 1, c: 2, h: 3) {
+      --pl-accent-#{$channel}: #{theme.choose(list.nth($light, $index), list.nth($dark, $index))};
     }
-    @include tokens.derived;
+    @if $light-text != null {
+      --_pl-style-accent-text: #{$light-text};
+    }
+  }
+  #{$scope} {
+    @if $on != null {
+      --pl-on-primary: #{$on};
+    }
     @content;
   }
 }
 
 @mixin preset-accent-dark($name, $l, $c, $h, $on: null) {
-  [data-pl-theme='dark'][data-pl-style='#{$name}']:not([data-pl-accent]),
-  [data-pl-theme='dark'] [data-pl-style='#{$name}']:not([data-pl-accent], [data-pl-theme='light']) {
+  @warn "Plossy: preset-accent-dark() is deprecated. Pass the dark accent as $dark: (lightness, chroma, hue) to preset-accent().";
+  $scope: "[data-pl-style='#{$name}']";
+  [data-pl-theme='dark']#{$scope}:not([data-pl-accent]),
+  [data-pl-theme='dark'] #{$scope}:not([data-pl-accent], [data-pl-theme='light']) {
     --pl-accent-l: #{$l};
     --pl-accent-c: #{$c};
     --pl-accent-h: #{$h};
     @if $on {
       --pl-on-primary: #{$on};
+      --pl-on-primary-hover: #{$on};
     } @else {
       @include tokens.on-primary;
     }
@@ -62,40 +78,12 @@
   }
 }
 
-// ── Ready-made tweaks for use inside a [data-pl-style='…'] block
-
-// Turns off components' own glows and shadows (those outside tokens).
+// These mixins set the scoped properties consumed by the base components.
 @mixin no-depth {
-  :is(
-      .pl-button, .pl-card, .pl-tile, .pl-alert, .pl-label, .pl-badge, .pl-chip, .pl-avatar, .pl-drop, .pl-popover,
-      .pl-tooltip, .pl-notification, .pl-modal-dialog, .pl-offcanvas-bar, .pl-navbar-container, .pl-pagination a,
-      .pl-pagination span, .pl-totop, .pl-slidenav-previous, .pl-slidenav-next, .pl-list-group, .pl-icon-box,
-      .pl-accordion-item, .pl-comment, .pl-quantity, .pl-countdown-number, .pl-placeholder, .pl-switch, .pl-thumbnav a
-    ),
-  :is(.pl-button, .pl-card, .pl-tile, .pl-chip, .pl-pagination a, .pl-totop, .pl-slidenav-previous, .pl-slidenav-next):is(:hover, :active) {
-    box-shadow: none !important;
-  }
+  --_pl-style-no-depth: none;
 }
 
-// Default button as an outline; on hover it fills with the text color.
 @mixin outline-button {
-  .pl-button:not(
-      .pl-button-primary, .pl-button-secondary, .pl-button-success, .pl-button-warning, .pl-button-danger,
-      .pl-button-info, .pl-button-soft, .pl-button-ghost, .pl-button-text, .pl-button-link, .pl-button-outline
-    ) {
-    border-color: var(--pl-text);
-    background: transparent;
-
-    &:hover {
-      border-color: var(--pl-text);
-      background: var(--pl-text);
-      color: var(--pl-bg);
-    }
-  }
-
-  .pl-input,
-  .pl-textarea,
-  .pl-select {
-    background-color: transparent;
-  }
+  @include style.select(outline-button);
+  --_pl-style-field-bg: transparent;
 }

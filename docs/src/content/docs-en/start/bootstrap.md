@@ -6,11 +6,13 @@ description: Know Bootstrap? Its utility classes, grid and helpers work in Ploss
 **The Bootstrap layer is optional.** It's a separate file, not part of `plossy.min.css` — load it after Plossy when you want Bootstrap's class names to work:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
 ```
 
 Plossy itself doesn't need Bootstrap or this layer: every component works with `pl-*` classes alone.
+
+The CSS layer uses Bootstrap 5 class names and also covers classes shared by both versions, such as `.form-control`. It includes Bootstrap 4 aliases for `.sr-only`, `.sr-only-focusable`, `.custom-select` and its sizes, `.custom-range`, `.no-gutters`, `.btn-block`, and the left/right margin and text alignment utilities. The last two families keep their physical sides in RTL. Use `.ms-*`, `.me-*`, `.text-start` and `.text-end` for logical directions. Bootstrap 4 markup such as `.close` and `.custom-control` needs the corresponding Bootstrap 5 structure. The JavaScript adapter supports the widgets and attributes listed below for both versions.
 
 ## Utilities
 
@@ -142,7 +144,7 @@ The adapter is standalone: it doesn't need `plossy.min.js`, but it does need `pl
 
 | What works | Details |
 | --- | --- |
-| Attributes | `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`, `data-bs-parent`, `data-bs-backdrop`, `data-bs-keyboard`, `data-bs-scroll`, `data-bs-auto-close`, `data-bs-placement`, `data-bs-trigger`, `data-bs-title`, `data-bs-content`, `data-bs-delay`, `data-bs-autohide`, `data-bs-ride`, `data-bs-interval`, `data-bs-slide`, `data-bs-slide-to`, `data-bs-spy`, `data-bs-offset`, and their Bootstrap 4 forms without `bs-` (`data-toggle`, `data-target`, `data-dismiss`…) |
+| Attributes | `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`, `data-bs-parent`, `data-bs-backdrop`, `data-bs-keyboard`, `data-bs-scroll`, `data-bs-auto-close`, `data-bs-placement`, `data-bs-trigger`, `data-bs-title`, `data-bs-content`, `data-bs-config` (Bootstrap 5), `data-bs-delay`, `data-bs-autohide`, `data-bs-ride`, `data-bs-interval`, `data-bs-slide`, `data-bs-slide-to`, `data-bs-spy`, `data-bs-offset`, and Bootstrap 4 forms of the individual attributes without `bs-` (`data-toggle`, `data-target`, `data-dismiss`…) |
 | Widgets | modal, offcanvas, dropdown, collapse (also accordion and the navbar toggler), tab / pill / list, tooltip, popover, toast, carousel, scrollspy, alert dismissal, toggle button (`data-bs-toggle="button"`) |
 | Events | `show` / `shown` / `hide` / `hidden` ending in `.bs.modal`, `.bs.offcanvas`, `.bs.dropdown`, `.bs.collapse`, `.bs.tab`, `.bs.tooltip`, `.bs.popover`, `.bs.toast`; `inserted.bs.tooltip` / `.bs.popover`; `slide.bs.carousel` / `slid.bs.carousel`; `activate.bs.scrollspy`; `hidePrevented.bs.modal`; `close.bs.alert` / `closed.bs.alert`. `preventDefault()` on `show`, `hide` and `slide` stops the action. Events reach `addEventListener` and, when jQuery is on the page, `$(…).on()` |
 | API | `bootstrap.Modal`, `Offcanvas`, `Dropdown`, `Collapse`, `Tab`, `Tooltip`, `Popover`, `Toast`, `Carousel`, `ScrollSpy`, `Alert` with `getInstance()`, `getOrCreateInstance()`, `dispose()` and each widget's methods (`show()`, `hide()`, `toggle()`, `next()`, `prev()`, `to()`, `cycle()`, `pause()`, `refresh()`, `setContent()`…). With jQuery also `$('#dialog').modal('show')`, `.collapse('toggle')`, `.tab('show')`, `.tooltip()`, `.toast('show')`, `.carousel('next')` |
@@ -150,12 +152,15 @@ The adapter is standalone: it doesn't need `plossy.min.js`, but it does need `pl
 
 How the adapter differs from Bootstrap:
 
+- **Modal click order.** Both `data-toggle="modal"` and `data-bs-toggle="modal"` run as the click bubbles to the document. Bootstrap 5 handles its declarative modal earlier, during capture. In Plossy, `stopPropagation()` in the trigger handler blocks the declarative toggle. `preventDefault()` alone only cancels the browser’s default action, while cancelling `show.bs.modal` or `hide.bs.modal` blocks the widget action. Use one way to open the modal per click: the attribute or your own handler calling `show()`. With both, the declarative toggle may close the modal that the handler just opened.
 - **Tooltip and popover need no initialization.** Bootstrap requires `new bootstrap.Tooltip(el)` for every element; here the `data-bs-toggle="tooltip"` attribute is enough — the instance is created on the first hover, focus or click. Code that initializes them by hand works unchanged.
 - **HTML in tooltips and popovers only from JavaScript.** `data-bs-html="true"` is ignored, because in shops and CMSs `data-*` attributes can come from users. `new bootstrap.Popover(el, { html: true, content: '<b>…</b>' })` works. When `html: true` is set but the content is still read from an attribute (`title`, `data-bs-title`, `data-bs-content`), the adapter sanitizes it first: simple formatting stays (`b`, `i`, `a`, `img`, lists…), while scripts, `on*` attributes and `javascript:` addresses are removed. Content passed from JavaScript goes in unchanged.
-- **No Popper.** Menus, tooltips and popovers sit on the requested side and move to the opposite one only when they don't fit in the window. Popper options (`popperConfig`, `offset`, `boundary`) are skipped.
+- **JSON options.** `data-bs-config='{"keyboard":false,"backdrop":"static"}'` supplies defaults to a widget. A matching individual attribute takes precedence, and explicit JavaScript options take precedence over both. The adapter validates supported keys and value types per widget and ignores malformed JSON, unknown keys, and invalid values. Tooltip and Popover still accept trusted HTML and custom containers only through JavaScript.
+- **Delays.** Toast uses `data-bs-delay` for autohide. Tooltip and Popover accept a number of milliseconds or separate show and hide delays, for example `data-bs-delay='{"show":150,"hide":80}'`. These delays apply to hover, focus and click triggers. Explicit `show()`, `hide()` and `toggle()` act immediately. Disabling a tooltip or popover prevents it from opening and cancels a pending show. A hide already scheduled keeps its delay.
+- **Positioning.** Menus, tooltips and popovers use Plossy’s viewport positioning. Use `placement` for Tooltip and Popover, or the dropdown direction classes for menus. `popperConfig` depends on Popper modifiers and emits a warning when supplied. Popper’s `offset` and `boundary` options are unsupported.
 - **Carousel** supports sliding and `carousel-fade`, arrows, indicators, autoplay, pause on hover and swipe.
 - **Navbar** is styles (`.navbar`, `.navbar-nav`, `.navbar-toggler`, `.navbar-expand-{sm…xxl}`); its toggler works through collapse. The color classes `navbar-dark` / `navbar-light` / `bg-*` don't change colors — the bar takes them from Plossy tokens.
-- **When real Bootstrap is on the page** (`window.bootstrap` or the Bootstrap 4 jQuery plugins), the adapter does nothing — nothing is handled twice. This also holds for Bootstrap loaded later than the adapter: from then on the adapter stops reacting, and on the first user interaction it closes what it still holds open (a modal, a menu, a tip). Open widgets are not handed over to Bootstrap — load one of the two libraries, not both.
+- **When real Bootstrap is on the page** (`window.bootstrap` or the recognized Bootstrap 4 or 5 jQuery plugins), the adapter does nothing — nothing is handled twice. This also holds for Bootstrap loaded later than the adapter: from then on the adapter stops reacting, and closes its open widgets when it detects the switch after script load or during the next interaction. Open widgets are not handed over to Bootstrap — load one of the two libraries, not both. The adapter preserves existing third-party jQuery plugins, including plugins named `modal`.
 - **It cleans up after itself.** When an open modal, offcanvas, dropdown or an element with a tooltip leaves the page (replaced by an AJAX response, for example), the adapter removes the backdrop, the tip and the scroll lock. `dispose()` closes the widget at once, without events and also when `hide.bs.*` was cancelled, and removes every listener. `new bootstrap.Modal(el)` on an element that already has an instance returns that instance. Methods of an instance do nothing after `dispose()`, and `dispose()` called in a `show.bs.*` handler cancels the opening. An element moved elsewhere on the page within the same task keeps its instance and state.
 - **Focus stays in an open modal.** Outside it, focus may only be in something that belongs to the modal: a native `<dialog>` opened above it, or a popup whose trigger is inside the modal and points at it with `aria-describedby`, `aria-controls`, `aria-owns` or `popovertarget` — also a popup opened from such a popup. Tab inside such a popup is left to the popup; Tab in the modal keeps cycling through the modal.
 - **`bootstrap.Modal.VERSION`** is `5.3.3` because modules check it — it names the API version the adapter follows, not full compatibility with it.
@@ -181,12 +186,12 @@ How the adapter differs from Bootstrap:
 
 ## Which file to load
 
-The layer always comes as its own file, `plossy.bootstrap.min.css` (about <!-- size:bootstrap -->36 kB<!-- /size --> gzipped), loaded after one of these:
+The layer always comes as its own file, `plossy.bootstrap.min.css` (about <!-- size:bootstrap -->39 kB<!-- /size --> gzipped), loaded after one of these:
 
 | File | Styles | Gzipped |
 | --- | --- | --- |
-| `plossy.min.css` | all ten | <!-- size:css -->74 kB<!-- /size --> |
-| `plossy.core.min.css` | default only | <!-- size:core -->68 kB<!-- /size --> |
+| `plossy.min.css` | all ten | <!-- size:css -->76 kB<!-- /size --> |
+| `plossy.core.min.css` | default only | <!-- size:core -->72 kB<!-- /size --> |
 
 With Sass: `@use 'pkg:plossy/scss/plossy';` followed by `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
 

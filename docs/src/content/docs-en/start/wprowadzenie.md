@@ -39,8 +39,8 @@ Importing the JavaScript kicks off automatic setup of components from `data-pl-*
 No install needed — link the files straight from your page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
 ```
 
 The script exposes a global `window.Plossy` object.
@@ -52,21 +52,21 @@ The script exposes a global `window.Plossy` object.
 **Bootstrap classes are optional and not part of `plossy.min.css`.** If you want Bootstrap's class names to work (`d-flex`, `col-md-6`, `.btn`…), load the [compatibility layer](/docs/start/bootstrap/) as a second file, after Plossy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
 ```
 
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Core and all ten styles | 513 kB | 74 kB | 56 kB |
-| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 506 kB | 74 kB | 56 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 465 kB | 68 kB | 52 kB |
-| `presets/{style}.min.css` | One extra style | ~9 kB | ~2 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 264 kB | 36 kB | 26 kB |
+| `plossy.min.css` | Core and all ten styles | 523 kB | 76 kB | 59 kB |
+| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 516 kB | 76 kB | 59 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
+| `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
+| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
 | `plossy.min.js` | All components, icons included | 299 kB | 90 kB | 76 kB |
 | `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 39 kB | 15 kB | 13 kB |
-| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 36 kB | 12 kB | 11 kB |
+| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 40 kB | 14 kB | 12 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over the network.
@@ -74,14 +74,14 @@ Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over
 For the smallest result, load just the core and add only the parts you need — in this order:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.core.min.css" />
 <!-- optional: a chosen style (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/presets/flat.min.css" />
 <!-- optional: Bootstrap classes (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
 ```
 
-The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about <!-- size:bootstrap -->36 kB<!-- /size -->.
+The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about <!-- size:bootstrap -->39 kB<!-- /size -->.
 
 ### Individual JavaScript components
 

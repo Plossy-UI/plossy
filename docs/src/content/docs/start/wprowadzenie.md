@@ -40,8 +40,8 @@ Import JavaScriptu uruchamia automatyczną inicjalizację komponentów z atrybut
 Bez instalacji — dołącz pliki prosto ze strony:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
 ```
 
 Skrypt udostępnia globalny obiekt `window.Plossy`.
@@ -53,21 +53,21 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 **Klasy Bootstrapa są opcjonalne i nie ma ich w `plossy.min.css`.** Jeśli chcesz, żeby działały nazwy klas z Bootstrapa (`d-flex`, `col-md-6`, `.btn`…), załaduj [warstwę zgodności](/docs/start/bootstrap/) jako drugi plik, po Plossy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
 ```
 
 <!-- sizes -->
 | Plik | Co to jest | Zminifikowany | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Rdzeń i wszystkie dziesięć stylów | 513 kB | 74 kB | 56 kB |
-| `plossy.layered.min.css` | To samo co `plossy.min.css`, w warstwach CSS — do istniejących motywów | 506 kB | 74 kB | 56 kB |
-| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 465 kB | 68 kB | 52 kB |
-| `presets/{style}.min.css` | Jeden dodatkowy styl | ~9 kB | ~2 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Opcjonalnie: klasy narzędziowe, siatka i style widżetów Bootstrapa | 264 kB | 36 kB | 26 kB |
+| `plossy.min.css` | Rdzeń i wszystkie dziesięć stylów | 523 kB | 76 kB | 59 kB |
+| `plossy.layered.min.css` | To samo co `plossy.min.css`, w warstwach CSS — do istniejących motywów | 516 kB | 76 kB | 59 kB |
+| `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 499 kB | 72 kB | 56 kB |
+| `presets/{style}.min.css` | Jeden dodatkowy styl | ~3 kB | ~1 kB | ~1 kB |
+| `plossy.bootstrap.min.css` | Opcjonalnie: klasy narzędziowe, siatka i style widżetów Bootstrapa | 295 kB | 39 kB | 28 kB |
 | `plossy.min.js` | Wszystkie komponenty z ikonami | 299 kB | 90 kB | 76 kB |
 | `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 39 kB | 15 kB | 13 kB |
-| `plossy.bootstrap.min.js` | Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa | 36 kB | 12 kB | 11 kB |
+| `plossy.bootstrap.min.js` | Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa | 40 kB | 14 kB | 12 kB |
 <!-- /sizes -->
 
 Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on faktycznie idzie przez sieć.
@@ -75,14 +75,14 @@ Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on 
 Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami — w tej kolejności:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.core.min.css" />
 <!-- opcjonalnie: wybrany styl (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/presets/flat.min.css" />
 <!-- opcjonalnie: klasy Bootstrapa (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.9/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
 ```
 
-Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->36 kB<!-- /size -->.
+Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->39 kB<!-- /size -->.
 
 ### Wybrane komponenty JavaScript
 

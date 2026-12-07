@@ -1,0 +1,141 @@
+// Light and dark base palettes. Styles supply overrides independently of the active theme.
+@use 'sass:map';
+
+$light: (
+  "--pl-spark": oklch(0.9 0.19 125),
+  "--pl-on-spark": oklch(0.26 0.07 125),
+  "--pl-bg": oklch(0.984 0.005 85),
+  "--pl-surface": oklch(1 0 0),
+  "--pl-surface-raised": oklch(1 0 0),
+  "--pl-muted": oklch(0.962 0.007 85),
+  "--pl-muted-strong": oklch(0.932 0.009 85),
+  "--pl-border": oklch(0.905 0.009 85),
+  "--pl-border-strong": oklch(0.83 0.011 85),
+  "--pl-text": oklch(0.225 0.012 85),
+  "--pl-text-muted": oklch(0.48 0.012 85),
+  "--pl-text-subtle": oklch(0.535 0.011 85),
+  "--pl-ink": oklch(0.215 0.012 85),
+  "--pl-on-ink": oklch(0.975 0.005 85),
+  "--pl-accent-shift": 0,
+  "--pl-mix-strong": black,
+  "--_pl-mix-lightness": 0,
+  "--_pl-ink-accent-lightness": 0.27,
+  "--pl-secondary": oklch(0.235 0.012 85),
+  "--pl-on-secondary": oklch(0.975 0.005 85),
+  "--pl-success": oklch(0.535 0.14 152),
+  "--pl-on-success": oklch(0.99 0.01 152),
+  "--pl-warning": oklch(0.76 0.15 75),
+  "--pl-on-warning": oklch(0.24 0.05 75),
+  "--pl-danger": oklch(0.575 0.2 25),
+  "--pl-on-danger": oklch(0.99 0.01 25),
+  "--pl-info": oklch(0.545 0.13 235),
+  "--pl-on-info": oklch(0.99 0.01 235),
+  "--pl-overlay": oklch(0.2 0.02 85 / 0.45),
+  "--pl-shadow-color": 0.25 0.03 85,
+  "--pl-shadow-strength": 1,
+);
+
+$dark: (
+  "--pl-spark": oklch(0.9 0.19 125),
+  "--pl-on-spark": oklch(0.26 0.07 125),
+  "--pl-bg": oklch(0.165 0.007 85),
+  "--pl-surface": oklch(0.2 0.008 85),
+  "--pl-surface-raised": oklch(0.235 0.009 85),
+  "--pl-muted": oklch(0.235 0.009 85),
+  "--pl-muted-strong": oklch(0.28 0.01 85),
+  "--pl-border": oklch(0.29 0.01 85),
+  "--pl-border-strong": oklch(0.38 0.012 85),
+  "--pl-text": oklch(0.955 0.006 85),
+  "--pl-text-muted": oklch(0.72 0.01 85),
+  "--pl-text-subtle": oklch(0.625 0.01 85),
+  "--pl-ink": oklch(0.955 0.006 85),
+  "--pl-on-ink": oklch(0.2 0.01 85),
+  "--pl-accent-shift": 0.1,
+  "--pl-mix-strong": white,
+  "--_pl-mix-lightness": 1,
+  "--_pl-ink-accent-lightness": 0.84,
+  "--pl-secondary": oklch(0.94 0.006 85),
+  "--pl-on-secondary": oklch(0.2 0.01 85),
+  "--pl-success": oklch(0.7 0.16 152),
+  "--pl-on-success": oklch(0.2 0.05 152),
+  "--pl-warning": oklch(0.8 0.15 78),
+  "--pl-on-warning": oklch(0.24 0.05 75),
+  "--pl-danger": oklch(0.68 0.19 25),
+  "--pl-on-danger": oklch(0.18 0.04 25),
+  "--pl-info": oklch(0.72 0.13 235),
+  "--pl-on-info": oklch(0.2 0.04 235),
+  "--pl-overlay": oklch(0.08 0.01 85 / 0.66),
+  "--pl-shadow-color": 0 0 0,
+  "--pl-shadow-strength": 3,
+);
+
+$style-only: (
+  "--pl-glass-edge": var(--_pl-no-palette-value),
+  "--pl-glass-shine": var(--_pl-no-palette-value),
+  "--pl-glass-glow": var(--_pl-no-palette-value),
+  "--pl-pop-edge": var(--_pl-no-palette-value),
+  "--pl-pop-shadow": var(--_pl-no-palette-value),
+);
+
+// An empty switch suppresses its fallback. An initial switch exposes it. Since
+// both switches inherit, the nearest theme controls this choice at any depth.
+@mixin switch($mode) {
+  @if $mode == light {
+    --_pl-if-light: initial;
+    --_pl-if-dark: #{' '};
+  } @else {
+    --_pl-if-light: #{' '};
+    --_pl-if-dark: initial;
+  }
+}
+
+@function choose($light, $dark) {
+  @return var(--_pl-if-light, #{$light}) var(--_pl-if-dark, #{$dark});
+}
+
+// Reset preset overrides on a new style boundary. Theme-only scopes inherit
+// both palettes from the closest style so they can be resolved again locally.
+@mixin reset-preset {
+  @each $token, $value in map.merge($light, $style-only) {
+    --_pl-light-#{$token}: initial;
+    --_pl-dark-#{$token}: initial;
+  }
+}
+
+@mixin preset($light, $dark) {
+  @each $token, $value in $light {
+    --_pl-light-#{$token}: #{$value};
+  }
+  @each $token, $value in $dark {
+    --_pl-dark-#{$token}: #{$value};
+  }
+}
+
+@mixin resolve($use-preset: true) {
+  $light-palette: $light;
+  $dark-palette: $dark;
+  @if $use-preset {
+    $light-palette: map.merge($light, $style-only);
+    $dark-palette: map.merge($dark, $style-only);
+  }
+  @each $token, $light-value in $light-palette {
+    $dark-value: map.get($dark-palette, $token);
+    @if $use-preset {
+      $light-value: var(--_pl-light-#{$token}, #{$light-value});
+      $dark-value: var(--_pl-dark-#{$token}, var(--_pl-light-#{$token}, #{$dark-value}));
+    }
+    #{$token}: #{choose($light-value, $dark-value)};
+  }
+  color-scheme: #{choose(light, dark)};
+}
+
+@mixin fixed($mode) {
+  $palette: $light;
+  @if $mode == dark {
+    $palette: $dark;
+  }
+  @each $token, $value in $palette {
+    #{$token}: #{$value};
+  }
+  color-scheme: $mode;
+}

@@ -1,8 +1,9 @@
 // "Round" style: soft and friendly — large radii, pill buttons,
 // stronger shadows and livelier motion. Use: <html data-pl-style="round">.
-@use '../tokens-mixins' as tokens;
+@use '../style-scope' as style;
 
 [data-pl-style='round'] {
+  @include style.select(pill-button);
   --pl-radius-xs: 10px;
   --pl-radius-sm: 14px;
   --pl-radius-md: 20px;
@@ -17,19 +18,6 @@
   --pl-control-h: 2.75rem;
   --pl-control-h-sm: 2.15rem;
   --pl-control-h-lg: 3.35rem;
-  @include tokens.derived;
-
-  .pl-button {
-    --pl-button-radius: var(--pl-radius-pill);
-    --pl-button-px: 1.35em;
-  }
-
-  .pl-button-icon {
-    --pl-button-px: 0;
-  }
-
-  .pl-input,
-  .pl-select {
-    padding-inline: 1.15em;
-  }
+  --_pl-style-button-padding: 1.35em;
+  --_pl-style-field-padding: 1.15em;
 }
