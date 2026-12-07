@@ -1,4 +1,5 @@
 import { Component, register, $, clamp, t } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 
 /**
  * Quantity: number field with − / + buttons (created by JS).
@@ -84,7 +85,7 @@ class Quantity extends Component {
     this.on(this.input, 'blur', () => this.commit());
     this.on(this.input, 'focus', () => this.adopt());
     this.on(el, 'pointerenter', () => this.adopt());
-    this.on(this.input.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.refresh()));
+    onFormReset(this, this.input.form, () => this.refresh());
     this.on(this.input, 'input', () => this.sync());
     this.on(
       el,

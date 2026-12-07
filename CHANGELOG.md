@@ -24,9 +24,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Modal and Offcanvas ignore stale native close events and reopen requests use the correct close operation.
 - Sortable keeps drag clones out of automatic initialization. It installs a non-passive touch listener only while dragging by touch and removes it when the drag ends.
-- Manual listener removal and signal abort remove their `Component.on()` cleanup entries.
-- Declarative option parsing preserves values such as `0012` and `null` in text options. Use JSON or JavaScript to pass a literal `null` to a nullable text option.
+- Manual removal, signal abort and completion of a `once` listener release their `Component.on()` cleanup entries.
+- Declarative option parsing preserves values such as `0012` in text options and interprets unquoted `null` as a control value in nullable options. Quote `'null'` to pass the word as text.
 - FormValidate marks and focuses the visible select Combobox and associates its error message. Combobox rejects unsuccessful HTTP responses before consuming their JSON.
+- A rebuilt Combobox immediately reflects its select’s current validation message, ARIA and visual state. Reopening from a close callback invalidates the previous exit animation.
+- Form components apply native resets after the browser finishes the accepted reset and discard pending reset work on destruction or reconfiguration.
+- The shared scroll lock preserves application-owned locks and inline scrollbar compensation, including changes made while a Plossy lock is active.
+- Automatically hosted Tooltip, Popover and Datepicker surfaces follow the trigger’s local token and direction changes. Bootstrap Tooltip and Popover use the styling context of an explicitly configured container.
+- An open Popover follows its trigger into an available host without reopening. Detaching a trigger with `data-pl-persist` closes the surface and keeps the instance available to reopen after reinsertion.
+- Tooltip supports diagonal hover travel from the edges of wide triggers, lets clicks reach underlying controls and closes when its trigger is clipped, hidden or disabled.
+- A Tooltip opened through the API stays open when mouse hover or keyboard focus later ends, and shares the same bubble across trigger modes.
+- Sortable keeps drag clones out of form submissions, native radio groups and focus navigation, and removes copied IDs.
+- Rating restores the initial selected and submitted value after a form reset.
+- OTP emits the same value-change events when `error({ clear: true })` clears the code, while retaining the error state.
 - Scroll resolves CSS selectors and fragment identifiers separately. Interrupted scrolls preserve the current URL.
 - Toggle respects its media query on keyboard activation. Toggle and Popover use the originating pointer when handling compatibility clicks in hover mode.
 - Space activates Slider pagination controls that have button semantics.

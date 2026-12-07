@@ -166,7 +166,7 @@ otp.error({ clear: true });
 | `setValue(kod)` | Ustawia kod. |
 | `clear(focus)` | Czyści pola i stan; `clear(true)` ustawia też fokus. |
 | `focus()` | Fokus na pierwszym pustym polu. |
-| `error({ clear })` | Stan błędu z potrząśnięciem; `clear: true` czyści kod. |
+| `error({ clear })` | Ustawia stan błędu i potrząsa polami. Z opcją `clear: true` wyczyszczenie niepustego kodu wywołuje `input`, `change` i `pl:change`. |
 | `success()` | Stan sukcesu z animacją fali. |
 | `reset()` | Usuwa stan błędu / sukcesu. |
 | `disable(stan)` | Wyłącza (`true`) lub włącza (`false`) pola. |

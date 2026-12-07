@@ -191,7 +191,7 @@ The layer always comes as its own file, `plossy.bootstrap.min.css` (about <!-- s
 | File | Styles | Gzipped |
 | --- | --- | --- |
 | `plossy.min.css` | all ten | <!-- size:css -->76 kB<!-- /size --> |
-| `plossy.core.min.css` | default only | <!-- size:core -->73 kB<!-- /size --> |
+| `plossy.core.min.css` | default only | <!-- size:core -->72 kB<!-- /size --> |
 
 With Sass: `@use 'pkg:plossy/scss/plossy';` followed by `@use 'pkg:plossy/scss/plossy.bootstrap' as bootstrap;`.
 

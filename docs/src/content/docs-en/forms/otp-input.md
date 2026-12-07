@@ -165,7 +165,7 @@ otp.error({ clear: true });
 | `setValue(code)` | Sets the code. |
 | `clear(focus)` | Clears the boxes and the state; `clear(true)` also sets focus. |
 | `focus()` | Focuses the first empty box. |
-| `error({ clear })` | Error state with a shake; `clear: true` clears the code. |
+| `error({ clear })` | Sets the error state and shakes the boxes. With `clear: true`, clearing a nonempty code triggers `input`, `change` and `pl:change`. |
 | `success()` | Success state with a wave animation. |
 | `reset()` | Removes the error / success state. |
 | `disable(state)` | Disables (`true`) or enables (`false`) the boxes. |

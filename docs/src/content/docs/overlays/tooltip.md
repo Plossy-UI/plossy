@@ -128,7 +128,10 @@ const tooltip = Plossy.tooltip(button);
 button.addEventListener('click', () => {
   tooltip.setTitle('Skopiowano!');
   tooltip.show();
-  setTimeout(() => tooltip.setTitle('Kopiuj adres'), 1500);
+  setTimeout(() => {
+    tooltip.hide();
+    tooltip.setTitle('Kopiuj adres');
+  }, 1500);
 });
 
 document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
@@ -137,7 +140,7 @@ document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
 });
 ```
 
-Podpowiedź pozostaje widoczna po przeniesieniu kursora z wyzwalacza na dymek oraz gdy fokus klawiatury pozostaje na wyzwalaczu. <kbd>Esc</kbd> zamyka dymek bez przenoszenia fokusu. Zobacz [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html).
+Podpowiedź pozostaje widoczna po przeniesieniu kursora z wyzwalacza na dymek oraz gdy fokus klawiatury pozostaje na wyzwalaczu. Kliknięcia docierają do kontrolek pod dymkiem. <kbd>Esc</kbd> zamyka dymek bez przenoszenia fokusu. Podpowiedź zamyka się też po ukryciu lub wyłączeniu wyzwalacza oraz gdy zostanie całkowicie przewinięty poza widoczny obszar. [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
 
 ## API
 
@@ -158,7 +161,7 @@ Sama treść: `data-pl-tooltip="Tekst"`. Z opcjami: `data-pl-tooltip="title: Tek
 
 | Metoda | Opis |
 | --- | --- |
-| `show()` | Pokazuje tooltip. |
+| `show()` | Pokazuje tooltip niezależnie od kursora i fokusu klawiatury. Metoda `hide()` zamyka go z kodu. |
 | `hide()` | Ukrywa tooltip. |
 | `setTitle(text)` | Zmienia treść. |
 

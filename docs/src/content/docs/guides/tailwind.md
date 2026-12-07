@@ -127,5 +127,5 @@ Jeśli w niektórych miejscach wolisz krótszy HTML:
 
 - **Plossy stylizuje zwykłe elementy.** Rdzeń zawiera style bazowe nagłówków, linków, list i pól formularzy — w projekcie z Tailwindem `<h1>` bez klas dostanie rozmiar z Plossy zamiast resetu Tailwinda. Nadpisz je klasami narzędziowymi albo trzymaj takie elementy we własnych komponentach.
 - **Dwa systemy, dwa zestawy tokenów.** Skale odstępów i typografii się różnią; zsynchronizuj kolor marki, zaokrąglenie i krój pisma, jak wyżej.
-- **Rozmiar:** Tailwind generuje tylko to, czego używasz, a rdzeń Plossy to stałe <!-- size:core -->73 kB<!-- /size --> CSS i <!-- size:js -->91 kB<!-- /size --> JavaScriptu (pojedyncze komponenty z bundlerem — mniej) (po gzip). Opłaca się, gdy inaczej dołożyłbyś osobną bibliotekę komponentów; nie — gdy potrzebujesz tylko przycisku i karty.
+- **Rozmiar:** Tailwind generuje tylko to, czego używasz, a rdzeń Plossy to stałe <!-- size:core -->72 kB<!-- /size --> CSS i <!-- size:js -->94 kB<!-- /size --> JavaScriptu (pojedyncze komponenty z bundlerem — mniej) (po gzip). Opłaca się, gdy inaczej dołożyłbyś osobną bibliotekę komponentów; nie — gdy potrzebujesz tylko przycisku i karty.
 - **To nie narzędzie do migracji** — kod z Tailwinda nie zamienia się sam na Plossy; sięgaj po komponenty tam, gdzie oszczędzają pracę.

@@ -232,14 +232,14 @@ static schema = {
 | `type: 'number'` | Liczbę albo tekst z liczbą; `min` i `max` ją przycinają, `integer` zaokrągla. |
 | `type: 'boolean'` | Tylko `true` albo `false` — nie `1`, `"yes"` ani pustą wartość. |
 | `type: 'array'`, `'object'`, `'function'`, `'element'`, `'date'` | Dokładnie taką wartość (`element` to element DOM, `date` — obiekt `Date`). |
-| `type: 'string'` | Tekst. Zapisy takie jak `0012`, `true` i `null` zachowują pisownię dla opcji tekstowych. |
+| `type: 'string'` | Tekst. Zapisy takie jak `0012`, `true` i `false` zachowują pisownię. |
 | `type: 'selector'` | Tekst, który przyjmuje `querySelector()`. |
 | `type: 'target'` | Selektor w postaci, w jakiej komponenty przyjmują cele: także `next`, `prev`, `parent`, `> .dziecko` i `!.przodek`. |
 | `type: 'placement'` | `top`, `bottom`, `left` albo `right`, samo lub z `-start`, `-end`, `-center`. |
 | `type: 'class'` | Jedną nazwę klasy, bez spacji. |
 | `type: […]` | Wartość dowolnego z wymienionych typów. Jeśli opcja przyjmuje liczbę i tekst, zapis liczbowy bez cudzysłowów w składni deklaratywnej staje się liczbą. Użyj cudzysłowów, aby przekazać tekst. JSON i JavaScript zachowują jawnie przekazany typ. |
 | `values: […]` | Jedną z wymienionych wartości — samodzielnie albo dodatkowo obok `type` (`duration` wyżej przyjmuje liczbę albo `'auto'`). |
-| `nullable: true` | Także `null`. Pusta wartość w atrybucie liczy się jako `null`, chyba że opcja przyjmuje tekst. |
+| `nullable: true` | Przyjmuje `null` bez cudzysłowów jako wartość sterującą. Aby przekazać słowo w opcji tekstowej, zapisz `'null'`. Pusta wartość liczy się jako `null`, gdy opcja nie przyjmuje tekstu. |
 | `validate(value, options)` | Własne sprawdzenie, wykonywane po typie i także dla wartości domyślnej: zwróć `true`, żeby przyjąć, albo `false` lub tekst błędu, żeby odrzucić. Dostaje wszystkie opcje, więc reguła może zależeć od innej opcji. |
 
 Wszystkie wbudowane komponenty opisują swoje opcje w ten sposób, więc literówka w wartości pojawia się w konsoli, zamiast po cichu zmieniać zachowanie.

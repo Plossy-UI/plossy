@@ -1,4 +1,5 @@
 import { Component, register, $, uid, clamp, t } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 
 /**
  * Rating: star rating built from radio inputs (arrows, forms and screen readers work natively).
@@ -36,6 +37,7 @@ class Rating extends Component {
     this.attr(el, 'role', 'radiogroup');
     if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) this.attr(el, 'aria-label', options.label ?? t('rating.label', {}, el));
 
+    const initial = clamp(Math.round(Number(options.value)) || 0, 0, max);
     const name = options.name || uid('pl-rating');
     const make = (value) => {
       const input = document.createElement('input');
@@ -44,6 +46,7 @@ class Rating extends Component {
       // Keep native radio grouping while keeping unnamed ratings out of surrounding forms.
       if (!options.name) input.setAttribute('form', '');
       input.value = String(value);
+      input.defaultChecked = value === initial;
       input.className = value ? 'pl-rating-star' : 'pl-rating-zero';
       input.setAttribute('aria-label', value ? this.starLabel(value) : t('rating.none', {}, el));
       if (options.readonly) input.disabled = true;
@@ -71,7 +74,8 @@ class Rating extends Component {
     });
     this.on(el, 'pointerleave', () => this.paint(this.current));
 
-    this.set(clamp(Math.round(Number(options.value)) || 0, 0, max));
+    onFormReset(this, this.zero.form, () => this.set(this.value));
+    this.set(initial);
   }
 
   starLabel(n) {
@@ -96,7 +100,7 @@ class Rating extends Component {
   }
 
   get value() {
-    return this.current;
+    return Number(this.stars.find((star) => star.checked)?.value || 0);
   }
 
   set value(value) {

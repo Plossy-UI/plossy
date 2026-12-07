@@ -255,10 +255,19 @@ class Sortable extends Component {
     s.offsetY = s.y0 - rect.top;
 
     const clone = item.cloneNode(true);
-    clone.removeAttribute('id');
     clone.removeAttribute('tabindex');
+    clone.setAttribute('inert', '');
     clone.setAttribute('aria-hidden', 'true');
     clone.setAttribute('data-pl-sortable-clone', '');
+    const formControl = 'button, fieldset, input, object, output, select, textarea, [form]';
+    for (const node of [clone, ...clone.querySelectorAll(`[id], ${formControl}`)]) {
+      node.removeAttribute('id');
+      if (node.matches(formControl)) {
+        // An empty form owner and no name exclude the control from submissions and radio groups.
+        node.setAttribute('form', '');
+        node.removeAttribute('name');
+      }
+    }
     clone.classList.add(this.options.clsDrag);
     Object.assign(clone.style, {
       position: 'fixed',

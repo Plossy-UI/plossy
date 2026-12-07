@@ -1,4 +1,5 @@
 import { Component, register, uid, debounce, showLayer, hideLayer, autoPlace, animationsDone, t } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 import { composing } from '../dismiss.js';
 import icons from '../icons-ui.js';
 
@@ -70,6 +71,9 @@ class Combobox extends Component {
     this.isSelect = el.tagName === 'SELECT';
     this.multiple = this.isSelect && el.multiple;
     this.isOpen = false;
+    this.opening = false;
+    this.operation = 0;
+    this.stopPlace = null;
     this.items = [];
     this.selected = [];
     this.visible = [];
@@ -166,12 +170,31 @@ class Combobox extends Component {
 
     wrapper.append(control, list);
 
+    if (this.isSelect) {
+      this.syncValidation();
+      const observer = new MutationObserver(() => this.syncValidation());
+      observer.observe(el, { attributes: true, attributeFilter: ['aria-describedby', 'aria-invalid', 'class'] });
+      this.onDestroy(() => observer.disconnect());
+    }
+
     this.onDestroy(() => {
       this.stopPlace?.();
       hideLayer(list);
       if (!this.isSelect) wrapper.before(el);
       wrapper.remove();
     });
+  }
+
+  // The select is the form control. A fresh proxy renders its current state,
+  // even when a validator or the application changed it before mount.
+  syncValidation() {
+    const { el, input, wrapper } = this;
+    for (const name of ['aria-invalid', 'aria-describedby']) {
+      const value = el.getAttribute(name);
+      if (value === null) input.removeAttribute(name);
+      else if (input.getAttribute(name) !== value) input.setAttribute(name, value);
+    }
+    for (const name of ['pl-form-danger', 'pl-form-success']) wrapper.classList.toggle(name, el.classList.contains(name));
   }
 
   /** Loads items from <select>, <datalist> or the `options` option. */
@@ -274,7 +297,7 @@ class Combobox extends Component {
     if (this.isSelect) {
       // Focus on the hidden <select> (e.g. a <label> click) moves to the field.
       this.on(this.el, 'focus', () => input.focus());
-      this.on(this.el.form, 'reset', () => setTimeout(() => !this.signal.aborted && this.refresh()));
+      onFormReset(this, this.el.form, () => this.refresh());
     } else {
       this.on(input, 'change', () => {
         if (!this.syncing) this.emit('change', { value: input.value, item: null });
@@ -741,9 +764,14 @@ class Combobox extends Component {
 
 
   open(keepQuery = false) {
-    const { input, list, options } = this;
-    if (this.isOpen || input.disabled) return;
-    if (!this.emit('beforeopen', {}, true)) return;
+    const { input, list, options, signal } = this;
+    if (signal.aborted || this.isOpen || this.opening || input.disabled) return;
+    this.opening = true;
+    const proceed = this.emit('beforeopen', {}, true);
+    if (signal.aborted) return;
+    this.opening = false;
+    if (!proceed || input.disabled) return;
+    ++this.operation;
     this.isOpen = true;
     if (!keepQuery) {
       this.query = '';
@@ -761,8 +789,9 @@ class Combobox extends Component {
   }
 
   async close() {
-    const { input, list } = this;
-    if (!this.isOpen) return;
+    const { input, list, signal } = this;
+    if (signal.aborted || !this.isOpen) return;
+    const operation = ++this.operation;
     this.isOpen = false;
     this.cancelRequest();
     this.setLoading(false);
@@ -772,10 +801,10 @@ class Combobox extends Component {
     this.attr(input, 'aria-activedescendant', null);
     if (this.isSelect) this.renderValue();
     this.emit('close');
+    if (signal.aborted || operation !== this.operation) return;
     list.classList.add('pl-combobox-list-out');
-    const { signal } = this;
     await animationsDone(list);
-    if (signal.aborted || this.isOpen) return;
+    if (signal.aborted || operation !== this.operation) return;
     this.stopPlace?.();
     this.stopPlace = null;
     list.classList.remove('pl-combobox-list-out');

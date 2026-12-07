@@ -127,7 +127,10 @@ const tooltip = Plossy.tooltip(button);
 button.addEventListener('click', () => {
   tooltip.setTitle('Copied!');
   tooltip.show();
-  setTimeout(() => tooltip.setTitle('Copy address'), 1500);
+  setTimeout(() => {
+    tooltip.hide();
+    tooltip.setTitle('Copy address');
+  }, 1500);
 });
 
 document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
@@ -136,7 +139,7 @@ document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
 });
 ```
 
-For the hover and focus behavior, see [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html). Tooltips provide supplementary text. Use a Popover for actions or form controls.
+Clicks reach controls beneath the hint. A hint closes when its trigger is hidden, disabled or scrolled completely out of view. Tooltips provide supplementary text. Use a Popover for actions or form controls. [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
 
 ## API
 
@@ -157,7 +160,7 @@ Content only: `data-pl-tooltip="Text"`. With options: `data-pl-tooltip="title: T
 
 | Method | Description |
 | --- | --- |
-| `show()` | Shows the tooltip. |
+| `show()` | Shows the tooltip independently of mouse hover and keyboard focus. Call `hide()` to dismiss it from code. |
 | `hide()` | Hides the tooltip. |
 | `setTitle(text)` | Changes the content. |
 

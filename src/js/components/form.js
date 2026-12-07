@@ -1,4 +1,5 @@
 import { Component, register, $, $$, uid, getInstance, queryTargets, t } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 
 // Wrappers where a control lives together with an icon / buttons.
 const WRAPPERS = '.pl-form-icon, .pl-form-affix, .pl-input-group, .pl-form-floating, .pl-form-field';
@@ -36,7 +37,7 @@ class Autosize extends Component {
 
     this.update = this.update.bind(this);
     this.on(el, 'input', this.update);
-    this.on(el.form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
+    onFormReset(this, el.form, () => this.update());
     this.on(window, 'resize', this.update, { passive: true });
     // May start hidden (tab, modal) — recalculate once it gets a size.
     if (typeof ResizeObserver === 'function') {
@@ -202,7 +203,7 @@ class CharCount extends Component {
 
     this.update = this.update.bind(this);
     this.on(el, 'input', this.update);
-    this.on(el.form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
+    onFormReset(this, el.form, () => this.update());
     this.update();
   }
 
@@ -343,7 +344,7 @@ class FormValidate extends Component {
     };
     this.on(el, 'input', revalidate);
     this.on(el, 'change', revalidate);
-    this.on(el, 'reset', () => this.reset());
+    onFormReset(this, el, () => this.reset());
     this.onDestroy(() => this.reset());
   }
 
@@ -414,11 +415,18 @@ class FormValidate extends Component {
     const message = valid ? '' : messageFor(first);
 
     for (const item of group) {
-      const visual = validationSurface(item);
-      visual.classList.toggle('pl-form-danger', !valid);
-      visual.classList.toggle('pl-form-success', valid && this.options.success && this.touched(item));
+      const combo = selectCombobox(item);
+      const success = valid && this.options.success && this.touched(item);
+      if (combo) {
+        this.toggleClass(item, 'pl-form-danger', !valid);
+        this.toggleClass(item, 'pl-form-success', success);
+      } else {
+        const visual = validationSurface(item);
+        visual.classList.toggle('pl-form-danger', !valid);
+        visual.classList.toggle('pl-form-success', success);
+      }
       this.attr(item, 'aria-invalid', valid ? null : 'true');
-      this.attr(selectCombobox(item)?.input, 'aria-invalid', valid ? null : 'true');
+      combo?.syncValidation();
     }
     this.setMessage(first, group, message);
     return valid;
@@ -449,14 +457,21 @@ class FormValidate extends Component {
           .find((node) => node && this.el.contains(node)) || selectCombobox(last)?.wrapper || last;
       if (holder && group.length > 1) holder.append(node);
       else anchor.after(node);
-      for (const item of group) this.describe(item, node.id, true);
     }
+    for (const item of group) this.describe(item, node.id, true);
     if (node.textContent !== message) node.textContent = message;
   }
 
   describe(field, id, show) {
     this.toggleToken(field, 'aria-describedby', id, show);
-    this.toggleToken(selectCombobox(field)?.input, 'aria-describedby', id, show);
+    selectCombobox(field)?.syncValidation();
+  }
+
+  destroy() {
+    super.destroy();
+    // Core has now restored the source attributes. Update live proxies before
+    // callers can use them again, without waiting for their attribute observer.
+    for (const field of this.el.elements || []) selectCombobox(field)?.syncValidation();
   }
 
   reset() {
@@ -466,11 +481,16 @@ class FormValidate extends Component {
     }
     this.messages.clear();
     for (const node of $$('.pl-form-danger, .pl-form-success', this.el)) {
-      if (node.matches('input, select, textarea, .pl-form-affix, .pl-combobox')) node.classList.remove('pl-form-danger', 'pl-form-success');
+      if (node.matches('input, select, textarea, .pl-form-affix') && !selectCombobox(node)) node.classList.remove('pl-form-danger', 'pl-form-success');
     }
     for (const field of this.fields) {
       this.attr(field, 'aria-invalid', null);
-      this.attr(selectCombobox(field)?.input, 'aria-invalid', null);
+      const combo = selectCombobox(field);
+      if (combo) {
+        this.toggleClass(field, 'pl-form-danger', false);
+        this.toggleClass(field, 'pl-form-success', false);
+        combo.syncValidation();
+      }
     }
   }
 }

@@ -1,4 +1,5 @@
 import { clamp, Component, register, $, t } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 
 /**
  * OTP: one-time code typed into separate boxes (created by JS).
@@ -179,8 +180,7 @@ class Otp extends Component {
       }
     });
 
-    const { signal } = this;
-    this.on(this.input.form, 'reset', () => setTimeout(() => !signal.aborted && this.clear()));
+    onFormReset(this, this.input.form, () => this.clear());
 
     this.onDestroy(() => {
       this.generated.forEach((node) => node.remove());
@@ -254,14 +254,14 @@ class Otp extends Component {
     this.update(silent);
   }
 
-  update(silent = false) {
+  update(silent = false, preserveStatus = false) {
     const value = this.value;
     this.prev = this.chars();
     this.boxes.forEach((box) => box.classList.toggle('pl-otp-filled', !!box.value));
     if (value === this.input.value) return;
     const wasComplete = this.input.value.length === this.boxes.length;
     this.input.value = value;
-    if (this.el.classList.contains('pl-otp-danger') || this.el.classList.contains('pl-otp-success')) this.reset();
+    if (!preserveStatus && this.el.matches('.pl-otp-danger, .pl-otp-success')) this.reset();
     if (silent) return;
     const { input, signal } = this;
     for (const type of ['input', 'change']) {
@@ -294,20 +294,19 @@ class Otp extends Component {
 
   /** Error state with a shake; `clear: true` clears the code. */
   error({ clear = false } = {}) {
-    const { el } = this;
+    const { el, signal } = this;
     for (const name of ['pl-otp-success', 'pl-otp-shake']) this.toggleClass(el, name, false);
     void el.offsetWidth;
     this.addClass(el, 'pl-otp-danger', 'pl-otp-shake');
     this.boxes.forEach((box) => box.setAttribute('aria-invalid', 'true'));
-    setTimeout(() => this.toggleClass(el, 'pl-otp-shake', false), 450);
+    setTimeout(() => {
+      if (!signal.aborted) this.toggleClass(el, 'pl-otp-shake', false);
+    }, 450);
     if (clear) {
       this.lastComplete = null;
-      this.boxes.forEach((box) => {
-        box.value = '';
-        box.classList.remove('pl-otp-filled');
-      });
-      this.input.value = '';
-      this.boxes[0].focus();
+      this.boxes.forEach((box) => { box.value = ''; });
+      this.update(false, true);
+      if (!signal.aborted && !this.value) this.boxes[0].focus();
     }
   }
 

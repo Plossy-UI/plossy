@@ -1,6 +1,7 @@
-import { Component, register, uid, tabbables, showLayer, hideLayer, autoPlace, animationsDone, t, langOf, isRtl } from '../core.js';
+import { Component, register, uid, tabbables, showLayer, hideLayer, autoPlace, place, animationsDone, t, langOf, isRtl } from '../core.js';
 import { composing } from '../dismiss.js';
 import icons from '../icons-ui.js';
+import { connectLayerContext } from '../layer-context.js';
 
 const svg = (name) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
@@ -87,6 +88,8 @@ class Datepicker extends Component {
     this.isInput = el.tagName === 'INPUT';
     this.inline = !!options.inline || !this.isInput;
     this.input = this.isInput ? el : null;
+    this.layerContext = null;
+    this.stopPlace = null;
     options.locale ??= langOf(el);
     const defaults = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(`datepicker.${key}`, {}, el)]));
     this.labels = { ...defaults, ...(options.labels || {}) };
@@ -135,6 +138,9 @@ class Datepicker extends Component {
 
     this.onDestroy(() => {
       this.stopPlace?.();
+      this.layerContext?.remove();
+      this.stopPlace = null;
+      this.layerContext = null;
       this.picker.remove();
       this.hidden?.remove();
     });
@@ -751,23 +757,23 @@ class Datepicker extends Component {
 
   open() {
     const { picker, el, options } = this;
-    if (this.inline || this.isOpen || el.disabled || el.readOnly) return;
-    if (!this.emit('beforeopen', {}, true)) return;
+    if (this.inline || this.isOpen || el.disabled || el.readOnly || !el.isConnected) return;
+    if (!this.emit('beforeopen', {}, true) || !el.isConnected) return;
     this.isOpen = true;
     this.view = 'days';
     this.hover = null;
     this.cursor = this.clampDate(this.start || this.cursor || today());
-    // In a modal the popup must live inside the <dialog>; in a themed section it inherits its tokens.
-    let host = el.closest('dialog, [data-pl-theme], [data-pl-accent]');
-    if (!host || host === document.documentElement) host = document.body;
-    if (picker.parentElement !== host) host.append(picker);
-    // A popup outside the field takes over its text direction (RTL fragment on an LTR page and vice versa).
-    picker.dir = isRtl(el) ? 'rtl' : 'ltr';
+    const host = el.parentElement?.closest('dialog, .pl-popover, [data-pl-theme], [data-pl-accent]');
+    const position = { placement: options.placement, offset: options.offset };
+    this.layerContext = connectLayerContext(picker, el, host && host !== document.documentElement ? host : document.body, {
+      onChange: () => { if (this.isOpen) place(picker, el, position); },
+      onDetach: () => this.close(),
+    });
     picker.classList.remove('pl-datepicker-out');
     this.render();
     showLayer(picker);
     this.stopPlace?.();
-    this.stopPlace = autoPlace(picker, el, { placement: options.placement, offset: options.offset });
+    this.stopPlace = autoPlace(picker, el, position);
     this.attr(el, 'aria-expanded', 'true');
     this.addClass(el, 'pl-datepicker-active');
     this.emit('open');
@@ -775,7 +781,7 @@ class Datepicker extends Component {
 
   /** `focus: true` returns focus to the field. */
   async close(focus = false) {
-    const { picker, el } = this;
+    const { picker, el, layerContext, signal } = this;
     if (this.inline || !this.isOpen) return;
     this.isOpen = false;
     // An unfinished range reverts to the last complete value.
@@ -786,14 +792,16 @@ class Datepicker extends Component {
     this.toggleClass(el, 'pl-datepicker-active', false);
     if (focus || picker.contains(document.activeElement)) el.focus({ preventScroll: true });
     this.emit('close');
+    if (signal.aborted || this.layerContext !== layerContext) return;
     picker.classList.add('pl-datepicker-out');
-    const { signal } = this;
     await animationsDone(picker);
-    if (signal.aborted || this.isOpen) return;
+    if (signal.aborted || this.layerContext !== layerContext) return;
     this.stopPlace?.();
     this.stopPlace = null;
     picker.classList.remove('pl-datepicker-out');
     hideLayer(picker);
+    layerContext?.remove({ keepNode: true });
+    this.layerContext = null;
   }
 
   toggle() {

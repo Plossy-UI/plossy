@@ -6,7 +6,7 @@ order: 6
 
 ## What is tested
 
-Playwright discovers 808 tests locally and 788 in CI configuration. Contrast checks exercise all primary-button variants in normal, hover, pressed and keyboard focus states with named and custom accents. Nesting tests cover the full stylesheet, its cascade-layer version and the core with separate presets. They compare all 100 ordered style pairs in both themes.
+Playwright discovers 836 tests locally and 816 in CI configuration. Contrast checks exercise all primary-button variants in normal, hover, pressed and keyboard focus states with named and custom accents. Nesting tests cover the full stylesheet, its cascade-layer version and the core with separate presets. They compare all 100 ordered style pairs in both themes.
 
 Reduced-motion tests check computed transition durations for every style at the document root and in nested scopes. They change the preference on the open page in four CSS distributions, including the core with separately loaded presets.
 

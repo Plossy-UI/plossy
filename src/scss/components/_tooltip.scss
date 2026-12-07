@@ -50,33 +50,6 @@
     animation: pl-tooltip-out var(--pl-dur-1) var(--pl-ease) forwards;
   }
 
-  &.pl-open {
-    pointer-events: auto;
-
-    // Let the pointer cross the offset between the trigger and the bubble.
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 100% 0 auto;
-      height: var(--_pl-tooltip-bridge);
-    }
-
-    &[data-pl-placement^='bottom']::after {
-      inset: auto 0 100%;
-    }
-
-    &[data-pl-placement^='left']::after,
-    &[data-pl-placement^='right']::after {
-      inset: 0 auto 0 100%;
-      width: var(--_pl-tooltip-bridge);
-      height: auto;
-    }
-
-    &[data-pl-placement^='right']::after {
-      inset: 0 100% 0 auto;
-    }
-  }
-
   // Arrow: rotated square with a border on two edges.
   &::before {
     content: '';

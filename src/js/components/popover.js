@@ -1,5 +1,6 @@
-import { Component, register, uid, queryTargets, focusables, tabbables, animationsDone, showLayer, hideLayer, autoPlace, t, isRtl } from '../core.js';
+import { Component, register, uid, queryTargets, focusables, tabbables, captureFocus, animationsDone, showLayer, hideLayer, autoPlace, place, t } from '../core.js';
 import { dismissable } from '../dismiss.js';
+import { connectLayerContext } from '../layer-context.js';
 
 /**
  * Popover: a card with an arrow attached to its trigger. Content from title / content,
@@ -8,6 +9,15 @@ import { dismissable } from '../dismiss.js';
 
 const open = [];
 let globalsBound = false;
+
+function accessibleAnchor(el) {
+  if (el.closest('dialog:not([open]), [inert]')) return false;
+  const doc = el.ownerDocument;
+  const focusedModal = doc.activeElement?.closest('dialog:modal');
+  if (focusedModal) return focusedModal.contains(el);
+  const modals = doc.querySelectorAll('dialog:modal');
+  return !modals.length || (modals.length === 1 && modals[0].contains(el));
+}
 
 function bindGlobals() {
   if (globalsBound) return;
@@ -138,10 +148,14 @@ class Popover extends Component {
   }
 
   onFocusOut() {
-    const { signal } = this;
-    setTimeout(() => {
+    if (this.rehosting || !this.isOpen) return;
+    const { signal, layerContext } = this;
+    const moves = layerContext?.moves;
+    clearTimeout(this.focusOutTimer);
+    this.focusOutTimer = setTimeout(() => {
       const active = document.activeElement;
-      if (signal.aborted || !this.isOpen || this.el.contains(active) || this.pop?.contains(active)) return;
+      if (signal.aborted || !this.isOpen || !this.el.isConnected || this.layerContext !== layerContext ||
+        layerContext?.moves !== moves || this.el.contains(active) || this.pop?.contains(active)) return;
       this.hide();
     });
   }
@@ -232,10 +246,6 @@ class Popover extends Component {
     if (!hasTitle && !pop.hasAttribute('aria-label')) pop.setAttribute('aria-label', el.textContent.trim() || t('popover.label', {}, el));
     else if (hasTitle) pop.removeAttribute('aria-label');
 
-    // Inside a modal the popover must be its descendant (the rest of the document is inert).
-    const host = el.closest('dialog, .pl-popover') || document.body;
-    if (pop.parentElement !== host) host.append(pop);
-    pop.dir = isRtl(el) ? 'rtl' : 'ltr';
     return pop;
   }
 
@@ -275,7 +285,7 @@ class Popover extends Component {
     const { el, options } = this;
     if (this.isOpen || !el.isConnected) return;
     if (!options.target && options.content === '' && options.title === '') return;
-    if (!this.emit('beforeshow', {}, true)) return;
+    if (!this.emit('beforeshow', {}, true) || !el.isConnected) return;
 
     const pop = this.build();
 
@@ -296,9 +306,41 @@ class Popover extends Component {
     if (this.expandable) this.attr(el, 'aria-expanded', 'true');
     if (options.mode === 'click') this.attr(el, 'aria-controls', pop.id);
     else this.toggleToken(el, 'aria-describedby', pop.id, true);
+    // A nested popup must remain inside the dialog and its parent popover.
+    const position = { placement: options.pos, offset: options.offset };
+    const host = () => (pop.contains(el) ? pop.parentElement : el)?.closest('dialog, .pl-popover') || el.ownerDocument.body;
+    this.layerContext = connectLayerContext(pop, el, host(), {
+      resolveHost: () => accessibleAnchor(el) ? host() : null,
+      rehost: (move) => {
+        const restoreFocus = captureFocus(pop);
+        this.rehosting = true;
+        try {
+          move();
+          if (this.isOpen && pop === this.pop) {
+            showLayer(pop);
+            if (typeof pop.showPopover === 'function' && !pop.matches(':popover-open')) this.teardown({ detached: true });
+            else restoreFocus();
+          }
+        } finally {
+          this.rehosting = false;
+        }
+      },
+      onChange: ({ relocated }) => {
+        if (!this.isOpen) return;
+        if (relocated && typeof pop.showPopover === 'function' && !pop.matches(':popover-open')) {
+          showLayer(pop);
+          if (!pop.matches(':popover-open')) {
+            this.teardown({ detached: true });
+            return;
+          }
+        }
+        place(pop, el, position);
+      },
+      onDetach: () => this.teardown({ detached: true }),
+    });
     showLayer(pop);
     this.stopPlace?.();
-    this.stopPlace = autoPlace(pop, el, { placement: options.pos, offset: options.offset });
+    this.stopPlace = autoPlace(pop, el, position);
 
     if (options.mode === 'click' && options.focus && focusables(pop).length) {
       pop.focus({ preventScroll: true });
@@ -349,18 +391,33 @@ class Popover extends Component {
     this.emit('hidden');
   }
 
-  teardown() {
+  teardown({ detached = false } = {}) {
     clearTimeout(this.timer);
+    clearTimeout(this.focusOutTimer);
     this.stopPlace?.();
     this.stopPlace = null;
     this.undismiss?.();
+    this.undismiss = null;
     const index = open.indexOf(this);
     if (index > -1) open.splice(index, 1);
+    if (detached) {
+      ++this.token;
+      this.toggleClass(this.el, 'pl-open', false);
+      if (this.expandable) this.attr(this.el, 'aria-expanded', 'false');
+      if (this.options.mode === 'click') this.attr(this.el, 'aria-controls', null);
+      this.toggleToken(this.el, 'aria-describedby', this.pop?.id, false);
+    }
     this.isOpen = false;
     if (!this.pop) return;
     this.pop.classList.remove('pl-open', 'pl-leave');
     hideLayer(this.pop);
+    this.layerContext?.remove({ keepNode: !detached });
+    this.layerContext = null;
     this.pop.hidden = false;
+    if (detached) {
+      this.restoreTarget();
+      this.pop.remove();
+    }
   }
 }
 

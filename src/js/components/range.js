@@ -1,4 +1,5 @@
 import { Component, register, $$, clamp, queryTargets, langOf, isRtl } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 
 
 /**
@@ -55,7 +56,7 @@ class Range extends Component {
       });
       this.on(input, 'change', () => this.emit('change', this.detail()));
     });
-    this.on(this.inputs[0].form, 'reset', () => requestAnimationFrame(() => !this.signal.aborted && this.update()));
+    onFormReset(this, this.inputs[0].form, () => this.update());
 
     if (this.dual) {
       this.constrain(1);

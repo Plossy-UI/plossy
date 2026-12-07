@@ -57,8 +57,8 @@ for (const name of ['modal', 'offcanvas']) {
 }
 
 test('attribute options preserve textual values and coerce numbers and booleans only where accepted', async ({ page }) => {
-  await bare(page, `<span id="one" data-pl-typed="title: 0012; token: false; id: null; count: 0012; live: false; size: 2; mode: false"></span>
-    <span id="two" data-pl-typed="07e1"></span>`);
+  await bare(page, `<span id="one" data-pl-typed="title: 0012; token: false; id: 'null'; count: 0012; live: false; size: 2; mode: false"></span>
+    <span id="two" data-pl-typed="07e1"></span><span id="three" data-pl-typed="null"></span>`);
   const result = await page.evaluate(() => {
     class Typed extends Plossy.Component {
       static primary = 'title';
@@ -70,9 +70,9 @@ test('attribute options preserve textual values and coerce numbers and booleans 
       };
     }
     Plossy.register('typed', Typed);
-    return [Plossy.typed('#one').options, Plossy.typed('#two').options.title];
+    return [Plossy.typed('#one').options, Plossy.typed('#two').options.title, Plossy.typed('#three').options.title];
   });
-  expect(result).toEqual([{ title: '0012', token: 'false', id: 'null', count: 12, live: false, size: 2, mode: false }, '07e1']);
+  expect(result).toEqual([{ title: '0012', token: 'false', id: 'null', count: 12, live: false, size: 2, mode: false }, '07e1', 'null']);
 });
 
 test('Component.on removes manual and aborted listeners from the mount cleanup list', async ({ page }) => {
@@ -304,9 +304,9 @@ test('Tooltip remains readable across the gap, while hovered and while keyboard 
   const tip = await tooltip.boundingBox();
   const x = anchor.x + anchor.width / 2;
   await page.mouse.move(x, (anchor.y + anchor.height + tip.y) / 2);
-  expect(await page.evaluate(() => document.querySelector('#pl-tooltip').matches(':hover'))).toBe(true);
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await expect(tooltip).toBeVisible();
-  await tooltip.hover();
+  await page.mouse.move(tip.x + tip.width / 2, tip.y + tip.height / 2);
   await expect(tooltip).toBeVisible();
   await page.mouse.move(10, 10);
   await expect(tooltip).toBeHidden();

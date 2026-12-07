@@ -1,4 +1,5 @@
 import { Component, register, $, uid, t } from '../core.js';
+import { onFormReset } from '../form-reset.js';
 
 const RULES = ['length', 'case', 'digit', 'symbol'];
 
@@ -83,8 +84,7 @@ class Strength extends Component {
     }
 
     this.on(this.input, 'input', () => this.update());
-    const { signal } = this;
-    this.on(this.input?.form, 'reset', () => setTimeout(() => !signal.aborted && this.update()));
+    onFormReset(this, this.input?.form, () => this.update());
     this.onDestroy(() => this.created.forEach((node) => node.remove()));
     this.update(true);
   }

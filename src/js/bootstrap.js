@@ -3,6 +3,7 @@
 import { lockScroll, unlockScroll } from './scroll-lock.js';
 import { tabbables } from './focus.js';
 import { dismissable } from './dismiss.js';
+import { connectLayerContext } from './layer-context.js';
 
 const data = (el, name) => el.getAttribute(`data-bs-${name}`) ?? el.getAttribute(`data-${name}`);
 const having = (name) => `[data-bs-${name}], [data-${name}]`;
@@ -911,7 +912,9 @@ class Tooltip extends Base {
     tip.setAttribute('role', 'tooltip');
     const container = this._config.container;
     // Inside a native modal dialog the tip must be in the dialog: the rest of the page is under its layer.
-    ((container instanceof Element ? container : typeof container === 'string' && document.querySelector(container)) || el.closest('dialog[open]') || document.body).append(tip);
+    const explicit = container instanceof Element ? container : typeof container === 'string' && document.querySelector(container);
+    if (explicit) explicit.append(tip);
+    else this._layerContext = connectLayerContext(tip, el, el.closest('dialog[open]') || document.body, { onChange: () => this.update() });
     if (!this.canShow()) {
       this.remove();
       return;
@@ -986,6 +989,8 @@ class Tooltip extends Base {
     this._descriptionId = null;
     removeEventListener('scroll', this._update, { capture: true });
     removeEventListener('resize', this._update);
+    this._layerContext?.remove();
+    this._layerContext = null;
     tip.remove();
   }
 

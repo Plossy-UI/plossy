@@ -17,6 +17,9 @@ const store = new WeakMap();
 const meta = new WeakMap();
 /** element → Map(name → instance destroyed on detach, waiting for the element to return) */
 const dormant = new WeakMap();
+// Native registration identity excludes options other than capture, even when
+// a once listener needs a wrapper to release its lifecycle bookkeeping.
+const listeners = new WeakMap();
 let dormantCount = 0;
 let liveCount = 0;
 // A dormant element that never returns is garbage-collected; keep the counter in sync.
@@ -170,7 +173,7 @@ function coerce(value, rule, fallback) {
   const parsed = value === 'true' ? true : value === 'false' ? false : value === 'null' ? null :
     value !== '' && Number.isFinite(Number(value)) ? Number(value) : value;
   if (rule?.values?.includes(parsed)) return parsed;
-  if (parsed === null && rule?.nullable && !types.includes('string')) return null;
+  if (parsed === null && (rule?.nullable || fallback === null)) return null;
   return types.length && !types.includes(typeof parsed) ? value : parsed;
 }
 
@@ -269,13 +272,24 @@ export class Component {
 
   /** addEventListener removed in destroy(). Returns a remover. */
   on(target, type, handler, options) {
-    if (!target || meta.get(this)?.destroyed) return () => {};
+    if (!target || !handler || meta.get(this)?.destroyed) return () => {};
     const cleanup = this._cleanup;
     const capture = typeof options === 'boolean' ? options : Boolean(options?.capture);
     const signal = options?.signal;
     if (signal?.aborted) return () => {};
+    for (let entry = listeners.get(handler); entry; entry = entry.next) {
+      if (entry.target === target && entry.type === type && entry.capture === capture) return entry.off;
+    }
+
+    const listener = options?.once
+      ? function (event) {
+          off();
+          if (typeof handler === 'function') handler.call(this, event);
+          else handler.handleEvent(event);
+        }
+      : handler;
     let remove = () => {
-      target.removeEventListener(type, handler, capture);
+      target.removeEventListener(type, listener, capture);
       signal?.removeEventListener('abort', off);
     };
     const off = () => {
@@ -284,9 +298,24 @@ export class Component {
       remove = null;
       const index = cleanup.indexOf(off);
       if (index >= 0) cleanup.splice(index, 1);
+      const first = listeners.get(handler);
+      if (first === registration) {
+        if (registration.next) listeners.set(handler, registration.next);
+        else listeners.delete(handler);
+      } else {
+        for (let entry = first; entry; entry = entry.next) {
+          if (entry.next === registration) {
+            entry.next = registration.next;
+            break;
+          }
+        }
+      }
+      registration.next = null;
       detach();
     };
-    target.addEventListener(type, handler, options);
+    const registration = { target, type, capture, off, next: listeners.get(handler) };
+    target.addEventListener(type, listener, options);
+    listeners.set(handler, registration);
     cleanup.push(off);
     signal?.addEventListener('abort', off, { once: true });
     return off;
@@ -747,7 +776,7 @@ function mount(instance) {
     console.warn(`[Plossy] ${C.componentName}: "${key}" can only be set from JavaScript, ignored in data-pl-${C.componentName}.`, el);
   }
   for (const key of C.sameOrigin) {
-    if (!Object.hasOwn(fromAttribute, key) || sameOrigin(fromAttribute[key])) continue;
+    if (!Object.hasOwn(fromAttribute, key) || fromAttribute[key] === null || sameOrigin(fromAttribute[key])) continue;
     delete fromAttribute[key];
     console.warn(`[Plossy] ${C.componentName}: "${key}" in data-pl-${C.componentName} must point to this site — set other addresses from JavaScript.`, el);
   }
@@ -1186,11 +1215,13 @@ export function place(floating, reference, options = {}) {
   return side;
 }
 
-export function autoPlace(floating, reference, options = {}) {
+export function autoPlace(floating, reference, options = {}, beforeUpdate) {
   let frame = 0;
   const update = () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => place(floating, reference, options));
+    frame = requestAnimationFrame(() => {
+      if (beforeUpdate?.() !== false) place(floating, reference, options);
+    });
   };
   place(floating, reference, options);
   window.addEventListener('scroll', update, { capture: true, passive: true });

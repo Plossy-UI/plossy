@@ -61,16 +61,24 @@ for (const [name, value] of [
 
 test('tooltip and popover: html still works from JavaScript', async ({ page }) => {
   await open(page, '/docs/overlays/tooltip/');
-  await inject(page, '<button id="safe-tip" type="button">A</button><button id="safe-pop" type="button">B</button>');
-  const result = await page.evaluate(async () => {
+  await page.evaluate(() => {
+    const controls = document.createElement('div');
+    controls.innerHTML = '<button id="safe-tip" type="button">A</button><button id="safe-pop" type="button">B</button>';
+    document.body.append(controls);
+  });
+  await page.locator('#safe-tip').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
     const tip = window.Plossy.tooltip('#safe-tip', { title: '<b>Bold</b>', html: true });
     tip.show?.();
     const pop = window.Plossy.popover('#safe-pop', { content: '<b>Bold</b>', html: true });
     pop.show();
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return { tip: !!document.querySelector('.pl-tooltip b'), pop: !!document.querySelector('.pl-popover b') };
   });
-  expect(result).toEqual({ tip: true, pop: true });
+  const tip = page.locator('.pl-tooltip.pl-open b');
+  const popover = page.locator('.pl-popover.pl-open b');
+  await expect(tip).toBeVisible();
+  await expect(tip).toHaveText('Bold');
+  await expect(popover).toBeVisible();
+  await expect(popover).toHaveText('Bold');
 });
 
 test('JSON options: only known options are accepted', async ({ page }) => {

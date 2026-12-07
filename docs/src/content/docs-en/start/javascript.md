@@ -232,14 +232,14 @@ static schema = {
 | `type: 'number'` | A number or numeric text; `min`, `max` clamp it, `integer` rounds it. |
 | `type: 'boolean'` | Only `true` or `false` — not `1`, `"yes"` or an empty value. |
 | `type: 'array'`, `'object'`, `'function'`, `'element'`, `'date'` | Exactly that kind of value (`element` is a DOM element, `date` a `Date` object). |
-| `type: 'string'` | Text. Attribute values such as `0012`, `true` and `null` keep their spelling for text options. |
+| `type: 'string'` | Text. Attribute values such as `0012`, `true` and `false` keep their spelling. |
 | `type: 'selector'` | Text that `querySelector()` accepts. |
 | `type: 'target'` | A selector the way components take targets: also `next`, `prev`, `parent`, `> .child` and `!.ancestor`. |
 | `type: 'placement'` | `top`, `bottom`, `left` or `right`, alone or with `-start`, `-end`, `-center`. |
 | `type: 'class'` | One class name, without spaces. |
 | `type: […]` | A value of any of the listed types. When `number` and a text type are both accepted, a bare number in declarative option syntax is parsed as a number. Quote the value to pass text. JSON and JavaScript preserve explicitly typed values. |
 | `values: […]` | One of the listed values — on its own, or in addition to `type` (`duration` above takes a number or `'auto'`). |
-| `nullable: true` | Also `null`. An empty attribute value counts as `null`, unless the option takes text. |
+| `nullable: true` | Accepts unquoted `null` as a control value. For a text option, quote `'null'` to pass the word itself. An empty value counts as `null` when the option accepts no text. |
 | `validate(value, options)` | Your own check, run after the type and also on the default value: return `true` to accept, `false` or an error text to reject. It gets all options, so a rule can depend on another option. |
 
 All built-in components describe their options this way, so a typo in a value shows up in the console instead of silently changing behavior.

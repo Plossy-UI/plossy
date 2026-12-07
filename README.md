@@ -34,7 +34,7 @@ Powered by native web APIs (`<dialog>`, the Popover API, `:has()`, CSS logical p
 - **Declarative and reactive to the DOM.** Add `data-pl-modal`, `data-pl-combobox` or `data-pl-datepicker` and the component starts on its own — also for HTML inserted later by AJAX, a router, a CMS or a micro-frontend.
 - **Automatic resource management.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically — covered by lifecycle tests that check for leftover listeners, timers and requests. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive. `destroy()` undoes what the component added to the DOM and keeps the user's state.
 - **One consistent API.** Options from attributes or JSON, `Plossy.{component}(el)` in code, bubbling `pl:*` events (with cancelable `pl:before*` events), and a public `Component` base class for your own components with the same lifecycle.
-- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~<!-- size:module -->15 kB<!-- /size --> gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
+- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~<!-- size:module -->16 kB<!-- /size --> gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
 
 ### Accessible, international, verified
 
@@ -116,14 +116,14 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Core and all ten styles | 524 kB | 76 kB | 59 kB |
-| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 517 kB | 76 kB | 59 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 500 kB | 73 kB | 56 kB |
+| `plossy.min.css` | Core and all ten styles | 523 kB | 76 kB | 59 kB |
+| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 516 kB | 76 kB | 59 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 296 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 302 kB | 91 kB | 77 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 15 kB | 14 kB |
-| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 40 kB | 14 kB | 12 kB |
+| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
+| `plossy.min.js` | All components, icons included | 311 kB | 94 kB | 79 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 16 kB | 14 kB |
+| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 43 kB | 15 kB | 13 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that is what actually travels over the network.
@@ -140,7 +140,7 @@ Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>
 
 ## Quality
 
-Playwright discovers **808 tests** in the local configuration and **788** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
+Playwright discovers **836 tests** in the local configuration and **816** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
 
 | Suite | Coverage |
 | --- | --- |

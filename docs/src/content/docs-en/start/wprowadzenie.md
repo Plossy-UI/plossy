@@ -59,14 +59,14 @@ The script exposes a global `window.Plossy` object.
 <!-- sizes -->
 | File | What it is | Minified | gzip | Brotli |
 | --- | --- | --- | --- | --- |
-| `plossy.min.css` | Core and all ten styles | 524 kB | 76 kB | 59 kB |
-| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 517 kB | 76 kB | 59 kB |
-| `plossy.core.min.css` | Core with the default style, both themes, all accents | 500 kB | 73 kB | 56 kB |
+| `plossy.min.css` | Core and all ten styles | 523 kB | 76 kB | 59 kB |
+| `plossy.layered.min.css` | Same as `plossy.min.css`, inside CSS layers — for existing themes | 516 kB | 76 kB | 59 kB |
+| `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
-| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 296 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 302 kB | 91 kB | 77 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 15 kB | 14 kB |
-| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 40 kB | 14 kB | 12 kB |
+| `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
+| `plossy.min.js` | All components, icons included | 311 kB | 94 kB | 79 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 16 kB | 14 kB |
+| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 43 kB | 15 kB | 13 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over the network.
@@ -93,7 +93,7 @@ import { Drop } from 'plossy/drop';          // the class — e.g. for instanceo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->15 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->91 kB<!-- /size -->.
+The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->16 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->94 kB<!-- /size -->.
 
 All imports share one core, so you can mix them with `import Plossy from 'plossy'` — no element starts twice. `plossy/core` gives you just the core: `register`, `Component`, `config`, `api` — for [your own components](/docs/start/javascript/#your-own-component). Importing single components doesn't create the global `window.Plossy`.
 
