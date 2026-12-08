@@ -361,7 +361,9 @@ Opcje przekazujesz w atrybucie: `data-pl-offcanvas="side: right; overlay: false"
 | `pl:shown` | Po zakończeniu animacji otwierania. |
 | `pl:beforehide` | Przed zamknięciem. Można anulować. |
 | `pl:hide` | Rozpoczęcie animacji zamykania. |
-| `pl:hidden` | Panel zamknięty, fokus wrócił do elementu otwierającego. |
+| `pl:hidden` | Warstwa została zamknięta i zakończyło się przywracanie fokusu. |
+
+Po zamknięciu Modal i Offcanvas zachowują prawidłowy fokus ustawiony przez aplikację. W pozostałych przypadkach próbują przywrócić go wyzwalaczowi, a potem jego dostępnemu odpowiednikowi o tym samym `id` lub `data-pl-focus-key`. Jeśli obie próby zawiodą, wybierają pierwszą kontrolkę dostępną przez Tab w aktywnym dialogu lub w zapisanym kontekście wyzwalacza. Gdy w tym kontekście nie ma dostępnej kontrolki, fokus pozostaje tam, gdzie umieściła go przeglądarka.
 
 ### Klasy
 

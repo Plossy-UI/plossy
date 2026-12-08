@@ -304,7 +304,7 @@ class Switcher extends Component {
       const panel = containers[0]?.children[index];
       const href = this.tabOf(items[index]).getAttribute('href');
       const hash = href && href.length > 1 && href.startsWith('#') ? href : panel?.id ? `#${panel.id}` : '';
-      if (hash && hash !== location.hash) history.replaceState(null, '', hash);
+      if (hash && hash !== location.hash) history.replaceState(history.state, '', hash);
     }
     Promise.all(pending).then(() => {
       if (!signal.aborted && token === this.token) this.emit('shown', detail);

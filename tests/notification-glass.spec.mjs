@@ -53,6 +53,7 @@ for (const theme of THEMES) {
 
     // Sample blur independently of the translucent drop shadow.
     const noShadow = await page.addStyleTag({ content: '.pl-notification-message { box-shadow: none; }' });
+    await expect(messages.first()).toHaveCSS('box-shadow', 'none');
     const single = await messages.first().boundingBox();
     const corner = (box) => [Math.floor(box.x + 2), Math.floor(box.y + 2)];
     const center = (box) => Math.floor(box.x + box.width / 2);
@@ -88,6 +89,9 @@ for (const theme of THEMES) {
     })).toEqual(['none', 'none', 'rgba(0, 0, 0, 0)', true]);
 
     await noShadow.evaluate((element) => { element.disabled = false; });
+    for (const message of await messages.all()) {
+      await expect(message).toHaveCSS('box-shadow', 'none');
+    }
     const middle = await glass.boundingBox();
     const bottom = await messages.last().boundingBox();
     const gap = Math.floor((middle.y + middle.height + bottom.y) / 2);

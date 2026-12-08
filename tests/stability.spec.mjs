@@ -258,6 +258,8 @@ test('Toggle keyboard activation respects its media query', async ({ page }) => 
   await trigger.press('Space');
   await expect(panel).toBeHidden();
   await page.setViewportSize({ width: 1000, height: 600 });
+  // WebKit can acknowledge the resize before updating its MediaQueryList.
+  await expect.poll(() => trigger.evaluate((el) => Plossy.getInstance(el, 'toggle')?.enabled)).toBe(true);
   await trigger.press('Space');
   await expect(panel).toBeVisible();
 });

@@ -1,0 +1,248 @@
+// Form: native fields, select and textarea. Also used by the Modal prompt.
+@use '../abstracts' as *;
+@use '../style-scope' as style;
+
+// ── Text fields
+.pl-input,
+.pl-textarea,
+.pl-select,
+.pl-form-affix {
+  --pl-form-h: var(--pl-control-h);
+  --pl-form-px: 0.8rem;
+  --pl-form-radius: var(--pl-radius-md);
+  --pl-form-bg: var(--pl-surface);
+  --pl-form-border: var(--pl-border);
+  --pl-form-border-hover: var(--pl-border-strong);
+  --pl-form-accent: var(--pl-primary);
+  --pl-form-ring: var(--pl-ring);
+
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: var(--pl-form-h);
+  padding: 0 var(--pl-form-px);
+  border: 1px solid var(--pl-form-border);
+  border-radius: var(--pl-form-radius);
+  background-color: var(--pl-form-bg);
+  box-shadow: var(--pl-shadow-xs);
+  color: var(--pl-text);
+  font-family: var(--pl-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: -0.003em;
+  appearance: none;
+  transition:
+    border-color var(--pl-dur-2) var(--pl-ease),
+    background-color var(--pl-dur-2) var(--pl-ease),
+    box-shadow var(--pl-dur-3) var(--pl-ease);
+
+  &::placeholder {
+    color: var(--pl-text-subtle);
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: var(--pl-form-border-hover);
+  }
+
+  &:focus,
+  &.pl-form-affix:focus-within {
+    outline: 0;
+    border-color: var(--pl-form-accent);
+    box-shadow: var(--pl-form-ring);
+  }
+
+  &:disabled,
+  &.pl-disabled {
+    border-color: var(--pl-border);
+    background-color: var(--pl-muted);
+    box-shadow: none;
+    color: var(--pl-text-subtle);
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+
+  &[readonly] {
+    border-color: var(--pl-border);
+    background-color: var(--pl-muted);
+    box-shadow: none;
+  }
+}
+
+.pl-textarea {
+  height: auto;
+  min-height: calc(var(--pl-form-h) * 2.2);
+  padding-block: 0.6rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+// Select: custom arrow drawn with gradients (takes its color from a token).
+.pl-select {
+  --pl-select-chevron: var(--pl-text-muted);
+  --_pl-select-padding-start: var(--pl-form-px);
+  --_pl-select-padding-end: calc(var(--pl-form-px) + 1.5rem);
+  background-image:
+    linear-gradient(45deg, transparent calc(50% - 1.3px), var(--pl-select-chevron) calc(50% - 0.8px), var(--pl-select-chevron) calc(50% + 0.8px), transparent calc(50% + 1.3px)),
+    linear-gradient(135deg, transparent calc(50% - 1.3px), var(--pl-select-chevron) calc(50% - 0.8px), var(--pl-select-chevron) calc(50% + 0.8px), transparent calc(50% + 1.3px));
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  background-position:
+    right calc(var(--pl-form-px) + 5.4px) top calc(50% + 1px),
+    right calc(var(--pl-form-px) + 0.4px) top calc(50% + 1px);
+  cursor: pointer;
+  text-overflow: ellipsis;
+
+  &:hover,
+  &:focus {
+    --pl-select-chevron: var(--pl-text);
+  }
+
+  &:disabled {
+    --pl-select-chevron: var(--pl-text-subtle);
+  }
+
+  &:invalid,
+  &:has(option[value='']:checked) {
+    color: var(--pl-text-subtle);
+  }
+
+  option,
+  optgroup {
+    background: var(--pl-surface-raised);
+    color: var(--pl-text);
+  }
+
+  &[multiple],
+  &[size]:not([size='1']) {
+    --_pl-select-padding-start: 0.35rem;
+    --_pl-select-padding-end: 0.35rem;
+    height: auto;
+    padding: 0.35rem;
+    background-image: none;
+    color: var(--pl-text);
+
+    option {
+      padding: 0.35rem 0.55rem;
+      border-radius: var(--pl-radius-xs);
+    }
+  }
+}
+
+.pl-input,
+.pl-textarea,
+.pl-select {
+  border-width: style.when(toy, 2px, style.when(pop, 1.5px, 1px));
+  border-color: var(--pl-pop-edge, var(--pl-form-border));
+  background-color: var(--_pl-style-field-bg, var(--pl-form-bg));
+  backdrop-filter: style.when(glass, blur(22px) saturate(1.9), none);
+  box-shadow: var(--_pl-style-field-shadow, var(--pl-shadow-xs));
+
+  &:hover {
+    border-color: var(--pl-pop-edge, var(--pl-form-border-hover));
+  }
+
+  &:focus {
+    border-color: var(--pl-pop-edge, var(--pl-form-accent));
+    box-shadow: style.when(pop, 3px 3px 0 color-mix(in oklab, var(--pl-primary) 55%, transparent), var(--_pl-style-field-shadow, var(--pl-form-ring)));
+  }
+
+  &:disabled,
+  &.pl-disabled,
+  &[readonly] {
+    border-color: var(--pl-pop-edge, var(--pl-border));
+    background-color: var(--_pl-style-field-bg, var(--pl-muted));
+    box-shadow: var(--_pl-style-field-shadow, none);
+  }
+}
+
+.pl-input {
+  padding-inline: var(--_pl-style-field-padding, var(--pl-form-px));
+}
+
+.pl-select {
+  padding-inline-start: var(--_pl-style-field-padding, var(--_pl-select-padding-start));
+  padding-inline-end: var(--_pl-style-field-padding, var(--_pl-select-padding-end));
+}
+
+// ── Native types
+.pl-input {
+  &[type='search']::-webkit-search-cancel-button,
+  &[type='search']::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  &::-webkit-calendar-picker-indicator {
+    margin-inline-end: -0.2rem;
+    padding: 0.25rem;
+    border-radius: var(--pl-radius-xs);
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity var(--pl-dur-2) var(--pl-ease);
+  }
+
+  &::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  &::-webkit-datetime-edit {
+    padding: 0;
+  }
+
+  &::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  &:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+    min-width: 9.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &[type='file'] {
+    padding-block: 0;
+    padding-inline: 0 var(--pl-form-px);
+    overflow: hidden;
+    color: var(--pl-text-muted);
+    line-height: calc(var(--pl-form-h) - 2px);
+    cursor: pointer;
+  }
+
+  &[type='file']::file-selector-button {
+    height: calc(var(--pl-form-h) - 2px);
+    margin-block: 0;
+    margin-inline: 0 0.8rem;
+    padding: 0 0.95rem;
+    border: 0;
+    border-inline-end: 1px solid var(--pl-form-border);
+    background: var(--pl-muted);
+    color: var(--pl-text);
+    font: inherit;
+    font-weight: 540;
+    cursor: pointer;
+    transition: background-color var(--pl-dur-2) var(--pl-ease);
+  }
+
+  &[type='file']:hover::file-selector-button {
+    background: var(--pl-muted-strong);
+  }
+
+  &[type='color'] {
+    width: calc(var(--pl-form-h) * 1.5);
+    padding: 4px;
+    cursor: pointer;
+  }
+
+  &[type='color']::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &[type='color']::-webkit-color-swatch {
+    border: 0;
+    border-radius: calc(var(--pl-form-radius) - 5px);
+  }
+
+  &[type='color']::-moz-color-swatch {
+    border: 0;
+    border-radius: calc(var(--pl-form-radius) - 5px);
+  }
+}

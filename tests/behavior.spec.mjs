@@ -770,15 +770,21 @@ test('combobox: a response for an older query never shows after the user typed f
   await open(page, '/docs/forms/combobox/');
   await mount(page, '<select class="pl-select" id="t-race" aria-label="Search"></select>');
   const result = await page.evaluate(async () => {
-    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const aborted = [];
+    const requests = new Map();
+    const started = new Map(['kot', 'kotek'].map((query) => {
+      let notify;
+      const ready = new Promise((resolve) => { notify = resolve; });
+      return [query, { ready, notify }];
+    }));
     const combobox = window.Plossy.combobox('#t-race', {
       delay: 200,
-      // "kot" answers after 100 ms (before the "kotek" request starts); "kotek" after 50 ms.
+      minLength: 1,
       source: (query, { signal }) =>
         new Promise((resolve) => {
           signal.addEventListener('abort', () => aborted.push(query));
-          setTimeout(() => resolve([`${query} — result`]), query === 'kot' ? 100 : 50);
+          requests.set(query, resolve);
+          started.get(query).notify();
         }),
     });
     const input = combobox.input;
@@ -789,14 +795,20 @@ test('combobox: a response for an older query never shows after the user typed f
     input.focus();
     combobox.open();
     type('kot');
-    await wait(220); // request "kot" has started (debounce 200 ms)
-    type('kotek'); // "kot" answers at ~300 ms; the "kotek" request starts only at ~420 ms
-    await wait(150);
-    const meanwhile = [...document.querySelectorAll('.pl-combobox-option')].map((o) => o.textContent);
-    await wait(400);
-    const final = [...document.querySelectorAll('.pl-combobox-option')].map((o) => o.textContent);
-    return { meanwhile, final, aborted };
+    await started.get('kot').ready;
+    type('kotek');
+    // Let the obsolete answer settle in this task, before the next debounce starts.
+    requests.get('kot')(['kot — result']);
+    await Promise.resolve();
+    const labels = () => [...combobox.list.querySelectorAll('[role="option"]')].map((option) => option.textContent);
+    const meanwhile = labels();
+    const newerStartedEarly = requests.has('kotek');
+    await started.get('kotek').ready;
+    requests.get('kotek')(['kotek — result']);
+    await Promise.resolve();
+    return { meanwhile, final: labels(), aborted, newerStartedEarly };
   });
+  expect(result.newerStartedEarly).toBe(false);
   expect(result.meanwhile.join('|')).not.toContain('kot — result');
   expect(result.aborted).toContain('kot');
   expect(result.final.join('|')).toContain('kotek — result');

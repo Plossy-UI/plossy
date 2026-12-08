@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { resolveCss } from 'plossy/css/resolve';
 import { bare, STYLES, THEMES } from './helpers.mjs';
 
 const COMPONENTS = `
@@ -7,12 +8,13 @@ const COMPONENTS = `
   <article class="pl-card" data-motion="card">Card</article>
 `;
 
-const DISTRIBUTIONS = {
+const DISTRIBUTIONS = Object.fromEntries(Object.entries({
   full: ['plossy'],
   layered: ['plossy.layered'],
   pure: ['plossy.pure'],
   'core with presets': ['plossy.core', ...STYLES.filter((style) => style !== 'soft').map((style) => 'presets/' + style)],
-};
+}).map(([name, paths]) => [name, paths.map((path) => `/dist/${path}.min.css`)]));
+DISTRIBUTIONS.modular = resolveCss({ components: ['button', 'card'], presets: STYLES }).map(({ path }) => `/${path}`);
 
 function expectedDurations(style, preference) {
   const [fast, control, surface, slow] = preference === 'reduce'
@@ -48,7 +50,7 @@ for (const [distribution, files] of Object.entries(DISTRIBUTIONS)) {
     `, { script: '' });
     if (distribution !== 'full') {
       await page.locator('head link[href="/dist/plossy.min.css"]').evaluate((link) => link.remove());
-      for (const file of files) await page.addStyleTag({ url: '/dist/' + file + '.min.css' });
+      for (const file of files) await page.addStyleTag({ url: file });
     }
 
     for (const preference of ['no-preference', 'reduce', 'no-preference']) {

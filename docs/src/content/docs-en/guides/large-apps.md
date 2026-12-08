@@ -86,6 +86,6 @@ In the prerelease build provisionally labeled Plossy 0.9.2 RC, on an Intel Core 
 ## Honest limits
 
 - **Not an application framework** — no state management, data binding, routing or rendering. Plossy is the component layer.
-- **Bundle:** the full JavaScript is <!-- size:js -->94 kB<!-- /size --> (gzipped) with all components and icons. With a bundler you can [import single components](/docs/start/wprowadzenie/) — e.g. `plossy/modal` is about <!-- size:module -->16 kB<!-- /size --> including the shared core.
+- **Bundle:** the full JavaScript is <!-- size:js -->96 kB<!-- /size --> (gzipped) with all components and icons. With a bundler you can [import single components](/docs/start/wprowadzenie/) — e.g. `plossy/modal` is about <!-- size:module -->16 kB<!-- /size --> including the shared core.
 - **Young project** — version 0.x, one maintainer. The public API is documented and changes are listed in the changelog with a way to keep the old behavior, but plan for minor-version updates.
 - **Modern browsers only** (current Chrome, Edge, Firefox, Safari).

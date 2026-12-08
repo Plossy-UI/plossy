@@ -50,6 +50,7 @@ export function spring({ from, to, velocity = 0, stiffness = 170, damping = 20, 
 
 /** Rubber-band resistance past the edges: the further, the heavier. */
 export function rubber(distance, dimension, factor = 0.55) {
+  if (!(dimension > 0)) return 0;
   const d = Math.abs(distance);
   return Math.sign(distance) * (1 - 1 / ((d * factor) / dimension + 1)) * dimension;
 }
@@ -383,13 +384,19 @@ class Slider extends Carousel {
 
   /** Measures the layout and places the track without animation. */
   refresh() {
-    if (!this.list || this.drag?.active) return;
+    if (!this.list || (this.drag?.active && this.container.clientWidth > 0)) return;
     this.measure();
-    this.buildNav();
-    if (!this.metrics.length) return;
-    this.index = clamp(this.index, 0, this.metrics.length - 1);
     this.anim?.stop();
     this.anim = null;
+    if (!this.stops.length) {
+      clearTimeout(this.wheelTimer);
+      this.drag = null;
+      this.el.classList.remove('pl-slider-dragging');
+      this.resume('drag');
+      return;
+    }
+    this.buildNav();
+    this.index = clamp(this.index, 0, this.metrics.length - 1);
     this.pos = this.target = this.stops[this.index];
     this.render();
     this.updateActive(this.pos);
@@ -403,7 +410,7 @@ class Slider extends Carousel {
     const track = getComputedStyle(this.list);
     // RTL track: positions measured from the right edge, offsets inverted.
     const sign = (this.sign = track.direction === 'rtl' ? -1 : 1);
-    this.viewW = this.container.clientWidth - (parseFloat(box.paddingLeft) || 0) - (parseFloat(box.paddingRight) || 0);
+    this.viewW = Math.max(0, this.container.clientWidth - (parseFloat(box.paddingLeft) || 0) - (parseFloat(box.paddingRight) || 0));
     // A gutter grid (.pl-grid) pulls the track back with a negative margin — account for it.
     const lead = (this.lead = Math.min(0, parseFloat(sign < 0 ? track.marginRight : track.marginLeft) || 0));
     const gap = parseFloat(track.columnGap) || 0;
@@ -414,12 +421,16 @@ class Slider extends Carousel {
     this.metrics = slides.map((el) => ({ el, left: startOf(el), width: el.offsetWidth, k: old.get(el) || 0 }));
     const m = this.metrics;
     const n = m.length;
-    if (!n) return;
+    if (!n || !this.viewW || !m.some((item) => item.width > 0)) {
+      this.loop = false;
+      this.stops = this.stopIdx = [];
+      return;
+    }
 
     const content = m[n - 1].left + m[n - 1].width;
     const widest = Math.max(...m.map((item) => item.width));
     this.total = content + gap;
-    this.loop = !options.finite && n > 1 && this.total >= this.viewW + widest - 1;
+    this.loop = !options.finite && n > 1 && this.total > 0 && this.total >= this.viewW + widest - 1;
 
     const raw = m.map((item) => (options.center ? item.left + (item.width + lead) / 2 - this.viewW / 2 : item.left));
     this.min = options.center ? raw[0] : 0;
@@ -454,6 +465,10 @@ class Slider extends Carousel {
       }
     }
     this.stopIdx = stopIdx;
+  }
+
+  get hasLayout() {
+    return Boolean(this.stops?.length && this.container.clientWidth > 0);
   }
 
   navIndexes() {
@@ -514,8 +529,8 @@ class Slider extends Carousel {
 
   /** Index, 'next' or 'previous'. */
   show(target, { velocity } = {}) {
-    const n = this.metrics?.length;
-    if (!n) return;
+    if (!this.hasLayout) return;
+    const n = this.metrics.length;
     let index;
     let dir = 0;
     if (target === 'next' || target === 'previous') {
@@ -572,6 +587,10 @@ class Slider extends Carousel {
   animate(dest, velocity, done) {
     const carried = this.anim?.velocity || 0;
     this.anim?.stop();
+    if (!this.hasLayout) {
+      this.anim = null;
+      return;
+    }
     const speed = Math.max(Number(this.options.velocity) || 1, 0.1);
     this.anim = spring({
       from: this.pos,
@@ -609,7 +628,7 @@ class Slider extends Carousel {
     const c = this.container;
 
     this.on(c, 'pointerdown', (event) => {
-      if (!this.options.draggable || this.drag || !this.metrics.length) return;
+      if (!this.options.draggable || this.drag || !this.hasLayout) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (event.target.closest(NO_DRAG) || !this.owns(event.target)) return;
       this.drag = {
@@ -629,7 +648,7 @@ class Slider extends Carousel {
 
     this.on(window, 'pointermove', (event) => {
       const d = this.drag;
-      if (!d || event.pointerId !== d.id) return;
+      if (!d || event.pointerId !== d.id || !this.hasLayout) return;
       const dx = event.clientX - d.x0;
       const dy = event.clientY - d.y0;
       if (!d.active) {
@@ -681,7 +700,7 @@ class Slider extends Carousel {
       c,
       'wheel',
       (event) => {
-        if (!this.options.draggable || !this.metrics.length || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+        if (!this.options.draggable || !this.hasLayout || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
         event.preventDefault();
         this.anim?.stop();
         this.anim = null;
@@ -690,6 +709,7 @@ class Slider extends Carousel {
         this.render();
         clearTimeout(this.wheelTimer);
         this.wheelTimer = setTimeout(() => {
+          if (!this.hasLayout) return;
           const { index, dest } = this.nearest(this.pos);
           this.goTo(index, dest, 0);
         }, 110);
@@ -702,6 +722,11 @@ class Slider extends Carousel {
     const d = this.drag;
     if (!d) return;
     this.drag = null;
+    if (!this.hasLayout) {
+      this.el.classList.remove('pl-slider-dragging');
+      this.resume('drag');
+      return;
+    }
     if (!d.active) {
       if (d.caught) {
         const { index, dest } = this.nearest(this.pos);

@@ -193,7 +193,7 @@ class ScrollspyNav extends Component {
       if (signal.aborted) return;
       this.locked = false;
       if (done) {
-        if (link.hash !== location.hash) history.replaceState(null, '', link.hash);
+        if (link.hash !== location.hash) history.replaceState(history.state, '', link.hash);
         focusTarget(target);
       } else this.refresh();
     });

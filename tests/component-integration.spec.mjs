@@ -186,7 +186,7 @@ test('a live theme change keeps form values, overlay ownership and rendered styl
   expect(errors).toEqual([]);
 });
 
-test('full and independent ESM entries agree on a seeded sequence of layer and mount operations', async ({ page }) => {
+test('full and independent ESM entries agree on a seeded sequence of layer and mount operations', async ({ page, browserName }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const markup = `<button id="open" style="margin:40px" type="button">Open</button>
     <dialog id="modal" class="pl-modal" data-pl-modal><div class="pl-modal-dialog"><div class="pl-modal-body">
@@ -274,18 +274,23 @@ test('full and independent ESM entries agree on a seeded sequence of layer and m
   };
   const full = await trace();
   const modules = await trace(esm);
-  expect(modules).toEqual(full);
-  for (const [step, state] of full.entries()) {
-    expect(state, `seed 8723, step ${step + 1}, ${state.operation}`).toMatchObject({
-      open: state.expectedDialog,
-      hintOpen: state.expectedHint,
-      description: state.expectedHint ? 'pl-tooltip' : null,
-      registered: Number(state.expectedDialog) + Number(state.expectedHint),
-      locked: state.expectedDialog,
-      sameInstance: true,
-    });
-    if (state.operation === 'escape' && !state.expectedDialog && full[step - 1]?.expectedDialog) {
-      expect(state.focus).toBe('open');
+  for (const [profile, states] of [['IIFE', full], ['ESM', modules]]) {
+    const prefix = [];
+    for (const [step, state] of states.entries()) {
+      prefix.push(state.operation);
+      const context = `seed 8723, ${browserName}/${profile}, step ${step + 1}\n${prefix.join(' → ')}`;
+      expect(state, context).toMatchObject({
+        open: state.expectedDialog,
+        hintOpen: state.expectedHint,
+        description: state.expectedHint ? 'pl-tooltip' : null,
+        registered: Number(state.expectedDialog) + Number(state.expectedHint),
+        locked: state.expectedDialog,
+        sameInstance: true,
+      });
+      if (state.operation === 'escape' && !state.expectedDialog && states[step - 1]?.expectedDialog) {
+        expect(state.focus, context).toBe('open');
+      }
+      if (profile === 'ESM') expect(state, context).toEqual(full[step]);
     }
   }
 });

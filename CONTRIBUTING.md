@@ -52,7 +52,7 @@ npm run docs
 npx playwright test tests/behavior.spec.mjs --workers=1
 ```
 
-Run the test files in [`tests/`](./tests/) that cover what you changed. Playwright discovers 836 tests locally and 816 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
+Run the test files in [`tests/`](./tests/) that cover what you changed. Playwright discovers 877 tests locally and 857 in CI configuration. GitHub Actions runs the CI suite in Chromium, Firefox and WebKit on pull requests, with browser-specific skips. Visual tests use local baselines, and performance tests are opt-in. See [Quality](./README.md#quality).
 
 ## Pull requests
 

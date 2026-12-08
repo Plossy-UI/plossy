@@ -2,6 +2,7 @@ import { Component, register, uid, tabbables, showLayer, hideLayer, autoPlace, p
 import { composing } from '../dismiss.js';
 import icons from '../icons-ui.js';
 import { connectLayerContext } from '../layer-context.js';
+import { onFormReset } from '../form-reset.js';
 
 const svg = (name) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
@@ -88,6 +89,7 @@ class Datepicker extends Component {
     this.isInput = el.tagName === 'INPUT';
     this.inline = !!options.inline || !this.isInput;
     this.input = this.isInput ? el : null;
+    this.hidden = null;
     this.layerContext = null;
     this.stopPlace = null;
     options.locale ??= langOf(el);
@@ -104,6 +106,8 @@ class Datepicker extends Component {
       this.hidden = document.createElement('input');
       this.hidden.type = 'hidden';
       this.hidden.name = options.name;
+      const form = this.input?.getAttribute('form');
+      if (form != null) this.hidden.setAttribute('form', form);
       el.after(this.hidden);
     }
 
@@ -135,6 +139,18 @@ class Datepicker extends Component {
       if (this.isInput) this.attr(el, 'autocomplete', 'off');
     }
     this.bind();
+    onFormReset(this, this.input?.form ?? this.hidden?.form, () => {
+      this.assign(initial ? String(initial).split('/').map(toDate) : this.parse(this.input?.value ?? ''));
+      this.hover = null;
+      this.cursor = this.clampDate(this.start || today());
+      this.view = 'days';
+      this.write(true);
+      if (this.isOpen || this.inline) {
+        const focused = this.picker.contains(document.activeElement);
+        this.render();
+        if (focused) this.focusCursor();
+      }
+    });
 
     this.onDestroy(() => {
       this.stopPlace?.();
@@ -422,8 +438,7 @@ class Datepicker extends Component {
     let text = '';
     if (options.range) text = this.start && this.end ? `${this.format(this.start)}${options.separator}${this.format(this.end)}` : '';
     else text = this.format(this.start);
-    if (iso) el.dataset.value = iso;
-    else delete el.dataset.value;
+    this.attr(el, 'data-value', iso || null);
     if (this.hidden) this.hidden.value = iso;
     if (!input || input.value === text) return;
     input.value = text;

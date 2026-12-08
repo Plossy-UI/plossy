@@ -82,7 +82,7 @@ Opcja `cls` dodaje klasy do dymka. `.pl-tooltip-light` daje jasną powierzchnię
 
 ## Dłuższa treść i HTML
 
-Długi tekst zawija się automatycznie (maks. `17.5rem`). Do formatowania przekaż `html: true` z JavaScriptu — treść trafi wtedy na stronę jako HTML, więc używaj tego tylko dla własnych, zaufanych treści. Ze względów bezpieczeństwa `html` nie da się ustawić w atrybucie `data-pl-tooltip`.
+Długi tekst zawija się automatycznie (maks. `17.5rem`). Ustaw `html: true` w JavaScripcie, aby renderować zaufany `title` przekazany w opcjach albo przez `setTitle()`. Natywny `title` i treść z `data-pl-tooltip` są zawsze wyświetlane jako tekst.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-tooltip="Hasło powinno mieć co najmniej 12 znaków, w tym cyfrę i znak specjalny.">Dłuższy tekst</button>
@@ -141,6 +141,8 @@ document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
 ```
 
 Podpowiedź pozostaje widoczna po przeniesieniu kursora z wyzwalacza na dymek oraz gdy fokus klawiatury pozostaje na wyzwalaczu. Kliknięcia docierają do kontrolek pod dymkiem. <kbd>Esc</kbd> zamyka dymek bez przenoszenia fokusu. Podpowiedź zamyka się też po ukryciu lub wyłączeniu wyzwalacza oraz gdy zostanie całkowicie przewinięty poza widoczny obszar. [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
+
+Po przeniesieniu wyzwalacza do aktywnego dialogu otwarty dymek zachowuje stan, przejmuje motyw, kierunek tekstu i lokalne tokeny CSS nowego zakresu oraz dostosowuje położenie do kotwicy. Przeniesienie wyzwalacza do nieaktywnego dialogu lub jego odłączenie zamyka dymek.
 
 ## API
 

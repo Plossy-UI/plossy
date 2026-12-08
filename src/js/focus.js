@@ -12,7 +12,7 @@ function collapsed(node) {
   return node.parentElement === details && node.matches('summary:first-of-type') ? collapsed(details) : true;
 }
 
-const canFocus = (node) =>
+export const canFocus = (node) =>
   !node.matches(':disabled') && !node.closest('[inert]') && rendered(node) && !collapsed(node) && getComputedStyle(node).visibility === 'visible';
 
 /**

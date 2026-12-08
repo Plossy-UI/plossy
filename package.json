@@ -1,6 +1,6 @@
 {
   "name": "plossy",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "One framework, many personalities. A modular, runtime-themable UI framework: 96 components, 10 complete styles, an OKLCH design-token engine and vanilla JS with automatic lifecycle management — zero runtime dependencies.",
   "keywords": [
     "ui",
@@ -194,6 +194,17 @@
       "types": "./dist/esm/locale/pl.d.ts",
       "default": "./dist/esm/locale/pl.js"
     },
+    "./css/resolve": {
+      "types": "./dist/css/resolve.d.ts",
+      "default": "./dist/css/resolve.js"
+    },
+    "./css/manifest.json": "./dist/css/manifest.json",
+    "./css/base.css": "./dist/css/base.css",
+    "./css/shared.css": "./dist/css/shared.css",
+    "./css/utilities.css": "./dist/css/utilities.css",
+    "./css/components/*.css": "./dist/css/components/*.css",
+    "./css/utilities/*.css": "./dist/css/utilities/*.css",
+    "./css/presets/*.css": "./dist/presets/*.min.css",
     "./scss/*": "./src/scss/*",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"

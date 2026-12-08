@@ -143,7 +143,7 @@ test('static schema: rules describe existing options, and the defaults satisfy t
 test('package.json exports list exactly the public ESM entry points', async () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const exported = Object.entries(pkg.exports)
-    .filter(([key]) => !key.includes('*') && key !== './package.json')
+    .filter(([key]) => !key.includes('*') && key !== './package.json' && !key.startsWith('./css/'))
     .map(([, target]) => target.default.replace('./dist/esm/', ''))
     .sort();
   const entries = [

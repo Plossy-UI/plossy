@@ -1,6 +1,110 @@
 import { expect, test } from '@playwright/test';
 import { bare } from './helpers.mjs';
 
+test('Tooltip opens once when beforeshow calls show again and releases Escape on destroy', async ({ page }) => {
+  const errors = await bare(page, '<button id="trigger" data-pl-tooltip="Hint">Trigger</button>');
+  const result = await page.evaluate(() => {
+    const tooltip = Plossy.tooltip('#trigger');
+    let shows = 0;
+    tooltip.el.addEventListener('pl:beforeshow', () => tooltip.show(), { once: true });
+    tooltip.el.addEventListener('pl:show', () => shows++);
+    tooltip.show();
+    const count = () => document[Symbol.for('plossy.dismiss')].entries.filter(({ el }) => el === tooltip.el).length;
+    const opened = [tooltip.visible, count()];
+    tooltip.destroy();
+    const bubble = document.getElementById('pl-tooltip');
+    return { shows, opened, afterDestroy: [count(), bubble.hidden, bubble.parentElement === document.body],
+      description: tooltip.el.getAttribute('aria-describedby'), registered: Boolean(Plossy.getInstance(tooltip.el, 'tooltip')) };
+  });
+  expect(result).toEqual({ shows: 1, opened: [true, 1], afterDestroy: [0, true, true], description: null, registered: false });
+  expect(errors).toEqual([]);
+});
+
+test('Tooltip leaves cancelled opens and newer openings from callbacks in a consistent state', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await bare(page, '<button id="first" data-pl-tooltip="First">First</button><button id="second" data-pl-tooltip="Second">Second</button>');
+  const result = await page.evaluate(() => {
+    const first = Plossy.tooltip('#first');
+    const second = Plossy.tooltip('#second');
+    const events = [];
+    for (const tooltip of [first, second]) {
+      for (const type of ['show', 'hide']) tooltip.el.addEventListener('pl:' + type, () => events.push(tooltip.el.id + ':' + type));
+    }
+    const state = () => ({
+      visible: [first.visible, second.visible],
+      text: document.querySelector('#pl-tooltip.pl-open')?.textContent ?? null,
+      registrations: (document[Symbol.for('plossy.dismiss')]?.entries ?? []).map(({ el }) => el.id),
+      descriptions: [first, second].map(({ el }) => el.getAttribute('aria-describedby')),
+      events: [...events],
+    });
+    first.el.addEventListener('pl:beforeshow', (event) => {
+      first.show();
+      event.preventDefault();
+    }, { once: true });
+    first.show();
+    const cancelled = state();
+    first.el.addEventListener('pl:beforeshow', () => first.hide(), { once: true });
+    first.show();
+    const hidden = state();
+    first.el.addEventListener('pl:beforeshow', () => second.show(), { once: true });
+    first.show();
+    const superseded = state();
+    second.el.addEventListener('pl:hide', () => second.show(), { once: true });
+    first.show();
+    const reopened = state();
+    second.destroy();
+    first.destroy();
+    return { cancelled, hidden, superseded, reopened, cleaned: state() };
+  });
+  const closed = { visible: [false, false], text: null, registrations: [], descriptions: [null, null], events: [] };
+  const open = { visible: [false, true], text: 'Second', registrations: ['second'], descriptions: [null, 'pl-tooltip'] };
+  expect(result).toEqual({
+    cancelled: closed,
+    hidden: closed,
+    superseded: { ...open, events: ['second:show'] },
+    reopened: { ...open, events: ['second:show', 'second:hide', 'second:show'] },
+    cleaned: { ...closed, events: ['second:show', 'second:hide', 'second:show', 'second:hide'] },
+  });
+  expect(errors).toEqual([]);
+});
+
+test('Popover opens once when beforeshow calls show again and releases Escape on destroy', async ({ page }) => {
+  const errors = await bare(page, `<button id="trigger" data-pl-popover="target: #details; focus: false">Trigger</button>
+    <section id="home"><div id="details" hidden>Borrowed details</div></section>`);
+  const result = await page.evaluate(() => {
+    const popover = Plossy.popover('#trigger');
+    const { el } = popover;
+    const details = document.getElementById('details');
+    const registrations = () => (document[Symbol.for('plossy.dismiss')]?.entries ?? [])
+      .filter(({ anchor }) => anchor === el).length;
+    let shows = 0;
+    el.addEventListener('pl:show', () => shows++);
+    el.addEventListener('pl:beforeshow', (event) => {
+      popover.show();
+      event.preventDefault();
+    }, { once: true });
+    popover.show();
+    const cancelled = [popover.isOpen, details.parentElement.id, details.hidden, registrations(), shows];
+    el.addEventListener('pl:beforeshow', () => popover.hide(), { once: true });
+    popover.show();
+    const interrupted = [popover.isOpen, details.parentElement.id, details.hidden, registrations(), shows];
+    el.addEventListener('pl:beforeshow', () => popover.show(), { once: true });
+    popover.show();
+    const opened = [popover.isOpen, popover.pop.contains(details), el.getAttribute('aria-expanded'), registrations(), shows];
+    popover.destroy();
+    const destroyed = [Boolean(Plossy.getInstance(el, 'popover')), popover.pop.isConnected,
+      details.parentElement.id, details.hidden, registrations(), shows];
+    return { cancelled, interrupted, opened, destroyed };
+  });
+  expect(result).toEqual({
+    cancelled: [false, 'home', true, 0, 0],
+    interrupted: [false, 'home', true, 0, 0],
+    opened: [true, true, 'true', 1, 1],
+    destroyed: [false, false, 'home', true, 0, 1],
+  });
+  expect(errors).toEqual([]);
+});
+
 test('Tooltip keeps adjacent controls clickable even under its bubble', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bare(page, `<button id="a" style="position:fixed;left:100px;top:150px;width:100px;height:40px"

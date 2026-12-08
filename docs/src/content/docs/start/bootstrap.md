@@ -7,8 +7,8 @@ order: 5
 **Warstwa Bootstrapa jest opcjonalna.** To osobny plik, a nie część `plossy.min.css` — załaduj go po Plossy, gdy chcesz, żeby działały nazwy klas z Bootstrapa:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
 ```
 
 Sam Plossy nie potrzebuje ani Bootstrapa, ani tej warstwy: każdy komponent działa na samych klasach `pl-*`.

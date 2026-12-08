@@ -8,7 +8,7 @@ badge: JS
 
 Modal to element `<dialog class="pl-modal">` z atrybutem `data-pl-modal`. W środku znajduje się widoczny panel `.pl-modal-dialog` z sekcjami `.pl-modal-header`, `.pl-modal-body` i `.pl-modal-footer`. Okno otwiera dowolny element z atrybutem `data-pl-modal-open="#id"`, a zamyka element z `data-pl-modal-close`, klawisz <kbd>Esc</kbd> lub kliknięcie tła.
 
-Dzięki natywnemu `showModal()` fokus nie ucieka poza okno, reszta strony jest nieaktywna, a po zamknięciu fokus wraca do przycisku, który okno otworzył.
+Natywne `showModal()` zatrzymuje fokus w otwartym oknie i dezaktywuje resztę strony.
 
 ```html example center
 <button class="pl-button pl-button-primary" type="button" data-pl-modal-open="#demo-modal">Otwórz modal</button>
@@ -477,7 +477,9 @@ Opcje przekazujesz w atrybucie: `data-pl-modal="static: true; esc-close: false"`
 | `pl:shown` | Po zakończeniu animacji otwierania. |
 | `pl:beforehide` | Przed zamknięciem. Można anulować. |
 | `pl:hide` | Rozpoczęcie animacji zamykania. |
-| `pl:hidden` | Okno zamknięte, fokus wrócił do elementu otwierającego. |
+| `pl:hidden` | Warstwa została zamknięta i zakończyło się przywracanie fokusu. |
+
+Po zamknięciu Modal i Offcanvas zachowują prawidłowy fokus ustawiony przez aplikację. W pozostałych przypadkach próbują przywrócić go wyzwalaczowi, a potem jego dostępnemu odpowiednikowi o tym samym `id` lub `data-pl-focus-key`. Jeśli obie próby zawiodą, wybierają pierwszą kontrolkę dostępną przez Tab w aktywnym dialogu lub w zapisanym kontekście wyzwalacza. Gdy w tym kontekście nie ma dostępnej kontrolki, fokus pozostaje tam, gdzie umieściła go przeglądarka.
 
 ### Klasy
 

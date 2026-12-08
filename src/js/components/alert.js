@@ -28,7 +28,7 @@ class Alert extends Component {
 
     this.on(this.el, 'click', (event) => {
       const button = event.target.closest(this.options.selClose);
-      if (!button || button.closest('[data-pl-alert]') !== this.el) return;
+      if (!button || !this._owns(button)) return;
       event.preventDefault();
       this.close();
     });

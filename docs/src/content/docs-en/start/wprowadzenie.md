@@ -39,8 +39,8 @@ Importing the JavaScript kicks off automatic setup of components from `data-pl-*
 No install needed — link the files straight from your page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
 ```
 
 The script exposes a global `window.Plossy` object.
@@ -52,8 +52,8 @@ The script exposes a global `window.Plossy` object.
 **Bootstrap classes are optional and not part of `plossy.min.css`.** If you want Bootstrap's class names to work (`d-flex`, `col-md-6`, `.btn`…), load the [compatibility layer](/docs/start/bootstrap/) as a second file, after Plossy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
 ```
 
 <!-- sizes -->
@@ -64,8 +64,8 @@ The script exposes a global `window.Plossy` object.
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 311 kB | 94 kB | 79 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 16 kB | 14 kB |
+| `plossy.min.js` | All components, icons included | 316 kB | 96 kB | 81 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 43 kB | 16 kB | 14 kB |
 | `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 43 kB | 15 kB | 13 kB |
 <!-- /sizes -->
 
@@ -74,11 +74,11 @@ Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over
 For the smallest result, load just the core and add only the parts you need — in this order:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.core.min.css" />
 <!-- optional: a chosen style (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/presets/flat.min.css" />
 <!-- optional: Bootstrap classes (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
 ```
 
 The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about <!-- size:bootstrap -->39 kB<!-- /size -->.
@@ -93,7 +93,7 @@ import { Drop } from 'plossy/drop';          // the class — e.g. for instanceo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->16 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->94 kB<!-- /size -->.
+The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->16 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->96 kB<!-- /size -->.
 
 All imports share one core, so you can mix them with `import Plossy from 'plossy'` — no element starts twice. `plossy/core` gives you just the core: `register`, `Component`, `config`, `api` — for [your own components](/docs/start/javascript/#your-own-component). Importing single components doesn't create the global `window.Plossy`.
 

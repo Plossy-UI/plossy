@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { resolveCss } from 'plossy/css/resolve';
 import { bare, STYLES, THEMES } from './helpers.mjs';
 
 const COMPONENTS = `
@@ -18,7 +19,14 @@ const COMPONENTS = `
   <span class="pl-chip" data-part="chip">Chip</span>
 `;
 
-for (const distribution of ['full', 'layered', 'core with presets']) {
+const DISTRIBUTIONS = {
+  full: ['/dist/plossy.min.css'],
+  layered: ['/dist/plossy.layered.min.css'],
+  'core with presets': ['/dist/plossy.core.min.css', ...STYLES.filter((style) => style !== 'soft').map((style) => `/dist/presets/${style}.min.css`)],
+  modular: resolveCss({ components: ['heading', 'button', 'card', 'form', 'label', 'badge', 'chip'], presets: STYLES }).map(({ path }) => `/${path}`),
+};
+
+for (const [distribution, files] of Object.entries(DISTRIBUTIONS)) {
   for (const theme of THEMES) {
     test(`component styles resolve from the nearest preset — all 100 pairs / ${theme} / ${distribution}`, async ({ page }) => {
       await bare(page, `
@@ -27,10 +35,7 @@ for (const distribution of ['full', 'layered', 'core with presets']) {
       `);
       if (distribution !== 'full') {
         await page.locator('head link[href="/dist/plossy.min.css"]').evaluate((link) => link.remove());
-        const files = distribution === 'layered'
-          ? ['plossy.layered']
-          : ['plossy.core', ...STYLES.filter((style) => style !== 'soft').map((style) => 'presets/' + style)];
-        for (const file of files) await page.addStyleTag({ url: '/dist/' + file + '.min.css' });
+        for (const file of files) await page.addStyleTag({ url: file });
       }
       const mismatches = await page.evaluate(({ styles, markup }) => {
         const host = document.querySelector('main');

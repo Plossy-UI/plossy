@@ -151,7 +151,7 @@ Pass options in the attribute: `data-pl-lightbox="animation: fade; thumbs: true"
 | `loop` | boolean | `true` | After the last item, goes back to the first. |
 | `thumbs` | boolean | `false` | Thumbnail strip at the bottom. |
 | `counter` | boolean | `true` | Item counter, "3 / 8". |
-| `sandbox` | boolean \| string | `true` | Runs embedded pages (`iframe`) in a sandbox. `true` picks a profile: YouTube and Vimeo players keep what they need, any other page is fully isolated from yours. You can also pass your own list, e.g. `allow-scripts allow-forms`, or `false` to turn the sandbox off. |
+| `sandbox` | boolean \| string | `true` | Runs embedded pages (`iframe`) in a sandbox. `true` picks a profile: YouTube and Vimeo players keep what they need, any other page is fully isolated from yours. You can also pass your own list, e.g. `allow-scripts allow-forms`, or `false` to turn the sandbox off. JavaScript option only. |
 
 
 ### Safe addresses

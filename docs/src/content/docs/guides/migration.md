@@ -20,9 +20,9 @@ Nie musisz przepisywać wszystkiego naraz. Wybierz tempo, które pasuje do proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- Po: Plossy z warstwą zgodności z Bootstrapem -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
 ```
 
 Ten kod z Bootstrapa działa bez zmian — a tuż obok stoi komponent Plossy:
@@ -110,7 +110,7 @@ Te linijki wygeneruje [kreator motywu](/kreator/), a cały charakter strony zmie
 Gdy szablony używają już klas `pl-*`, usuń linijkę z `plossy.bootstrap.min.css` — to około <!-- size:bootstrap -->39 kB<!-- /size --> mniej po kompresji gzip. Sam `plossy.min.css` w zupełności wystarczy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css">
 ```
 
 ## Przejście z UIkita

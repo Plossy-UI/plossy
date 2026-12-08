@@ -1,5 +1,6 @@
 import { Component, register, api, $, uid, getInstance, scan, lockScroll, unlockScroll, animateClass, t } from '../core.js';
 import { dismissable } from '../dismiss.js';
+import { canFocus, tabbables } from '../focus.js';
 
 /**
  * Modal on a native <dialog>. Open with <button data-pl-modal-open="#id"> or data-pl-toggle.
@@ -7,6 +8,39 @@ import { dismissable } from '../dismiss.js';
 
 /** Open overlays (modal, offcanvas) in opening order. */
 const opened = new Set();
+
+function restoreOverlayFocus(dialog, opener, origin) {
+  const doc = dialog.ownerDocument;
+  const active = doc.activeElement;
+  const available = (node) => node?.isConnected && node !== doc.body && node !== doc.documentElement &&
+    !dialog.contains(node) && !node.closest('[aria-hidden="true"]') && canFocus(node);
+  // Native close may restore its own opener. Preserve any different focus
+  // chosen by an application handler or a newer layer.
+  if (available(active) && active !== origin?.nativeOpener) return;
+
+  const focus = (target) => {
+    if (!available(target)) return false;
+    if (target === active) return true;
+    target.focus?.({ preventScroll: true });
+    return doc.activeElement !== active;
+  };
+  if (focus(opener)) return;
+
+  // When native close leaves focus on the document, prefer the active
+  // layer over the saved workflow. An unrelated area is never a fallback.
+  const dialogs = doc.querySelectorAll('dialog:modal');
+  const parent = active?.closest('dialog:modal') || (dialogs.length === 1 ? dialogs[0] : [...opened].findLast(({ el }) => el.matches(':modal'))?.el);
+  if (origin?.key) {
+    const matches = [...(parent || doc).querySelectorAll('[data-pl-focus-key]')]
+      .filter((node) => node.getAttribute('data-pl-focus-key') === origin.key && available(node));
+    if (matches.length === 1 && focus(matches[0])) return;
+  }
+  const replacement = origin?.id ? doc.getElementById(origin.id) : null;
+  if ((!parent || parent.contains(replacement)) && focus(replacement)) return;
+
+  const scope = parent || origin?.scope;
+  if (scope?.isConnected && scope !== doc.body && scope !== doc.documentElement) focus(tabbables(scope).find(available));
+}
 
 /** Waits for the elements' animations, with a time limit. */
 export function settle(nodes, limit = 1500) {
@@ -47,6 +81,7 @@ export class Overlay extends Component {
     const name = this.constructor.componentName;
     this.state = 'closed';
     this.opener = null;
+    this.focusOrigin = null;
     this.opening = null;
     this.closing = null;
     this.beforeHide = false;
@@ -163,6 +198,13 @@ export class Overlay extends Component {
     opened.add(this);
     lockScroll();
     try {
+      this.focusOrigin = {
+        nativeOpener: el.ownerDocument.activeElement,
+        id: this.opener?.id,
+        key: this.opener?.getAttribute('data-pl-focus-key'),
+        scope: this.opener?.closest('dialog, form, main, section, article, aside, nav, [role="main"], [role="region"], [role="group"]') ||
+          this.opener?.parentElement,
+      };
       el.showModal();
       // Native focus can scroll the dialog to a panel still sliding in, making the animation jump.
       el.scrollTop = 0;
@@ -216,12 +258,13 @@ export class Overlay extends Component {
     opened.delete(this);
     el.classList.remove('pl-closing', 'pl-open');
     unlockScroll();
-    const opener = this.opener;
+    const { opener, focusOrigin } = this;
     this.opener = null;
+    this.focusOrigin = null;
     const { signal } = this;
     if (el.open) el.close();
     if (this.state !== 'closed') return;
-    if (opener?.isConnected && opener !== document.body) opener.focus?.({ preventScroll: true });
+    restoreOverlayFocus(el, opener, focusOrigin);
     if (!silent && !signal.aborted && this.state === 'closed') this.emit('hidden');
   }
 }
@@ -272,18 +315,30 @@ function dialog(content, options = {}) {
   el.className = `pl-modal ${cls}`.trim();
   const panel = document.createElement('div');
   panel.className = 'pl-modal-dialog';
+  const home = content instanceof Node ? content.parentNode : null;
+  const next = home ? content.nextSibling : null;
+  const fragmentChildren = content instanceof DocumentFragment ? [...content.childNodes] : [];
   if (content instanceof Node) panel.append(content);
   else panel.innerHTML = content ?? '';
   el.append(panel);
   document.body.append(el);
 
   const instance = new Modal(el, { stack: true, ...rest });
-  el.addEventListener('pl:hidden', (event) => {
-    if (event.target !== el) return;
+  let disposed = false;
+  const dispose = () => {
+    disposed = true;
     instance.destroy();
     el.remove();
+  };
+  el.addEventListener('pl:hidden', (event) => {
+    if (event.target === el) dispose();
   });
-  instance.show();
+  instance.show().then(() => {
+    if (disposed || instance.state !== 'closed') return;
+    if (home && content.parentNode === panel) home.insertBefore(content, next?.parentNode === home ? next : null);
+    for (const child of fragmentChildren) if (child.parentNode === panel) content.append(child);
+    dispose();
+  });
   return instance;
 }
 

@@ -87,6 +87,7 @@ class Combobox extends Component {
     this.readItems();
     this.renderValue();
     this.bind();
+    this.watchDisabled();
   }
 
 
@@ -140,9 +141,6 @@ class Combobox extends Component {
     this.attr(input, 'aria-controls', listId);
     this.attr(input, 'aria-haspopup', 'listbox');
     if (!options.search) this.attr(input, 'readonly', '');
-    if (this.isSelect) input.disabled = el.disabled;
-    wrapper.classList.toggle('pl-disabled', input.disabled);
-
     control.append(input);
 
     this.clearButton = document.createElement('button');
@@ -233,7 +231,7 @@ class Combobox extends Component {
     const { input, list, control, wrapper, options } = this;
 
     this.on(input, 'input', () => {
-      if (this.syncing) return;
+      if (this.syncing || this.disabled) return;
       this.query = input.value;
       if (!this.isSelect) this.wrapper.classList.toggle('pl-combobox-has-value', !!input.value);
       this.clearButton.hidden = !this.hasValue;
@@ -244,7 +242,7 @@ class Combobox extends Component {
     this.on(input, 'keydown', (event) => this.onKeydown(event));
 
     this.on(control, 'pointerdown', (event) => {
-      if (input.disabled || event.button > 0) return;
+      if (this.disabled || event.button > 0) return;
       if (event.target.closest('.pl-combobox-chip-remove, .pl-combobox-clear')) {
         event.preventDefault();
         return;
@@ -259,6 +257,7 @@ class Combobox extends Component {
     });
 
     this.on(control, 'click', (event) => {
+      if (this.disabled) return;
       const remove = event.target.closest('.pl-combobox-chip-remove');
       if (remove) {
         const value = remove.closest('.pl-combobox-chip')?.dataset.value;
@@ -297,12 +296,20 @@ class Combobox extends Component {
     if (this.isSelect) {
       // Focus on the hidden <select> (e.g. a <label> click) moves to the field.
       this.on(this.el, 'focus', () => input.focus());
-      onFormReset(this, this.el.form, () => this.refresh());
     } else {
       this.on(input, 'change', () => {
         if (!this.syncing) this.emit('change', { value: input.value, item: null });
       });
     }
+    const defaultItem = input.getAttribute('data-value');
+    onFormReset(this, this.el.form, () => {
+      this.query = this.isSelect || !this.isOpen ? '' : input.value;
+      if (!this.isSelect) {
+        if (defaultItem === null) delete input.dataset.value;
+        else input.dataset.value = defaultItem;
+      }
+      this.refresh();
+    });
 
     // A deferred request from the instance's previous life, a closed list or an older query must not start.
     const { signal } = this;
@@ -313,6 +320,27 @@ class Combobox extends Component {
     });
   }
 
+  get disabled() {
+    return this.el.matches(':disabled');
+  }
+
+  watchDisabled() {
+    const { el, input, wrapper, clearButton } = this;
+    const sync = () => {
+      const disabled = this.disabled;
+      if (this.isSelect) input.disabled = el.disabled;
+      clearButton.disabled = disabled;
+      wrapper.classList.toggle('pl-disabled', disabled);
+      if (disabled) this.close();
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(el, { attributeFilter: ['disabled'] });
+    for (let fieldset = el.closest('fieldset'); fieldset; fieldset = fieldset.parentElement?.closest('fieldset')) {
+      observer.observe(fieldset, { attributeFilter: ['disabled'], childList: true });
+    }
+    this.onDestroy(() => observer.disconnect());
+  }
 
   get hasValue() {
     return this.isSelect ? this.selected.length > 0 : !!this.input.value;
@@ -381,7 +409,7 @@ class Combobox extends Component {
 
   choose(index) {
     const entry = this.visible[index];
-    if (!entry || entry.item.disabled) return;
+    if (this.disabled || !entry || entry.item.disabled) return;
     let { item } = entry;
     if (entry.create) {
       item = { value: this.query.trim(), label: this.query.trim(), created: true };
@@ -670,7 +698,7 @@ class Combobox extends Component {
   }
 
   onKeydown(event) {
-    if (composing(event)) return;
+    if (this.disabled || composing(event)) return;
     const { input, options } = this;
     const { key } = event;
     switch (key) {
@@ -765,12 +793,12 @@ class Combobox extends Component {
 
   open(keepQuery = false) {
     const { input, list, options, signal } = this;
-    if (signal.aborted || this.isOpen || this.opening || input.disabled) return;
+    if (signal.aborted || this.isOpen || this.opening || this.disabled) return;
     this.opening = true;
     const proceed = this.emit('beforeopen', {}, true);
     if (signal.aborted) return;
     this.opening = false;
-    if (!proceed || input.disabled) return;
+    if (!proceed || this.disabled) return;
     ++this.operation;
     this.isOpen = true;
     if (!keepQuery) {

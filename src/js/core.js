@@ -270,6 +270,23 @@ export class Component {
     return this._life.signal;
   }
 
+  /** Whether the caller supplied this option through the factory or configure(). */
+  _hasScriptOption(key) {
+    const options = meta.get(this).options;
+    return options != null && Object.hasOwn(options, key);
+  }
+
+  /** A nested declarative or programmatic instance owns its own controls. */
+  _owns(node) {
+    const name = this.constructor.componentName;
+    const attribute = `data-pl-${name}`;
+    for (let el = node; el; el = el.parentElement) {
+      if (el === this.el) return true;
+      if (el.hasAttribute(attribute) || getInstance(el, name)) return false;
+    }
+    return false;
+  }
+
   /** addEventListener removed in destroy(). Returns a remover. */
   on(target, type, handler, options) {
     if (!target || !handler || meta.get(this)?.destroyed) return () => {};
@@ -277,45 +294,63 @@ export class Component {
     const capture = typeof options === 'boolean' ? options : Boolean(options?.capture);
     const signal = options?.signal;
     if (signal?.aborted) return () => {};
-    for (let entry = listeners.get(handler); entry; entry = entry.next) {
-      if (entry.target === target && entry.type === type && entry.capture === capture) return entry.off;
+    let registration = listeners.get(handler);
+    while (registration && (registration.target !== target || registration.type !== type || registration.capture !== capture)) {
+      registration = registration.next;
     }
-
-    const listener = options?.once
-      ? function (event) {
-          off();
-          if (typeof handler === 'function') handler.call(this, event);
-          else handler.handleEvent(event);
+    if (!registration) {
+      const listener = function (event) {
+        // Release one-shot owners before invoking user code, as native once listeners do.
+        let owner = registration.owner;
+        while (owner) {
+          const next = owner.next;
+          if (owner.once) owner.off();
+          owner = next;
         }
-      : handler;
-    let remove = () => {
-      target.removeEventListener(type, listener, capture);
-      signal?.removeEventListener('abort', off);
-    };
+        if (typeof handler === 'function') handler.call(this, event);
+        else handler.handleEvent(event);
+      };
+      registration = { target, type, capture, listener, owner: null, next: listeners.get(handler) };
+      const nativeOptions = options?.passive === undefined ? capture : { capture, passive: options.passive };
+      target.addEventListener(type, listener, nativeOptions);
+      listeners.set(handler, registration);
+    }
+    for (let entry = registration.owner; entry; entry = entry.next) {
+      if (entry.instance === this) return entry.off;
+    }
+    let active = true;
     const off = () => {
-      if (!remove) return;
-      const detach = remove;
-      remove = null;
+      if (!active) return;
+      active = false;
+      if (registration.owner === owner) registration.owner = owner.next;
+      else {
+        for (let entry = registration.owner; entry; entry = entry.next) {
+          if (entry.next !== owner) continue;
+          entry.next = owner.next;
+          break;
+        }
+      }
+      owner.next = null;
+      signal?.removeEventListener('abort', off);
       const index = cleanup.indexOf(off);
       if (index >= 0) cleanup.splice(index, 1);
+      if (registration.owner) return;
+      target.removeEventListener(type, registration.listener, capture);
       const first = listeners.get(handler);
       if (first === registration) {
         if (registration.next) listeners.set(handler, registration.next);
         else listeners.delete(handler);
       } else {
         for (let entry = first; entry; entry = entry.next) {
-          if (entry.next === registration) {
-            entry.next = registration.next;
-            break;
-          }
+          if (entry.next !== registration) continue;
+          entry.next = registration.next;
+          break;
         }
       }
       registration.next = null;
-      detach();
     };
-    const registration = { target, type, capture, off, next: listeners.get(handler) };
-    target.addEventListener(type, listener, options);
-    listeners.set(handler, registration);
+    const owner = { instance: this, once: Boolean(options?.once), off, next: registration.owner };
+    registration.owner = owner;
     cleanup.push(off);
     signal?.addEventListener('abort', off, { once: true });
     return off;
@@ -757,9 +792,11 @@ function validateOptions(C, options, el) {
   return options;
 }
 
-function sameOrigin(address) {
+function sameOrigin(address, doc) {
   try {
-    return new URL(String(address), document.baseURI).origin === location.origin;
+    const url = new URL(String(address), doc.baseURI);
+    const origin = doc.defaultView?.origin;
+    return Boolean(origin && origin !== 'null' && /^https?:$/.test(url.protocol) && url.origin === origin);
   } catch {
     return false;
   }
@@ -776,7 +813,7 @@ function mount(instance) {
     console.warn(`[Plossy] ${C.componentName}: "${key}" can only be set from JavaScript, ignored in data-pl-${C.componentName}.`, el);
   }
   for (const key of C.sameOrigin) {
-    if (!Object.hasOwn(fromAttribute, key) || fromAttribute[key] === null || sameOrigin(fromAttribute[key])) continue;
+    if (!Object.hasOwn(fromAttribute, key) || fromAttribute[key] === null || sameOrigin(fromAttribute[key], el.ownerDocument)) continue;
     delete fromAttribute[key];
     console.warn(`[Plossy] ${C.componentName}: "${key}" in data-pl-${C.componentName} must point to this site — set other addresses from JavaScript.`, el);
   }

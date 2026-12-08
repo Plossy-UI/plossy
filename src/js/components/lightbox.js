@@ -561,6 +561,8 @@ class LightboxPanel {
 }
 
 class Lightbox extends Component {
+  static scriptOnly = ['sandbox'];
+
   static defaults = {
     animation: 'slide',
     loop: true,

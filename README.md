@@ -71,11 +71,23 @@ import { tooltip } from 'plossy/tooltip';
 
 SCSS sources are included too: `@use 'pkg:plossy/scss/components/modal';` (Sass 1.71+).
 
+For component-level CSS, generate a stylesheet entry during your build. Resolve the whole selection together so shared styles occur once and keep their original cascade order.
+
+```js
+import { writeFileSync } from 'node:fs';
+import { resolveCss } from 'plossy/css/resolve';
+
+const assets = resolveCss({ components: ['button', 'modal'], presets: ['glass'] });
+writeFileSync('plossy.generated.css', assets.map(({ specifier }) => `@import "${specifier}";`).join('\n'));
+```
+
+Give the generated stylesheet to your bundler. For CDN links, use the same result's `path` values relative to the exact package version, or export the selection from the Theme Builder. Load your own CSS after the generated entry. CSS selection is independent of JavaScript imports. [Theme Builder](https://plossyui.com/builder/) · [Installation guide](https://plossyui.com/docs/start/install-step-by-step/)
+
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -121,8 +133,8 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 311 kB | 94 kB | 79 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 41 kB | 16 kB | 14 kB |
+| `plossy.min.js` | All components, icons included | 316 kB | 96 kB | 81 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 43 kB | 16 kB | 14 kB |
 | `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 43 kB | 15 kB | 13 kB |
 <!-- /sizes -->
 
@@ -140,7 +152,7 @@ Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>
 
 ## Quality
 
-Playwright discovers **836 tests** in the local configuration and **816** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
+Playwright discovers **877 tests** in the local configuration and **857** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
 
 | Suite | Coverage |
 | --- | --- |
@@ -161,9 +173,9 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
 - **patch** releases (`0.4.0 → 0.4.1`) contain fixes and backward-compatible additions — existing code keeps working. TypeScript types may get stricter when that catches real mistakes (like a typo in a component name); such changes are listed in the changelog.
 
-The CDN links above use `plossy@0.10`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.11`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
-The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
+The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/css/…`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
 
 ### Deprecations
 

@@ -300,7 +300,7 @@ Pass options in the attribute, `data-pl-combobox="clearable: true; placeholder: 
 | `highlight` | boolean | `true` | Highlights the matched part of the name. |
 | `close-on-select` | boolean | auto | Closes the list after a pick (defaults to `true` for single selection, `false` for `multiple`). |
 | `options` | array / string | `null` | List of items; in the attribute, comma-separated strings. |
-| `source` | function / string | `null` | Async source: `async (q, { signal }) => [...]` or a URL the query is appended to. In the attribute only an address on the same origin is accepted; set another one from JavaScript. |
+| `source` | function / string | `null` | Async source: `async (q, { signal }) => [...]` or a URL the query is appended to. In the attribute only an HTTP(S) address on the same origin is accepted; set another one from JavaScript. |
 | `min-length` | number | `0` | Minimum query length for `source`. |
 | `delay` | number | `220` | Debounce for `source` requests (ms). |
 | `placement` | string | `'bottom-start'` | List position; flips when there isn't enough room. |

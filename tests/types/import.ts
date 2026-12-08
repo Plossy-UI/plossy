@@ -3,6 +3,7 @@
 import Plossy, { Component, Modal, type Factory } from 'plossy';
 import { modal } from 'plossy/modal';
 import { otp } from 'plossy/otp';
+import { resolveCss, type CssAsset } from 'plossy/css/resolve';
 import { register, type ModalOptions } from 'plossy/core';
 import * as core from 'plossy/core';
 import { getInstance } from 'plossy';
@@ -16,6 +17,10 @@ Plossy.otp('#code', { letterCase: 'capitalize' });
 Plossy.scroll('#jump')?.scrollTo('.destination');
 Plossy.scroll.to('#endpoint', { easing: (progress) => progress * progress });
 const version: string = Plossy.version;
+const stylesheets: CssAsset[] = resolveCss({ components: ['modal'] as const, presets: ['glass'], utilities: ['margin'] });
+const stylesheet: string = stylesheets[0].specifier;
+// @ts-expect-error — utilities accepts a profile or an array of names
+resolveCss({ utilities: 'everything' });
 
 class MyWidget extends Component<{ size: number }> {}
 declare module 'plossy' {

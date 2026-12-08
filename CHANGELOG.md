@@ -5,13 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-08
+
 ### Security
 
 - Strength no longer includes the password in `pl:change` event detail. The payload retains the score, label, rules and change flag.
 - The GitHub Release workflow requires the Chromium, Firefox and WebKit suites and TypeScript checks to pass before npm publishing.
+- Tooltip and Popover render attribute content as text even when JavaScript enables HTML. Explicit trusted JavaScript titles and content still support HTML.
+- Lightbox sandbox overrides require JavaScript. Declarative Upload and Combobox URLs require HTTP(S) and a matching non-opaque document origin.
 
 ### Added
 
+- Component-level CSS with a shared base, utility modules, an npm and CDN dependency resolver, and modular exports from the Theme Builder. Existing full CSS distributions remain available.
+- The Theme Builder compares minified, gzip and Brotli sizes for the selected CSS files and the full stylesheet. It provides a separate measurement command for a single bundled stylesheet.
 - OTP accepts `letterCase` (`letter-case` in HTML), with `upper`, `lower` and `preserve` modes. The default remains `upper`.
 
 ### Changed
@@ -22,7 +28,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Programmatically mounted Alert and Nav work without declarative attributes and keep nested controls with the correct instance.
+- Datepicker restores its initial selection and synchronizes its field, ISO value and form submission after an accepted reset. Combobox follows native disabled state and refreshes text-field controls after reset.
+- Scroll, ScrollspyNav and Switcher carry forward the current `history.state` on fragment changes.
+- A shared `Component.on()` handler stays registered until its last owner releases it.
+- A cancelled opening removes a generated Modal and resolves alert, confirm and prompt with their usual dismissal values.
+- Slider defers movement when its layout has zero dimensions and realigns when measurable.
 - Modal and Offcanvas ignore stale native close events and reopen requests use the correct close operation.
+- Modal and Offcanvas preserve application focus on close and recover focus within the active layer or the opener’s workflow when the original control becomes unavailable.
 - Sortable keeps drag clones out of automatic initialization. It installs a non-passive touch listener only while dragging by touch and removes it when the drag ends.
 - Manual removal, signal abort and completion of a `once` listener release their `Component.on()` cleanup entries.
 - Declarative option parsing preserves values such as `0012` in text options and interprets unquoted `null` as a control value in nullable options. Quote `'null'` to pass the word as text.
@@ -32,6 +45,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The shared scroll lock preserves application-owned locks and inline scrollbar compensation, including changes made while a Plossy lock is active.
 - Automatically hosted Tooltip, Popover and Datepicker surfaces follow the trigger’s local token and direction changes. Bootstrap Tooltip and Popover use the styling context of an explicitly configured container.
 - An open Popover follows its trigger into an available host without reopening. Detaching a trigger with `data-pl-persist` closes the surface and keeps the instance available to reopen after reinsertion.
+- An open Tooltip follows its trigger between active dialogs, adopts the destination’s styling and updates its position without reopening or moving focus.
+- Calling `show()` from a Tooltip’s or Popover’s own `pl:beforeshow` handler produces one opening and leaves no Escape registration after destruction.
 - Tooltip supports diagonal hover travel from the edges of wide triggers, lets clicks reach underlying controls and closes when its trigger is clipped, hidden or disabled.
 - A Tooltip opened through the API stays open when mouse hover or keyboard focus later ends, and shares the same bubble across trigger modes.
 - Sortable keeps drag clones out of form submissions, native radio groups and focus navigation, and removes copied IDs.
@@ -512,6 +527,8 @@ Fully backward compatible: every existing file (`plossy.css`, `plossy.pure.css`,
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
+[Unreleased]: https://github.com/plossy-ui/plossy/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/plossy-ui/plossy/compare/v0.10.0...v0.11.0
 [0.6.2]: https://github.com/plossy-ui/plossy/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/plossy-ui/plossy/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/plossy-ui/plossy/compare/v0.5.3...v0.6.0

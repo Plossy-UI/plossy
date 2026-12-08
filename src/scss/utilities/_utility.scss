@@ -1,5 +1,6 @@
 // Utility: panels, floats, objects, borders, shadows, glass…
 @use '../abstracts' as *;
+@use '../abstracts/shared-utilities' as shared;
 
 // ── Panel
 .pl-panel {
@@ -285,11 +286,7 @@ $shadows: (
 }
 
 // ── States and interaction
-.pl-disabled {
-  opacity: 0.5;
-  pointer-events: none !important;
-  cursor: default;
-}
+@include shared.disabled;
 
 .pl-drag,
 .pl-drag * {
@@ -342,7 +339,4 @@ $origins: (
 }
 
 // ── Accessibility
-.pl-visually-hidden,
-.pl-visually-hidden-focusable:not(:focus):not(:focus-within) {
-  @include visually-hidden;
-}
+@include shared.hidden-labels;

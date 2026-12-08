@@ -1,0 +1,5 @@
+// States used by components and the Core live region.
+@use '../abstracts/shared-utilities' as shared;
+
+@include shared.disabled;
+@include shared.hidden-labels;

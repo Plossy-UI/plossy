@@ -1,6 +1,6 @@
 import { Component, register, animationsDone, showLayer, hideLayer, autoPlace, place } from '../core.js';
 import { dismissable } from '../dismiss.js';
-import { connectLayerContext } from '../layer-context.js';
+import { accessibleAnchor, connectLayerContext } from '../layer-context.js';
 
 /**
  * Tooltip: short hint on hover or focus; on touch after a tap (element without an action)
@@ -111,6 +111,7 @@ class Tooltip extends Component {
     this.timer = 0;
     this.pressTimer = 0;
     this.lingerTimer = 0;
+    this.opening = null;
     this.visible = false;
     this.manual = false;
     this.pressed = false;
@@ -122,6 +123,7 @@ class Tooltip extends Component {
 
     // Native title → option (otherwise two bubbles would show).
     const native = el.getAttribute('title');
+    this.scriptTitle = this._hasScriptOption('title') && Boolean(options.title);
     if (native != null) {
       if (!options.title) options.title = native;
       this.attr(el, 'title', null);
@@ -131,7 +133,7 @@ class Tooltip extends Component {
     this.labelled = false;
     if (
       options.title &&
-      !options.html &&
+      !(options.html && this.scriptTitle) &&
       !el.hasAttribute('aria-label') &&
       !el.hasAttribute('aria-labelledby') &&
       !el.textContent.trim() &&
@@ -210,7 +212,7 @@ class Tooltip extends Component {
       tip.dataset.plPlacement.split('-')[0], event.clientX, event.clientY);
   }
 
-  track(ensureAnchor) {
+  track(ensureAnchor, reposition) {
     const pointer = this.on(document, 'pointermove', (event) => {
       if (event.pointerType === 'touch') return;
       if (this.el.contains(event.target) || this.overBubble(event)) this.hovering = true;
@@ -222,7 +224,14 @@ class Tooltip extends Component {
     const leave = this.on(document.documentElement, 'pointerleave', (event) => {
       if (this.hovering) this.leave(event);
     });
-    const close = this.on(this.el.closest('dialog'), 'close', ensureAnchor);
+    // The trigger can move while this tooltip is open.
+    const close = this.on(document, 'close', (event) => {
+      if (event.target === this.el.closest('dialog')) ensureAnchor();
+    }, true);
+    const shown = this.on(document, 'pl:shown', (event) => {
+      // The modal's entrance transform can move the trigger without resizing it.
+      if (event.target === this.el.closest('dialog')) reposition();
+    }, true);
     const attributes = new MutationObserver(ensureAnchor);
     attributes.observe(this.el, { attributeFilter: ['class', 'disabled', 'hidden', 'style'] });
     const intersection = new IntersectionObserver(([entry]) => {
@@ -230,7 +239,7 @@ class Tooltip extends Component {
         (!entry.isIntersecting || !entry.intersectionRect.width || !entry.intersectionRect.height)) this.hide(true);
     });
     const stopTracking = () => {
-      for (const off of [pointer, leave, close]) off();
+      for (const off of [pointer, leave, close, shown]) off();
       attributes.disconnect();
       intersection.disconnect();
     };
@@ -272,6 +281,7 @@ class Tooltip extends Component {
   /** Changes the text (also while visible). */
   setTitle(title) {
     this.options.title = title;
+    this.scriptTitle = true;
     if (this.labelled) this.attr(this.el, 'aria-label', String(title));
     if (this.visible) this.render();
   }
@@ -279,7 +289,7 @@ class Tooltip extends Component {
   render() {
     const { options } = this;
     const node = getTip();
-    if (options.html) node.innerHTML = String(options.title);
+    if (options.html && this.scriptTitle) node.innerHTML = String(options.title);
     else node.textContent = String(options.title);
     return node;
   }
@@ -290,39 +300,81 @@ class Tooltip extends Component {
 
   showHint(instant = false, manual = false) {
     clearTimeout(this.timer);
-    const { el, options } = this;
+    const { el, options, signal } = this;
+    if (signal.aborted) return;
     if (this.visible) {
       this.manual ||= manual;
       return;
     }
-    if (!options.title || !anchorVisible(el)) return;
-    if (!this.emit('beforeshow', {}, true) || !anchorVisible(el)) return;
+    if (this.opening) {
+      this.opening.manual ||= manual;
+      return;
+    }
+    const canOpen = () => options.title && anchorVisible(el) && accessibleAnchor(el);
+    if (!canOpen()) return;
 
-    if (current && current !== this) current.hide(true);
+    const previous = current;
+    const opening = (this.opening = { manual });
+    const pending = () => this.opening === opening && !signal.aborted;
+    try {
+      if (!this.emit('beforeshow', {}, true) || !pending() || (current && current !== previous)) return;
+      if (current) {
+        if (!canOpen()) return;
+        // The former owner's hide callback can open another tooltip.
+        current.hide(true);
+      }
+      if (!pending() || current || !canOpen()) return;
+    } finally {
+      if (this.opening === opening) this.opening = null;
+    }
+
     current = this;
     this.visible = true;
-    this.manual = manual;
+    this.manual = opening.manual;
     // Esc hides the hint first and leaves focus alone.
     this.undismiss = dismissable(el, () => this.hide(), { first: 1 });
-    ++token;
+    const mine = ++token;
+    const ownsTip = () => token === mine && !signal.aborted;
 
     const node = this.render();
+    if (!ownsTip()) return;
     node.className = `pl-tooltip ${options.cls || ''} ${instant ? 'pl-tooltip-instant' : ''}`.trim();
     node.classList.add('pl-open');
     const ensureAnchor = () => {
+      if (!ownsTip()) return false;
       if (anchorVisible(el)) return true;
       this.hide(true);
       return false;
     };
     const position = { placement: options.pos, offset: options.offset };
+    const reposition = () => {
+      if (ensureAnchor()) place(node, el, position);
+    };
     // Inside a modal the bubble must be its descendant (the rest of the document is inert).
-    this.layerContext = connectLayerContext(node, el, el.closest('dialog, .pl-popover') || document.body, {
-      onChange: () => { if (this.visible && ensureAnchor()) place(node, el, position); },
+    const host = () => el.closest('dialog, .pl-popover') || el.ownerDocument.body;
+    const layerContext = connectLayerContext(node, el, host(), {
+      resolveHost: () => accessibleAnchor(el) ? host() : null,
+      onChange: ({ relocated }) => {
+        if (!ensureAnchor()) return;
+        // Moving the bridge can remove its bubble from the native top layer.
+        if (relocated && typeof node.showPopover === 'function' && !node.matches(':popover-open')) {
+          showLayer(node);
+          if (!ownsTip()) return;
+          if (!node.matches(':popover-open')) return this.hide(true);
+        }
+        place(node, el, position);
+      },
       onDetach: () => this.hide(true),
     });
+    if (!ownsTip()) {
+      layerContext.remove();
+      return;
+    }
+    this.layerContext = layerContext;
     showLayer(node);
+    if (!ownsTip()) return;
     this.stopPlace = autoPlace(node, el, position, ensureAnchor);
-    this.stopTracking = this.track(ensureAnchor);
+    this.stopTracking = this.track(ensureAnchor, reposition);
     if (!this.labelled) this.toggleToken(el, 'aria-describedby', TIP_ID, true);
     this.emit('show');
   }
@@ -332,37 +384,43 @@ class Tooltip extends Component {
     clearTimeout(this.timer);
     clearTimeout(this.pressTimer);
     clearTimeout(this.lingerTimer);
+    this.opening = null;
     this.pressed = false;
     if (!this.visible) return;
     this.visible = false;
     this.hovering = false;
     this.manual = false;
     this.undismiss?.();
+    this.undismiss = null;
     this.stopPlace?.();
     this.stopPlace = null;
     this.stopTracking?.();
     this.stopTracking = null;
     const { el } = this;
     const layerContext = this.layerContext;
+    layerContext?.stop();
     if (!this.labelled) this.toggleToken(el, 'aria-describedby', TIP_ID, false);
     if (current === this) current = null;
     lastHidden = performance.now();
     const mine = ++token;
     const { signal } = this;
+    const releaseContext = () => {
+      if (this.layerContext === layerContext) this.layerContext = null;
+    };
     this.emit('hide');
-    if (mine !== token) return;
+    if (mine !== token) return releaseContext();
 
     if (immediate || !tip) {
       parkTip(tip, layerContext);
-      this.layerContext = null;
+      releaseContext();
       return;
     }
     tip.classList.add('pl-leave');
     tip.classList.remove('pl-open');
     await animationsDone(tip);
-    if (mine !== token) return;
+    if (mine !== token) return releaseContext();
     parkTip(tip, layerContext);
-    this.layerContext = null;
+    releaseContext();
     if (!signal.aborted) this.emit('hidden');
   }
 }

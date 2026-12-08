@@ -81,7 +81,7 @@ The `cls` option adds classes to the bubble. `.pl-tooltip-light` gives a light s
 
 ## Longer content and HTML
 
-Long text wraps automatically (max. `17.5rem`). For formatting, pass `html: true` from JavaScript — the content is then inserted as HTML, so use it only for your own, trusted content. For safety, `html` can't be set in the `data-pl-tooltip` attribute.
+Long text wraps automatically (max. `17.5rem`). Set `html: true` in JavaScript to render trusted titles passed in options or through `setTitle()`. The native `title` and content from `data-pl-tooltip` always render as text.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-tooltip="Your password should be at least 12 characters long, including a digit and a special character.">Longer text</button>
@@ -140,6 +140,8 @@ document.querySelector('#demo-tooltip-api').addEventListener('click', () => {
 ```
 
 Clicks reach controls beneath the hint. A hint closes when its trigger is hidden, disabled or scrolled completely out of view. Tooltips provide supplementary text. Use a Popover for actions or form controls. [WCAG 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
+
+Moving an open tooltip’s trigger to an active dialog keeps the same hint open. It picks up the destination’s theme, direction and local CSS tokens and follows the trigger’s position. Moving the trigger to an inactive dialog or detaching it closes the hint.
 
 ## API
 

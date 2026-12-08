@@ -56,8 +56,8 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
 1. **Załaduj pliki** w layoucie sklepu — z CDN-u albo własnego serwera:
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.core.min.css">
-   <script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.core.min.css">
+   <script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
    ```
 
    Własne klasy Plossy zaczynają się od `pl-`, więc nigdy nie zderzą się z motywem, który korzysta z Bootstrapa. `plossy.core.min.css` ma domyślny styl, `plossy.min.css` wszystkie dziesięć. Do takiego motywu nie dodawaj opcjonalnego `plossy.bootstrap.min.css`.
@@ -65,7 +65,7 @@ document.querySelector('#demo-shop-add').addEventListener('click', async () => {
    **Plossy nadpisuje style twojego motywu?** Użyj zamiast tego `plossy.layered.min.css`. Wygląda dokładnie tak samo jak `plossy.min.css`, z jedną różnicą: gdy motyw i Plossy „spierają się” o wygląd jakiegoś elementu, **zawsze wygrywa motyw**. Bez `!important` i bez szukania mocniejszych selektorów.
 
    ```html
-   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.layered.min.css">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.layered.min.css">
    ```
 
    Dobrze wiedzieć:
@@ -156,4 +156,4 @@ W przedpremierowym buildzie oznaczonym roboczo jako Plossy 0.9.2 RC, w Chromium 
 
 - **To nie platforma sklepowa.** Plossy jest warstwą interfejsu: nie wyświetla produktów, nie zarządza koszykiem i nie rozmawia z Twoim API — to robi platforma, a Plossy sprawia, że wynik jest interaktywny.
 - **Tylko nowoczesne przeglądarki** (aktualne Chrome, Edge, Firefox, Safari). Jeśli statystyki pokazują istotny udział bardzo starych przeglądarek, najpierw przetestuj.
-- **Rozmiary:** pełny CSS to <!-- size:css -->76 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->72 kB<!-- /size -->, a JavaScript <!-- size:js -->94 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw, ale w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów, których dołączanie może znacząco zwiększyć łączny rozmiar CSS i JavaScript aplikacji.
+- **Rozmiary:** pełny CSS to <!-- size:css -->76 kB<!-- /size --> po kompresji gzip, rdzeń <!-- size:core -->72 kB<!-- /size -->, a JavaScript <!-- size:js -->96 kB<!-- /size --> (wszystkie komponenty i ikony). To więcej niż minimalny zestaw, ale w zamian nie potrzebujesz osobnych bibliotek do sliderów, galerii, kalendarzy i selectów, których dołączanie może znacząco zwiększyć łączny rozmiar CSS i JavaScript aplikacji.

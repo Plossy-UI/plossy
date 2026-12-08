@@ -301,7 +301,7 @@ Opcje przekazujesz w atrybucie: `data-pl-combobox="clearable: true; placeholder:
 | `highlight` | boolean | `true` | Wyróżnia dopasowany fragment nazwy. |
 | `close-on-select` | boolean | auto | Zamyka listę po wyborze (domyślnie `true` dla pojedynczego wyboru, `false` dla `multiple`). |
 | `options` | array / string | `null` | Lista pozycji; w atrybucie — napisy rozdzielone przecinkami. |
-| `source` | function / string | `null` | Źródło asynchroniczne: `async (q, { signal }) => [...]` lub adres URL, do którego doklejane jest zapytanie. W atrybucie przyjmowany jest tylko adres w tym samym origin (protokół, host i port); inny ustaw z JavaScriptu. |
+| `source` | function / string | `null` | Źródło asynchroniczne: `async (q, { signal }) => [...]` lub adres URL, do którego doklejane jest zapytanie. Atrybut przyjmuje wyłącznie adres HTTP(S) w tym samym originie. Inny adres ustaw w JavaScripcie. |
 | `min-length` | number | `0` | Minimalna długość zapytania dla `source`. |
 | `delay` | number | `220` | Opóźnienie zapytań do `source` (ms). |
 | `placement` | string | `'bottom-start'` | Położenie listy; odwraca się, gdy brakuje miejsca. |

@@ -7,7 +7,7 @@ description: Dialog windows built on the native dialog element — with a focus 
 
 A modal is a `<dialog class="pl-modal">` element with the `data-pl-modal` attribute. Inside sits the visible `.pl-modal-dialog` panel with `.pl-modal-header`, `.pl-modal-body` and `.pl-modal-footer` sections. Any element with `data-pl-modal-open="#id"` opens the window; it closes via an element with `data-pl-modal-close`, the <kbd>Esc</kbd> key, or a click on the backdrop.
 
-Thanks to the native `showModal()`, focus can't escape the window, the rest of the page is inert, and after closing, focus returns to the button that opened it.
+The native `showModal()` keeps focus inside the open window and makes the rest of the page inert.
 
 ```html example center
 <button class="pl-button pl-button-primary" type="button" data-pl-modal-open="#demo-modal">Open modal</button>
@@ -476,7 +476,9 @@ Pass options in the attribute: `data-pl-modal="static: true; esc-close: false"`.
 | `pl:shown` | After the opening animation finishes. |
 | `pl:beforehide` | Before closing. Can be canceled. |
 | `pl:hide` | The closing animation starts. |
-| `pl:hidden` | The window has closed and focus has returned to the element that opened it. |
+| `pl:hidden` | The layer has closed and focus restoration is complete. |
+
+On close, Modal and Offcanvas preserve valid focus placed by the application. Otherwise they try the original opener, then an available replacement with its `id` or `data-pl-focus-key`. If neither is available, they use the first tabbable control in the active dialog or the opener’s saved workflow context. When that context has no available control, the browser’s focus is left as it is.
 
 ### Classes
 

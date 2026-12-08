@@ -127,7 +127,7 @@ The `cls` option adds classes to the popover: sizes `.pl-popover-small` / `.pl-p
 
 For formatted content in HTML, use `target` (see above) — the popover shows an element you wrote yourself.
 
-From JavaScript you can also pass `html: true`: then `title` and `content` are inserted as HTML. Use it only for your own, trusted content. For safety, `html` can't be set in the `data-pl-popover` attribute — attributes sometimes come from users (e.g. in a shop or CMS).
+Set `html: true` in JavaScript to render trusted `title` and `content` passed in options or through `update()`. Each field keeps its own source. Content from `data-pl-popover` and the native `title` always render as text.
 
 ```html example center
 <button class="pl-button" id="demo-popover-html" type="button">Shortcuts</button>

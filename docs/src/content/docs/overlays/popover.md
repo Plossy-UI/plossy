@@ -128,7 +128,7 @@ Opcja `cls` dodaje klasy do popovera: rozmiary `.pl-popover-small` / `.pl-popove
 
 Sformatowaną treść w HTML-u najprościej pokazać przez `target` (patrz wyżej) — popover wyświetli element, który sam napisałeś.
 
-Z JavaScriptu możesz też przekazać `html: true`: wtedy `title` i `content` są wstawiane jako HTML. Używaj tego tylko dla własnych, zaufanych treści. Ze względów bezpieczeństwa `html` nie da się ustawić w atrybucie `data-pl-popover` — atrybuty bywają pisane przez użytkowników (np. w sklepie czy CMS-ie).
+Ustaw `html: true` w JavaScripcie, aby renderować zaufane wartości `title` i `content` przekazane w opcjach albo przez `update()`. Każde pole zachowuje własne źródło. Treść z `data-pl-popover` i natywny `title` są zawsze wyświetlane jako tekst.
 
 ```html example center
 <button class="pl-button" id="demo-popover-html" type="button">Skróty</button>

@@ -152,7 +152,7 @@ Opcje przekazujesz w atrybucie: `data-pl-lightbox="animation: fade; thumbs: true
 | `loop` | boolean | `true` | Po ostatniej pozycji wraca do pierwszej. |
 | `thumbs` | boolean | `false` | Pasek miniatur na dole. |
 | `counter` | boolean | `true` | Licznik pozycji „3 / 8". |
-| `sandbox` | boolean \| string | `true` | Uruchamia osadzone strony (`iframe`) w piaskownicy. `true` dobiera profil: odtwarzacze YouTube i Vimeo dostają to, czego potrzebują, a każda inna strona jest w pełni odizolowana od Twojej. Możesz też podać własną listę, np. `allow-scripts allow-forms`, albo `false`, żeby wyłączyć piaskownicę. |
+| `sandbox` | boolean \| string | `true` | Uruchamia osadzone strony (`iframe`) w piaskownicy. `true` dobiera profil: odtwarzacze YouTube i Vimeo dostają to, czego potrzebują, a każda inna strona jest w pełni odizolowana od Twojej. Możesz też podać własną listę, np. `allow-scripts allow-forms`, albo `false`, żeby wyłączyć piaskownicę. Tylko opcja JavaScript. |
 
 
 ### Bezpieczne adresy

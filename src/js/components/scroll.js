@@ -154,7 +154,7 @@ class Scroll extends Component {
     if (done && hash && fragment?.length > 1 && fragment !== location.hash) {
       const address = new URL(location.href);
       address.hash = fragment;
-      history.pushState(null, '', address);
+      history.pushState(history.state, '', address);
     }
     if (done && focus && el) focusTarget(el);
     this.emit('scrolled', { target: el, completed: done });

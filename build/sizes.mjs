@@ -4,27 +4,22 @@
 // Also keeps CDN versions (plossy@X.Y) current in the Markdown sources.
 // Standalone: `node build/sizes.mjs` (needs a built dist/).
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { measureSize } from './measure-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const minor = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version.split('.').slice(0, 2).join('.');
 const dist = join(root, 'dist');
 
 const kB = (bytes) => `${Math.round(bytes / 1000)} kB`;
-const measure = (buf) => ({
-  min: buf.length,
-  gzip: gzipSync(buf, { level: 9 }).length,
-  brotli: brotliCompressSync(buf, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
-});
-const file = (name) => measure(readFileSync(join(dist, name)));
+const file = (name) => measureSize(readFileSync(join(dist, name)));
 
 // A single component with the core — as a user's bundler would pack it.
 async function bundled(entry) {
   const result = await build({ entryPoints: [join(dist, 'esm', entry)], bundle: true, minify: true, write: false, format: 'esm', logLevel: 'silent' });
-  return measure(Buffer.from(result.outputFiles[0].contents));
+  return measureSize(result.outputFiles[0].contents);
 }
 
 // Average of the presets (they are all of similar size).
@@ -32,7 +27,7 @@ function presetAverage() {
   const names = ['editorial', 'elegant', 'flat', 'glass', 'paper', 'pop', 'round', 'tender', 'toy'];
   const all = names.map((n) => file(`presets/${n}.min.css`));
   const avg = (key) => all.reduce((sum, s) => sum + s[key], 0) / all.length;
-  return { min: avg('min'), gzip: avg('gzip'), brotli: avg('brotli') };
+  return { minified: avg('minified'), gzip: avg('gzip'), brotli: avg('brotli') };
 }
 
 const rows = [
@@ -53,7 +48,7 @@ const HEAD = {
 
 function table(lang) {
   const cell = (row, key) => `${row.approx ? '~' : ''}${kB(row.size[key])}`;
-  const lines = rows.map((row) => `| ${row.file} | ${row[lang]} | ${cell(row, 'min')} | ${cell(row, 'gzip')} | ${cell(row, 'brotli')} |`);
+  const lines = rows.map((row) => `| ${row.file} | ${row[lang]} | ${cell(row, 'minified')} | ${cell(row, 'gzip')} | ${cell(row, 'brotli')} |`);
   return [...HEAD[lang], ...lines].join('\n');
 }
 

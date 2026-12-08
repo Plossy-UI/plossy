@@ -1,0 +1,16 @@
+@use '../abstracts' as *;
+
+@mixin disabled {
+  .pl-disabled {
+    opacity: 0.5;
+    pointer-events: none !important;
+    cursor: default;
+  }
+}
+
+@mixin hidden-labels {
+  .pl-visually-hidden,
+  .pl-visually-hidden-focusable:not(:focus):not(:focus-within) {
+    @include visually-hidden;
+  }
+}

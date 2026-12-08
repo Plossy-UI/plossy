@@ -32,8 +32,8 @@ A CDN is a server your browser downloads the ready-made Plossy files from. You i
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My first page with Plossy</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
   </head>
   <body>
     <div class="pl-container">
@@ -70,8 +70,8 @@ The `<link>` line loads the look, and the `<script>` line loads the behavior of 
 This is the same code as above, except the Plossy files sit next to your page instead of on someone else's server.
 
 1. Open both addresses in your browser and save each file (<kbd>Ctrl</kbd>+<kbd>S</kbd>, on macOS <kbd>Cmd</kbd>+<kbd>S</kbd>) into the `my-page` folder:
-   - `https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css`
-   - `https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js`
 2. The folder should now look like this:
 
 ```text
@@ -201,9 +201,47 @@ Use these imports in place of the line that loads the full `plossy.min.js`. For 
 
 **When updating by hand**, upload the new module tree to a new folder such as `/plossy/build-2/esm/` before changing the imports. Changed chunks can have new filenames. Copying over the same folder can leave old files behind, and cached pages may still need them. Remove the old folder once pages and caches have switched to the new one.
 
+## CSS for selected components
+
+The [Theme Builder](/builder/) can export CDN links for a selection of components. Choose **Selected CSS components**, the components in your page, and any extra presets used in nested scopes or by a style switcher. The export includes the current style, both color themes, and the required CSS in cascade order. Add your overrides after these style sheets.
+
+The size comparison counts the exported Plossy CSS files once, including dependencies. It shows minified, gzip and Brotli bytes and indicates when the full bundle is smaller. **Measure the selection as one stylesheet** provides a command to measure a single esbuild output separately.
+
+With npm, run the resolver once per generated stylesheet. For example, save this as `build-css.mjs`, run it with Node and import the generated CSS into your bundler entry.
+
+```js
+import { writeFileSync } from 'node:fs';
+import { resolveCss } from 'plossy/css/resolve';
+
+const files = resolveCss({
+  components: ['button', 'modal'],
+  presets: ['glass', 'toy'],
+  utilities: ['margin'],
+});
+writeFileSync('plossy.generated.css', files.map(({ specifier }) => `@import "${specifier}";`).join('\n'));
+```
+
+- `components` takes the IDs listed in `plossy/css/manifest.json`. Include components you add to the markup. Modal includes the Button, Close and native field styles it needs. Add `form` when you also use validation, choice controls or form layouts.
+- `presets` takes any styles you plan to use. The base includes Soft, all accents and both themes. The other nine presets use the same files as the full distribution with separate presets.
+- `utilities` defaults to `'minimal'`, which includes shared state and accessibility rules, inverse colors, `hidden` handling and any utilities required by a component. Use `'all'` to include the legacy utility set, or pass an array of groups from the manifest.
+- The resolver returns `specifier` for bundler imports and `path` for CDN or self-hosted links. Use the same exact package version for the resolver and CDN files. Preserve the order of the returned list. The individual CSS fragments are the resolver’s building blocks.
+
+| npm entry | Purpose |
+| --- | --- |
+| `plossy/css/resolve` | Typed JavaScript resolver for a complete stylesheet selection. |
+| `plossy/css/manifest.json` | Available components, utility groups, presets, dependencies and cascade order. |
+| `plossy/css/base.css` | Design tokens, Soft preset, light and dark palettes and HTML defaults. |
+| `plossy/css/shared.css` | Minimal profile with shared states, accessibility helpers, inverse colors and the final hidden rule. |
+| `plossy/css/utilities.css` | Full utilities profile, including the shared rules. |
+| `plossy/css/components/*.css` | Component fragments. For example, the resolver selects `modal.css` together with its requirements. |
+| `plossy/css/utilities/*.css` | Individual utility fragments, such as `margin.css`. |
+| `plossy/css/presets/*.css` | The nine extra style presets, such as `glass.css`. |
+
+Load the JavaScript components your page uses through the existing JS entry points. For a layered cascade or Bootstrap compatibility, use the existing full distribution and optional adapter.
+
 ## Updating
 
-- **CDN and files on disk:** change the version number in the address (e.g. `plossy@0.10` to a newer one), or download the files again.
+- **CDN and files on disk:** change the version number in the address (e.g. `plossy@0.11` to a newer one), or download the files again.
 - **npm:** in the project folder, run `npm install plossy@latest`.
 
 The [changelog](https://github.com/plossy-ui/plossy/blob/main/CHANGELOG.md) lists what changed between versions.

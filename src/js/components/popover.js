@@ -1,6 +1,6 @@
 import { Component, register, uid, queryTargets, focusables, tabbables, captureFocus, animationsDone, showLayer, hideLayer, autoPlace, place, t } from '../core.js';
 import { dismissable } from '../dismiss.js';
-import { connectLayerContext } from '../layer-context.js';
+import { accessibleAnchor, connectLayerContext } from '../layer-context.js';
 
 /**
  * Popover: a card with an arrow attached to its trigger. Content from title / content,
@@ -9,15 +9,6 @@ import { connectLayerContext } from '../layer-context.js';
 
 const open = [];
 let globalsBound = false;
-
-function accessibleAnchor(el) {
-  if (el.closest('dialog:not([open]), [inert]')) return false;
-  const doc = el.ownerDocument;
-  const focusedModal = doc.activeElement?.closest('dialog:modal');
-  if (focusedModal) return focusedModal.contains(el);
-  const modals = doc.querySelectorAll('dialog:modal');
-  return !modals.length || (modals.length === 1 && modals[0].contains(el));
-}
 
 function bindGlobals() {
   if (globalsBound) return;
@@ -74,6 +65,7 @@ class Popover extends Component {
   init() {
     const { el, options } = this;
     this.isOpen = false;
+    this.opening = null;
     this.token = 0;
     this.timer = 0;
     this.pop = null;
@@ -82,6 +74,8 @@ class Popover extends Component {
 
     // Native title as a fallback title.
     const native = el.getAttribute('title');
+    this.scriptTitle = this._hasScriptOption('title') && Boolean(options.title);
+    this.scriptContent = this._hasScriptOption('content') && Boolean(options.content);
     if (native != null) {
       if (!options.title && !options.content) options.content = native;
       else if (!options.title) options.title = native;
@@ -197,10 +191,6 @@ class Popover extends Component {
     pop.replaceChildren();
     pop.removeAttribute('aria-labelledby');
 
-    const set = (node, value) => {
-      if (options.html) node.innerHTML = String(value);
-      else node.textContent = String(value);
-    };
     const closeButton = () => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -217,7 +207,8 @@ class Popover extends Component {
       const title = document.createElement('div');
       title.className = 'pl-popover-title';
       title.id = `${this.id}-title`;
-      set(title, options.title);
+      if (options.html && this.scriptTitle) title.innerHTML = String(options.title);
+      else title.textContent = String(options.title);
       header.append(title);
       if (options.close) header.append(closeButton());
       pop.append(header);
@@ -237,11 +228,8 @@ class Popover extends Component {
       target.before(this.targetHome);
       target.hidden = false;
       body.append(target);
-    } else {
-      const content = document.createElement('div');
-      set(content, options.content);
-      body.append(...(options.html ? content.childNodes : [content.textContent]));
-    }
+    } else if (options.html && this.scriptContent) body.insertAdjacentHTML('beforeend', String(options.content));
+    else body.append(String(options.content));
     pop.append(body);
     if (!hasTitle && !pop.hasAttribute('aria-label')) pop.setAttribute('aria-label', el.textContent.trim() || t('popover.label', {}, el));
     else if (hasTitle) pop.removeAttribute('aria-label');
@@ -272,6 +260,8 @@ class Popover extends Component {
 
   /** Updates options (title, content…) and refreshes an open popover. */
   update(options = {}) {
+    if (Object.hasOwn(options, 'title')) this.scriptTitle = true;
+    if (Object.hasOwn(options, 'content')) this.scriptContent = true;
     Object.assign(this.options, options);
     if (this.isOpen) this.build();
   }
@@ -282,10 +272,15 @@ class Popover extends Component {
 
   show() {
     clearTimeout(this.timer);
-    const { el, options } = this;
-    if (this.isOpen || !el.isConnected) return;
+    const { el, options, signal } = this;
+    if (this.isOpen || this.opening || signal.aborted || !el.isConnected) return;
     if (!options.target && options.content === '' && options.title === '') return;
-    if (!this.emit('beforeshow', {}, true) || !el.isConnected) return;
+    const opening = (this.opening = {});
+    try {
+      if (!this.emit('beforeshow', {}, true) || this.opening !== opening || signal.aborted || !el.isConnected) return;
+    } finally {
+      if (this.opening === opening) this.opening = null;
+    }
 
     const pop = this.build();
 
@@ -295,7 +290,6 @@ class Popover extends Component {
     });
 
     const token = ++this.token;
-    const { signal } = this;
     this.isOpen = true;
     open.push(this);
     this.undismiss = dismissable(pop, () => this.hide(true), { anchor: el });
@@ -355,6 +349,7 @@ class Popover extends Component {
   /** `refocus` forces focus back to the trigger. */
   async hide(refocus = false) {
     clearTimeout(this.timer);
+    this.opening = null;
     if (!this.isOpen) return;
     if (!this.emit('beforehide', {}, true)) return;
 

@@ -360,7 +360,9 @@ Pass options in the attribute: `data-pl-offcanvas="side: right; overlay: false"`
 | `pl:shown` | After the opening animation finishes. |
 | `pl:beforehide` | Before closing. Can be canceled. |
 | `pl:hide` | The closing animation starts. |
-| `pl:hidden` | The panel has closed and focus has returned to the element that opened it. |
+| `pl:hidden` | The layer has closed and focus restoration is complete. |
+
+On close, Modal and Offcanvas preserve valid focus placed by the application. Otherwise they try the original opener, then an available replacement with its `id` or `data-pl-focus-key`. If neither is available, they use the first tabbable control in the active dialog or the opener’s saved workflow context. When that context has no available control, the browser’s focus is left as it is.
 
 ### Classes
 

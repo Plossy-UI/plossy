@@ -130,7 +130,7 @@ class Nav extends Component {
   }
 
   get parents() {
-    return $$('.pl-parent', this.el).filter((item) => item.closest('[data-pl-nav]') === this.el);
+    return $$('.pl-parent', this.el).filter((item) => this._owns(item));
   }
 
   parts(item) {
@@ -144,7 +144,7 @@ class Nav extends Component {
   parentOf(target) {
     const link = target.closest?.('a, button, [role="button"]');
     const item = link?.parentElement;
-    if (!item?.classList.contains('pl-parent') || item.closest('[data-pl-nav]') !== this.el) return null;
+    if (!item?.classList.contains('pl-parent') || !this._owns(item)) return null;
     return this.parts(item).sub ? item : null;
   }
 

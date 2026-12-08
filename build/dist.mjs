@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import * as sass from 'sass';
 import { build, transform } from 'esbuild';
 import { dedupeDerived } from './dedupe-tokens.mjs';
+import { buildCssModules } from './css-modules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -126,7 +127,7 @@ const { normal: utilitiesNormal, important: utilitiesImportant } = splitImportan
 const layeredCore = [
   part("@use 'tokens';\n@use 'base';\n@use 'components';"),
   utilitiesNormal,
-  "[hidden]:not([hidden='until-found']) {\n  display: none !important;\n}",
+  part("@use 'hidden';").replace('[hidden=until-found]', "[hidden='until-found']"),
   part("@use 'presets';"),
 ].join('\n');
 await writeCss(
@@ -162,6 +163,7 @@ for (const name of presets) {
   const head = `/*! Plossy v${version} | preset "${name}" (data-pl-style="${name}") | MIT License | requires plossy.core.css */`;
   await writeCss(`presets/${name}`, withoutTokens(compiled), head);
 }
+await buildCssModules({ root, dist, scss, part, banner, version });
 
 const define = { __PLOSSY_VERSION__: JSON.stringify(version) };
 const common = { entryPoints: [join(root, 'src/js/index.js')], bundle: true, banner: { js: banner }, target: 'es2020', define };

@@ -33,8 +33,8 @@ CDN to serwer, z którego przeglądarka pobiera gotowe pliki Plossy. Niczego nie
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Moja pierwsza strona z Plossy</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
   </head>
   <body>
     <div class="pl-container">
@@ -71,8 +71,8 @@ Wiersz `<link>` wczytuje wygląd, a wiersz `<script>` — zachowanie komponentó
 To ten sam kod co wyżej, tylko pliki Plossy leżą obok twojej strony, a nie na cudzym serwerze.
 
 1. Otwórz w przeglądarce oba adresy i zapisz każdy plik (<kbd>Ctrl</kbd>+<kbd>S</kbd>, na macOS <kbd>Cmd</kbd>+<kbd>S</kbd>) w folderze `moja-strona`:
-   - `https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css`
-   - `https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.js`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css`
+   - `https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js`
 2. Folder powinien teraz wyglądać tak:
 
 ```text
@@ -205,9 +205,47 @@ Te importy zastępują wiersz wczytujący pełny `plossy.min.js`. Ostatni import
 
 **Przy ręcznej aktualizacji** najpierw wgraj cały nowy folder modułów pod nową ścieżkę, np. `/plossy/build-2/esm/`, a potem zmień importy. Zmienione pliki w `chunks/` mogą dostać nowe nazwy. Przy wgrywaniu do tego samego folderu stare pliki mogą się odkładać, a kopie stron z cache mogą ich jeszcze potrzebować. Usuń poprzedni folder, gdy strony i pamięć podręczna zaczną korzystać z nowego.
 
+## CSS dla wybranych komponentów
+
+[Kreator motywu](/pl/kreator/) może wyeksportować odnośniki CDN dla wybranego zestawu komponentów. Wybierz **Wybrane komponenty CSS**, komponenty używane na stronie oraz dodatkowe presety potrzebne w zagnieżdżonych zakresach lub przy przełączaniu stylu. Eksport obejmuje bieżący styl, oba motywy i wymagane arkusze w kolejności kaskady. Własne nadpisania dołącz na końcu.
+
+Porównanie rozmiarów liczy każdy eksportowany plik CSS Plossy raz, łącznie z zależnościami. Pokazuje rozmiar po minifikacji, gzip i Brotli oraz wskazuje, kiedy pełny arkusz jest mniejszy. **Zmierz wybór jako jeden arkusz** podaje polecenie do osobnego pomiaru wyniku esbuild.
+
+Przy instalacji przez npm uruchom resolver raz dla każdego generowanego arkusza. Zapisz przykład jako `build-css.mjs`, uruchom go przez Node i zaimportuj wynikowy arkusz w bundlerze.
+
+```js
+import { writeFileSync } from 'node:fs';
+import { resolveCss } from 'plossy/css/resolve';
+
+const files = resolveCss({
+  components: ['button', 'modal'],
+  presets: ['glass', 'toy'],
+  utilities: ['margin'],
+});
+writeFileSync('plossy.generated.css', files.map(({ specifier }) => `@import "${specifier}";`).join('\n'));
+```
+
+- W `components` podaj identyfikatory z `plossy/css/manifest.json`. Uwzględnij komponenty dodawane w HTML. Modal pobiera potrzebne style Button, Close i pól natywnych. Dodaj `form`, jeśli używasz też walidacji, kontrolek wyboru lub układów formularza.
+- W `presets` podaj style używane przez stronę. Baza zawiera Soft, wszystkie akcenty i oba motywy. Pozostałe dziewięć presetów korzysta z tych samych plików co dystrybucja z pełnym rdzeniem i osobnymi presetami.
+- Domyślne `utilities: 'minimal'` obejmuje wspólne stany, klasy dostępności, odwracanie kolorów, obsługę `hidden` i klasy wymagane przez wybrane komponenty. Wartość `'all'` dodaje cały zestaw klas narzędziowych. Możesz też wskazać grupy z manifestu.
+- Resolver zwraca `specifier` do importu w bundlerze i `path` do użycia w CDN lub na własnym serwerze. Użyj tego samego dokładnego wydania resolvera i plików w CDN. Zachowaj podaną kolejność. Poszczególne fragmenty CSS służą resolverowi do składania arkusza.
+
+| Wejście npm | Zastosowanie |
+| --- | --- |
+| `plossy/css/resolve` | Resolver JavaScript z typami, który składa pełną listę arkuszy dla danego wyboru. |
+| `plossy/css/manifest.json` | Dostępne komponenty, grupy klas narzędziowych, presety, zależności i kolejność kaskady. |
+| `plossy/css/base.css` | Tokeny, preset Soft, jasna i ciemna paleta oraz domyślne reguły HTML. |
+| `plossy/css/shared.css` | Profil minimalny obejmujący wspólne stany, klasy dostępności, inwersję kolorów i końcową regułę `hidden`. |
+| `plossy/css/utilities.css` | Pełny profil klas narzędziowych, łącznie ze wspólnymi regułami. |
+| `plossy/css/components/*.css` | Fragmenty komponentów. Resolver dobiera na przykład `modal.css` wraz z jego zależnościami. |
+| `plossy/css/utilities/*.css` | Poszczególne grupy klas narzędziowych, na przykład `margin.css`. |
+| `plossy/css/presets/*.css` | Dziewięć dodatkowych presetów, na przykład `glass.css`. |
+
+Załaduj obsługę JavaScriptu z dotychczasowych wejść JS. Do kaskady warstwowej i zgodności z Bootstrapem służą dotychczasowe pełne pakiety oraz opcjonalny adapter.
+
 ## Aktualizacja
 
-- **CDN i pliki na dysku:** zmień numer wersji w adresie (np. `plossy@0.10` na nowszy) albo pobierz pliki jeszcze raz.
+- **CDN i pliki na dysku:** zmień numer wersji w adresie (np. `plossy@0.11` na nowszy) albo pobierz pliki jeszcze raz.
 - **npm:** w folderze projektu wpisz `npm install plossy@latest`.
 
 Co się zmieniło między wersjami, opisuje [lista zmian](https://github.com/plossy-ui/plossy/blob/main/CHANGELOG.md).

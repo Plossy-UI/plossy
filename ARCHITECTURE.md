@@ -28,7 +28,7 @@ Pokrycie opisuje scenariusze już obecne w repozytorium. Kryterium odbioru okre�
 | Ostatnie zamknięcie Modala usuwało ustawione wcześniej przez aplikację `--pl-scrollbar-w`. | Licznik nie rozróżniał własności klasy i deklaracji. | Wcześniejsza blokada aplikacji zachowuje klasę oraz szerokość przez cały cykl. Przy własnej blokadzie Plossy odtwarza poprzednią deklarację z priorytetem, o ile aplikacja w międzyczasie jej nie zmieniła. |
 | Tooltip kotwicy w lokalnym motywie dark korzystał z jasnych tokenów dokumentu. | Geometria była liczona względem kotwicy, a kaskada po dojściu do hosta nie widziała jej kontekstu. | [Warstwa kontekstu](src/js/layer-context.js) przekazuje różnice w dziedziczonych wartościach Tooltipa, Popovera, Datepickera i automatycznych portali adaptera. Własne deklaracje na powierzchni nadal wygrywają z dziedziczeniem. |
 
-Do sprawdzenia pozostają też niejawne różnice w przywracaniu fokusu. `captureFocus()` sprawdza istniejący fokus, dostępność i zgodność identyfikatora. Modal, Lightbox i Popover odtwarzają fokus w swoich procedurach zamknięcia. Warto ustalić na rzeczywistych sekwencjach, jaki element ma wygrać, gdy aplikacja przeniosła fokus podczas callbacku albo otworzyła kolejną warstwę. To ryzyko wynikające z przeglądu, nie wynik osobnego pomiaru dla każdego komponentu.
+Modal i Offcanvas mają zweryfikowaną wspólną kolejność przywracania fokusu opisaną w Etapie 2. `captureFocus()` obsługuje przebudowę fragmentu DOM. Lightbox, Popover i adapter mają własne procedury zamknięcia. Dla tych ścieżek pozostaje sprawdzić, jaki element zachowuje fokus, gdy aplikacja przenosi go podczas zamykania albo otwiera kolejną warstwę.
 
 Adapter Bootstrap ma osobne `placeTip()`, kolejkę opóźnień i obsługę zdarzeń w [bootstrap.js](src/js/bootstrap.js), podczas gdy natywny Tooltip i Popover używają `place()` oraz `autoPlace()`. Wspólne mogą być neutralne reguły geometrii oraz sprzątania. Zdarzenia jQuery, konfiguracja, dostępność API i kolejność zdarzeń są częścią publicznego kontraktu adaptera. Przeniesienie całego zachowania między tymi implementacjami wymagałoby osobnej weryfikacji kompatybilności.
 
@@ -36,23 +36,23 @@ Adapter Bootstrap ma osobne `placeTip()`, kolejkę opóźnień i obsługę zdarz
 
 ### Bieżąca ocena realizacji
 
-Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, pozostałe luki i kryterium odbioru.
+Każdy punkt poniżej określa aktualne pokrycie, pozostałe luki, odpowiedzialność i kryterium odbioru.
 
 | Niezmiennik | Stan |
 | --- | --- |
 | 1. Escape | Dobre pokrycie |
-| 2. Fokus | Wymaga uzupełnienia |
+| 2. Fokus | Kolejność przywracania fokusu zabezpieczona dla Modal i Offcanvas |
 | 3. Scroll lock | Odtwarzanie zasobów aplikacji zabezpieczone testem |
-| 4. Formularze | Anulowany reset i odtworzenie proxy zabezpieczone testami |
+| 4. Formularze | Anulowany reset i odtworzenie proxy zabezpieczone testami oraz sekwencjami formularza |
 | 5. Zdarzenia | Wymaga uzupełnienia |
 | 6. `destroy()` | Wykonane `once` i osłony portali objęte pomiarem zasobów |
 | 7. `configure()` | Walidacja Comboboxa zachowana bez ponownego `validate()` |
 | 8. `mount()` | Dobre pokrycie |
-| 9. Asynchroniczność | Wymaga uzupełnienia |
-| 10. Modularność | W trakcie wdrażania |
-| 11. Anulowalność | Anulowany reset formularza zabezpieczony testem |
-| 12. Reentrancy | Ponowne otwarcie i przebudowa Comboboxa w callbacku zabezpieczone testami |
-| 13. Integralność animacji | Testy zastępowania animacji Comboboxa w obu preferencjach ruchu |
+| 9. Asynchroniczność | Zastępowanie odpowiedzi Comboboxa oraz operacji nakładek objęte testami kontrolowanej kolejności |
+| 10. Modularność | Resolver, Builder oraz modułowe wejścia CSS i JS zweryfikowane na zainstalowanym tarballu |
+| 11. Anulowalność | Anulowanie resetu i operacji nakładek zabezpieczone testami |
+| 12. Reentrancy | Testy obejmują Combobox oraz zagnieżdżone `show()` w Tooltipie i Popoverze |
+| 13. Integralność animacji | Testy zastępowania animacji Comboboxa w obu preferencjach ruchu oraz kontrolowanego przerwania animacji Modala |
 | 14. Integralność kontekstu stylistycznego | Kontekst automatycznych portali i jego sprzątanie objęte testami |
 
 ### 1. Escape
@@ -66,8 +66,8 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 2. Fokus
 
 - **Kontrakt** — fokus wraca do właściwego, istniejącego i dostępnego elementu. Stara warstwa szanuje fokus nowszej operacji.
-- **Pokrycie testami** — Modal z Tooltipem i Comboboxem, stos Offcanvas + Modal, odtwarzanie fokusu po wymianie fragmentu, testy klawiatury adaptera i przeniesienie otwartego Popovera do dialogu, który zachowuje własny aktywny element. [Integracje](tests/component-integration.spec.mjs) · [Zachowanie](tests/behavior.spec.mjs) · [Adapter](tests/bootstrap-adapter.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs)
-- **Luki** — wyzwalacz usunięty, wyłączony, ukryty lub przeniesiony oraz przejęcie fokusu przez aplikację w trakcie zamykania.
+- **Pokrycie testami** — Modal z Tooltipem i Comboboxem, stos Offcanvas + Modal, odtwarzanie fokusu po wymianie fragmentu, testy klawiatury adaptera i przeniesienie otwartego Popovera do dialogu, który zachowuje własny aktywny element. Dla Modal i Offcanvas testy obejmują niedostępnego wyzwalacza, odpowiednik o zapisanym identyfikatorze, cel zastępczy w aktywnym kontekście i fokus wybrany przez aplikację podczas zamykania. [Integracje](tests/component-integration.spec.mjs) · [Zachowanie](tests/behavior.spec.mjs) · [Adapter](tests/bootstrap-adapter.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
+- **Luki** — szczegółowe przypadki zastępczego fokusu w innych rodzinach nakładek, w tym w warstwach adaptera, oraz zasady wskazania następnego celu w bardziej złożonych przebiegach aplikacji.
 - **Odpowiedzialność** — [focus.js](src/js/focus.js) rozpoznaje dostępność i kolejność tabulacji. Właściciel warstwy przekazuje kontekst otwarcia oraz decyduje o bieżącym celu przywrócenia.
 - **Kryterium odbioru** — po każdym zamknięciu zagnieżdżonej warstwy fokus trafia do prawidłowej kontrolki w aktywnej warstwie albo do uzgodnionego, dostępnego zastępstwa. Istniejący fokus nowszej warstwy nie zostaje przejęty.
 
@@ -82,7 +82,7 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 4. Formularze
 
 - **Kontrakt** — stan publicznego API, widoczna kontrolka i natywna wartość wysyłana w FormData są zgodne po zatwierdzonej operacji. Pomocniczy DOM może reprezentować wartość, lecz jej nie wysyła.
-- **Pokrycie testami** — Rating i reset, OTP, natywny select i Combobox, FormValidate po re-konfiguracji oraz integralność FormData i grup radio podczas Sortable. [Regresje](tests/stability-followup.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
+- **Pokrycie testami** — Rating i reset, OTP, natywny select i Combobox, FormValidate po re-konfiguracji oraz integralność FormData i grup radio podczas Sortable. Regresje wydaniowe sprawdzają zaakceptowany i anulowany reset Datepickera i tekstowego Comboboxa oraz wyłączenie Comboboxa w `fieldset`. Zasiane sekwencje porównują stan formularza i zdarzenia po każdym kroku w IIFE i ESM. [Regresje](tests/stability-followup.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje wydaniowe](tests/release-audit.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — dynamiczna zmiana właściciela formularza oraz osobne testy kontraktu resetu dla wszystkich kontrolek i kombinacji.
 - **Odpowiedzialność** — komponent formularza zajmuje się wartością swojego natywnego pola. FormValidate posiada komunikaty oraz powiązania walidacyjne. Sortable izoluje swoją reprezentację drag-and-drop.
 - **Kryterium odbioru** — scenariusze zapisu, czyszczenia, udanego i anulowanego resetu, przebudowy oraz przesłania potwierdzają spójny wynik API, DOM i FormData dla odpowiednich kontrolek, także z otwartą warstwą.
@@ -90,15 +90,15 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 5. Zdarzenia
 
 - **Kontrakt** — jedna rzeczywista zmiana dostarcza udokumentowaną sekwencję zdarzeń raz. Handlery widzą zatwierdzoną wartość.
-- **Pokrycie testami** — OTP emituje input, change i pl:change w ustalonej kolejności, a ponowne czyszczenie pustej wartości nie powtarza zdarzeń. Tooltip rozróżnia kursor, fokus i otwarcie przez API także wtedy, gdy występują równocześnie. Przeniesienie otwartego Popovera między dostępnymi hostami zachowuje liczbę zdarzeń `pl:show` i `pl:hide`. [Stabilność](tests/stability.spec.mjs) · [Regresje](tests/stability-followup.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs)
+- **Pokrycie testami** — OTP emituje input, change i pl:change w ustalonej kolejności, a ponowne czyszczenie pustej wartości nie powtarza zdarzeń. Tooltip rozróżnia kursor, fokus i otwarcie przez API także wtedy, gdy występują równocześnie. Przeniesienie otwartego Popovera między dostępnymi hostami zachowuje liczbę zdarzeń `pl:show` i `pl:hide`. Testy sekwencji porównują dokładny przebieg zdarzeń formularzy i zamykania warstw. [Stabilność](tests/stability.spec.mjs) · [Regresje](tests/stability-followup.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — jednolity spis zdarzeń natywnych i komponentowych dla każdej mutacji oraz wywołania kolejnej zmiany w handlerze pierwszego zdarzenia.
 - **Odpowiedzialność** — komponent zatwierdza zmianę i wybiera moment emisji. Core zapewnia obecne kontrakty konstrukcji i anulowania zdarzeń komponentowych.
 - **Kryterium odbioru** — test każdego dokumentowanego sposobu zmiany sprawdza dokładną liczbę, kolejność i dane zdarzeń oraz stan widoczny w callbackach, również przy ponownym przypisaniu tej samej wartości. W połączonych scenariuszach zakończenie działania jednego komponentu nie zmienia niezależnie podtrzymywanego stanu innego.
 
 ### 6. destroy()
 
-- **Kontrakt** — demontaż usuwa zasoby swojej instancji, w tym listenery, timery, obserwatory i wygenerowany DOM. Jawnie współdzielony węzeł wielokrotnego użytku zostaje bez zasobów poprzedniej instancji i bez trzymania odłączonego hosta.
-- **Pokrycie testami** — zniszczenie jawne, automatyczne i powtórne, awarie callbacków, przywracanie deklaracji i zwalnianie zasobów Comboboxa oraz Tooltippa. [Lifecycle](tests/lifecycle.spec.mjs) · [Przywracanie DOM](tests/destroy.spec.mjs) · [Regresje](tests/stability-followup.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
+- **Kontrakt** — demontaż usuwa zasoby swojej instancji, w tym listenery, timery, obserwatory i wygenerowany DOM. Wspólny listener zachowuje rejestrację, dopóki ma właściciela. Jawnie współdzielony węzeł wielokrotnego użytku zostaje bez zasobów poprzedniej instancji i bez trzymania odłączonego hosta.
+- **Pokrycie testami** — zniszczenie jawne, automatyczne i powtórne, awarie callbacków, przywracanie deklaracji i zwalnianie zasobów Comboboxa oraz Tooltippa. Próba współdzielonego listenera sprawdza deduplikację wywołań i zwalnianie udziału przez abort, `once`, `off()` i `destroy()`. [Lifecycle](tests/lifecycle.spec.mjs) · [Przywracanie DOM](tests/destroy.spec.mjs) · [Regresje](tests/stability-followup.spec.mjs) · [Regresje wydaniowe](tests/release-audit.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
 - **Luki** — bilans surowych timerów i observerów w pozostałych rodzinach komponentów oraz odłączanie warstw przy konkurujących operacjach z Etapu 2.
 - **Odpowiedzialność** — Core kończy okres montowania i odtwarza zarządzane zmiany. Komponent lub helper zwalnia zasoby utworzone poza Core.
 - **Kryterium odbioru** — po powtarzalnej sekwencji montowań i demontaży bilans zasobów wraca do poziomu wyjściowego. Oczekujące prace poprzedniej instancji nie mutują DOM ani nie emitują zdarzeń.
@@ -106,7 +106,7 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 7. configure()
 
 - **Kontrakt** — przebudowa zachowuje związki komponentu z otoczeniem, a aktualne powiązania wskazują tylko na bieżącą reprezentację.
-- **Pokrycie testami** — odtworzenie Comboboxa przy istniejącym komunikacie i ponownej walidacji, zwolnienie starych zasobów oraz równoważność IIFE i ESM w sekwencji konfiguracji. [Regresje](tests/stability-followup.spec.mjs) · [Lifecycle](tests/lifecycle.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
+- **Pokrycie testami** — odtworzenie Comboboxa przy istniejącym komunikacie, zwolnienie starych zasobów oraz równoważność IIFE i ESM w sekwencji konfiguracji. Test Comboboxa w Modal sprawdza istniejący komunikat i powiązanie ARIA od razu po przebudowie, także gdy jest w drodze wynik starszego zapytania. [Regresje](tests/stability-followup.spec.mjs) · [Lifecycle](tests/lifecycle.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — odrębne testy aktualizacji ARIA przez aplikację po montowaniu oraz analogiczne relacje między pozostałymi komponentami.
 - **Odpowiedzialność** — Core wymienia okres montowania. Współpracujące komponenty uzgadniają stabilny punkt odniesienia i ponownie wiążą nowy DOM.
 - **Kryterium odbioru** — po configure() trwałe relacje nadal rozwiązują się do istniejących węzłów. Callbacki starej konfiguracji nie zmieniają nowego widoku, a test sprawdza stan bez wymuszania dodatkowego validate().
@@ -114,7 +114,7 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 8. mount()
 
 - **Kontrakt** — jeden element i jeden typ mają najwyżej jedną aktywną instancję i zestaw zasobów. Przeniesienie zachowuje tożsamość w udokumentowanych przypadkach.
-- **Pokrycie testami** — skanowanie, odpinanie i przywracanie DOM, import pojedynczego modułu po czym pełnego ESM, sekwencja skanu i remountu oraz ponowne otwarcie zachowanego Popovera po rzeczywistym odłączeniu z `data-pl-persist`. [Lifecycle](tests/lifecycle.spec.mjs) · [Moduły](tests/modules.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs)
+- **Pokrycie testami** — skanowanie, odpinanie i przywracanie DOM, import pojedynczego modułu po czym pełnego ESM, sekwencje wielokrotnego skanowania formularzy i remountu warstw oraz ponowne otwarcie zachowanego Popovera po rzeczywistym odłączeniu z `data-pl-persist`. [Lifecycle](tests/lifecycle.spec.mjs) · [Moduły](tests/modules.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — kombinacje późnych importów, zmian konfiguracji deklaratywnej i synchronicznych interwencji w init().
 - **Odpowiedzialność** — rejestr Core rozstrzyga tożsamość. Komponent rejestruje zasoby wyłącznie w aktualnym montowaniu.
 - **Kryterium odbioru** — powtarzanie dozwolonych wejść inicjalizacji nie zwiększa liczby instancji, listenerów, identyfikatorów ani wygenerowanych elementów dla tego samego pola.
@@ -122,7 +122,7 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 9. Asynchroniczność
 
 - **Kontrakt** — opóźniona odpowiedź, timer, observer oraz zakończenie starej operacji nie mogą zmienić stanu nowszej operacji.
-- **Pokrycie testami** — anulowane zapytania Comboboxa, odpowiedzi po odłączeniu i ponowne otwarcia Modal i Offcanvas. [Lifecycle](tests/lifecycle.spec.mjs) · [Stabilność](tests/stability.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
+- **Pokrycie testami** — anulowane zapytania Comboboxa, odpowiedzi po odłączeniu i ponowne otwarcia Modal i Offcanvas. Kontrolowane odpowiedzi sprawdzają stary wynik w oknie debounce, stary błąd po nowym wyniku oraz stary sukces po `configure()`, podczas gdy bieżący wynik jest w drodze. [Lifecycle](tests/lifecycle.spec.mjs) · [Zachowanie](tests/behavior.spec.mjs) · [Stabilność](tests/stability.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — różne kolejności ukończenia pracy w pozostałych nakładkach i odroczonych callbackach komponentów.
 - **Odpowiedzialność** — Core daje sygnał życia aktualnego montowania. Komponent odpowiada za identyfikację konkretnych operacji konkurujących w tym samym montowaniu.
 - **Kryterium odbioru** — testy wymuszające odwrotną kolejność odpowiedzi po remouncie i w jednej instancji pokazują wyłącznie skutki aktualnej operacji, w tym wydarzenia, ARIA i stan formularza.
@@ -130,15 +130,15 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 10. Modularność
 
 - **Kontrakt** — udokumentowane wejścia, po dołączeniu wymaganych zależności, dają to samo zachowanie, wygląd i zdarzenia co pełny bundle.
-- **Pokrycie testami** — pojedynczy import Modal, współdzielony Core i porównanie zasianej sekwencji IIFE z ESM. Osobne testy CSS weryfikują presety, warstwy i zakresy. [Moduły](tests/modules.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Zakresy stylu](tests/style-scopes.spec.mjs)
-- **Luki** — jeszcze niewdrożony produkcyjny CSS per komponent, pełna mapa zależności, integracja Buildera i test całej mapy na zainstalowanej paczce.
+- **Pokrycie testami** — pojedynczy import Modal, współdzielony Core i porównanie zasianej sekwencji IIFE z ESM. Testy CSS weryfikują presety, warstwy, zakresy, kolejność i deduplikację importów, kaskadę całej mapy, eksport Buildera oraz wygląd i zachowanie wybranych kompozycji w izolowanej stronie. [Moduły JS](tests/modules.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Zakresy stylu](tests/style-scopes.spec.mjs) · [Moduły CSS](tests/css-modules.spec.mjs)
+- **Luki** — przeglądarkowe próby zainstalowanego tarballa obejmują reprezentatywne kompozycje. Artefakt z docelowym numerem wersji wymaga potwierdzenia po nadaniu numeru.
 - **Odpowiedzialność** — build i manifest definiują zależności. Core oraz współdzielone helpery zapewniają interoperacyjność wspieranych wejść. Komponent zachowuje kontrakt bez ukrytych zależności od obecności innych modułów.
 - **Kryterium odbioru** — test rzeczywiście zainstalowanej paczki porównuje wynik pełny i modułowy dla wymaganych zestawów, w tym CSS, tematy, użycie presetów, fokus oraz brak duplikacji plików i instancji.
 
 ### 11. Anulowalność
 
 - **Kontrakt** — anulowana operacja pozostawia wcześniejszy stan i jego zasoby. Zużyte naciśnięcie Escape nie przechodzi do następnej warstwy, gdy wybrana warstwa odmówiła zamknięcia.
-- **Pokrycie testami** — anulowane zamknięcia, anulowanie otwarcia adaptera, zniszczenie z handlera zdarzenia anulowalnego i anulowany reset Rating. [Dismiss](tests/dismiss.spec.mjs) · [Adapter](tests/bootstrap-adapter.spec.mjs) · [Audyt API](tests/audit.spec.mjs) · [Regresje](tests/stability-followup.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
+- **Pokrycie testami** — anulowane zamknięcia, anulowanie otwarcia adaptera, zniszczenie z handlera zdarzenia anulowalnego i anulowane resety formularzy. Przed odmową i po niej test porównuje top layer, klasy, fokus, scroll lock i rejestrację Escape. Test dynamicznego Modala sprawdza usunięcie wygenerowanych elementów, zwrot użyczonego węzła i rozstrzygnięcie obietnic. [Dismiss](tests/dismiss.spec.mjs) · [Adapter](tests/bootstrap-adapter.spec.mjs) · [Audyt API](tests/audit.spec.mjs) · [Regresje](tests/stability-followup.spec.mjs) · [Regresje wydaniowe](tests/release-audit.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — pełna macierz skutków ubocznych anulowanych działań w pozostałych formularzach i nakładkach.
 - **Odpowiedzialność** — Core propaguje anulowanie zdarzeń komponentowych i koniec montowania. Wywoływany komponent odkłada mutacje do chwili, gdy operacja jest dozwolona. Helper Escape rozlicza bieżące naciśnięcie.
 - **Kryterium odbioru** — test anulowania każdej obsługiwanej operacji porównuje wartość, DOM, fokus, liczbę zasobów i zdarzenia przed i po próbie, również po upływie poprzednio zaplanowanych prac.
@@ -146,15 +146,15 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 12. Reentrancy
 
 - **Kontrakt** — synchroniczne wywołanie publicznego API w handlerze rozpoczyna poprawną operację, kontynuuje bieżącą lub ją zatrzymuje zgodnie z kontraktem. Po wyjściu wszystkie widoczne skutki należą do aktualnego stanu.
-- **Pokrycie testami** — ponowne otwarcie Modal i Offcanvas w pl:hide oraz synchroniczne usunięcie i disposal adaptera. [Stabilność](tests/stability.spec.mjs) · [Dismiss](tests/dismiss.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
-- **Luki** — powtórne `show()`, `configure()` i `destroy()` w callbackach w innych nakładkach i formularzach. Przegląd nie ujednolicił mechanizmów o różnych kontraktach.
+- **Pokrycie testami** — ponowne otwarcie Modal i Offcanvas w `pl:hide`, synchroniczne usunięcie i disposal adaptera oraz zagnieżdżone `show()` i `hide()` w `pl:beforeshow` Tooltippa i Popovera. Testy sprawdzają liczbę zdarzeń i wpisów Escape, ARIA i skutki anulowania. Tooltip dodatkowo sprawdza przekazanie wspólnego dymka, a Popover przywrócenie użyczonej zawartości podczas demontażu. [Stabilność](tests/stability.spec.mjs) · [Dismiss](tests/dismiss.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Regresje nakładek](tests/stability-followup.spec.mjs)
+- **Luki** — pełne pokrycie kombinacji `show()`, `hide()`, `configure()` i `destroy()` w pozostałych callbackach nakładek i formularzy.
 - **Odpowiedzialność** — komponent posiada maszynę stanu i weryfikuje tożsamość operacji po zewnętrznym callbacku. Core pomaga rozpoznać przerwane montowanie.
 - **Kryterium odbioru** — testy zagnieżdżonych wywołań sprawdzają stan instancji, klasy przejścia, ARIA, fokus, zasoby oraz dokładną liczbę zdarzeń po osiągnięciu stanu końcowego.
 
 ### 13. Integralność animacji
 
 - **Kontrakt** — zakończenie, anulowanie lub zastąpienie animacji nie może nadpisać bieżących klas, fokusu, widoczności ani zdarzeń końcowych.
-- **Pokrycie testami** — przerwane animacje Alert i Toggle, ponowne otwarcie wskazówki adaptera podczas zanikania oraz ruch ograniczony i normalny podczas wielokrotnych zmian motywu oraz akcentu. [Lifecycle](tests/lifecycle.spec.mjs) · [Dismiss](tests/dismiss.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs)
+- **Pokrycie testami** — przerwane animacje Alert i Toggle, ponowne otwarcie wskazówki adaptera podczas zanikania oraz ruch ograniczony i normalny podczas wielokrotnych zmian motywu oraz akcentu. Test nakładek jawnie anuluje zastąpioną animację otwarcia i kończy bieżącą animację zamknięcia przez WAAPI. [Lifecycle](tests/lifecycle.spec.mjs) · [Dismiss](tests/dismiss.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Kontrakty Etapu 2](tests/architecture-stage-two.spec.mjs)
 - **Luki** — jawne wymuszenie kolejności `Animation.finish()` i `Animation.cancel()` w każdej rodzinie komponentów oraz zmiana preferencji ruchu w środku operacji.
 - **Odpowiedzialność** — helper animacji określa sposób oczekiwania na zakończenie. Właściciel stanu uzależnia efekty końcowe od nadal aktualnej operacji i obsługuje anulowanie.
 - **Kryterium odbioru** — testy kończą lub zastępują animacje w obu kolejnościach i porównują rzeczywisty stan docelowy przy obu preferencjach ruchu. Asercje czekają na stan obserwowalny albo na właściwą animację, z zachowaniem tego samego oczekiwanego wyglądu.
@@ -162,8 +162,8 @@ Stan po poprawkach Etapu 1. Każdy punkt poniżej określa aktualne pokrycie, po
 ### 14. Integralność kontekstu stylistycznego (Theme Context Integrity)
 
 - **Kontrakt** — komponent zachowuje właściwy kontekst design tokens, presetu, akcentu, motywu, kierunku tekstu i lokalnych nadpisań niezależnie od sposobu hostowania wygenerowanego DOM.
-- **Pokrycie testami** — testy motywów, presetów, zagnieżdżonych zakresów stylistycznych i dynamicznej zmiany akcentów. Próba z Tooltippem w dialogu porównuje wynik szybkiego przełączania motywów i akcentów z ustaloną konfiguracją docelową. Testy Popovera porównują kontekst i pozycję z nową kotwicą po zmianie hosta. [Zakresy stylu](tests/style-scopes.spec.mjs) · [Kontrast i akcenty](tests/contrast.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs)
-- **Luki** — każde otwarcie odczytuje bieżące nazwy i wartości tokenów. Otwarty portal aktualizuje kontekst po obsługiwanej zmianie atrybutu na ścieżce źródła lub hosta, preferencji systemowej albo rozmiaru okna. Edycja reguły bezpośrednio przez CSSOM pojawia się w otwartym portalu przy najbliższej takiej aktualizacji. Przeniesienie kotwicy Popovera jest objęte własnym kontraktem i testami między dialogami. Analogiczne transfery innych nakładek wymagają osobnego sprawdzenia.
+- **Pokrycie testami** — testy motywów, presetów, zagnieżdżonych zakresów stylistycznych i dynamicznej zmiany akcentów. Próba z Tooltippem w dialogu porównuje wynik szybkiego przełączania motywów i akcentów z ustaloną konfiguracją docelową. Osobne testy porównują pozycję i kontekst otwartego Tooltippa oraz Popovera po zmianie hosta. Dla Tooltippa sprawdzają również fokus, Escape, własne tokeny, RTL, oba ustawienia ruchu oraz sprzątanie przy faktycznym odłączeniu. [Zakresy stylu](tests/style-scopes.spec.mjs) · [Kontrast i akcenty](tests/contrast.spec.mjs) · [Integracje](tests/component-integration.spec.mjs) · [Regresje Etapu 1](tests/architecture-stage-one.spec.mjs) · [Przenoszenie portalu](tests/portal-move.spec.mjs)
+- **Luki** — każde otwarcie odczytuje bieżące nazwy i wartości tokenów. Otwarty portal aktualizuje kontekst po obsługiwanej zmianie atrybutu na ścieżce źródła lub hosta, preferencji systemowej albo rozmiaru okna. Edycja reguły bezpośrednio przez CSSOM pojawia się w otwartym portalu przy najbliższej takiej aktualizacji. Transfery kotwic pozostałych nakładek wymagają osobnego sprawdzenia.
 - **Odpowiedzialność** — system design tokens odpowiada za rozwiązywanie wartości stylistycznych, a właściciel generowanego DOM za zachowanie właściwego kontekstu przy otwarciu, zmianie hosta i zmianach zakresu źródłowego.
 - **Kryterium odbioru** — komponent zachowuje zamierzony wygląd po zmianie hosta, motywu, akcentu, kierunku tekstu i lokalnych nadpisań. Test porównuje obliczone właściwości i rzeczywiste położenie między równoważnymi wariantami hostowania. W tym samym przebiegu sprawdza poprawność fokusu, powiązań dostępności i top layer przy każdej zmianie kontekstu.
 
@@ -215,26 +215,69 @@ Optymalizacja zaliczyła ukierunkowany zestaw integracyjny w Chromium (118 test�
 
 ### Etap 2 — odporność architektury
 
-- [ ] Deterministyczne testy sekwencji operacji.
-- [ ] Testy przywracania fokusu w zagnieżdżonych warstwach.
-- [ ] Testy anulowania i zastępowania operacji asynchronicznych.
+- [x] Deterministyczne testy sekwencji operacji.
+- [x] Testy przywracania fokusu w zagnieżdżonych warstwach.
+- [x] Testy anulowania i zastępowania operacji asynchronicznych.
 
 Każda sekwencja ma model referencyjny, seed, zapis operacji i asercje po każdym ustalonym kroku. Dla warstw obserwować fokus, top layer, Escape, ARIA i scroll lock. Dla formularzy porównywać wartość, DOM, FormData i zdarzenia. Wymuszać kolejność ukończenia odpowiedzi i animacji przez warunki obserwowalne. Wynik niepowodzenia ma podawać seed, silnik, profil importu i prefiks odtwarzający problem.
 
+| Zadanie | Pokrycie uzyskane podczas stabilizacji | Uzupełnienie Etapu 2 |
+| --- | --- | --- |
+| Sekwencje deterministyczne | Zasiana sekwencja Modal i Tooltip w IIFE oraz ESM. Kontrola montowania, Escape, blokady przewijania i warstw. | Każdy profil ma asercje modelu i komunikat z prefiksem operacji. Dwa seedy formularza łączą Combobox, FormValidate i OTP oraz porównują DOM, FormData, ARIA i dokładne zdarzenia. |
+| Fokus w zagnieżdżonych warstwach | Zamykanie stosu z dostępnymi wyzwalaczami i transfer Popovera między dialogami. | Testy usuniętego, wyłączonego, ukrytego lub przeniesionego wyzwalacza, wyboru aplikacji, odpowiednika po `id` lub `data-pl-focus-key` oraz braku właściwego zastępstwa po zamknięciu ostatniej warstwy. |
+| Anulowanie i zastępowanie | Guardy życia i generacji, testy zapytań Comboboxa, zastępowanie animacji Comboboxa i anulowanie resetu. | Rozstrzyganie odpowiedzi w zadanej kolejności, także przed końcem debounce. Jawne wstrzymanie, anulowanie i zakończenie animacji warstwy z asercjami zdarzeń, fokusu i zasobów. |
+
+Modal i Offcanvas używają tej samej kolejności przywracania fokusu. Prawidłowy fokus ustawiony przez aplikację ma pierwszeństwo. Dalej sprawdzane są dostępność pierwotnego wyzwalacza oraz jego odpowiednik o zapisanym `data-pl-focus-key` lub `id`. Cel zastępczy pochodzi z najwyższej aktywnej warstwy albo z zapisanego kontekstu wyzwalacza. Plossy zapisuje najbliższy dialog, formularz, obszar strukturalny lub grupę, a w razie ich braku bezpośredniego rodzica. Gdy zabraknie tam dostępnej kontrolki, Plossy zachowuje rozstrzygnięcie przeglądarki. [Wzorzec dialogu WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+
+Pierwsze testy na buildzie po Etapie 1 wykazały pięć błędów fokusu. Natywne zamknięcie nie wybierało zastępstwa przy niedostępnym wyzwalaczu, a ponowne wywołanie `focus()` przez Plossy mogło nadpisać wybór aplikacji. Osobne testy potwierdziły brak wyszukiwania odpowiednika po `id` i `data-pl-focus-key` przed dodaniem tej ścieżki.
+
+**Weryfikacja Etapu 2.** Ukierunkowany zestaw 262 testów przeszedł w Chromium. Firefox i WebKit zaliczyły po 261, pomijając test IME zależny od Chromium DevTools Protocol. Zaliczone zostały także wszystkie 12 nowych przypadków w każdym silniku, po pięć testów axe otwartych warstw, 20 porównań wizualnych przy identycznych sumach kontrolnych baseline’ów, build dystrybucji i dokumentacji oraz typecheck Bundler i NodeNext. Pełny odbiór paczki przewiduje Etap 4.
+
+W pierwszym przebiegu WebKit test Toggle wysłał Spację po potwierdzeniu zmiany viewportu, zanim `MediaQueryList` zaktualizował wynik. Pomiar powtórzył to na buildzie po Etapie 1. Test oczekuje teraz na aktywację Toggle przed wysłaniem klawisza i przeszedł 30 powtórzeń w WebKit.
+
+**Koszt przywracania fokusu.** W lokalnym pomiarze Chromium 159 mediana dziewięciu prób wzrosła z 15,0 do 15,8 ms na 80 cykli Modal nad Offcanvas. Oba buildy korzystały z tego samego CSS i miały wyłączone animacje. Główny minifikowany JS wzrósł o 383 B gzip. Minifikowany CSS pozostał identyczny bajtowo.
+
 ### Etap 3 — modularność CSS
 
-- [ ] Produkcyjna mapa zależności.
-- [ ] Eksporty npm i CDN.
-- [ ] Integracja Buildera.
-- [ ] Porównanie pełnej i modularnej dystrybucji.
+- [x] Produkcyjna mapa zależności.
+- [x] Eksporty npm i CDN.
+- [x] Integracja Buildera.
+- [x] Porównanie pełnej i modularnej dystrybucji.
 
-Rozbudować zweryfikowany prototyp o inwentarz wszystkich składników, jawny resolver zależności, zgodność istniejących wejść i test eksportu Buildera z czystej sesji. Porównanie obejmuje działanie oraz wygląd podczas zmiany motywu, z opcjonalnymi i obowiązkowymi komponentami towarzyszącymi oraz w niezależnych hostach.
+Manifest bierze kolejność z `_components.scss`, `_utilities.scss` i `_presets.scss`. Mapa rozróżnia style wymagane przez komponent i opcjonalne style treści aplikacji. Resolver składa wszystkie wybrane moduły w jednym przebiegu, zwraca ścieżki npm i CDN oraz ładuje presety po utilities. Profil podstawowy zawiera tokeny, bazę HTML, wspólne stany, klasy dostępności, inwersję i ochronę atrybutu `hidden`. Modal pobiera natywne pola wymagane przez `prompt()`, a pełny Form dołącza pozostałe reguły z tego samego źródła SCSS.
+
+Builder używa tej samej mapy i resolvera. Koduje wybór dystrybucji w udostępnianym URL. Starsze odnośniki wybierają pełny rdzeń. Wersja w adresie CDN modularnego eksportu jest przypięta do dokładnej wersji paczki. Kod wynikowy składa się z uporządkowanych odnośników `<link>` i dotychczasowego JavaScriptu. [Katalog budowania](build/css-catalog.mjs) · [Resolver](src/css/resolve.mjs)
+
+**Rozmiary CSS w bajtach.** Polecenie `node build/css-sizes.mjs` mierzy pliki po `npm run dist`. Suma CDN kompresuje każde żądanie osobno. Wynik bundlera pochodzi z jednego wejścia CSS skompilowanego przez esbuild. Oba pomiary uwzględniają nagłówki zachowane w danym wyniku i używają gzip 9 oraz Brotli 11.
+
+Builder porównuje rozmiary arkuszy z własnego eksportu z pojedynczym `plossy.min.css`, korzystając z pomiarów plików z bieżącego buildu. Wskazuje formaty, w których pełny arkusz jest mniejszy. Dla dowolnego wybranego zestawu modularnego podaje polecenie do pomiaru tego samego zestawu po połączeniu w esbuild.
+
+| Zestaw | Wariant | Minified | gzip | Brotli |
+| --- | --- | ---: | ---: | ---: |
+| Pełny arkusz | Jeden plik | 523 389 | 76 320 | 58 636 |
+| Baza i wspólne utilities | CDN, 2 pliki | 55 559 | 7 439 | 6 298 |
+| Button, bazowy Soft | CDN, 3 pliki | 72 147 | 9 983 | 8 510 |
+| Modal i zależności, bazowy Soft | CDN, 6 plików | 88 691 | 14 310 | 12 203 |
+| Modal i zależności, bazowy Soft | Bundler | 88 506 | 12 229 | 9 929 |
+| Modal i zależności, wszystkie presety | CDN, 15 plików | 113 532 | 21 790 | 18 604 |
+| Modal i zależności, wszystkie presety | Bundler | 113 338 | 16 092 | 12 897 |
+| Modal i pełny Form, wszystkie presety | CDN, 16 plików | 140 530 | 28 135 | 23 961 |
+| Wszystkie moduły, utilities i presety | CDN, 80 plików | 544 336 | 128 234 | 107 961 |
+| Wszystkie moduły, utilities i presety | Bundler | 524 348 | 76 375 | 58 874 |
+
+Dotychczasowe pliki dystrybucyjne zachowują tożsamość bajtową. Dla całego zestawu przed minifikacją Sass emituje identyczny arkusz w obu wariantach. Pełny arkusz pozostaje mniejszym transferem, gdy strona przez CDN ładuje wszystkie komponenty.
+
+**Weryfikacja Etapu 3.** Chromium, Firefox i WebKit zaliczyły osiem nowych przypadków, w tym 100 uporządkowanych par stylów w obu motywach oraz przełączanie presetów i preferencji ruchu. Porównanie Modal obejmuje style obliczone, zrzut piksel w piksel, fokus, Escape i wynik `prompt()`. Osobne testy obejmują FormValidate i Combobox, Tooltip, Notification, Slideshow, utilities oraz odtworzenie i wykonanie eksportu Buildera. Przeszło 20 porównań z dotychczasowymi baseline’ami, build dystrybucji i dokumentacji oraz typecheck Bundler i NodeNext. Integracja Buildera używała lokalnych plików pod adresami CDN. [Kontrakty modularności CSS](tests/css-modules.spec.mjs)
+
+Lokalny tarball zawiera 450 plików. Próba po instalacji rozwiązała 94 ścieżki modularne, sprawdziła dotychczasowe importy, kompilację Sass i typy oraz uruchomiła Modal w trzech silnikach. Pierwszy test w Firefoxie liczył powtórne żądania CSS przy niedeklarowanym kodowaniu dokumentu testowego. Po podaniu UTF-8 każde żądanie odpowiadało jednemu arkuszowi, a asercja liczby pobrań pozostała w teście. Audyt końcowego wydania pozostaje częścią Etapu 4.
 
 ### Etap 4 — odbiór wydania
 
-- [ ] Pełna macierz trzech silników.
-- [ ] Regresja wizualna.
-- [ ] Testy instalowalnej paczki.
+- [x] Pełna macierz trzech silników w zakresie bramki wydania.
+- [x] Regresja wizualna.
+- [x] Testy instalowalnej paczki.
 - [ ] Niezależny audyt końcowy.
 
 Odbiór dotyczy tego samego artefaktu, który ma zostać wydany. Weryfikacja obejmuje zawartość paczki, eksporty, typy, rozmiar, wynik macierzy, zgodność z baseline’ami i najnowsze kryteria odbioru niezmienników.
+
+[Raport lokalnego odbioru](RELEASE-READINESS.md) zapisuje wyniki dla 14 niezmienników, łączny wynik bramki po zatwierdzeniu ośmiu eksportów CSS oraz pomiary na zainstalowanej paczce. Rozszerzony test warstw w Chromium pozostał nieukończony z powodu limitu czasu. Domyślna próba CI i oddzielne porównanie 16 konfiguracji przeszły. Kontrolny tarball zawiera bieżącą wersję z manifestu.

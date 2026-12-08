@@ -6,8 +6,8 @@ description: Know Bootstrap? Its utility classes, grid and helpers work in Ploss
 **The Bootstrap layer is optional.** It's a separate file, not part of `plossy.min.css` — load it after Plossy when you want Bootstrap's class names to work:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.10/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
 ```
 
 Plossy itself doesn't need Bootstrap or this layer: every component works with `pl-*` classes alone.

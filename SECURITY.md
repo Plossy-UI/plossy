@@ -16,13 +16,13 @@ You'll get a reply within 3 working days. Once the fix is released, the problem 
 
 ## Design rules
 
-Plossy treats the contents of `data-pl-*` attributes — and, in the Bootstrap adapter, of `data-bs-*` / `data-*` and `title` — as potentially untrusted — in shops and CMSs they can come from users. That's why:
+Plossy treats component content from `data-pl-*`, `data-bs-*`, Bootstrap data attributes and native `title` attributes as potentially untrusted. Shops and CMSs may populate these attributes with user content.
 
-- options that insert HTML (`html` in tooltip and popover) work only when set from JavaScript and are ignored in attributes,
+- native Tooltip and Popover render attribute content as text, including when JavaScript enables HTML for explicitly supplied titles or content,
 - in the Bootstrap adapter, `data-bs-html` is ignored; with `html: true` set from JavaScript, content that is still read from an attribute is sanitized (formatting tags only, no scripts, `on*` attributes or `javascript:` addresses),
 - attribute options (both `key: value` and JSON) accept only the component's known options,
-- addresses a component sends data to (upload `url`, combobox `source`) are accepted from attributes only on the same origin — other origins must be set from JavaScript,
-- lightbox opens only `http(s)`, relative, `blob:` and media `data:` addresses — never `javascript:` — and embeds pages in a sandbox by default,
+- upload `url` and combobox `source` accept declarative URLs only over HTTP(S) on the document's non-opaque origin. Server-side authorization and CSRF protection still apply to upload endpoints,
+- lightbox validates media URLs and embeds pages in a sandbox by default. Overriding the sandbox requires JavaScript,
 - generated markup has no inline `style` attributes.
 
 Content you pass from JavaScript with `html: true` is inserted as HTML unchanged — use it only for trusted content. Reports about the Bootstrap adapter (`plossy.bootstrap.js`) are handled the same way as reports about the core.

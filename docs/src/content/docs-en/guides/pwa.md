@@ -68,5 +68,5 @@ Serve Plossy from your own origin (copy `dist/` from the npm package) rather tha
 ## Honest limits
 
 - **Plossy doesn't create the PWA for you** — no service worker, manifest, routing or offline storage. Use your tool of choice (e.g. Workbox) and keep Plossy for the interface.
-- **Size:** about <!-- size:css -->76 kB<!-- /size --> (full CSS) or <!-- size:core -->72 kB<!-- /size --> (core) plus <!-- size:js -->94 kB<!-- /size --> of JavaScript, gzipped — cached once, but it counts for the very first visit on slow networks.
+- **Size:** about <!-- size:css -->76 kB<!-- /size --> (full CSS) or <!-- size:core -->72 kB<!-- /size --> (core) plus <!-- size:js -->96 kB<!-- /size --> of JavaScript, gzipped — cached once, but it counts for the very first visit on slow networks.
 - **Modern browsers only** — which in practice matches the browsers that support installable PWAs.

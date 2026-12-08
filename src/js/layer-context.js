@@ -3,6 +3,15 @@
 // declarations on the widget itself continue to win in the ordinary cascade.
 const bridges = new WeakMap();
 
+export function accessibleAnchor(el) {
+  if (el.closest('dialog:not([open]), [inert]')) return false;
+  const doc = el.ownerDocument;
+  const focusedModal = doc.activeElement?.closest('dialog:modal');
+  if (focusedModal) return focusedModal.contains(el);
+  const modals = doc.querySelectorAll('dialog:modal');
+  return !modals.length || (modals.length === 1 && modals[0].contains(el));
+}
+
 function addCustomNames(style, names) {
   const count = style.length;
   for (let index = 0; index < count; index++) {

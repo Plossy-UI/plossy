@@ -1,0 +1,4 @@
+// The hidden attribute wins over display utilities (.pl-display-block, .d-flex …).
+[hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
