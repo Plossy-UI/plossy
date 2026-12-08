@@ -33,6 +33,32 @@ html {
   scroll-padding-top: calc(var(--docs-header-h) + 1.5rem);
 }
 
+// Optyczne wyśrodkowanie etykiet. W Pop i Toy dolna krawędź cienia
+// dodatkowo przesuwa środek widocznego przycisku w dół.
+:where(:root, [data-pl-style]) {
+  --docs-button-label-offset: 0.5px;
+}
+
+[data-pl-style='glass'] {
+  --docs-button-label-offset: 1.5px;
+}
+
+:is([data-pl-style='flat'], [data-pl-style='round'], [data-pl-style='pop']) {
+  --docs-button-label-offset: 2px;
+}
+
+[data-pl-style='toy'] {
+  --docs-button-label-offset: 3px;
+}
+
+:is([data-pl-style='elegant'], [data-pl-style='tender'], [data-pl-style='editorial'], [data-pl-style='paper']) {
+  --docs-button-label-offset: 0px;
+}
+
+:is(.pl-button, .btn):not(:where(.pl-button-icon, .pl-button-text, .pl-button-link, .btn-link)) {
+  padding-block: calc(0.4em + var(--docs-button-label-offset)) calc(0.4em - var(--docs-button-label-offset));
+}
+
 // Miękkie przejście motywu (View Transitions).
 ::view-transition-old(root),
 ::view-transition-new(root) {

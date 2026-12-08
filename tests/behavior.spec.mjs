@@ -526,8 +526,8 @@ test('builder: Flat shadows are opt-in and exported with the preview settings', 
   await shape.check();
   await expect(strength).toHaveValue('0');
   await expect(exportHtml).not.toContainText(attr);
-  await strength.fill('1.5');
-  await size.fill('1.6');
+  await strength.fill('5');
+  await size.fill('5');
   await expect(root).toHaveAttribute(attr, '');
   await expect(preview).not.toHaveCSS('box-shadow', 'none');
   await expect(card).not.toHaveCSS('box-shadow', 'none');
@@ -537,7 +537,7 @@ test('builder: Flat shadows are opt-in and exported with the preview settings', 
   await expect(exportHtml).not.toContainText(attr);
   await expect(preview).toHaveCSS('box-shadow', 'none');
   await expect(card).toHaveCSS('box-shadow', 'none');
-  await size.fill('1.6');
+  await size.fill('5');
   await page.locator('#k-theme input[value=dark]').click();
   await expect(root).toHaveAttribute('data-pl-theme', 'dark');
   const value = await preview.evaluate((element) => getComputedStyle(element).boxShadow);
@@ -546,11 +546,13 @@ test('builder: Flat shadows are opt-in and exported with the preview settings', 
 
   const shared = page.url();
   await page.goto(shared);
+  await expect(strength).toHaveValue('5');
+  await expect(size).toHaveValue('5');
   await expect(root).toHaveAttribute(attr, '');
   await expect(card).toHaveCSS('box-shadow', value);
   const css = await page.locator('[data-kreator-css]').textContent();
-  expect(css).toContain('--pl-shadow-scale: 1.5');
-  expect(css).toContain('--pl-shadow-size: 1.6');
+  expect(css).toContain('--pl-shadow-scale: 5;');
+  expect(css).toContain('--pl-shadow-size: 5;');
 
   await shape.uncheck();
   await expect(exportHtml).not.toContainText(attr);

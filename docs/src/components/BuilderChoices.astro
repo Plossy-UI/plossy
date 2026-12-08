@@ -22,7 +22,7 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
           <span class="check"></span>
           {(choice.color || choice.accent) &&
             <span class="swatch" style={choice.color && `--swatch: ${choice.color}`} data-pl-accent={choice.accent} />}
-          {choice.label}
+          <span class="choice-text">{choice.label}</span>
         </span>
       </label>
     ))}
@@ -58,7 +58,7 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
     min-height: 2rem;
     padding: 0.25rem 0.75rem;
     border: 1px solid var(--pl-border-strong);
-    border-radius: 999px;
+    border-radius: var(--pl-radius-md);
     background: var(--pl-surface);
     color: var(--pl-text);
     font-size: var(--pl-text-sm);
@@ -79,6 +79,27 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
   input:focus-visible + .pill {
     outline: 2px solid var(--pl-text);
     outline-offset: 2px;
+  }
+
+  .check,
+  .swatch {
+    position: relative;
+    inset-block-start: -1px;
+  }
+
+  /* Optical alignment of the visible letterforms within the pill. */
+  .choice-text {
+    position: relative;
+    inset-block-start: 2px;
+  }
+
+  :global(html:is([data-pl-style='editorial'], [data-pl-style='tender'])) .choices .choice-text {
+    inset-block-start: 1px;
+  }
+
+  :global(html:is([data-pl-style='elegant'], [data-pl-style='paper'])) .choices .choice-text,
+  :global(html:is([data-pl-style='editorial'], [data-pl-style='tender'])) .choices :is(.check, .swatch) {
+    inset-block-start: 0;
   }
 
   .check {
