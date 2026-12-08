@@ -241,10 +241,14 @@ test('independent utilities and widget recipes match full CSS during composed in
 test('Builder restores a modular share link and its exact CDN export works in isolation', async ({ page, browser }) => {
   await page.goto('/builder/#style=toy&theme=dark&accent=plum');
   await expect(page.locator('[data-kreator-html]')).toContainText('dist/plossy.core.min.css');
-  await page.selectOption('#k-css-mode', 'modules');
-  await page.selectOption('#k-css-components', ['modal', 'button']);
-  await page.selectOption('#k-css-presets', ['glass', 'flat']);
-  await page.selectOption('#k-css-utilities', 'all');
+  await page.locator('#k-css-mode input[value=modules]').check();
+  for (const name of ['modal', 'button']) {
+    await page.locator(`#k-css-components input[value="${name}"]`).check();
+  }
+  for (const name of ['glass', 'flat']) {
+    await page.locator(`#k-css-presets input[value="${name}"]`).check();
+  }
+  await page.locator('#k-css-utilities input[value=all]').check();
   await expect(page.locator('[data-kreator-html]')).toContainText('dist/css/utilities.css');
   const exported = await page.locator('[data-kreator-html]').textContent();
   const expected = paths({ components: ['modal', 'button'], presets: ['toy', 'glass', 'flat'], utilities: 'all' });
@@ -259,11 +263,14 @@ test('Builder restores a modular share link and its exact CDN export works in is
     params.append('preset', '../invalid');
     url.hash = params.toString();
     await shared.goto(url.href);
-    await expect(shared.locator('#k-css-mode')).toHaveValue('modules');
-    await expect(shared.locator('#k-css-components')).toHaveValues(['button', 'modal']);
+    await expect(shared.locator('#k-css-mode input[value=modules]')).toBeChecked();
+    await expect(shared.locator('#k-css-components input:checked')).toHaveCount(2);
+    for (const name of ['button', 'modal']) {
+      await expect(shared.locator(`#k-css-components input[value=${name}]`)).toBeChecked();
+    }
     await expect(shared.locator('[data-kreator-html]')).toHaveText(exported);
     await shared.goto(new URL('/builder/#style=toy&theme=dark&accent=plum', url).href);
-    await expect(shared.locator('#k-css-mode')).toHaveValue('core');
+    await expect(shared.locator('#k-css-mode input[value=core]')).toBeChecked();
     await expect(shared.locator('[data-kreator-html]')).toContainText('dist/plossy.core.min.css');
 
     const isolated = await clean.newPage();
@@ -317,9 +324,13 @@ test('Builder compares the unique CDN files with the full stylesheet in all thre
   await check(['dist/plossy.core.min.css', 'dist/presets/glass.min.css'], 'en');
   await expect(details).toBeHidden();
 
-  await page.selectOption('#k-css-mode', 'modules');
-  await page.selectOption('#k-css-components', ['modal', 'button']);
-  await page.selectOption('#k-css-presets', ['glass', 'toy']);
+  await page.locator('#k-css-mode input[value=modules]').check();
+  for (const name of ['modal', 'button']) {
+    await page.locator(`#k-css-components input[value="${name}"]`).check();
+  }
+  for (const name of ['glass', 'toy']) {
+    await page.locator(`#k-css-presets input[value="${name}"]`).check();
+  }
   const assets = paths({ components: ['modal', 'button'], presets: ['glass', 'toy'] });
   await check(assets, 'en');
   await expect(verdict).toBeEmpty();
@@ -333,9 +344,13 @@ test('Builder compares the unique CDN files with the full stylesheet in all thre
   expect(bundled.brotli).toBeLessThan(cdn.brotli);
   expect(full).toEqual(baseline);
 
-  await page.selectOption('#k-css-components', manifest.components);
-  await page.selectOption('#k-css-presets', manifest.presets.filter((name) => name !== 'soft'));
-  await page.selectOption('#k-css-utilities', 'all');
+  for (const name of manifest.components) {
+    await page.locator(`#k-css-components input[value="${name}"]`).check();
+  }
+  for (const name of manifest.presets.filter((name) => name !== 'soft')) {
+    await page.locator(`#k-css-presets input[value="${name}"]`).check();
+  }
+  await page.locator('#k-css-utilities input[value=all]').check();
   const complete = paths({ components: manifest.components, presets: manifest.presets, utilities: 'all' });
   await check(complete, 'en');
   await expect(verdict).toContainText('The full bundle is smaller');

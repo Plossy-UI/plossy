@@ -388,13 +388,15 @@ test('builder: settings change the preview, and exported CSS gives the same look
   // No animations — colors are read right after changing settings.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, '/builder/');
-  await page.selectOption('#k-style', 'flat');
+  await page.locator('#k-style input[value=flat]').check();
   await page.locator('input[name=accentOn]').check();
   await page.locator('#k-h').fill('150');
   await page.locator('#k-l').fill('0.7');
   await page.locator('input[name=shapeOn]').check();
   await page.locator('#k-r').fill('20');
-  await page.locator('[data-kreator-theme=dark]').click();
+  await page.locator('#k-theme input[value=light]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#k-theme input[value=dark]')).toBeChecked();
 
   const look = (selector) =>
     page.evaluate((sel) => {
@@ -423,7 +425,7 @@ test('builder: settings change the preview, and exported CSS gives the same look
 
   // The link restores the settings.
   await page.goto(shared);
-  await expect(page.locator('#k-style')).toHaveValue('flat');
+  await expect(page.locator('#k-style input[value="flat"]')).toBeChecked();
   await expect(page.locator('#k-h')).toHaveValue('150');
   await expect(page.locator('html')).toHaveAttribute('data-pl-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('data-pl-style', 'flat');
@@ -437,7 +439,7 @@ test('builder: named, default and custom accents round-trip with validated setti
     const accent = page.locator('#k-accent');
     const custom = page.locator('input[name=accentOn]');
     const exportHtml = page.locator('[data-kreator-html]');
-    await expect(accent).toHaveValue('default');
+    await expect(accent.locator('input[value=default]')).toBeChecked();
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
         writeText: async (text) => { window.builderCopiedLink = text; },
@@ -446,7 +448,7 @@ test('builder: named, default and custom accents round-trip with validated setti
     await page.locator('[data-kreator-copy="link"]').click();
     expect(await page.evaluate(() => new URL(window.builderCopiedLink).hash)).toBe('#style=toy&theme=dark&accent=default');
     expect(new URL(page.url()).hash).toBe('');
-    await accent.selectOption('plum');
+    await accent.locator('input[value=plum]').check();
     await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'plum');
     await expect(exportHtml).toContainText('data-pl-accent="plum"');
     const named = page.url();
@@ -462,7 +464,7 @@ test('builder: named, default and custom accents round-trip with validated setti
     await custom.uncheck();
     await expect(page.locator('html')).toHaveAttribute('data-pl-accent', 'plum');
 
-    await accent.selectOption('default');
+    await accent.locator('input[value=default]').check();
     await expect(exportHtml).not.toContainText('data-pl-accent');
     const defaultLink = page.url();
     await clean.addInitScript(() => {
@@ -488,13 +490,13 @@ test('builder: named, default and custom accents round-trip with validated setti
     await expect(clean.locator('#k-l')).toHaveValue('0.65');
 
     await clean.goto(new URL('/builder/#style=unknown&theme=invalid&accent=custom&accentPreset=unknown&l=NaN&c=99&h=&fd=unknown', named).href);
-    await expect(clean.locator('#k-style')).toHaveValue('soft');
+    await expect(clean.locator('#k-style input[value="soft"]')).toBeChecked();
     await expect(clean.locator('html')).toHaveAttribute('data-pl-theme', 'light');
-    await expect(clean.locator('#k-accent')).toHaveValue('default');
+    await expect(clean.locator('#k-accent input[value="default"]')).toBeChecked();
     await expect(clean.locator('#k-l')).toHaveValue('0.52');
     await expect(clean.locator('#k-c')).toHaveValue('0.21');
     await expect(clean.locator('#k-h')).toHaveValue('282');
-    await expect(clean.locator('#k-fd')).toHaveValue('');
+    await expect(clean.locator('#k-fd input[value=""]')).toBeChecked();
 
     await bare(clean, '<button id="exported" class="pl-button pl-button-primary">Exported</button>');
     const exportedPrimary = await clean.locator('#exported').evaluate((element, html) => {
@@ -536,7 +538,7 @@ test('builder: Flat shadows are opt-in and exported with the preview settings', 
   await expect(preview).toHaveCSS('box-shadow', 'none');
   await expect(card).toHaveCSS('box-shadow', 'none');
   await size.fill('1.6');
-  await page.locator('[data-kreator-theme=dark]').click();
+  await page.locator('#k-theme input[value=dark]').click();
   await expect(root).toHaveAttribute('data-pl-theme', 'dark');
   const value = await preview.evaluate((element) => getComputedStyle(element).boxShadow);
   expect(value).not.toBe('none');

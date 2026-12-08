@@ -1,0 +1,104 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  choices: { value: string; label: string; description?: string; color?: string; accent?: string }[];
+  selected?: string;
+  multiple?: boolean;
+  describedBy?: string;
+}
+
+const { id, name, label, choices, selected, multiple = false, describedBy } = Astro.props;
+---
+
+<div class="pl-form-field">
+  <span class="pl-form-label" id={`${id}-label`}>{label}</span>
+  <div class="choices" id={id} role={multiple ? 'group' : 'radiogroup'} aria-labelledby={`${id}-label`} aria-describedby={describedBy}>
+    {choices.map((choice) => (
+      <label class="choice">
+        <input type={multiple ? 'checkbox' : 'radio'} name={name} value={choice.value} checked={choice.value === selected} aria-label={choice.label} title={choice.description} />
+        <span class="pill" aria-hidden="true">
+          <span class="check"></span>
+          {(choice.color || choice.accent) &&
+            <span class="swatch" style={choice.color && `--swatch: ${choice.color}`} data-pl-accent={choice.accent} />}
+          {choice.label}
+        </span>
+      </label>
+    ))}
+  </div>
+</div>
+
+<style>
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .choice {
+    position: relative;
+    display: inline-flex;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--pl-border-strong);
+    border-radius: 999px;
+    background: var(--pl-surface);
+    color: var(--pl-text);
+    font-size: var(--pl-text-sm);
+    line-height: 1.25;
+    pointer-events: none;
+  }
+
+  input:hover + .pill {
+    border-color: var(--pl-primary);
+  }
+
+  input:checked + .pill {
+    border-color: var(--pl-primary);
+    background: var(--pl-primary);
+    color: var(--pl-on-primary);
+  }
+
+  input:focus-visible + .pill {
+    outline: 2px solid var(--pl-text);
+    outline-offset: 2px;
+  }
+
+  .check {
+    display: none;
+    width: 0.65rem;
+    height: 0.4rem;
+    border-inline-start: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: translateY(-0.1rem) rotate(-45deg);
+  }
+
+  input:checked + .pill .check {
+    display: block;
+  }
+
+  .swatch {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 1px solid var(--pl-border-strong);
+    border-radius: 50%;
+    background: var(--swatch, var(--pl-primary));
+  }
+</style>
