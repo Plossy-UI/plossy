@@ -105,6 +105,7 @@ class Tooltip extends Component {
     html: { type: 'boolean' },
   };
   static primary = 'title';
+  static literalContent = true;
 
   init() {
     const { el, options } = this;

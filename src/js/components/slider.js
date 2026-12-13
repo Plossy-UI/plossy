@@ -42,7 +42,7 @@ export function spring({ from, to, velocity = 0, stiffness = 170, damping = 20, 
       return;
     }
     update(x, v);
-    frame = requestAnimationFrame(step);
+    if (active) frame = requestAnimationFrame(step);
   };
   frame = requestAnimationFrame(step);
   return handle;
@@ -86,9 +86,9 @@ export class Carousel extends Component {
   /** Returns false when there is no slide list. */
   setup() {
     const p = this.constructor.prefix;
-    const { el } = this;
+    const { el, signal } = this;
     this.itemAttr = `data-pl-${p}-item`;
-    this.list = $(`.pl-${p}-items`, el);
+    this.list = $$(`.pl-${p}-items`, el).find((list) => this._owns(list)) || null;
     if (!this.list) return false;
 
     this.index = 0;
@@ -152,16 +152,26 @@ export class Carousel extends Component {
     });
     this.on(document, 'visibilitychange', () => (document.hidden ? this.pause('hidden') : this.resume('hidden')));
     if (typeof IntersectionObserver === 'function') {
-      const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? this.resume('offscreen') : this.pause('offscreen')));
+      const io = new IntersectionObserver(([entry]) => {
+        if (signal.aborted) return;
+        if (entry.isIntersecting) this.resume('offscreen');
+        else this.pause('offscreen');
+      });
       io.observe(el);
       this.onDestroy(() => io.disconnect());
     }
     if (typeof MutationObserver === 'function') {
-      const mo = new MutationObserver(() => this.update());
+      const mo = new MutationObserver(() => {
+        if (!signal.aborted) this.update();
+      });
       mo.observe(this.list, { childList: true });
       this.onDestroy(() => mo.disconnect());
     }
-    this.onDestroy(() => clearTimeout(this._timer));
+    this.onDestroy(() => {
+      clearTimeout(this._timer);
+      this._timer = 0;
+      this.generatedNavs.clear();
+    });
     return true;
   }
 
@@ -201,8 +211,11 @@ export class Carousel extends Component {
         const current = [...nav.children].map((li) => li.getAttribute(this.itemAttr)).join();
         if (current !== indexes.join()) {
           nav.innerHTML = indexes
-            .map((i) => `<li ${this.itemAttr}="${i}"><a href="#" role="button" aria-label="${t('slider.goto', { n: i + 1 }, this.el)}"></a></li>`)
+            .map((i) => `<li ${this.itemAttr}="${i}"><a href="#" role="button"></a></li>`)
             .join('');
+          indexes.forEach((index, i) => {
+            nav.children[i].firstElementChild.setAttribute('aria-label', t('slider.goto', { n: index + 1 }, this.el));
+          });
         }
       } else {
         [...nav.children].forEach((item, i) => {
@@ -278,6 +291,8 @@ export class Carousel extends Component {
 
   /** `reset` starts a full interval again. */
   tick(reset = true) {
+    const { signal } = this;
+    if (signal.aborted || !this.list) return;
     const p = this.constructor.prefix;
     const now = performance.now();
     if (this._timer) {
@@ -298,7 +313,8 @@ export class Carousel extends Component {
     }
     if (!running) return;
     this._startedAt = now;
-    this._timer = setTimeout(() => {
+    const timer = this._timer = setTimeout(() => {
+      if (signal.aborted || this._timer !== timer) return;
       this._timer = 0;
       this._remaining = 0;
       const [, canNext] = this.canMove();
@@ -343,6 +359,7 @@ class Slider extends Carousel {
     this.target = 0;
     this.metrics = [];
     this.anim = null;
+    this.navigation = 0;
     this.drag = null;
     this.wheelTimer = 0;
     this.suppressClick = 0;
@@ -353,8 +370,11 @@ class Slider extends Carousel {
     this.update();
     this.addClass(this.el, 'pl-slider-ready');
 
+    const { signal, container } = this;
     if (typeof ResizeObserver === 'function') {
-      this.ro = new ResizeObserver(() => this.refresh());
+      this.ro = new ResizeObserver(() => {
+        if (!signal.aborted) this.refresh();
+      });
       this.observe();
       this.onDestroy(() => this.ro.disconnect());
     } else {
@@ -362,7 +382,10 @@ class Slider extends Carousel {
     }
     this.onDestroy(() => {
       this.anim?.stop();
+      this.anim = null;
       clearTimeout(this.wheelTimer);
+      if (this.drag && container.hasPointerCapture?.(this.drag.id)) container.releasePointerCapture(this.drag.id);
+      this.drag = null;
       this.el.classList.remove('pl-slider-dragging');
     });
     this.tick(true);
@@ -376,7 +399,7 @@ class Slider extends Carousel {
   }
 
   update() {
-    if (!this.list) return;
+    if (this.signal.aborted || !this.list) return;
     this.labelSlides();
     this.observe();
     this.refresh();
@@ -384,7 +407,8 @@ class Slider extends Carousel {
 
   /** Measures the layout and places the track without animation. */
   refresh() {
-    if (!this.list || (this.drag?.active && this.container.clientWidth > 0)) return;
+    if (this.signal.aborted || !this.list || (this.drag?.active && this.container.clientWidth > 0)) return;
+    this.navigation++;
     this.measure();
     this.anim?.stop();
     this.anim = null;
@@ -529,7 +553,7 @@ class Slider extends Carousel {
 
   /** Index, 'next' or 'previous'. */
   show(target, { velocity } = {}) {
-    if (!this.hasLayout) return;
+    if (this.signal.aborted || !this.hasLayout) return;
     const n = this.metrics.length;
     let index;
     let dir = 0;
@@ -562,6 +586,10 @@ class Slider extends Carousel {
   }
 
   goTo(index, dest, velocity) {
+    const { signal } = this;
+    if (signal.aborted) return;
+    const navigation = ++this.navigation;
+    const current = () => !signal.aborted && navigation === this.navigation;
     const previous = this.index;
     const changed = index !== previous;
     const item = this.metrics[index].el;
@@ -569,6 +597,7 @@ class Slider extends Carousel {
       dest = this.target;
       index = previous;
     }
+    if (!current()) return;
     const moved = index !== previous;
     this.index = index;
     this.target = dest;
@@ -576,15 +605,19 @@ class Slider extends Carousel {
     this.updateNav();
     if (moved) {
       this.emit('itemhide', { index: previous, item: this.metrics[previous]?.el });
+      if (!current()) return;
       this.emit('itemshow', { index, item, previous });
+      if (!current()) return;
     }
     this.tick(true);
     this.animate(dest, velocity, () => {
-      if (moved) this.emit('itemshown', { index, item, previous });
+      if (moved && current()) this.emit('itemshown', { index, item, previous });
     });
   }
 
   animate(dest, velocity, done) {
+    const { signal } = this;
+    if (signal.aborted) return;
     const carried = this.anim?.velocity || 0;
     this.anim?.stop();
     if (!this.hasLayout) {
@@ -592,7 +625,8 @@ class Slider extends Carousel {
       return;
     }
     const speed = Math.max(Number(this.options.velocity) || 1, 0.1);
-    this.anim = spring({
+    let completed = false;
+    const animation = spring({
       from: this.pos,
       to: dest,
       velocity: velocity ?? carried,
@@ -603,6 +637,7 @@ class Slider extends Carousel {
         this.render();
       },
       done: () => {
+        completed = true;
         this.anim = null;
         if (this.loop) {
           // Normalize so the position doesn't grow forever.
@@ -614,6 +649,7 @@ class Slider extends Carousel {
         done?.();
       },
     });
+    if (!completed) this.anim = animation;
   }
 
 

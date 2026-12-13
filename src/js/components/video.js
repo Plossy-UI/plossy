@@ -39,16 +39,18 @@ class Video extends Component {
     if (this.provider) {
       // An embedded player accepts commands only after loading.
       this.on(el, 'load', () => {
+        clearTimeout(readyTimer);
         this.ready = true;
         if (this.wanted) this.play();
       });
       // The frame may have loaded before init.
       const { signal } = this;
-      setTimeout(() => {
+      const readyTimer = setTimeout(() => {
         if (signal.aborted || this.ready) return;
         this.ready = true;
         if (this.wanted) this.play();
       }, 1500);
+      this.onDestroy(() => clearTimeout(readyTimer));
     }
 
     // Stop playback when the component goes away (removal, configure()).

@@ -60,11 +60,14 @@ class Sticky extends Component {
     this.addClass(el, 'pl-sticky');
     this.setState(false, true);
 
-    this.update = rafThrottle(() => this.refresh());
+    const { signal } = this;
+    this.update = rafThrottle(() => this.refresh(), signal);
     const remeasure = rafThrottle(() => {
       this.measure();
       this.refresh();
-    });
+    }, signal);
+    this.onDestroy(this.update.cancel);
+    this.onDestroy(remeasure.cancel);
 
     this.on(window, 'scroll', this.update, { passive: true });
     let width = window.innerWidth;
@@ -80,12 +83,12 @@ class Sticky extends Component {
     );
     this.on(window, 'load', remeasure);
     this.on(this.media, 'change', remeasure);
-    const { signal } = this;
     document.fonts?.ready.then(() => !signal.aborted && remeasure()).catch(() => {});
 
     if (typeof ResizeObserver === 'function') {
       // Content of the stuck element changed height → resize the placeholder.
       const observer = new ResizeObserver(() => {
+        if (signal.aborted) return;
         if (this.fixed && this.metrics && Math.abs(el.offsetHeight - this.metrics.height) > 0.5) {
           this.metrics.height = el.offsetHeight;
           this.placeholder.style.height = `${Math.max(el.offsetHeight, this.base)}px`;

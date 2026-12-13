@@ -143,7 +143,7 @@
   isolation: isolate;
   max-width: 15ch;
   margin: 1.75rem auto 1.25rem;
-  // 9.8vw: na telefonie druga linia hasła („Wiele osobowości.") mieści się w jednym wierszu.
+  // Rozmiar dopasowany do szerokości ekranu, tak by wyróżniona fraza mieściła się na telefonie.
   font-size: clamp(2rem, 9.8vw, 6rem);
   font-weight: 640;
   line-height: 0.98;

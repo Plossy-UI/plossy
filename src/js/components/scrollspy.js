@@ -148,6 +148,8 @@ class Scrollspy extends Component {
   }
 }
 
+const navigationByScroller = new WeakMap();
+
 /**
  * Scrollspy-nav: highlights the link of the section in view.
  */
@@ -170,32 +172,55 @@ class ScrollspyNav extends Component {
   };
 
   init() {
+    const { signal } = this;
     this.active = null;
-    this.locked = false;
-    this.update = rafThrottle(() => this.refresh());
+    this.scrollOperation = null;
+    this.update = rafThrottle(() => this.refresh(), signal);
+    this.onDestroy(() => {
+      this.update.cancel();
+      this.scrollOperation?.abort();
+      this.scrollOperation = null;
+    });
 
     this.on(document, 'scroll', this.update, { capture: true, passive: true });
     this.on(window, 'resize', this.update, { passive: true });
     this.on(window, 'load', this.update);
 
     this.on(this.el, 'click', async (event) => {
-      if (!this.options.scroll) return;
+      if (!this.options.scroll || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
       const link = event.target.closest('a[href*="#"]');
-      if (!link || !this.el.contains(link) || event.metaKey || event.ctrlKey) return;
+      if (!link || !this.el.contains(link)) return;
       const target = this.targetOf(link);
       if (!target) return;
       event.preventDefault();
-      // Keep the clicked item highlighted during the scroll animation.
-      this.locked = true;
-      this.setActive(link);
-      const { signal } = this;
-      const done = await scrollTo(target, { offset: this.options.offset, duration: this.options.duration });
-      if (signal.aborted) return;
-      this.locked = false;
-      if (done) {
-        if (link.hash !== location.hash) history.replaceState(history.state, '', link.hash);
-        focusTarget(target);
-      } else this.refresh();
+      const container = scrollParent(target);
+      const previous = this.scrollOperation;
+      const previousInContainer = navigationByScroller.get(container);
+      const operation = this.scrollOperation = new AbortController();
+      navigationByScroller.set(container, operation);
+      previous?.abort();
+      if (previousInContainer !== previous) previousInContainer?.abort();
+
+      const hash = link.hash;
+      const attached = () => link.isConnected && this.el.contains(link) && link.hash === hash && this.targetOf(link) === target;
+      const current = () => !signal.aborted && !operation.signal.aborted && this.scrollOperation === operation;
+      let done = false;
+      try {
+        this.setActive(link);
+        if (!current() || !attached() || scrollParent(target) !== container) return;
+        done = await scrollTo(target, { container, offset: this.options.offset, duration: this.options.duration, signal: operation.signal });
+      } finally {
+        if (navigationByScroller.get(container) === operation) navigationByScroller.delete(container);
+        if (this.scrollOperation === operation) {
+          this.scrollOperation = null;
+          if (!signal.aborted) {
+            if (done && !operation.signal.aborted && attached()) {
+              if (hash !== location.hash) history.replaceState(history.state, '', hash);
+              focusTarget(target);
+            } else this.refresh();
+          }
+        }
+      }
     });
 
     this.refresh();
@@ -210,12 +235,12 @@ class ScrollspyNav extends Component {
     const hash = href.slice(href.indexOf('#') + 1);
     if (!hash) return null;
     // A link to another page isn't a section here.
-    if (!href.startsWith('#') && link.pathname !== location.pathname) return null;
+    if (!href.startsWith('#') && (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search)) return null;
     return document.getElementById(decodeHash(hash));
   }
 
   refresh() {
-    if (this.locked) return;
+    if (this.signal.aborted || this.scrollOperation) return;
     const links = this.links;
     if (!links.length) return;
     const { offset, overflow } = this.options;

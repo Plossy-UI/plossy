@@ -11,7 +11,7 @@ Plossy is a complete kit for building websites and apps: 96 ready-made component
 - **Your brand color in seconds** — set the accent with three numbers and Plossy works out matching shades for buttons, backgrounds, borders and focus rings — in light and dark mode, with good contrast (colors are calculated in the modern OKLCH color space).
 - **Different looks in different places** — a dark sidebar, another style in one section? The style, theme and accent attributes work on the whole page or on any part of it.
 - **Managed lifecycle: works on its own, even with content loaded later** — components start as soon as they appear on the page, including content loaded later (a cart, filters, the next page of products). When they're removed, Plossy cleans up after them (event listeners, timers, pending requests), so the page doesn't slow down or leak memory over time.
-- **Light and modern** — it uses what today's browsers can do on their own (like native `<dialog>` windows) instead of adding heavy libraries. Zero dependencies: one CSS and one JS file — or just the components you use.
+- **Modern** — it uses what today's browsers can do on their own (like native `<dialog>` windows) instead of adding heavy libraries. Zero dependencies: one CSS and one JS file — or just the components you use.
 - **For everyone** — keyboard and screen reader support, respect for the "reduce motion" setting, texts in the page's language, and right-to-left languages like Arabic. All checked by automated tests.
 - **Bootstrap compatibility** — an optional layer makes familiar classes work (`d-flex`, `my-2`, `col-md-6`), and an optional adapter runs markup written for Bootstrap's JavaScript (`data-bs-toggle="modal"` and the rest) without Bootstrap.
 
@@ -39,8 +39,8 @@ Importing the JavaScript kicks off automatic setup of components from `data-pl-*
 No install needed — link the files straight from your page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.js" defer></script>
 ```
 
 The script exposes a global `window.Plossy` object.
@@ -52,8 +52,8 @@ The script exposes a global `window.Plossy` object.
 **Bootstrap classes are optional and not part of `plossy.min.css`.** If you want Bootstrap's class names to work (`d-flex`, `col-md-6`, `.btn`…), load the [compatibility layer](/docs/start/bootstrap/) as a second file, after Plossy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.bootstrap.min.css" />
 ```
 
 <!-- sizes -->
@@ -64,9 +64,10 @@ The script exposes a global `window.Plossy` object.
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 316 kB | 96 kB | 81 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 43 kB | 16 kB | 14 kB |
-| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 43 kB | 15 kB | 13 kB |
+| `plossy.min.js` | All components, icons included | 349 kB | 107 kB | 89 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 45 kB | 17 kB | 15 kB |
+| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 42 kB | 14 kB | 13 kB |
+| `plossy.esm.min.js` | All components in one native module, with a source map | 420 kB | 119 kB | 97 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over the network.
@@ -74,11 +75,11 @@ Most CDNs, jsDelivr included, serve Brotli — that's what actually travels over
 For the smallest result, load just the core and add only the parts you need — in this order:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.core.min.css" />
 <!-- optional: a chosen style (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/presets/flat.min.css" />
 <!-- optional: Bootstrap classes (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.bootstrap.min.css" />
 ```
 
 The core includes the default look (the "soft" style), light and dark themes, and all accents. A single preset adds 1–2 kB gzipped, and the Bootstrap layer about <!-- size:bootstrap -->39 kB<!-- /size -->.
@@ -93,7 +94,7 @@ import { Drop } from 'plossy/drop';          // the class — e.g. for instanceo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->16 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->96 kB<!-- /size -->.
+The name after the slash is the component's name from these docs (`plossy/datepicker`, `plossy/height-match`…). Each module exports the component class (also as `default`) and the function named as in the API, like `Plossy.modal`. The modal with the core is about <!-- size:module -->17 kB<!-- /size --> gzipped, while the whole library is about <!-- size:js -->107 kB<!-- /size -->.
 
 All imports share one core, so you can mix them with `import Plossy from 'plossy'` — no element starts twice. `plossy/core` gives you just the core: `register`, `Component`, `config`, `api` — for [your own components](/docs/start/javascript/#your-own-component). Importing single components doesn't create the global `window.Plossy`.
 
@@ -111,7 +112,7 @@ The package includes the SCSS sources. With Sass 1.71+ (the `pkg:` importer) you
 
 File names don't always match component names — form fields, selects, checkboxes and switches all live in `components/form`, the OTP input in `components/otp`. Every component page names its file at the top of the **API** section.
 
-`@use 'pkg:plossy'` loads everything (same as `plossy.css`). The compiler needs the package importer — in Sass for Node: `sass.compile(file, { importers: [new sass.NodePackageImporter()] })`, on the command line: `sass --pkg-importer=node`. Change the look with CSS variables (`--pl-…`, see [Themes and tokens](/docs/start/motywy/)), not Sass variables — SCSS file names may change between versions; classes and CSS variables are the stable part.
+`@use 'pkg:plossy'` loads everything (same as `plossy.css`). The compiler needs the package importer — in Sass for Node: `sass.compile(file, { importers: [new sass.NodePackageImporter()] })`, on the command line: `sass --pkg-importer=node`. Change the look with CSS variables (`--pl-…`, see [Themes and tokens](/docs/start/motywy/)), and select the build-time accent palette with [`$accents`](/docs/start/theming/#select-accents-at-build-time).
 
 ### Files in the package
 
@@ -203,7 +204,7 @@ The same thing, in the words developers use when comparing frameworks:
 | Everything looks consistent | One visual system built on shared design tokens (`--pl-*` CSS custom properties) |
 | Different looks in different places | Scoped theming: style, theme and accent on any subtree |
 | Works on its own, cleans up after itself | Declarative components with automatic lifecycle management — `MutationObserver` start-up, `AbortController`-based resource release |
-| Light and modern | Built on native browser APIs: `<dialog>`, Popover API, `:has()`, `@layer`, logical properties, `Intl` |
+| Modern | Built on native browser APIs: `<dialog>`, Popover API, `:has()`, `@layer`, logical properties, `Intl` |
 | Only what you use | Tree-shakable ES modules with a shared core, SCSS sources, TypeScript declarations |
 | For everyone | Accessibility (keyboard, focus management, ARIA, reduced motion) and internationalization (plural rules, RTL) |
 | Fits an existing site | Framework-agnostic, zero runtime dependencies; cascade-layered build for existing themes |

@@ -13,20 +13,29 @@ class Spotlight extends Component {
   static primary = 'target';
 
   init() {
-    const targets = () => (this.options.target ? [...this.el.querySelectorAll(`:scope ${this.options.target}`)] : [this.el]);
-
-    const move = rafThrottle((event) => {
-      for (const node of targets()) {
-        const rect = node.getBoundingClientRect();
-        this.style(node, '--pl-spot-x', `${event.clientX - rect.left}px`);
-        this.style(node, '--pl-spot-y', `${event.clientY - rect.top}px`);
-        this.addClass(node, 'pl-spotlight', 'pl-spotlight-active');
+    const { el, signal } = this;
+    const target = this.options.target;
+    let pointer = null;
+    const update = rafThrottle(() => {
+      const targets = target ? el.querySelectorAll(`:scope ${target}`) : [el];
+      for (const node of targets) {
+        if (pointer) {
+          const rect = node.getBoundingClientRect();
+          this.style(node, '--pl-spot-x', `${pointer.clientX - rect.left}px`);
+          this.style(node, '--pl-spot-y', `${pointer.clientY - rect.top}px`);
+          this.addClass(node, 'pl-spotlight');
+        }
+        this.toggleClass(node, 'pl-spotlight-active', Boolean(pointer));
       }
+    }, signal);
+    this.onDestroy(update.cancel);
+    this.on(el, 'pointermove', (event) => {
+      pointer = event;
+      update();
     });
-
-    this.on(this.el, 'pointermove', move);
-    this.on(this.el, 'pointerleave', () => {
-      requestAnimationFrame(() => targets().forEach((node) => this.toggleClass(node, 'pl-spotlight-active', false)));
+    this.on(el, 'pointerleave', () => {
+      pointer = null;
+      update();
     });
   }
 }

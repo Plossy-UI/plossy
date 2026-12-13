@@ -30,7 +30,7 @@ function advanceForm(model, operation) {
   if (operation === 'select') {
     model.city = model.city === '' ? 'krk' : model.city === 'krk' ? 'waw' : '';
     model.invalid = model.city === '';
-    events.push(['change', 'city', model.city], ['pl:change', 'city', model.city]);
+    events.push(['input', 'city', model.city], ['change', 'city', model.city], ['pl:change', 'city', model.city]);
   }
   if (operation === 'validate' && model.city === '') {
     model.invalid = true;
@@ -346,7 +346,7 @@ test('superseded Combobox responses cannot update the visible list, validation o
     const source = document.getElementById('remote');
     const requests = new Map();
     const events = [];
-    for (const type of ['change', 'pl:change', 'pl:error']) {
+    for (const type of ['input', 'change', 'pl:change', 'pl:error']) {
       form.addEventListener(type, (event) => {
         if (event.target === source) events.push([type, event.detail?.value ?? source.value]);
       });
@@ -397,7 +397,7 @@ test('superseded Combobox responses cannot update the visible list, validation o
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#modal:modal')).toBeVisible();
   expect(await page.evaluate(() => [new FormData(remote.form).get('city'), remote.combo.value, remote.events])).toEqual([
-    'fresh', 'fresh', [['change', 'fresh'], ['pl:change', 'fresh']],
+    'fresh', 'fresh', [['input', 'fresh'], ['change', 'fresh'], ['pl:change', 'fresh']],
   ]);
   expect(errors).toEqual([]);
 });

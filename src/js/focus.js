@@ -15,6 +15,13 @@ function collapsed(node) {
 export const canFocus = (node) =>
   !node.matches(':disabled') && !node.closest('[inert]') && rendered(node) && !collapsed(node) && getComputedStyle(node).visibility === 'visible';
 
+/** A usable focus destination outside the dialog being closed. */
+export function canRestoreFocus(dialog, node) {
+  const doc = dialog.ownerDocument;
+  return node?.isConnected && node !== doc.body && node !== doc.documentElement &&
+    !dialog.contains(node) && !node.closest('[aria-hidden="true"]') && canFocus(node);
+}
+
 /**
  * Elements inside `el` that can take focus — from the keyboard or from code (also tabindex="-1").
  * Left out: disabled controls (also through a disabled fieldset), inert, not rendered and invisible ones.

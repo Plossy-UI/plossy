@@ -7,6 +7,8 @@ import { resolveCss, type CssAsset } from 'plossy/css/resolve';
 import { register, type ModalOptions } from 'plossy/core';
 import * as core from 'plossy/core';
 import { getInstance } from 'plossy';
+import readableEsm from 'plossy/dist/plossy.esm.js';
+import minifiedEsm, { Modal as MinifiedModal } from 'plossy/dist/plossy.esm.min.js';
 
 const slider = Plossy.slider('#hero');
 slider?.configure({ autoplay: false }).update();
@@ -17,7 +19,12 @@ Plossy.otp('#code', { letterCase: 'capitalize' });
 Plossy.scroll('#jump')?.scrollTo('.destination');
 Plossy.scroll.to('#endpoint', { easing: (progress) => progress * progress });
 const version: string = Plossy.version;
-const stylesheets: CssAsset[] = resolveCss({ components: ['modal'] as const, presets: ['glass'], utilities: ['margin'] });
+const standalone: typeof readableEsm = minifiedEsm;
+const standaloneModal: typeof Modal = MinifiedModal;
+standalone.modal('#modal')?.show();
+// @ts-expect-error — the standalone bundle has the same typed options as the package root
+standalone.modal('#modal', { stack: 'yes' });
+const stylesheets: CssAsset[] = resolveCss({ components: ['modal'] as const, presets: ['glass'], accents: ['ink'] as const, utilities: ['margin'] });
 const stylesheet: string = stylesheets[0].specifier;
 // @ts-expect-error — utilities accepts a profile or an array of names
 resolveCss({ utilities: 'everything' });
@@ -86,4 +93,36 @@ getInstance(document.body, 'modal')?.show();
 getInstance(document.body, 'scrollspy-nav')?.destroy();
 getInstance<MyWidget>(document.body, 'my-widget')?.configure({ size: 1 });
 
-export { version, isModal, options };
+export { version, isModal, options, standaloneModal };
+
+// Native overlays and field validation, through both root and component exports.
+import { offcanvas } from 'plossy/offcanvas';
+import { formValidate } from 'plossy/form';
+
+for (const overlay of [modal('#m'), Plossy.modal('#m'), offcanvas('#menu'), Plossy.offcanvas('#menu')]) {
+  if (!overlay) continue;
+  const closed: Promise<void> = overlay.hide();
+  const toggled: Promise<void> = overlay.toggle(document.body);
+  // @ts-expect-error — hiding is asynchronous
+  const synchronous: void = overlay.hide();
+  // @ts-expect-error — toggle does not return the open state
+  const state: Promise<boolean> = overlay.toggle();
+  // @ts-expect-error — hide takes no opener
+  overlay.hide(document.body);
+}
+
+for (const validator of [formValidate('#form'), Plossy.formValidate('#form')]) {
+  if (!validator) continue;
+  const bySelector: boolean = validator.validateField('#mail');
+  const byElement: boolean = validator.validateField(document.createElement('input'));
+  // @ts-expect-error — a numeric index is not a field target
+  validator.validateField(0);
+  // @ts-expect-error — a target is required
+  validator.validateField();
+  // @ts-expect-error — validation is synchronous
+  const asyncResult: Promise<boolean> = validator.validateField('#mail');
+}
+
+class CustomModal extends Modal {
+  override hide(): Promise<void> { return super.hide(); }
+}

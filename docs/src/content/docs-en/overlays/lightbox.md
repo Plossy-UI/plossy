@@ -87,14 +87,16 @@ The `data-pl-lightbox` attribute can sit directly on a link — that creates a o
 
 ## Video and iframe
 
-The item type is detected from the URL: `.mp4`, `.webm` and similar files open in a `<video controls>` player, and YouTube and Vimeo URLs are turned into an embedded player. You can also force the type with `data-type="image | video | iframe"` — e.g. for images without a file extension in the URL, or for any page in an `iframe`. Set a video poster with `data-poster`.
+A gallery declared in HTML accepts same-origin iframe URLs and recognized YouTube and Vimeo player links. Other HTTP(S) links continue to navigate normally. For a trusted external embed, pass an explicit `{ source, type: 'iframe' }` item to `Plossy.lightboxPanel()`. The sandbox still applies and the embedded site must permit framing.
+
+The item type is detected from the URL: `.mp4`, `.webm` and similar files open in a `<video controls>` player, and YouTube and Vimeo URLs are turned into an embedded player. You can also force the type with `data-type="image | video | iframe"` — e.g. for images without a file extension in the URL, or for a same-origin page in an `iframe`. Set a video poster with `data-poster`.
 
 ```html
 <div data-pl-lightbox>
   <a href="/media/prezentacja.mp4" data-poster="/img/photo-4.svg" data-caption="Product presentation">MP4 video</a>
   <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">YouTube</a>
   <a href="https://vimeo.com/76979871">Vimeo</a>
-  <a href="https://example.com/mapa" data-type="iframe">Any page</a>
+  <a href="/examples/" data-type="iframe">Example gallery</a>
   <a href="/api/obraz/42" data-type="image">Image without an extension</a>
 </div>
 ```
@@ -152,6 +154,8 @@ Pass options in the attribute: `data-pl-lightbox="animation: fade; thumbs: true"
 | `thumbs` | boolean | `false` | Thumbnail strip at the bottom. |
 | `counter` | boolean | `true` | Item counter, "3 / 8". |
 | `sandbox` | boolean \| string | `true` | Runs embedded pages (`iframe`) in a sandbox. `true` picks a profile: YouTube and Vimeo players keep what they need, any other page is fully isolated from yours. You can also pass your own list, e.g. `allow-scripts allow-forms`, or `false` to turn the sandbox off. JavaScript option only. |
+
+Galleries opened from markup keep the built-in sandbox. Move overrides from global `Lightbox.defaults.sandbox` to an explicit setting for the trusted gallery or panel, for example `Plossy.lightbox("#gallery").configure({ sandbox: false })`.
 
 
 ### Safe addresses

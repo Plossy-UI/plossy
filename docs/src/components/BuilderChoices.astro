@@ -3,7 +3,7 @@ interface Props {
   id: string;
   name: string;
   label: string;
-  choices: { value: string; label: string; description?: string; color?: string; accent?: string }[];
+  choices: { value: string; label: string; description?: string; onlyJs?: boolean; color?: string; accent?: string }[];
   selected?: string;
   multiple?: boolean;
   describedBy?: string;
@@ -14,19 +14,34 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
 
 <div class="pl-form-field">
   <span class="pl-form-label" id={`${id}-label`}>{label}</span>
-  <div class="choices" id={id} role={multiple ? 'group' : 'radiogroup'} aria-labelledby={`${id}-label`} aria-describedby={describedBy}>
-    {choices.map((choice) => (
-      <label class="choice">
-        <input type={multiple ? 'checkbox' : 'radio'} name={name} value={choice.value} checked={choice.value === selected} aria-label={choice.label} title={choice.description} />
-        <span class="pill" aria-hidden="true">
-          <span class="check"></span>
-          {(choice.color || choice.accent) &&
-            <span class="swatch" style={choice.color && `--swatch: ${choice.color}`} data-pl-accent={choice.accent} />}
-          <span class="choice-text">{choice.label}</span>
-        </span>
-      </label>
-    ))}
-  </div>
+  <slot name="help" />
+  {multiple ? (
+    <div class="pl-grid-auto pl-grid-small" style="--pl-grid-min: 10rem" id={id} role="group"
+      aria-labelledby={`${id}-label`} aria-describedby={describedBy}>
+      {choices.map((choice, index) => (
+        <div data-only-js={choice.onlyJs || undefined}>
+          <label class="pl-form-check">
+            <input class="pl-checkbox" type="checkbox" aria-label={choice.label} aria-describedby={choice.description ? `${id}-choice-${index}-description` : undefined} name={name} value={choice.value} checked={choice.value === selected} />
+            <span>{choice.label}{choice.description && <small id={`${id}-choice-${index}-description`} data-kreator-component-kind class="pl-text-muted pl-display-block">{choice.description}</small>}</span>
+          </label>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="choices" id={id} role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={describedBy}>
+      {choices.map((choice) => (
+        <label class="choice">
+          <input type="radio" name={name} value={choice.value} checked={choice.value === selected} aria-label={choice.label} title={choice.description} />
+          <span class="pill" aria-hidden="true">
+            <span class="check"></span>
+            {(choice.color || choice.accent) &&
+              <span class="swatch" style={choice.color && `--swatch: ${choice.color}`} data-pl-accent={choice.accent} />}
+            <span class="choice-text">{choice.label}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  )}
 </div>
 
 <style>
@@ -41,7 +56,7 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
     display: inline-flex;
   }
 
-  input {
+  .choice input {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -66,17 +81,17 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
     pointer-events: none;
   }
 
-  input:hover + .pill {
+  .choice input:hover + .pill {
     border-color: var(--pl-primary);
   }
 
-  input:checked + .pill {
+  .choice input:checked + .pill {
     border-color: var(--pl-primary);
     background: var(--pl-primary);
     color: var(--pl-on-primary);
   }
 
-  input:focus-visible + .pill {
+  .choice input:focus-visible + .pill {
     outline: 2px solid var(--pl-text);
     outline-offset: 2px;
   }
@@ -111,7 +126,7 @@ const { id, name, label, choices, selected, multiple = false, describedBy } = As
     transform: translateY(-0.1rem) rotate(-45deg);
   }
 
-  input:checked + .pill .check {
+  .choice input:checked + .pill .check {
     display: block;
   }
 

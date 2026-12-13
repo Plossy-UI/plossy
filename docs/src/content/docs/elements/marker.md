@@ -75,7 +75,7 @@ Umieść znaczniki w kontenerze `.pl-inline` i ustaw je klasą `.pl-position-abs
   <img src="/img/photo-2.svg" alt="Salon z sofą, lampą i stolikiem" width="1200" height="800" style="border-radius: var(--pl-radius-lg); display: block">
   <a class="pl-marker pl-position-absolute" href="#" style="position: absolute; top: 28%; left: 22%" data-pl-tooltip="Lampa Arko — 349 zł" aria-label="Lampa Arko — 349 zł"></a>
   <a class="pl-marker pl-marker-light pl-position-absolute" href="#" style="position: absolute; top: 58%; left: 55%" data-pl-tooltip="Sofa Lumo — 3 290 zł" aria-label="Sofa Lumo — 3 290 zł"></a>
-  <a class="pl-marker pl-marker-spark pl-position-absolute" href="#" style="position: absolute; top: 74%; left: 80%" data-pl-tooltip="title: Stolik Fala — 890 zł; pos: left" aria-label="Stolik Fala — 890 zł"></a>
+  <a class="pl-marker pl-marker-spark pl-position-absolute" href="#" style="position: absolute; top: 74%; left: 80%" data-pl-tooltip="Stolik Fala — 890 zł" data-pl-tooltip-options="pos: left" aria-label="Stolik Fala — 890 zł"></a>
 </div>
 ```
 

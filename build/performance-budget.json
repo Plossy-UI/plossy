@@ -1,0 +1,430 @@
+{
+  "assetGrowth": {
+    "ratio": 0.03,
+    "bytes": 1024
+  },
+  "absolute": {
+    "fullJs": {
+      "files": 1,
+      "brotli": 90112
+    },
+    "fullEsm": {
+      "files": 1,
+      "brotli": 98304
+    },
+    "bootstrap": {
+      "files": 1,
+      "brotli": 13312
+    },
+    "fullCss": {
+      "files": 1,
+      "brotli": 61440
+    },
+    "core": {
+      "files": 2,
+      "brotli": 18432
+    }
+  },
+  "profiles": {
+    "notification": {
+      "js": [
+        "notification"
+      ]
+    },
+    "layers": {
+      "js": [
+        "toggle",
+        "modal",
+        "tooltip",
+        "notification"
+      ],
+      "css": [
+        "button",
+        "close",
+        "modal",
+        "toggle",
+        "tooltip",
+        "notification"
+      ]
+    },
+    "rich": {
+      "js": [
+        "toggle",
+        "modal",
+        "tooltip",
+        "notification",
+        "combobox",
+        "sortable"
+      ],
+      "css": [
+        "button",
+        "close",
+        "modal",
+        "toggle",
+        "tooltip",
+        "notification",
+        "form",
+        "combobox",
+        "sortable"
+      ]
+    }
+  },
+  "reference": {
+    "fullJs": {
+      "files": 1,
+      "bytes": 337686,
+      "gzip": 102841,
+      "brotli": 86209
+    },
+    "fullCss": {
+      "files": 1,
+      "bytes": 523389,
+      "gzip": 76320,
+      "brotli": 58698
+    },
+    "core": {
+      "files": 2,
+      "bytes": 52913,
+      "gzip": 17987,
+      "brotli": 15555
+    },
+    "notification.js": {
+      "files": 6,
+      "bytes": 113775,
+      "gzip": 39087,
+      "brotli": 33149
+    },
+    "layers.js": {
+      "files": 13,
+      "bytes": 172174,
+      "gzip": 62677,
+      "brotli": 52631
+    },
+    "layers.css": {
+      "files": 12,
+      "bytes": 109159,
+      "gzip": 19358,
+      "brotli": 16520
+    },
+    "rich.js": {
+      "files": 18,
+      "bytes": 234598,
+      "gzip": 84796,
+      "brotli": 71272
+    },
+    "rich.css": {
+      "files": 15,
+      "bytes": 148366,
+      "gzip": 28967,
+      "brotli": 24678
+    }
+  },
+  "studio": {
+    "trials": 25,
+    "p95": {
+      "9999-nodes/parse": 25,
+      "9999-nodes/render": 25,
+      "9999-nodes/migrate": 40,
+      "9999-nodes/copy": 40,
+      "9999-nodes/batch256": 100,
+      "9999-nodes/batchMixed256": 750
+    },
+    "reference": {
+      "9999-nodes/parse": {
+        "n": 25,
+        "median": 10.217855999999301,
+        "p95": 12.422228999999788
+      },
+      "9999-nodes/render": {
+        "n": 25,
+        "median": 12.061681000000135,
+        "p95": 15.180615000000216
+      },
+      "9999-nodes/migrate": {
+        "n": 25,
+        "median": 20.794828000000052,
+        "p95": 22.687374999999975
+      },
+      "9999-nodes/copy": {
+        "n": 25,
+        "median": 28.626303000000007,
+        "p95": 38.213544000000184
+      },
+      "9999-nodes/batch256": {
+        "n": 25,
+        "median": 25.735407000000123,
+        "p95": 29.58653200000117
+      },
+      "9999-nodes/batchMixed256": {
+        "n": 25,
+        "median": 344.54073900000003,
+        "p95": 368.4516960000001
+      }
+    }
+  },
+  "browser": {
+    "trials": 20,
+    "growth": {
+      "median": {
+        "ratio": 0.1,
+        "ms": 2
+      },
+      "p95": {
+        "ratio": 0.2,
+        "ms": 4
+      }
+    },
+    "heap": {
+      "trials": 5,
+      "ratio": 0.1,
+      "bytes": 131072,
+      "reference": {
+        "rich-after-esm": 913140,
+        "rich-after-npm": 860028,
+        "rich-full": 1011216
+      }
+    },
+    "reference": {
+      "chromium": {
+        "rich-after-esm": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 33.099999997764826,
+              "p95": 44.80000000447035
+            },
+            "interact": {
+              "n": 20,
+              "median": 24.849999997764826,
+              "p95": 37.19999999552965
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 27.149999998509884,
+              "p95": 34.20000000298023
+            },
+            "interact": {
+              "n": 20,
+              "median": 24.649999998509884,
+              "p95": 31.399999998509884
+            }
+          }
+        },
+        "rich-after-npm": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 19.199999999254942,
+              "p95": 23.200000002980232
+            },
+            "interact": {
+              "n": 20,
+              "median": 26.100000005215406,
+              "p95": 33
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 17.24999999627471,
+              "p95": 21.299999997019768
+            },
+            "interact": {
+              "n": 20,
+              "median": 25.300000000745058,
+              "p95": 35.79999999701977
+            }
+          }
+        },
+        "rich-full": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 27.199999999254942,
+              "p95": 31.5
+            },
+            "interact": {
+              "n": 20,
+              "median": 30,
+              "p95": 42
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 22.55000000447035,
+              "p95": 31.400000005960464
+            },
+            "interact": {
+              "n": 20,
+              "median": 29.150000002235174,
+              "p95": 42.399999998509884
+            }
+          }
+        }
+      },
+      "firefox": {
+        "rich-after-esm": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 67,
+              "p95": 94
+            },
+            "interact": {
+              "n": 20,
+              "median": 43,
+              "p95": 53
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 37,
+              "p95": 49
+            },
+            "interact": {
+              "n": 20,
+              "median": 32,
+              "p95": 37
+            }
+          }
+        },
+        "rich-after-npm": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 50.5,
+              "p95": 63
+            },
+            "interact": {
+              "n": 20,
+              "median": 41,
+              "p95": 48
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 29,
+              "p95": 60
+            },
+            "interact": {
+              "n": 20,
+              "median": 32,
+              "p95": 37
+            }
+          }
+        },
+        "rich-full": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 66.5,
+              "p95": 75
+            },
+            "interact": {
+              "n": 20,
+              "median": 43,
+              "p95": 47
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 41,
+              "p95": 43
+            },
+            "interact": {
+              "n": 20,
+              "median": 32.5,
+              "p95": 38
+            }
+          }
+        }
+      },
+      "webkit": {
+        "rich-after-esm": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 104.5,
+              "p95": 113
+            },
+            "interact": {
+              "n": 20,
+              "median": 95,
+              "p95": 109
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 18,
+              "p95": 21
+            },
+            "interact": {
+              "n": 20,
+              "median": 33,
+              "p95": 39
+            }
+          }
+        },
+        "rich-after-npm": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 86.5,
+              "p95": 98
+            },
+            "interact": {
+              "n": 20,
+              "median": 103.5,
+              "p95": 108
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 13,
+              "p95": 14
+            },
+            "interact": {
+              "n": 20,
+              "median": 29.5,
+              "p95": 33
+            }
+          }
+        },
+        "rich-full": {
+          "cold": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 108,
+              "p95": 122
+            },
+            "interact": {
+              "n": 20,
+              "median": 101,
+              "p95": 115
+            }
+          },
+          "warm": {
+            "fromNavigation": {
+              "n": 20,
+              "median": 15,
+              "p95": 18
+            },
+            "interact": {
+              "n": 20,
+              "median": 38,
+              "p95": 43
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -483,7 +483,7 @@ test('toggleToken(): each component owns only its own value of a shared attribut
 test('tooltip and form validation on one field keep each other\'s aria-describedby', async ({ page }) => {
   const errors = await bare(
     page,
-    '<form id="form" data-pl-form-validate="focus: false" novalidate><input id="field" required aria-describedby="hint" data-pl-tooltip="title: Help"><span id="hint">Hint</span><button>Send</button></form>',
+    '<form id="form" data-pl-form-validate="focus: false" novalidate><input id="field" required aria-describedby="hint" data-pl-tooltip="Help"><span id="hint">Hint</span><button>Send</button></form>',
   );
   const read = () => page.evaluate(() => document.querySelector('#field').getAttribute('aria-describedby').split(' '));
   await page.evaluate(() => Plossy.tooltip('#field').show());

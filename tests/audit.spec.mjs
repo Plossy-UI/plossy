@@ -214,7 +214,7 @@ test('datepicker: ISO dates with trailing text are rejected, date-time values ac
       return picker.value;
     });
   });
-  expect(result).toEqual(['2026-11-30', '2026-11-30', '', '', '']);
+  expect(result).toEqual(Array(5).fill('2026-11-30'));
 });
 
 const QUANTITY = '<div class="pl-quantity" id="q" data-pl-quantity><input type="number" value="1" min="1" max="9" aria-label="Quantity"></div><button id="away">away</button>';
@@ -563,15 +563,15 @@ test('schema: type lists, values next to a type, strict booleans and the text ty
     return { out, attribute: { flag, gap, name, count, label }, warnings: warnings.length, sample: warnings.find((text) => text.includes('"size"')) };
   });
   expect(result.out).toEqual({
-    flag: [true, false, false, false, false, false],
+    flag: [true, true, true, true, true, false],
     size: [12, 12, 'auto', 'auto', 0],
-    media: [640, '640', '@m', false, 'true', null],
-    panel: ['next', '> .x', '!.y', '#a', 'body', null, null],
-    where: ['top', 'bottom-start', 'left-center', 'bottom', 'bottom'],
-    cls: ['a', 'on', 'on'],
-    pick: ['#a > b', '.item', '.item'],
-    near: ['prev', '> b', 'next'],
-    when: ['date', null, null],
+    media: [640, '640', '@m', false, 'true', 'true'],
+    panel: ['next', '> .x', '!.y', '#a', 'body', 'body', 'body'],
+    where: ['top', 'bottom-start', 'left-center', 'left-center', 'left-center'],
+    cls: ['a', 'a', 'a'],
+    pick: ['#a > b', '#a > b', '#a > b'],
+    near: ['prev', '> b', '> b'],
+    when: ['date', 'date', 'date'],
   });
   // Attribute text: "yes" is not a boolean; an empty value is null for a number and stays text for a text option.
   expect(result.attribute).toEqual({ flag: false, gap: null, name: '', count: 7, label: '12' });

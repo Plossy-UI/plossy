@@ -1,19 +1,21 @@
 // Builds dist/: plossy(.min).css (core + all styles), plossy.core (core only), plossy.layered,
-// plossy.bootstrap (optional compatibility layer), plossy.pure (deprecated copy of plossy.css), presets/{name}, plossy.js (IIFE), plossy.min.js, plossy.esm.js, esm/, plossy.d.ts, LICENSE-LUCIDE.
+// plossy.bootstrap (optional compatibility layer), plossy.pure (deprecated copy of plossy.css),
+// presets/{name}, full IIFE and ESM builds, esm/, declarations and LICENSE-LUCIDE.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as sass from 'sass';
-import { build, transform } from 'esbuild';
+import { transform } from 'esbuild';
 import { dedupeDerived } from './dedupe-tokens.mjs';
 import { buildCssModules } from './css-modules.mjs';
+import { writeDistributionCatalog } from './distribution-catalog.mjs';
+import { jsArtifactBuilder } from './js-artifacts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 mkdirSync(dist, { recursive: true });
 
-// Icon license (Lucide — ISC, parts derived from Feather — MIT): copied to dist/ on every build
-// and pasted in full into headers, so files downloaded separately (CDN) carry the full notices.
+// Preserve the complete Lucide and Feather notices in the package, SVG-bearing CSS and JS.
 const lucideLicense = readFileSync(join(root, 'node_modules/lucide-static/LICENSE'), 'utf8');
 writeFileSync(join(dist, 'LICENSE-LUCIDE'), lucideLicense);
 
@@ -166,17 +168,24 @@ for (const name of presets) {
 await buildCssModules({ root, dist, scss, part, banner, version });
 
 const define = { __PLOSSY_VERSION__: JSON.stringify(version) };
-const common = { entryPoints: [join(root, 'src/js/index.js')], bundle: true, banner: { js: banner }, target: 'es2020', define };
-await build({ ...common, format: 'iife', outfile: join(dist, 'plossy.js') });
-await build({ ...common, format: 'iife', minify: true, sourcemap: true, outfile: join(dist, 'plossy.min.js') });
-await build({ ...common, format: 'esm', outfile: join(dist, 'plossy.esm.js') });
+const buildJs = jsArtifactBuilder({ root, version, lucideLicense });
+const common = { entryPoints: [join(root, 'src/js/index.js')], bundle: true, target: 'es2020', define };
+// ESM consumers can inspect class and function names through the public exports.
+const minifyEsm = { minifySyntax: true, minifyWhitespace: true, sourcemap: true };
+await buildJs({ ...common, format: 'iife', outfile: join(dist, 'plossy.js') });
+await buildJs({ ...common, format: 'iife', minify: true, sourcemap: true, outfile: join(dist, 'plossy.min.js') });
+await buildJs({ ...common, format: 'esm', outfile: join(dist, 'plossy.esm.js') });
+await buildJs({ ...common, ...minifyEsm, format: 'esm', outfile: join(dist, 'plossy.esm.min.js') });
 
 const adapter = { ...common, entryPoints: [join(root, 'src/js/bootstrap.js')], format: 'iife' };
-await build({ ...adapter, outfile: join(dist, 'plossy.bootstrap.js') });
-await build({ ...adapter, minify: true, sourcemap: true, outfile: join(dist, 'plossy.bootstrap.min.js') });
+await buildJs({ ...adapter, outfile: join(dist, 'plossy.bootstrap.js') });
+await buildJs({ ...adapter, minify: true, sourcemap: true, outfile: join(dist, 'plossy.bootstrap.min.js') });
 
 // Type declarations (hand-maintained in src/types/).
 for (const name of ['plossy.d.ts', 'plossy.bootstrap.d.ts']) writeFileSync(join(dist, name), readFileSync(join(root, 'src/types', name), 'utf8'));
+for (const name of ['plossy.esm.d.ts', 'plossy.esm.min.d.ts']) {
+  writeFileSync(join(dist, name), "export { default } from './plossy.js';\nexport * from './plossy.js';\n");
+}
 
 // Split ESM: `plossy`, `plossy/core` and `plossy/<component>` share one core (dist/esm/).
 const jsDir = join(root, 'src/js');
@@ -186,11 +195,13 @@ const pascal = (name) => name.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCa
 const camelName = (name) => name.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 const EXTRA = { lightbox: ['lightboxPanel'], icon: ['icons'] };
 const entries = {};
+const registrations = {};
 const types = {};
 for (const file of readdirSync(join(jsDir, 'components')).filter((f) => f.endsWith('.js')).sort()) {
   const name = file.slice(0, -3);
   const source = readFileSync(join(jsDir, 'components', file), 'utf8');
   const registered = [...source.matchAll(/register\('([a-z-]+)'/g)].map((m) => m[1]);
+  registrations[name] = registered;
   const named = new Set([...source.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((s) => s.trim())));
   const main = source.match(/^export default (\w+);/m)?.[1];
   const classes = registered.map(pascal);
@@ -225,7 +236,7 @@ for (const code of locales) {
   ].join('\n');
   types[`locale/${code}`] = 'declare const messages: Record<string, string | Record<string, string>>;\nexport default messages;';
 }
-await build({
+const { metafile } = await buildJs({
   entryPoints: [
     { in: join(jsDir, 'index.js'), out: 'index' },
     { in: join(jsDir, 'core.js'), out: 'core' },
@@ -233,13 +244,13 @@ await build({
   ],
   bundle: true,
   splitting: true,
-  sourcemap: true,
+  inject: [join(jsDir, 'build/esm-inject.js')],
+  ...minifyEsm,
   define,
   format: 'esm',
   target: 'es2020',
   outdir: esmDir,
   chunkNames: 'chunks/[name]-[hash]',
-  banner: { js: banner },
   plugins: [
     {
       name: 'plossy-entries',
@@ -250,6 +261,8 @@ await build({
     },
   ],
 });
+writeDistributionCatalog({ root, dist, version, registrations, locales, metafile });
+
 // plossy/core declares only what core.js really exports; everything else (option interfaces,
 // component classes) is available as types only, so `import { Modal } from 'plossy/core'` is an error.
 {

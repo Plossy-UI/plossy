@@ -1,10 +1,10 @@
 import { Component, register, uid, debounce, showLayer, hideLayer, autoPlace, animationsDone, t } from '../core.js';
-import { onFormReset } from '../form-reset.js';
+import { onControlReset } from '../form-reset.js';
 import { composing } from '../dismiss.js';
-import icons from '../icons-ui.js';
+import { getIcon } from '../icons.js';
 
 const svg = (name) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || ''}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${getIcon(name) || ''}</svg>`;
 
 const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -15,8 +15,19 @@ const fold = (text) =>
     .map((ch) => (ch === 'ł' || ch === 'Ł' ? 'l' : ch.normalize('NFD')[0] || ch).toLowerCase()[0] || ch)
     .join('');
 
+const optionList = (value) => typeof value === 'string' ? value.split(',').map((item) => item.trim()).filter(Boolean) : value;
+const validItems = (items) => Array.isArray(items) && items.every((item) => {
+  if (item === null || typeof item !== 'object') return true;
+  if (Array.isArray(item)) return false;
+  const label = item.label ?? item.text ?? item.name ?? item.value;
+  const scalar = (value) => value == null || ['string', 'number', 'boolean'].includes(typeof value);
+  return label != null && [label, item.value, item.group, item.description, item.icon, item.image].every(scalar)
+    && (item.disabled == null || typeof item.disabled === 'boolean');
+});
+
 function normalize(list) {
-  return (list || []).map((entry) => {
+  if (!validItems(list)) throw new TypeError('Combobox options must be a list of items with a label or value.');
+  return list.map((entry) => {
     if (entry === null || typeof entry !== 'object') return { value: String(entry), label: String(entry) };
     const label = entry.label ?? entry.text ?? entry.name ?? entry.value;
     return { ...entry, value: String(entry.value ?? label), label: String(label) };
@@ -35,7 +46,7 @@ class Combobox extends Component {
     highlight: true, // highlight the matched part
     closeOnSelect: null, // default: true for single selection
     options: null, // items (JS)
-    source: null, // async (q, { signal }) => [...] or a URL (?q is appended)
+    source: null, // async (q, { signal }) => [...] or a URL prefix for the encoded query
     minLength: 0, // minimum query length for `source`
     delay: 220, // debounce for `source` requests (ms)
     placement: 'bottom-start',
@@ -55,7 +66,8 @@ class Combobox extends Component {
     search: { type: 'boolean' },
     highlight: { type: 'boolean' },
     closeOnSelect: { type: 'boolean', nullable: true },
-    options: { type: ['array', 'string'], nullable: true },
+    options: { type: ['array', 'string'], nullable: true,
+      validate: (value) => value == null || validItems(optionList(value)) || 'must contain items with a label or value' },
     source: { type: ['string', 'function'], nullable: true },
     placement: { type: 'placement' },
     emptyText: { type: 'string', nullable: true },
@@ -81,11 +93,16 @@ class Combobox extends Component {
     this.query = '';
     this.request = 0;
     this.typed = '';
+    this.valueOperation = 0;
+    this.afterNativeChange = debounce((notify) => notify(), 0);
+    this.onDestroy(this.afterNativeChange.cancel);
+    this.syncing = false;
     if (options.closeOnSelect === null) options.closeOnSelect = !this.multiple;
 
     this.build();
     this.readItems();
     this.renderValue();
+    this.committedValue = this.valueSnapshot();
     this.bind();
     this.watchDisabled();
   }
@@ -109,13 +126,6 @@ class Combobox extends Component {
       input = document.createElement('input');
       input.type = 'text';
       input.setAttribute('data-pl-novalidate', '');
-      const label = el.labels?.[0];
-      if (label) {
-        if (!label.id) this.attr(label, 'id', uid('pl-combobox-label'));
-        this.attr(input, 'aria-labelledby', label.id);
-      } else if (el.getAttribute('aria-label')) {
-        this.attr(input, 'aria-label', el.getAttribute('aria-label'));
-      }
       this.placeholderOption = [...el.options].find((option) => option.value === '' && !option.closest('optgroup')) || null;
       el.after(wrapper);
       this.addClass(el, 'pl-combobox-native');
@@ -163,24 +173,43 @@ class Combobox extends Component {
     list.setAttribute('role', 'listbox');
     list.hidden = true;
     if (this.multiple) list.setAttribute('aria-multiselectable', 'true');
-    if (input.getAttribute('aria-labelledby')) list.setAttribute('aria-labelledby', input.getAttribute('aria-labelledby'));
-    else list.setAttribute('aria-label', this.placeholder || t('combobox.options', {}, el));
+    this.syncName();
 
     wrapper.append(control, list);
 
     if (this.isSelect) {
       this.syncValidation();
-      const observer = new MutationObserver(() => this.syncValidation());
-      observer.observe(el, { attributes: true, attributeFilter: ['aria-describedby', 'aria-invalid', 'class'] });
+      const observer = new MutationObserver(records => {
+        if (records.some(({ attributeName }) => attributeName === 'aria-labelledby' || attributeName === 'aria-label')) this.syncName();
+        this.syncValidation();
+      });
+      observer.observe(el, { attributeFilter: ['aria-labelledby', 'aria-label', 'aria-describedby', 'aria-invalid', 'class', 'required'] });
       this.onDestroy(() => observer.disconnect());
     }
 
     this.onDestroy(() => {
       this.stopPlace?.();
       hideLayer(list);
-      if (!this.isSelect) wrapper.before(el);
+      if (!this.isSelect && wrapper.contains(el)) wrapper.before(el);
       wrapper.remove();
     });
+  }
+
+  // Keep the ID references live so edits to the labels also rename the proxy.
+  syncName() {
+    const { el, input, list } = this;
+    let ids = el.getAttribute('aria-labelledby')?.trim();
+    if (this.isSelect) {
+      const label = el.labels?.[0];
+      if (!ids && label) {
+        if (!label.id) this.attr(label, 'id', uid('pl-combobox-label'));
+        ids = label.id;
+      }
+      this.attr(input, 'aria-labelledby', ids || null);
+      this.attr(input, 'aria-label', label ? null : el.getAttribute('aria-label'));
+    }
+    this.attr(list, 'aria-labelledby', ids || null);
+    this.attr(list, 'aria-label', ids ? null : this.placeholder || t('combobox.options', {}, el));
   }
 
   // The select is the form control. A fresh proxy renders its current state,
@@ -192,6 +221,8 @@ class Combobox extends Component {
       if (value === null) input.removeAttribute(name);
       else if (input.getAttribute(name) !== value) input.setAttribute(name, value);
     }
+    if (el.required) input.setAttribute('aria-required', 'true');
+    else input.removeAttribute('aria-required');
     for (const name of ['pl-form-danger', 'pl-form-success']) wrapper.classList.toggle(name, el.classList.contains(name));
   }
 
@@ -214,7 +245,7 @@ class Combobox extends Component {
       this.selected = this.items.filter((item) => item.option.selected);
       if (!this.multiple && this.placeholderOption?.selected) this.selected = [];
     } else if (options.options) {
-      this.items = normalize(typeof options.options === 'string' ? options.options.split(',').map((s) => s.trim()) : options.options);
+      this.items = normalize(optionList(options.options));
     } else if (this.datalist) {
       this.items = [...this.datalist.options].map((option) => ({
         value: option.value,
@@ -224,7 +255,7 @@ class Combobox extends Component {
         image: option.dataset.image || '',
       }));
     }
-    if (options.options && this.isSelect) this.setOptions(options.options, true);
+    if (options.options && this.isSelect) this.replaceOptions(optionList(options.options));
   }
 
   bind() {
@@ -233,7 +264,10 @@ class Combobox extends Component {
     this.on(input, 'input', () => {
       if (this.syncing || this.disabled) return;
       this.query = input.value;
-      if (!this.isSelect) this.wrapper.classList.toggle('pl-combobox-has-value', !!input.value);
+      if (!this.isSelect) {
+        if (input.value !== this.committedValue[0]) delete input.dataset.value;
+        this.wrapper.classList.toggle('pl-combobox-has-value', !!input.value);
+      }
       this.clearButton.hidden = !this.hasValue;
       if (!this.isOpen) this.open(true);
       else this.refreshList();
@@ -263,8 +297,9 @@ class Combobox extends Component {
         const value = remove.closest('.pl-combobox-chip')?.dataset.value;
         this.deselect(this.selected.find((item) => item.value === value));
       } else if (event.target.closest('.pl-combobox-clear')) {
+        const { signal } = this;
         this.clear();
-        input.focus();
+        if (!signal.aborted) input.focus();
       }
     });
 
@@ -296,13 +331,19 @@ class Combobox extends Component {
     if (this.isSelect) {
       // Focus on the hidden <select> (e.g. a <label> click) moves to the field.
       this.on(this.el, 'focus', () => input.focus());
-    } else {
-      this.on(input, 'change', () => {
-        if (!this.syncing) this.emit('change', { value: input.value, item: null });
-      });
     }
+    this.on(this.el, 'change', () => {
+      if (this.syncing) return;
+      if (this.isSelect) {
+        this.readItems();
+        this.renderValue();
+        if (this.isOpen) this.refreshList();
+      }
+      this.notifyValue(null, false, true);
+    }, true);
     const defaultItem = input.getAttribute('data-value');
-    onFormReset(this, this.el.form, () => {
+    onControlReset(this, this.el, this.isSelect ? [input] : [], () => {
+      this.valueOperation++;
       this.query = this.isSelect || !this.isOpen ? '' : input.value;
       if (!this.isSelect) {
         if (defaultItem === null) delete input.dataset.value;
@@ -357,7 +398,13 @@ class Combobox extends Component {
     const chips = new Map([...control.querySelectorAll('.pl-combobox-chip')].map((chip) => [chip.dataset.value, chip]));
     if (this.multiple) {
       for (const item of this.selected) {
-        if (chips.has(item.value)) {
+        const existing = chips.get(item.value);
+        if (existing) {
+          const label = existing.querySelector('.pl-combobox-chip-label');
+          if (label.textContent !== item.label) {
+            label.textContent = item.label;
+            existing.querySelector('button').setAttribute('aria-label', t('combobox.remove', { label: item.label }, this.el));
+          }
           chips.delete(item.value);
           continue;
         }
@@ -380,8 +427,47 @@ class Combobox extends Component {
     this.wrapper.classList.toggle('pl-combobox-has-value', this.hasValue);
   }
 
-  /** Writes the selection to the <select> / field and dispatches events. */
-  commit(item = null) {
+  valueSnapshot() {
+    return this.isSelect
+      ? Array.from(this.el.selectedOptions, (option) => option.value)
+      : [this.input.value, this.input.getAttribute('data-value')];
+  }
+
+  notifyValue(item, silent, nativeChange = false) {
+    const { el, signal } = this;
+    const previous = this.committedValue;
+    const values = this.valueSnapshot();
+    const changed = previous.length !== values.length || previous.some((value, index) => value !== values[index]);
+    if (changed) this.valueOperation++;
+    const operation = this.valueOperation;
+    const current = () => !signal.aborted && this.valueOperation === operation;
+    this.committedValue = values;
+    if (silent || !changed) return current();
+
+    const notify = () => this.emit('change', {
+      value: this.value,
+      item,
+      ...(this.isSelect || !nativeChange ? { items: [...this.selected] } : {}),
+    });
+    if (nativeChange) {
+      this.afterNativeChange(() => { if (current()) notify(); });
+      return current();
+    }
+
+    const syncing = this.syncing;
+    this.syncing = true;
+    try {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (current()) el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (current()) notify();
+    } finally {
+      if (!signal.aborted) this.syncing = syncing;
+    }
+    return current();
+  }
+
+  /** Writes the selection to the source before dispatching events. */
+  commit(item = null, silent = false) {
     const { el } = this;
     if (this.isSelect) {
       const values = new Set(this.selected.map((entry) => entry.value));
@@ -401,20 +487,20 @@ class Combobox extends Component {
       this.input.dataset.value = item.value;
     }
     this.renderValue();
-    this.syncing = true;
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-    this.syncing = false;
-    this.emit('change', { value: this.value, item, items: [...this.selected] });
+    return this.notifyValue(item, silent);
   }
 
   choose(index) {
     const entry = this.visible[index];
-    if (this.disabled || !entry || entry.item.disabled) return;
+    const { signal } = this;
+    if (signal.aborted || this.disabled || !entry || entry.item.disabled) return;
     let { item } = entry;
     if (entry.create) {
+      const operation = this.valueOperation;
       item = { value: this.query.trim(), label: this.query.trim(), created: true };
       this.items.push(item);
       this.emit('create', { item });
+      if (signal.aborted || operation !== this.valueOperation) return;
     }
     if (this.multiple) {
       const at = this.selected.findIndex((other) => other.value === item.value);
@@ -422,53 +508,64 @@ class Combobox extends Component {
       else this.selected.push(item);
       this.query = '';
       this.input.value = '';
-      this.commit(item);
+      if (!this.commit(item)) return;
       if (this.options.closeOnSelect) this.close();
       else this.refreshList(item.value);
     } else {
       this.selected = this.isSelect ? [item] : [];
       this.query = '';
-      this.commit(item);
-      this.close();
+      if (this.commit(item)) this.close();
     }
   }
 
   deselect(item) {
     if (!item) return;
     this.selected = this.selected.filter((other) => other !== item);
-    this.commit(item);
-    if (this.isOpen) this.refreshList();
+    if (this.commit(item) && this.isOpen) this.refreshList();
   }
 
   /** String or an array of values. */
   setValue(value, silent = false) {
     const values = (Array.isArray(value) ? value : value === null || value === undefined || value === '' ? [] : [value]).map(String);
     if (this.isSelect) {
-      this.selected = values.map((v) => this.items.find((item) => item.value === v)).filter(Boolean);
+      this.selected = [...new Set(values)].map((v) => this.items.find((item) => item.value === v)).filter(Boolean);
       if (!this.multiple) this.selected = this.selected.slice(0, 1);
     } else {
       const item = this.items.find((entry) => entry.value === values[0]);
       this.input.value = item?.label ?? values[0] ?? '';
+      if (item) this.input.dataset.value = item.value;
+      else delete this.input.dataset.value;
     }
     this.query = '';
-    if (silent) {
-      this.renderValue();
-    } else {
-      this.commit(null);
-    }
-    if (this.isOpen) this.refreshList();
+    if (this.commit(null, silent) && this.isOpen) this.refreshList();
   }
 
   clear() {
     this.selected = [];
     this.query = '';
-    this.input.value = '';
-    delete this.input.dataset.value;
-    this.commit(null);
-    if (this.isOpen) this.refreshList();
+    if (!this.isSelect) {
+      this.input.value = '';
+      delete this.input.dataset.value;
+    }
+    if (this.commit() && this.isOpen) this.refreshList();
   }
 
   setOptions(list, silent = false) {
+    if (!this.replaceOptions(list)) return;
+    if (this.isSelect) {
+      this.renderValue();
+      this.notifyValue(null, true);
+    }
+    if (!silent && this.isOpen) this.refreshList();
+  }
+
+  // The caller owns rendering and the value snapshot, including during native change.
+  replaceOptions(list) {
+    if (this.signal.aborted) return false;
+    if (!validItems(list)) {
+      console.warn('[Plossy] combobox: setOptions() needs a list of items with a label or value. Changes were ignored.', this.el);
+      return false;
+    }
     const items = normalize(list);
     if (this.isSelect) {
       const keep = new Set(this.selected.map((item) => item.value));
@@ -480,6 +577,12 @@ class Combobox extends Component {
         const existing = this.selected.find((other) => other.value === item.value);
         if (existing) {
           item.option = existing.option;
+          // An option without a value attribute derives its key from its text.
+          item.option.value = item.value;
+          item.option.textContent = item.label;
+          if (item.option.hasAttribute('label')) item.option.label = item.label;
+          item.option.disabled = !!item.disabled;
+          if (item.option.closest('optgroup')?.disabled) item.disabled = true;
           this.selected[this.selected.indexOf(existing)] = item;
         } else {
           item.option = new Option(item.label, item.value);
@@ -487,14 +590,17 @@ class Combobox extends Component {
           this.el.append(item.option);
         }
       }
+      // Appending options can select the first one after clear().
+      if (!this.multiple && !this.selected.length && !this.placeholderOption) this.el.selectedIndex = -1;
     }
     this.items = items;
-    if (!silent && this.isOpen) this.refreshList();
+    return true;
   }
 
   refresh() {
     this.readItems();
     this.renderValue();
+    this.notifyValue(null, true);
     if (this.isOpen) this.refreshList();
   }
 
@@ -539,15 +645,17 @@ class Combobox extends Component {
     const { signal } = controller;
     try {
       const source = options.source;
+      const url = typeof source === 'string' ? this._resolveAddress('source', `${source}${encodeURIComponent(query)}`) : null;
+      if (typeof source !== 'function' && !url) throw new TypeError('Invalid Combobox source URL.');
       const result =
         typeof source === 'function'
           ? await source(query, { signal })
-          : await fetch(`${source}${encodeURIComponent(query)}`, { signal }).then((response) => {
+          : await fetch(url, { signal }).then((response) => {
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return response.json();
           });
       if (signal.aborted || token !== this.request) return;
-      const items = normalize(result);
+      const items = normalize(result ?? []);
       // Keep objects of already selected items.
       this.items = items.map((item) => this.selected.find((other) => other.value === item.value) || item);
       this.setLoading(false);
@@ -618,7 +726,8 @@ class Combobox extends Component {
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
       option.id = uid(`${list.id}-o`);
-      option.innerHTML = `<span class="pl-combobox-option-icon">${svg('plus')}</span><span class="pl-combobox-option-text">${escapeHtml(options.createText)} ${t('quote', { text: `<strong>${escapeHtml(query)}</strong>` }, this.el)}</span>`;
+      const quote = t('quote', {}, this.el).split('{text}').map(escapeHtml).join(`<strong>${escapeHtml(query)}</strong>`);
+      option.innerHTML = `<span class="pl-combobox-option-icon">${svg('plus')}</span><span class="pl-combobox-option-text">${escapeHtml(options.createText)} ${quote}</span>`;
       list.append(option);
       this.visible.push({ item: { value: query, label: query }, el: option, create: true });
     }

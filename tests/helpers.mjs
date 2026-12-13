@@ -75,6 +75,8 @@ export const overflowX = (page) =>
 
 const distRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BARE_ORIGIN = 'http://audit.test';
+export const fullEsmScript = '<script type="module" src="/dist/plossy.esm.js"></script>';
+export const fullMinEsmScript = '<script type="module" src="/dist/plossy.esm.min.js"></script>';
 
 /** A bare page with only dist/plossy.min.css and dist/plossy.min.js; returns collected errors. */
 export async function bare(page, body, { lang = 'en', hash = '', headers, script = '<script src="/dist/plossy.min.js"></script>' } = {}) {

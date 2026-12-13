@@ -1,6 +1,6 @@
 import { Component, register, api, $, uid, getInstance, scan, lockScroll, unlockScroll, animateClass, t } from '../core.js';
 import { dismissable } from '../dismiss.js';
-import { canFocus, tabbables } from '../focus.js';
+import { canRestoreFocus, tabbables } from '../focus.js';
 
 /**
  * Modal on a native <dialog>. Open with <button data-pl-modal-open="#id"> or data-pl-toggle.
@@ -12,8 +12,7 @@ const opened = new Set();
 function restoreOverlayFocus(dialog, opener, origin) {
   const doc = dialog.ownerDocument;
   const active = doc.activeElement;
-  const available = (node) => node?.isConnected && node !== doc.body && node !== doc.documentElement &&
-    !dialog.contains(node) && !node.closest('[aria-hidden="true"]') && canFocus(node);
+  const available = (node) => canRestoreFocus(dialog, node);
   // Native close may restore its own opener. Preserve any different focus
   // chosen by an application handler or a newer layer.
   if (available(active) && active !== origin?.nativeOpener) return;
@@ -225,6 +224,10 @@ export class Overlay extends Component {
   }
 
   hide() {
+    return this._hide();
+  }
+
+  _hide(completed) {
     if (!alive(this)) return Promise.resolve();
     if (this.state === 'closing') return this.closing;
     if (this.state !== 'open' || this.beforeHide) return Promise.resolve();
@@ -240,14 +243,16 @@ export class Overlay extends Component {
     const closing = (this.closing = Promise.resolve().then(async () => {
       if (signal.aborted || this.closing !== closing) return;
       await settle([this.el, this.panel]);
-      if (!signal.aborted && this.closing === closing) this.finish();
+      if (!signal.aborted && this.closing === closing) {
+        this.finish(false, this.el.open && this.el.isConnected ? completed : undefined);
+      }
     }));
     this.emit('hide');
     return closing;
   }
 
   /** Finishes after the animation (or immediately when the browser closed it). */
-  finish(silent = false) {
+  finish(silent = false, completed) {
     if (this.state === 'closed') return;
     const el = this.el;
     this.state = 'closed';
@@ -262,6 +267,8 @@ export class Overlay extends Component {
     this.opener = null;
     this.focusOrigin = null;
     const { signal } = this;
+    // Record completion before closing the native dialog can run application focus handlers.
+    completed?.();
     if (el.open) el.close();
     if (this.state !== 'closed') return;
     restoreOverlayFocus(el, opener, focusOrigin);
@@ -388,14 +395,17 @@ function ask(kind, message, options = {}, value = '') {
     }
     el.querySelector('form').addEventListener('submit', (event) => {
       event.preventDefault();
-      result = kind === 'confirm' ? true : kind === 'prompt' ? input.value : undefined;
-      instance.hide();
+      const submitted = kind === 'confirm' ? true : kind === 'prompt' ? input.value : undefined;
+      instance._hide(() => { result = submitted; });
     });
     el.addEventListener('pl:hidden', (event) => {
       if (event.target === el) resolve(result);
     });
     // Destroyed from outside (e.g. SPA navigation): the promise must still settle.
-    instance.onDestroy(() => resolve(result));
+    instance.onDestroy(() => {
+      el.remove();
+      resolve(result);
+    });
   });
 }
 

@@ -70,7 +70,9 @@ class Switcher extends Component {
     }
 
     // Indicator: recalculate on resize and after fonts load.
-    this.updateIndicator = rafThrottle(() => this.setIndicator());
+    const { signal } = this;
+    this.updateIndicator = rafThrottle(() => this.setIndicator(), signal);
+    this.onDestroy(this.updateIndicator.cancel);
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(this.updateIndicator);
       observer.observe(el);
@@ -78,7 +80,6 @@ class Switcher extends Component {
       this.onDestroy(() => observer.disconnect());
     }
     this.on(window, 'resize', this.updateIndicator, { passive: true });
-    const { signal } = this;
     document.fonts?.ready.then(() => !signal.aborted && this.setIndicator()).catch(() => {});
 
     this.activate(start, false);

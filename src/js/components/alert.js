@@ -19,6 +19,7 @@ class Alert extends Component {
 
   init() {
     this.closing = false;
+    this.beforeClose = false;
     this.timer = null;
 
     if (!this.el.hasAttribute('role')) {
@@ -52,6 +53,7 @@ class Alert extends Component {
   }
 
   start() {
+    if (this.signal.aborted) return;
     this.stop();
     if (this.options.timeout > 0 && !this.closing) {
       this.timer = setTimeout(() => this.close(), this.options.timeout);
@@ -65,13 +67,19 @@ class Alert extends Component {
 
   /** Fade + height collapse, then removal from the DOM. */
   async close() {
-    if (this.signal.aborted || this.closing || this.el.hidden) return;
-    if (!this.emit('beforehide', {}, true)) return;
+    const { el, signal } = this;
+    if (signal.aborted || this.beforeClose || this.closing || el.hidden) return;
+    this.beforeClose = true;
+    try {
+      if (!this.emit('beforehide', {}, true)) return;
+    } finally {
+      if (!signal.aborted) this.beforeClose = false;
+    }
     this.closing = true;
     this.stop();
     this.emit('hide');
+    if (signal.aborted) return;
 
-    const { el, signal } = this;
     const duration = prefersReducedMotion() ? 0 : clamp(Number(this.options.duration) || 0, 0, 10_000);
 
     if (duration && typeof el.animate === 'function') {
@@ -118,7 +126,7 @@ class Alert extends Component {
     this.closing = false;
     this.emit('hidden');
 
-    if (this.options.remove) {
+    if (!signal.aborted && this.options.remove) {
       const parent = el.parentNode;
       this.destroy();
       parent?.removeChild(el);

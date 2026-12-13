@@ -61,6 +61,7 @@ class Drop extends Component {
   init() {
     const { el, options } = this;
     this.isOpen = false;
+    this.opening = false;
     this.token = 0;
     this.timer = 0;
     this.hovering = false;
@@ -121,16 +122,21 @@ class Drop extends Component {
     this.on(el, 'keydown', (event) => this.onKeydown(event));
 
     // Focus leaving the drop and its toggle (e.g. Tab) closes it.
+    const { signal } = this;
+    let focusTimer;
     const onFocusOut = () => {
-      setTimeout(() => {
+      clearTimeout(focusTimer);
+      const { token } = this;
+      focusTimer = setTimeout(() => {
         const active = document.activeElement;
-        if (this.signal.aborted || !this.isOpen || !active || active === document.body) return;
+        if (signal.aborted || token !== this.token || !this.isOpen || !active || active === document.body) return;
         if (el.contains(active) || this.toggleEl?.contains(active)) return;
         this.hide();
       });
     };
     this.on(el, 'focusout', onFocusOut);
     this.on(toggle, 'focusout', onFocusOut);
+    this.onDestroy(() => clearTimeout(focusTimer));
 
     bindGlobals();
     this.onDestroy(() => this.teardown());
@@ -254,17 +260,22 @@ class Drop extends Component {
 
   show() {
     clearTimeout(this.timer);
-    if (this.isOpen || !this.el.isConnected) return;
-    if (!this.emit('beforeshow', {}, true)) return;
+    const { el, toggleEl, signal } = this;
+    if (this.isOpen || this.opening || signal.aborted || !el.isConnected) return;
+    // Both beforeshow and a sibling's hide handlers can call show() again.
+    this.opening = true;
+    try {
+      if (!this.emit('beforeshow', {}, true) || !el.isConnected) return;
+      for (const other of [...open]) {
+        if (other === this || other.el.contains(el)) continue;
+        other.hide();
+        if (signal.aborted || !el.isConnected) return;
+      }
+    } finally {
+      if (!signal.aborted) this.opening = false;
+    }
 
-    // One open drop at a time — ancestors (parent menus) stay.
-    [...open].forEach((other) => {
-      if (other !== this && !other.el.contains(this.el)) other.hide();
-    });
-
-    const { el, toggleEl } = this;
     const token = ++this.token;
-    const { signal } = this;
     this.isOpen = true;
     open.push(this);
     // Esc: focus returns to the toggle only if it was inside the drop.

@@ -20,9 +20,9 @@ Nie musisz przepisywać wszystkiego naraz. Wybierz tempo, które pasuje do proje
 <script src="bootstrap.bundle.min.js" defer></script>
 
 <!-- Po: Plossy z warstwą zgodności z Bootstrapem -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.js" defer></script>
 ```
 
 Ten kod z Bootstrapa działa bez zmian — a tuż obok stoi komponent Plossy:
@@ -74,7 +74,7 @@ Docelowo komponenty interaktywne używają własnego kodu HTML Plossy i atrybut�
 | Accordion | [Accordion](/docs/interactive/accordion/): `.pl-accordion` + `data-pl-accordion` |
 | Carousel | [Slideshow](/docs/interactive/slideshow/) albo [Slider](/docs/interactive/slider/) |
 | Tooltip: `data-bs-toggle="tooltip" title="…"` | [Tooltip](/docs/overlays/tooltip/): `data-pl-tooltip="…"` |
-| Popover | [Popover](/docs/overlays/popover/): `data-pl-popover="title: …; content: …"` |
+| Popover | [Popover](/docs/overlays/popover/): `data-pl-popover data-pl-popover-options="title: …; content: …"` |
 | Toast | [Notification](/docs/overlays/notification/): `Plossy.notification('Zapisano', { status: 'success' })` |
 | Navbar ze zwijaniem | [Navbar](/docs/navigation/navbar/) + `.pl-navbar-toggle` |
 
@@ -91,6 +91,26 @@ document.querySelector('#cart').addEventListener('pl:shown', onShown);
 ```
 
 W przeciwieństwie do Bootstrapa nigdy nie musisz inicjalizować komponentów ręcznie — ani po nich sprzątać: Plossy sam uruchamia komponenty dodane później (AJAX, SPA) i porządkuje te, które usuniesz.
+
+## Tooltip, Popover, Notification
+
+Sprawdź, czy istniejące atrybuty `data-pl-tooltip`, `data-pl-popover` i `data-pl-notification` zawierają opcje. Teraz ich wartości są dosłowną treścią, również gdy zawierają średniki lub przypominają JSON. Pusty atrybut główny aktywuje komponent i pozwala użyć treści zastępczej, np. z `title`.
+
+```html
+<button data-pl-tooltip="Zapisz; edytuj dalej" data-pl-tooltip-options="pos: left">Zapisz</button>
+<button data-pl-popover data-pl-popover-options="target: .help > .details">Szczegóły</button>
+<section class="help"><div class="details" data-pl-popover-content hidden>Szczegóły projektu</div></section>
+<button data-pl-notification="Zapisano" data-pl-notification-options="status: success">Zapisz</button>
+```
+
+- Rozdziel dotychczasowe wartości mieszane, np. `title: Zapisz; pos: left`. Statyczną konfigurację zawierającą `title`, `content` lub `message` można też przenieść w całości do atrybutu opcji, pozostawiając pusty atrybut główny.
+- Konfigurację w JSON przenieś do atrybutu opcji. Wypełniaj go ustawieniami kontrolowanymi przez aplikację. Dane z CMS umieszczaj w atrybucie tekstowym zakodowane jako wartość atrybutu HTML.
+- Oznacz każdy element, który deklaratywny Popover może przenieść, przez `data-pl-popover-content`. Dotychczasowe selektory działają nadal. Cel przekazany z JavaScriptu nie wymaga znacznika, lecz nadal musi być strukturalnie prawidłowy.
+- W kodzie Bootstrap obsługiwanym przez adapter zachowaj dotychczasowe atrybuty Bootstrap. Adapter stosuje własne reguły dotyczące HTML.
+
+## Lightbox
+
+Galerie otwierane z atrybutów zachowują domyślną izolację. Wyjątki z globalnego `Lightbox.defaults.sandbox` przenieś do jawnej konfiguracji konkretnej zaufanej galerii lub panelu, np. `Plossy.lightbox("#gallery").configure({ sandbox: false })`.
 
 ## Krok 3: motywy zamiast zmiennych Sass
 
@@ -110,7 +130,7 @@ Te linijki wygeneruje [kreator motywu](/kreator/), a cały charakter strony zmie
 Gdy szablony używają już klas `pl-*`, usuń linijkę z `plossy.bootstrap.min.css` — to około <!-- size:bootstrap -->39 kB<!-- /size --> mniej po kompresji gzip. Sam `plossy.min.css` w zupełności wystarczy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css">
 ```
 
 ## Przejście z UIkita
@@ -145,3 +165,38 @@ Różnice, o których warto wiedzieć:
 4. Przenieś zmienne Sass do zmiennych CSS (albo wygeneruj je w [kreatorze motywu](/kreator/)).
 5. Ustaw `<html lang="…">` — teksty komponentów dopasują się do niego (patrz [Języki](/docs/start/jezyki/)).
 6. Gdy skończysz z klasami Bootstrapa, usuń `plossy.bootstrap.min.css`. Jeśli używasz tylko domyślnego stylu, możesz też przejść na `plossy.core.min.css`.
+
+## Zdarzenia Comboboxa, Datepickera i Toggle
+
+Combobox emituje teraz także bąbelkujące `input` na źródłowym `select` lub polu tekstowym. Po zmianie wartości przez komponent kolejność to `input`, `change`, `pl:change`. Formularz i FormValidate otrzymują już zapisaną wartość. Jeżeli ten sam zapis, autosave albo analityka nasłuchują kilku zdarzeń, podłącz akcję zatwierdzenia tylko do `change` albo do `pl:change`, jeśli potrzebujesz szczegółów Plossy. Użyj `input` do bieżących reakcji na edycję.
+
+Datepicker zachowuje natywne zdarzenia podczas ręcznej edycji i dodaje `pl:change` po zatwierdzeniu rzeczywiście zmienionej daty. Programowa zmiana daty i wybór z kalendarza stosują tę samą kolejność co Combobox. Reset, tryb cichy i operacja bez zmiany nie służą jako powiadomienia o odświeżeniu.
+
+Toggle wysyła `pl:shown` lub `pl:hidden` tylko po ukończeniu aktualnego przejścia. Kod, który potrzebuje reakcji na zaakceptowaną intencję jeszcze przed zakończeniem animacji, może użyć `pl:show` lub `pl:hide`.
+
+## Lightbox iframe, Upload, Modal i Range
+
+- W galerii HTML zostaw iframe z tego samego originu oraz rozpoznawane linki YouTube i Vimeo. Użyj innych adresów jako zwykłych linków albo, dla zaufanego źródła, przekaż jawną pozycję iframe do `Plossy.lightboxPanel({ items: [{ source, type: 'iframe' }] })`. Zachowaj domyślny sandbox, o ile konkretna integracja nie wymaga zweryfikowanego wyjątku.
+- W `data-pl-upload` ustaw `POST`, `PUT` lub `PATCH`. Dla innej metody na zaufanym adresie użyj jawnie `Plossy.upload(element).configure({ method: 'DELETE' })`. Niedozwolona deklaracja blokuje wszystkie żądania.
+- Weto `pl:beforehide` w Confirm lub Prompt pozostawia obietnicę oczekującą. Zapisuj pozytywny wynik po rozstrzygnięciu obietnicy.
+- Przy ustawianiu minimalnego odstępu `gap` uwzględnij granice i krok obu pól `range`. Niewykonalny odstęp początkowy daje największą osiągalną różnicę z ostrzeżeniem. Niewykonalna rekonfiguracja pozostawia wcześniejsze ustawienia.
+
+## TypeScript Modal i Offcanvas
+
+Jeśli własna podklasa natywnego komponentu `Modal` lub `Offcanvas` nadpisuje `hide()` albo `toggle()`, zmień typ wyniku z `void` na `Promise<void>` i zwróć obietnicę metody bazowej.
+
+```ts
+import { Modal } from 'plossy';
+
+class CustomModal extends Modal {
+  override hide(): Promise<void> {
+    return super.hide();
+  }
+
+  override toggle(opener?: Element): Promise<void> {
+    return super.toggle(opener);
+  }
+}
+```
+
+Deklaracje odzwierciedlają dotychczasowe działanie JavaScript. Wywołania pomijające wynik pozostają poprawne. Zmiana nie obejmuje adaptera Bootstrap.

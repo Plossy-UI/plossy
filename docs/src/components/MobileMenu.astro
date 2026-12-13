@@ -2,6 +2,9 @@
 // Menu na telefon: główne działy oraz styl i akcent, które w nagłówku nie mieszczą się na wąskim ekranie.
 // Siedzi w wysuwanym panelu (na stronach dokumentacji — nad spisem komponentów).
 import { styles } from '../styles';
+import type { cssCatalog } from '../../../build/css-catalog.mjs';
+
+declare const __PLOSSY_CSS_MANIFEST__: ReturnType<typeof cssCatalog>['manifest'];
 import LangSwitch from './LangSwitch.astro';
 import { useT, langFromPath, pathFor } from '../i18n';
 
@@ -14,14 +17,7 @@ const links = [
   [pathFor(lang, 'docs/start/motywy'), t('nav.themes'), 'palette'],
   [pathFor(lang, 'kreator'), t('nav.builder'), 'sliders-horizontal'],
 ];
-const accents = [
-  ['iris', 'Iris'],
-  ['moss', 'Moss'],
-  ['coral', 'Coral'],
-  ['ocean', 'Ocean'],
-  ['plum', 'Plum'],
-  ['ink', 'Ink'],
-];
+const { accents } = __PLOSSY_CSS_MANIFEST__;
 ---
 
 <div class="docs-mobile">
@@ -51,7 +47,7 @@ const accents = [
     </ul>
     <p class="docs-nav-label">{t('accent.label')}</p>
     <div class="docs-mobile-accents" role="radiogroup" aria-label={t('accent.group')}>
-      {accents.map(([id, label]) => <label class="docs-accent" data-pl-accent={id} title={label}>
+      {accents.map(({ id, label }) => <label class="docs-accent" data-pl-accent={id} title={label}>
             <input type="radio" name="docs-accent-mobile" data-docs-accent={id} checked={id === 'iris'} aria-label={t('accent.item', { name: label })} />
             <span aria-hidden="true"></span>
           </label>)}

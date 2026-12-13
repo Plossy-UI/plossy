@@ -120,25 +120,8 @@ Opcja `queued: true` pokazuje cele po kolei: każde kliknięcie ukrywa bieżący
 
 Jeśli cel jest modalem lub panelem bocznym, przełącznik wywołuje jego metodę `toggle()` — nie trzeba żadnych dodatkowych opcji.
 
-```html example row
-<button class="pl-button pl-button-primary" type="button" data-pl-toggle="#demo-toggle-modal">Otwórz modal</button>
+```html example row interop-toggle-modal-pl
 <button class="pl-button" type="button" data-pl-toggle="#demo-toggle-offcanvas">Otwórz panel</button>
-
-<dialog class="pl-modal" id="demo-toggle-modal" data-pl-modal>
-  <div class="pl-modal-dialog">
-    <div class="pl-modal-header">
-      <h2 class="pl-modal-title">Usunąć projekt?</h2>
-      <button class="pl-close" type="button" aria-label="Zamknij" data-pl-modal-close></button>
-    </div>
-    <div class="pl-modal-body">
-      <p>Projekt „Kampania wiosenna" trafi do kosza. Możesz go przywrócić w ciągu 30 dni.</p>
-    </div>
-    <div class="pl-modal-footer">
-      <button class="pl-button" type="button" data-pl-modal-close>Anuluj</button>
-      <button class="pl-button pl-button-danger" type="button" data-pl-modal-close>Usuń</button>
-    </div>
-  </div>
-</dialog>
 
 <dialog class="pl-offcanvas" id="demo-toggle-offcanvas" data-pl-offcanvas="side: right">
   <div class="pl-offcanvas-bar">
@@ -219,6 +202,8 @@ Wysyłane na elemencie docelowym; `event.detail.toggle` wskazuje przełącznik.
 | `pl:beforehide` | Przed ukryciem. Można anulować. |
 | `pl:hide` | Rozpoczęcie ukrywania. |
 | `pl:hidden` | Po zakończeniu animacji ukrywania. |
+
+Zaakceptowana zmiana kierunku emituje jedno `pl:show` albo `pl:hide`. `pl:shown` i `pl:hidden` występują tylko po ukończeniu aktualnego przejścia. Anulowanie zdarzenia `pl:before…` pozostawia poprzednią operację w toku.
 
 ### Klasy
 

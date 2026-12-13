@@ -54,6 +54,18 @@ Atrybut `data-pl-accent` wybiera jeden z gotowych akcentów: `iris` (domyślny),
 <button class="pl-button pl-button-primary" data-pl-accent="ink" type="button">Ink</button>
 ```
 
+### Wybór akcentów w kompilacji
+
+Podaj mapę `$accents` podczas pierwszego użycia wejścia Sass. Klucze są wartościami `data-pl-accent` i mogą zawierać małe litery ASCII, cyfry i łączniki. Wartości to trójki OKLCH w kolejności jasność, chroma, odcień.
+
+```scss
+@use 'pkg:plossy' with ($accents: ('lagoon': (0.54, 0.13, 210)));
+```
+
+Mapa zastępuje domyślną listę. Użyj `$accents: ()`, by pominąć wszystkie gotowe akcenty. Kolory bazowe, akcenty presetów stylu i `data-pl-accent="custom"` są dostępne w obu konfiguracjach. Aby zmienić tylko część listy, użyj `$built-in` z `pkg:plossy/scss/default-accents` i funkcji `map.remove` lub `map.merge`.
+
+Dla gotowych modułów CSS użyj `resolveCss({ accents: ["ink"] })`. Pominięcie opcji zachowuje dotychczasową bazę z kompletem akcentów. `accents: []` wybiera bazę selektywną bez plików gotowych akcentów. W Builderze ten wybór jest dostępny w eksporcie modularnym.
+
 ### Własny akcent
 
 Akcent jest parametryczny — opisują go trzy liczby w przestrzeni OKLCH: jasność, nasycenie i odcień. Wszystkie pochodne (hover, tła „soft", ramki, pierścień fokusu) przeliczają się same, także w ciemnym motywie.

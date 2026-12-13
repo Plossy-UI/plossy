@@ -43,7 +43,8 @@ class Totop extends Component {
       this.scroll();
     });
 
-    this.update = rafThrottle(() => this.refresh());
+    this.update = rafThrottle(() => this.refresh(), this.signal);
+    this.onDestroy(this.update.cancel);
     this.on(window, 'scroll', this.update, { passive: true });
     this.on(window, 'resize', this.update, { passive: true });
     this.refresh();

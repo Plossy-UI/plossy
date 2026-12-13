@@ -1,7 +1,8 @@
-// Internal callbacks for elements without a component instance, checked by the core observer.
-const checks = new Set();
+// Deferred cleanup for elements without an instance, shared by distributions in one document.
+const KEY = Symbol.for('plossy.detach');
 
 export function onDetach(element, callback) {
+  const checks = (element.ownerDocument[KEY] ??= new Set());
   const check = () => {
     if (!element.isConnected) callback();
   };
@@ -9,6 +10,8 @@ export function onDetach(element, callback) {
   return () => checks.delete(check);
 }
 
-export function flushDetached() {
-  checks.forEach((check) => check());
+export function flushDetached(doc = document) {
+  for (const check of [...(doc[KEY] || [])]) {
+    if (doc[KEY].has(check)) check();
+  }
 }

@@ -16,6 +16,8 @@ Wystarczy atrybut. Plossy obserwuje dokument, więc elementy dodane później (n
 
 Opcje podajesz w wartości atrybutu jako pary `klucz: wartość` rozdzielone średnikami. Nazwy wieloczłonowe zapisuj z myślnikami. Typy (liczby, `true` / `false`) są rozpoznawane automatycznie; można też użyć JSON-a.
 
+Tooltip, Popover i Notification używają osobnych atrybutów tekstu i opcji. Przekazuj treść odpowiednio w `data-pl-tooltip`, `data-pl-popover` albo `data-pl-notification`, a ustawienia nadawane przez aplikację w odpowiadającym atrybucie z końcówką `-options`. [Instrukcja migracji](/pl/docs/guides/migration/#tooltip-popover-notification)
+
 ```html
 <div data-pl-accordion="multiple: true; duration: 200">…</div>
 <div data-pl-accordion='{"multiple": true, "duration": 200}'>…</div>
@@ -300,3 +302,19 @@ declare module 'plossy' {
 | `animationsDone(el)` | Obietnica spełniana, gdy skończą się trwające animacje i przejścia CSS elementu. |
 | `t(key, vars, el)`, `langOf(el)` | Tekst interfejsu w języku elementu i znacznik tego języka (zob. [Języki](/docs/start/jezyki/)). |
 | `prefersReducedMotion()`, `isRtl(el)` | Ustawienie ograniczonego ruchu; czy element jest w tekście od prawej do lewej. |
+
+### Metadane dystrybucji
+
+`plossy/manifest.json` udostępnia identyfikatory komponentów, scenariusze użycia, przepisy CSS i graf wydanych modułów ESM. Zależności arkuszy oblicza `plossy/css/resolve`. Pominięcie opcji `accents` zachowuje dotychczasową bazę, pusta tablica wybiera bazę bez modułów gotowych akcentów, a lista dołącza wskazane moduły. W Sass mapa `$accents` zastępuje gotowe akcenty przy pierwszym `@use 'pkg:plossy'`.
+
+Builder pozwala wybrać pełny JS, modularny ESM lub sam CSS. Eksport npm korzysta z publicznych ścieżek takich jak `plossy/modal` i dołącza `plossy/locale/pl` w polskim eksporcie ESM. Adresy CDN wskazują dokładną wersję. Stabilnym interfejsem są publiczne ścieżki importu. Nazwy współdzielonych plików wynikają z konkretnego buildu.
+
+### Dobór dystrybucji
+
+**Pełny CDN** dostarcza cały JS w jednym żądaniu. Sprawdza się, gdy używasz wielu komponentów lub zależy Ci na krótkiej ścieżce zimnego ładowania. **Modularny CDN** dostarcza minifikowane moduły z mapami źródłowymi i wspólnym Core. Porównaj skompresowany rozmiar i liczbę żądań w Builderze, zwłaszcza gdy moduły pobierają kolejne chunki. **Selektywny bundle npm** pozwala bundlerowi połączyć wybrane wejścia, co w badanych zestawach zmniejszyło transfer i liczbę żądań względem osobnych plików CDN. Zmierz gotowość na zimnym i rozgrzanym cache w warunkach sieci aplikacji.
+
+`plossy.esm.min.js` to pełny natywny moduł ES z powiązaną mapą źródłową. Załaduj go jako `type="module` lub zaimportuj `plossy/dist/plossy.esm.min.js` z npm. Automatycznie rejestruje wszystkie komponenty i ma te same eksporty oraz typy co czytelny `plossy.esm.js`. Do importu pojedynczych komponentów służą wejścia `plossy/<komponent>` ze wspólnym Core.
+
+## Odrzucone opcje aktualizacji
+
+`configure()` sprawdza poprawki według schematu przed demontażem. Jeżeli typ lub wartość nie pasują do schematu, ostrzeżenie w konsoli wskazuje opcję, a dotychczasowe opcje, stan i zasoby pozostają aktywne. Ograniczenia liczbowe korygują wartości zgodnie z opisem opcji. Datepicker i Popover stosują ten sam mechanizm w `update()`, a Countdown w `reset(options)`. Przy pierwszym montażu błędne opcje wracają do wartości domyślnych zgodnie ze schematem.

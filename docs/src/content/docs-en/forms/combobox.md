@@ -251,7 +251,7 @@ Plossy.combobox('#demo-combo-async', {
 
 ## Events and methods
 
-The component fires `pl:change` (plus a native `change` on the source element). You can get the instance with `Plossy.combobox(element)`.
+When Combobox changes the value, the source element receives bubbling `input`, `change`, and `pl:change` events in that order. Editing a text field preserves its native events and adds only `pl:change` after the new value is committed. A reset, a silent write, and setting the same value again produce no additional events. You can get the instance with `Plossy.combobox(element)`.
 
 ```html example narrow tall
 <select class="pl-select" id="demo-combo-api" aria-label="Currency" data-pl-combobox="clearable: true">
@@ -308,6 +308,8 @@ Pass options in the attribute, `data-pl-combobox="clearable: true; placeholder: 
 | `empty-text` | string | page language: `'No results'` | Empty list text. |
 | `loading-text` | string | page language: `'Searching…'` | Text shown while loading. |
 | `create-text` | string | page language: `'Add'` | Label of the create item. |
+
+Comma-separated `options` work for both a select and a text field. For a URL `source`, Combobox appends the encoded search text to the configured prefix, for example `/search?q=`.
 
 ### Methods
 

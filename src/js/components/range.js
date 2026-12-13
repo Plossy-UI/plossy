@@ -1,5 +1,46 @@
 import { Component, register, $$, clamp, queryTargets, langOf, isRtl } from '../core.js';
+import { isTextOutput } from '../content-target.js';
 import { onFormReset } from '../form-reset.js';
+
+function exactGap(low, high, gap) {
+  const terms = [high, low, gap].map((value) => {
+    const [digits, exponent = '0'] = String(value).split('e');
+    const [whole, fraction = ''] = digits.split('.');
+    return [BigInt(whole + fraction), Number(exponent) - fraction.length];
+  });
+  const scale = Math.min(...terms.map(([, exponent]) => exponent));
+  const [to, from, minimum] = terms.map(([digits, exponent]) => digits * 10n ** BigInt(exponent - scale));
+  return to - from >= minimum;
+}
+
+function gapFits(low, high, gap) {
+  if (gap === 0) return high >= low;
+  const difference = high - low;
+  const tolerance = Math.max(Math.abs(low), Math.abs(high), Math.abs(gap)) * Number.EPSILON;
+  // Compare exact decimal values near the boundary, where subtraction can lose precision.
+  return Math.abs(difference - gap) <= tolerance ? exactGap(low, high, gap) : difference >= gap;
+}
+
+function rangeBound(attribute, fallback) {
+  const value = Number(attribute);
+  return /^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*$/i.test(attribute) && Number.isFinite(value) ? value : fallback;
+}
+
+function limits(input) {
+  const min = rangeBound(input.min, 0);
+  return { min, max: Math.max(min, rangeBound(input.max, 100)) };
+}
+
+function nativeEdge(input, upper) {
+  const probe = input.cloneNode(false);
+  const { min, max } = limits(input);
+  probe.value = upper ? max : min;
+  return probe.valueAsNumber;
+}
+
+function gapBounds([low, high]) {
+  return [nativeEdge(low, false), nativeEdge(high, true)];
+}
 
 
 /**
@@ -31,12 +72,12 @@ class Range extends Component {
     const single = el.matches('input');
     this.inputs = single ? [el] : $$('input[type="range"]', el).slice(0, 2);
     if (!this.inputs.length) return;
-    const authored = el.classList.contains('pl-range-dual');
-    this.dual = !single && this.inputs.length === 2 && (Boolean(options.dual) || authored);
+    this.authoredDual = el.classList.contains('pl-range-dual');
+    this.dual = !single && this.inputs.length === 2 && (options.dual || this.authoredDual);
     if (!this.dual) this.inputs = [this.inputs[0]];
-    if (this.dual && !authored) this.addClass(el, 'pl-range-dual');
+    if (this.dual && !this.authoredDual) this.addClass(el, 'pl-range-dual');
 
-    this.outputs = options.output ? queryTargets(el, options.output) : [];
+    this.outputs = queryTargets(el, options.output).filter((node) => isTextOutput(el, node));
     this.bubbles = [];
     this.ticks = null;
     this.created = [];
@@ -56,9 +97,16 @@ class Range extends Component {
       });
       this.on(input, 'change', () => this.emit('change', this.detail()));
     });
-    onFormReset(this, this.inputs[0].form, () => this.update());
+    onFormReset(this, this.inputs[0].form, () => {
+      if (this.dual) this.constrain(1);
+      this.update();
+    });
 
     if (this.dual) {
+      const [low, high] = gapBounds(this.inputs);
+      if (!gapFits(low, high, options.gap)) {
+        console.warn(`[Plossy] range: gap ${options.gap} is unattainable. Using the greatest attainable difference (${high - low}).`, el);
+      }
       this.constrain(1);
       this.on(el, 'pointerdown', (event) => this.jump(event));
       this.on(el, 'pointermove', (event) => {
@@ -79,6 +127,15 @@ class Range extends Component {
       this.numberFormat = null;
     });
     this.update();
+  }
+
+  _validateConfiguration({ gap, dual }) {
+    const inputs = $$('input[type="range"]', this.el).slice(0, 2);
+    if (inputs.length === 2 && (dual || this.authoredDual) && !gapFits(...gapBounds(inputs), gap)) {
+      console.warn(`[Plossy] range: gap ${gap} is unattainable. Configuration was kept.`, this.el);
+      return false;
+    }
+    return true;
   }
 
   /** Bubble container (the slider wrapper), created on first use. */
@@ -137,10 +194,8 @@ class Range extends Component {
   }
 
   bounds(input = this.inputs[0]) {
-    const min = input.min === '' ? 0 : Number(input.min);
-    const max = input.max === '' ? 100 : Number(input.max);
-    const step = input.step === 'any' ? 0 : Number(input.step) || 1;
-    return { min, max, step };
+    const step = rangeBound(input.step, 1);
+    return { ...limits(input), step: input.step.toLowerCase() === 'any' ? 0 : step > 0 ? step : 1 };
   }
 
   snap(value, input = this.inputs[0]) {
@@ -185,14 +240,27 @@ class Range extends Component {
   /** Keeps "from" from passing "to" (respecting `gap`). */
   constrain(moved) {
     const [low, high] = this.inputs;
-    const gap = Math.max(0, Number(this.options.gap) || 0);
-    if (Number(low.value) > Number(high.value) - gap) {
-      if (moved === 0) low.value = Number(high.value) - gap;
-      else high.value = Number(low.value) + gap;
-      // No room at the edge — the other thumb must give way.
-      if (Number(low.value) > Number(high.value) - gap) {
-        if (moved === 0) high.value = Number(low.value) + gap;
-        else low.value = Number(high.value) - gap;
+    const gap = this.options.gap;
+    const fits = () => gapFits(low.valueAsNumber, high.valueAsNumber, gap);
+    if (!fits()) {
+      // Assigning value rounds to the nearest native step. Advance one further if it rounded inward.
+      const place = (upper) => {
+        const input = upper ? high : low;
+        const bound = upper ? low.valueAsNumber + gap : high.valueAsNumber - gap;
+        const { min, max, step } = this.bounds(input);
+        input.value = clamp(bound, min, max);
+        if (step && !fits()) {
+          if (upper) input.stepUp();
+          else input.stepDown();
+        }
+      };
+      place(moved === 1);
+      // If the moving thumb reached its edge, make room with the other thumb.
+      if (!fits()) place(moved !== 1);
+      if (!fits()) {
+        const [minimum, maximum] = gapBounds(this.inputs);
+        low.value = minimum;
+        high.value = maximum;
       }
     }
     this.raise(moved);
@@ -268,12 +336,13 @@ class Range extends Component {
 
     if (this.ticks) {
       for (const tick of this.ticks.children) {
-        if (tick.dataset.value !== undefined) tick.classList.toggle('pl-active', values.includes(Number(tick.dataset.value)));
+        if (tick.dataset.value !== undefined) this.toggleClass(tick, 'pl-active', values.includes(Number(tick.dataset.value)));
       }
     }
 
     const text = this.dual ? `${texts[0]} – ${texts[1]}` : texts[0];
     this.outputs.forEach((node, index) => {
+      if (!isTextOutput(this.el, node)) return;
       // In dual mode two output elements get "from" and "to" separately.
       node.textContent = this.dual && this.outputs.length > 1 ? texts[index] ?? '' : text;
     });

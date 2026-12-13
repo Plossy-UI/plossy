@@ -12,6 +12,8 @@ permissions:
 jobs:
   verify:
     uses: ./.github/workflows/test.yml
+    with:
+      full_cascade: true
 
   publish:
     needs: verify
@@ -25,17 +27,28 @@ jobs:
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
-          cache: npm
-      - run: npm ci
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+      - uses: ./.github/actions/candidate
+        with:
+          artifact-id: ${{ needs.verify.outputs.artifact_id }}
+          sha256: ${{ needs.verify.outputs.sha256 }}
       - name: Already on npm?
         id: npm
+        shell: bash
         run: |
-          if npm view "plossy@$(node -p 'require("./package.json").version')" version >/dev/null 2>&1; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          fi
-      - run: npm publish --provenance --access public
-        if: steps.npm.outputs.published != 'true'
+          npm view plossy versions --json > "$RUNNER_TEMP/versions.json"
+          node -e '
+            const versions = require(process.argv[1]);
+            if (!Array.isArray(versions)) throw new Error("Expected npm version list");
+            console.log("published=" + versions.includes(require("./package.json").version));
+          ' "$RUNNER_TEMP/versions.json" >> "$GITHUB_OUTPUT"
+      - name: Publish the verified archive without rebuilding
+        if: steps.npm.outputs.published == 'false'
+        shell: bash
         env:
+          EXPECTED_SHA256: ${{ needs.verify.outputs.sha256 }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          file=$(node build/verify-tarball.mjs "$RUNNER_TEMP/candidate" "$EXPECTED_SHA256")
+          npm publish "$file" --ignore-scripts --provenance --access public

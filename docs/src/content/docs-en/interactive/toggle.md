@@ -119,25 +119,8 @@ The `queued: true` option shows targets one at a time: each click hides the curr
 
 If the target is a modal or an offcanvas panel, the toggle calls its `toggle()` method, with no extra options needed.
 
-```html example row
-<button class="pl-button pl-button-primary" type="button" data-pl-toggle="#demo-toggle-modal">Open modal</button>
+```html example row interop-toggle-modal-en
 <button class="pl-button" type="button" data-pl-toggle="#demo-toggle-offcanvas">Open panel</button>
-
-<dialog class="pl-modal" id="demo-toggle-modal" data-pl-modal>
-  <div class="pl-modal-dialog">
-    <div class="pl-modal-header">
-      <h2 class="pl-modal-title">Delete project?</h2>
-      <button class="pl-close" type="button" aria-label="Close" data-pl-modal-close></button>
-    </div>
-    <div class="pl-modal-body">
-      <p>The "Spring campaign" project will be moved to the trash. You can restore it within 30 days.</p>
-    </div>
-    <div class="pl-modal-footer">
-      <button class="pl-button" type="button" data-pl-modal-close>Cancel</button>
-      <button class="pl-button pl-button-danger" type="button" data-pl-modal-close>Delete</button>
-    </div>
-  </div>
-</dialog>
 
 <dialog class="pl-offcanvas" id="demo-toggle-offcanvas" data-pl-offcanvas="side: right">
   <div class="pl-offcanvas-bar">
@@ -218,6 +201,8 @@ Fired on the target element; `event.detail.toggle` points to the toggle.
 | `pl:beforehide` | Before hiding. Can be canceled. |
 | `pl:hide` | Hiding starts. |
 | `pl:hidden` | Hiding animation has finished. |
+
+An accepted direction emits one `pl:show` or `pl:hide`. Only the current transition can complete with `pl:shown` or `pl:hidden`. Canceling a `pl:before…` event leaves the previous operation running.
 
 ### Classes
 

@@ -1,6 +1,21 @@
 import { Component, register, $, clamp, t } from '../core.js';
 import { onFormReset } from '../form-reset.js';
 
+function decimalPlaces(number) {
+  const [mantissa, exponent = '0'] = String(number).split('e');
+  return Math.max(0, (mantissa.split('.')[1]?.length || 0) - Number(exponent));
+}
+
+function roundToStep(value, step, min) {
+  const decimals = Math.max(decimalPlaces(step), decimalPlaces(min));
+  if (decimals <= 100) return Number(value.toFixed(decimals));
+  // toFixed only supports up to 100 fraction digits. Work with significant digits below that scale.
+  const scale = Number(value.toExponential().split('e')[1]);
+  const digits = scale + decimals + 1;
+  if (digits > 0) return digits >= 17 ? value : Number(value.toPrecision(digits));
+  return Math.round(value / (10 ** -decimals)) * 10 ** -decimals;
+}
+
 /**
  * Quantity: number field with − / + buttons (created by JS).
  * Range and step from the input's min / max / step or from options.
@@ -24,7 +39,7 @@ class Quantity extends Component {
   };
 
   init() {
-    const { el, options } = this;
+    const { el, options, signal } = this;
     this.addClass(el, 'pl-quantity');
     this.ownInput = false;
     this.input = $('input', el);
@@ -49,14 +64,16 @@ class Quantity extends Component {
       button.setAttribute('aria-label', dir < 0 ? options.minusLabel ?? t('quantity.minus', {}, el) : options.plusLabel ?? t('quantity.plus', {}, el));
       button.tabIndex = -1; // the field handles arrow keys; buttons are for mouse and touch
       this.on(button, 'pointerdown', (event) => {
-        if (event.button || this.locked) return;
+        if (event.button || this.locked || button.disabled) return;
         event.preventDefault();
         this.input.focus({ preventScroll: true });
+        if (signal.aborted) return;
         this.pressing = true;
         this.step(dir, true);
-        if (!options.repeat) return;
+        if (signal.aborted || !this.pressing || button.disabled || !options.repeat) return;
         this.stopRepeat();
-        this.timer = setTimeout(() => {
+        const timer = this.timer = setTimeout(() => {
+          if (signal.aborted || this.timer !== timer) return;
           this.timer = setInterval(() => this.step(dir, true), 70);
         }, 420);
       });
@@ -64,7 +81,7 @@ class Quantity extends Component {
       this.on(button, 'click', (event) => {
         if (event.detail !== 0) return;
         this.step(dir, true);
-        this.commit();
+        if (!signal.aborted) this.commit();
       });
       return button;
     };
@@ -115,7 +132,7 @@ class Quantity extends Component {
     const option = this.options[name];
     const raw = option !== null && option !== '' ? option : this.input.getAttribute(name);
     const number = Number(raw);
-    return raw === null || raw === '' || Number.isNaN(number) ? fallback : number;
+    return raw === null || raw === '' || !Number.isFinite(number) ? fallback : number;
   }
 
   get min() {
@@ -127,7 +144,8 @@ class Quantity extends Component {
   }
 
   get stepSize() {
-    return this.limit('step', 1) || 1;
+    const step = this.limit('step', 1);
+    return step > 0 ? step : 1;
   }
 
   parse(value) {
@@ -150,7 +168,7 @@ class Quantity extends Component {
     const value = this.parse(this.input.value);
     const off = this.locked;
     this.minus.disabled = off || value <= this.min;
-    this.plus.disabled = off || value >= this.max;
+    this.plus.disabled = off || value >= this.max || this.stepTarget(value, 1) <= value;
     if (this.minus.disabled || this.plus.disabled) this.stopRepeat();
   }
 
@@ -167,9 +185,9 @@ class Quantity extends Component {
   }
 
   write(value, { user = false, animate = false } = {}) {
-    const step = this.stepSize;
-    const decimals = (String(step).split('.')[1] || '').length;
-    const next = Number(clamp(this.parse(value), this.min, this.max).toFixed(decimals));
+    const { signal, min, max } = this;
+    const raw = clamp(this.parse(value), min, max);
+    const next = raw === min || raw === max ? raw : clamp(roundToStep(raw, this.stepSize, min), min, max);
     const previous = this.last;
     const shown = this.input.value;
     this.last = next;
@@ -185,7 +203,7 @@ class Quantity extends Component {
     }
     if (!user) return;
     if (shown !== String(next)) this.input.dispatchEvent(new Event('input', { bubbles: true }));
-    this.emit('change', { value: next, previous });
+    if (!signal.aborted && this.last === next) this.emit('change', { value: next, previous });
   }
 
   commit() {
@@ -217,11 +235,27 @@ class Quantity extends Component {
     this.write(this.input.value);
   }
 
+  stepTarget(value, direction) {
+    const step = this.stepSize;
+    const min = this.limit('min', null);
+    // Only an explicit minimum defines the step base here. Keep the existing
+    // endpoint clamping for fields without one and for custom increments.
+    if (min === null || Math.abs(direction) !== 1) return value + direction * step;
+    const index = Math.round((value - min) / step);
+    const nearest = roundToStep(min + index * step, step, min);
+    // A typed value between steps moves to the next point in the requested direction.
+    const target = direction * (nearest - value) > 0 ? nearest : roundToStep(nearest + direction * step, step, min);
+    return target > this.max && direction > 0 ? value : target;
+  }
+
   step(direction = 1, user = false) {
     if (user && this.locked) return;
+    const { signal } = this;
+    if (signal.aborted) return;
     this.adopt();
-    this.write(this.last + direction * this.stepSize, { user, animate: user });
-    if (this.pressing && (direction < 0 ? this.minus : this.plus).disabled) this.release();
+    const value = this.stepTarget(this.last, direction);
+    this.write(clamp(value, -Number.MAX_VALUE, Number.MAX_VALUE), { user, animate: user });
+    if (!signal.aborted && this.pressing && (direction < 0 ? this.minus : this.plus).disabled) this.release();
   }
 
   disable(state = true) {

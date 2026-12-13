@@ -849,7 +849,7 @@ export class FormClear extends Component<FormClearOptions> {
 export class FormValidate extends Component<FormValidateOptions> {
   /** Validates the whole form; `true` when every field is valid. */
   validate(): boolean;
-  validateField(field: Element): boolean;
+  validateField(field: Target): boolean;
   reset(): void;
 }
 
@@ -891,14 +891,14 @@ export class Lightbox extends Component<LightboxOptions> {
 
 export class Modal extends Component<ModalOptions> {
   show(opener?: Element): Promise<void>;
-  hide(): void;
-  toggle(opener?: Element): void;
+  hide(): Promise<void>;
+  toggle(opener?: Element): Promise<void>;
 }
 
 export class Offcanvas extends Component<OffcanvasOptions> {
   show(opener?: Element): Promise<void>;
-  hide(): void;
-  toggle(opener?: Element): void;
+  hide(): Promise<void>;
+  toggle(opener?: Element): Promise<void>;
 }
 
 export class Navbar extends Component<NavbarOptions> {
@@ -1090,6 +1090,7 @@ export interface ScrollToOptions {
   duration?: number | 'auto';
   easing?: ScrollOptions['easing'];
   container?: Target;
+  signal?: AbortSignal;
   [key: string]: any;
 }
 
@@ -1151,7 +1152,7 @@ export interface PlossyUtil {
   autoPlace(floating: HTMLElement, reference: Element, options?: PlaceOptions): () => void;
   lockScroll(): void;
   unlockScroll(): void;
-  rafThrottle<F extends (...args: any[]) => void>(fn: F): F;
+  rafThrottle<F extends (...args: any[]) => void>(fn: F, signal?: AbortSignal): F & { cancel(): void };
   debounce<F extends (...args: any[]) => void>(fn: F, wait?: number): F & { /** Drops a call that is still waiting. */ cancel(): void };
   prefersReducedMotion(): boolean;
   /** Whether the element is in right-to-left text (`dir="rtl"`). */

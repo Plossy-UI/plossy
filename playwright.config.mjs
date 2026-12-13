@@ -7,7 +7,7 @@ const BROWSER = process.env.PW_BROWSER || 'chromium';
 
 export default defineConfig({
   testDir: 'tests',
-  // CI (GitHub Actions) skips screenshot comparison — the baselines are local only (tests/snapshots/).
+  // CI (GitHub Actions) skips screenshot comparison — run locally against the repository baselines (tests/snapshots/).
   testIgnore: process.env.CI ? ['**/visual.spec.mjs'] : [],
   outputDir: 'tests/.results',
   snapshotPathTemplate: 'tests/snapshots/{arg}{ext}',
@@ -16,8 +16,7 @@ export default defineConfig({
   // Stronger machine or CI: PW_WORKERS=8 npm test.
   workers: Number(process.env.PW_WORKERS) || 2,
   timeout: 45_000,
-  // One retry in CI (slower, shared machine); locally failures show at once.
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
   reporter: [[process.env.CI ? 'github' : 'list'], ['html', { outputFolder: 'tests/.report', open: 'never' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
@@ -35,7 +34,7 @@ export default defineConfig({
     // Keep the preview in the foreground so Playwright owns its lifetime.
     command: `npm run preview -- --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

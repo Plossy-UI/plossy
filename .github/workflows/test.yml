@@ -1,6 +1,6 @@
 # Build the package and docs on pushes to main and pull requests,
 # then run the Playwright suites, including the selected documentation pages.
-# Screenshot comparison (visual.spec.mjs) is skipped — its baselines are local only.
+# Screenshot comparison (visual.spec.mjs) is skipped — run it locally against the repository baselines.
 name: Tests
 
 on:
@@ -9,13 +9,63 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    outputs:
+      artifact_id:
+        description: ID of the tested package artifact
+        value: ${{ jobs.package.outputs.artifact_id }}
+      sha256:
+        description: SHA-256 of the tested npm tarball
+        value: ${{ jobs.package.outputs.sha256 }}
+    inputs:
+      full_cascade:
+        type: boolean
+        default: false
 
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run dist
+      - name: Pack once and hash the npm tarball
+        id: pack
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/candidate"
+          mkdir "$dir"
+          npm pack --ignore-scripts --pack-destination "$dir"
+          sha=$(sha256sum "$dir"/*.tgz | cut -d ' ' -f1)
+          file=$(node build/verify-tarball.mjs "$dir" "$sha")
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          echo "PLOSSY_TARBALL=$file" >> "$GITHUB_ENV"
+      - name: Test archive verification
+        env:
+          EXPECTED_SHA256: ${{ steps.pack.outputs.sha256 }}
+        run: node tests/check-tarball.mjs
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: plossy-npm-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/*.tgz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
   test:
+    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -36,8 +86,26 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Build library (dist/)
-        run: npm run dist
+      - uses: ./.github/actions/candidate
+        with:
+          artifact-id: ${{ needs.package.outputs.artifact_id }}
+          sha256: ${{ needs.package.outputs.sha256 }}
+          restore-dist: 'true'
+
+      - name: Verify the consumer types from the installed archive
+        shell: bash
+        run: |
+          consumer=$(mktemp -d)
+          cp tests/types/{import.ts,tsconfig.json} "$consumer/"
+          node --input-type=module -e '
+            import { installConsumer } from "./tests/install-consumer.mjs";
+            installConsumer(process.argv[1]);
+          ' "$consumer"
+          node_modules/.bin/tsc -p "$consumer"
+          node_modules/.bin/tsc -p "$consumer" --module nodenext --moduleResolution nodenext
+
+      - name: Verify the distribution size budget
+        run: node build/performance-budget.mjs
 
       - name: Type check (as a user's project sees it, skipLibCheck false)
         run: npm run typecheck
@@ -45,7 +113,7 @@ jobs:
       - name: Build documentation
         run: npm run docs
 
-      - name: Run tests
+      - name: Run all tests including Trust Boundary Integrity
         run: npx playwright test
 
       - name: Upload test report
@@ -58,6 +126,7 @@ jobs:
 
   # Firefox and Safari (WebKit) — required: supported browsers are enforced, not just reported.
   browsers:
+    needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -82,13 +151,16 @@ jobs:
       - name: Install ${{ matrix.browser }}
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Build library (dist/)
-        run: npm run dist
+      - uses: ./.github/actions/candidate
+        with:
+          artifact-id: ${{ needs.package.outputs.artifact_id }}
+          sha256: ${{ needs.package.outputs.sha256 }}
+          restore-dist: 'true'
 
       - name: Build documentation
         run: npm run docs
 
-      - name: Run tests
+      - name: Run all tests including Trust Boundary Integrity
         run: npx playwright test
 
       - name: Upload test report
@@ -96,5 +168,51 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.browser }}
+          path: tests/.report/
+          retention-days: 14
+
+  cascade:
+    needs: package
+    if: inputs.full_cascade
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      CI: true
+      PW_CHANNEL: none
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - uses: ./.github/actions/candidate
+        with:
+          artifact-id: ${{ needs.package.outputs.artifact_id }}
+          sha256: ${{ needs.package.outputs.sha256 }}
+          restore-dist: 'true'
+
+      - name: Build documentation
+        run: npm run docs
+
+      - name: Compare the full CSS cascade on one worker
+        run: npm run test:layers -- --project=${{ matrix.browser }}
+
+      - name: Upload cascade test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-cascade-${{ matrix.browser }}
           path: tests/.report/
           retention-days: 14

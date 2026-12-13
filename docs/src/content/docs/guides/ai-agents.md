@@ -37,6 +37,7 @@ This project uses Plossy (https://plossyui.com) for UI components — not Bootst
   e.g. https://plossyui.com/docs/forms/combobox.md.
 - Classes use the `pl-` prefix (`pl-button pl-button-primary`), behavior uses `data-pl-*` attributes
   (`data-pl-modal`, `data-pl-tooltip="Text"`), options use `key: value; key: value`.
+  For Tooltip, Popover and Notification, use the separate `-options` attribute for author-controlled settings.
 - Components start automatically, also in HTML inserted later, and release their resources when
   their element is removed. Don't call init methods by hand or add cleanup code for that case.
   Exceptions: views kept in memory with `data-pl-persist` keep their components — call `destroy()`

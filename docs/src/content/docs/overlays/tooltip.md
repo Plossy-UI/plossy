@@ -32,7 +32,7 @@ Pusty `data-pl-tooltip` korzysta z treści atrybutu `title`. Natywny dymek przeg
 
 ```html example center
 <button class="pl-button" type="button" title="Treść pobrana z atrybutu title" data-pl-tooltip>Przycisk z title</button>
-<a href="#" title="Otwiera się w nowej karcie" data-pl-tooltip="pos: bottom">Dokumentacja API</a>
+<a href="#" title="Otwiera się w nowej karcie" data-pl-tooltip data-pl-tooltip-options="pos: bottom">Dokumentacja API</a>
 ```
 
 ## Pozycja
@@ -40,12 +40,12 @@ Pusty `data-pl-tooltip` korzysta z treści atrybutu `title`. Natywny dymek przeg
 Opcja `pos` ustawia stronę (`top`, `bottom`, `left`, `right`) i opcjonalne wyrównanie (`-start`, `-end`). Gdy brakuje miejsca, tooltip przeskakuje na przeciwną stronę, a strzałka zawsze wskazuje środek elementu.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-tooltip="title: Na górze; pos: top">top</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Po prawej; pos: right">right</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Na dole; pos: bottom">bottom</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Po lewej; pos: left">left</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Wyrównany do początku przycisku; pos: top-start">top-start</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Wyrównany do końca przycisku; pos: bottom-end">bottom-end</button>
+<button class="pl-button" type="button" data-pl-tooltip="Na górze" data-pl-tooltip-options="pos: top">top</button>
+<button class="pl-button" type="button" data-pl-tooltip="Po prawej" data-pl-tooltip-options="pos: right">right</button>
+<button class="pl-button" type="button" data-pl-tooltip="Na dole" data-pl-tooltip-options="pos: bottom">bottom</button>
+<button class="pl-button" type="button" data-pl-tooltip="Po lewej" data-pl-tooltip-options="pos: left">left</button>
+<button class="pl-button" type="button" data-pl-tooltip="Wyrównany do początku przycisku" data-pl-tooltip-options="pos: top-start">top-start</button>
+<button class="pl-button" type="button" data-pl-tooltip="Wyrównany do końca przycisku" data-pl-tooltip-options="pos: bottom-end">bottom-end</button>
 ```
 
 ## Opóźnienie i odstęp
@@ -53,9 +53,9 @@ Opcja `pos` ustawia stronę (`top`, `bottom`, `left`, `right`) i opcjonalne wyr�
 `delay` określa czas (ms) do pokazania, `offset` — odległość dymka od elementu.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-tooltip="title: Od razu; delay: 0">Bez opóźnienia</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Po pół sekundy; delay: 500">Opóźnienie 500 ms</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Trzymam dystans; offset: 20">Odstęp 20 px</button>
+<button class="pl-button" type="button" data-pl-tooltip="Od razu" data-pl-tooltip-options="delay: 0">Bez opóźnienia</button>
+<button class="pl-button" type="button" data-pl-tooltip="Po pół sekundy" data-pl-tooltip-options="delay: 500">Opóźnienie 500 ms</button>
+<button class="pl-button" type="button" data-pl-tooltip="Trzymam dystans" data-pl-tooltip-options="offset: 20">Odstęp 20 px</button>
 ```
 
 ## Warianty
@@ -63,21 +63,21 @@ Opcja `pos` ustawia stronę (`top`, `bottom`, `left`, `right`) i opcjonalne wyr�
 Opcja `cls` dodaje klasy do dymka. `.pl-tooltip-light` daje jasną powierzchnię z ramką, klasy tonów — kolor znaczeniowy.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-tooltip="title: Domyślny, atramentowy">Domyślny</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Jasna powierzchnia z ramką; cls: pl-tooltip-light">Jasny</button>
-<button class="pl-button pl-button-primary" type="button" data-pl-tooltip="title: Nowość w tej wersji; cls: pl-tooltip-primary">Primary</button>
-<button class="pl-button pl-button-success" type="button" data-pl-tooltip="title: Zapisano pomyślnie; cls: pl-tooltip-success">Success</button>
-<button class="pl-button pl-button-warning" type="button" data-pl-tooltip="title: Wymaga uwagi; cls: pl-tooltip-warning">Warning</button>
-<button class="pl-button pl-button-danger" type="button" data-pl-tooltip="title: Tej operacji nie można cofnąć; cls: pl-tooltip-danger">Danger</button>
-<button class="pl-button pl-button-info" type="button" data-pl-tooltip="title: Dodatkowa informacja; cls: pl-tooltip-info">Info</button>
+<button class="pl-button" type="button" data-pl-tooltip="Domyślny, atramentowy">Domyślny</button>
+<button class="pl-button" type="button" data-pl-tooltip="Jasna powierzchnia z ramką" data-pl-tooltip-options="cls: pl-tooltip-light">Jasny</button>
+<button class="pl-button pl-button-primary" type="button" data-pl-tooltip="Nowość w tej wersji" data-pl-tooltip-options="cls: pl-tooltip-primary">Primary</button>
+<button class="pl-button pl-button-success" type="button" data-pl-tooltip="Zapisano pomyślnie" data-pl-tooltip-options="cls: pl-tooltip-success">Success</button>
+<button class="pl-button pl-button-warning" type="button" data-pl-tooltip="Wymaga uwagi" data-pl-tooltip-options="cls: pl-tooltip-warning">Warning</button>
+<button class="pl-button pl-button-danger" type="button" data-pl-tooltip="Tej operacji nie można cofnąć" data-pl-tooltip-options="cls: pl-tooltip-danger">Danger</button>
+<button class="pl-button pl-button-info" type="button" data-pl-tooltip="Dodatkowa informacja" data-pl-tooltip-options="cls: pl-tooltip-info">Info</button>
 ```
 
 ### Rozmiary
 
 ```html example center
-<button class="pl-button pl-button-small" type="button" data-pl-tooltip="title: Mały; cls: pl-tooltip-small">Mały</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Standardowy rozmiar">Domyślny</button>
-<button class="pl-button pl-button-large" type="button" data-pl-tooltip="title: Większy dymek pomieści dłuższe wyjaśnienie — tekst jest wyrównany do lewej i zawija się po 22 rem.; cls: pl-tooltip-large">Duży</button>
+<button class="pl-button pl-button-small" type="button" data-pl-tooltip="Mały" data-pl-tooltip-options="cls: pl-tooltip-small">Mały</button>
+<button class="pl-button" type="button" data-pl-tooltip="Standardowy rozmiar">Domyślny</button>
+<button class="pl-button pl-button-large" type="button" data-pl-tooltip="Większy dymek pomieści dłuższe wyjaśnienie — tekst jest wyrównany do lewej i zawija się po 22 rem." data-pl-tooltip-options="cls: pl-tooltip-large">Duży</button>
 ```
 
 ## Dłuższa treść i HTML
@@ -99,16 +99,16 @@ Plossy.tooltip('#demo-tooltip-format', {
 });
 ```
 
-Treść zawierającą średnik lub cudzysłowy najwygodniej przekazać w formacie JSON, jak wyżej.
+`data-pl-tooltip` zachowuje średniki, cudzysłowy i tekst przypominający opcje. Przy wstawianiu do znacznika stosuj kodowanie wartości atrybutu HTML. Opcje nadawane przez aplikację wpisz osobno w `data-pl-tooltip-options`.
 
 ## W tekście i na ikonach
 
 Tooltip działa na dowolnym elemencie. Elementy nieinteraktywne powinny mieć `tabindex="0"`, aby były osiągalne z klawiatury; klasa `.pl-tooltip-hint` dodaje kropkowane podkreślenie.
 
 ```html example
-<p>Rozliczenie następuje w cyklu <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Monthly Recurring Revenue — miesięczny przychód powtarzalny">MRR</span>, a faktury wystawiamy z terminem <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="title: Płatność w ciągu 14 dni od daty wystawienia; pos: bottom">NET 14</span>.</p>
+<p>Rozliczenie następuje w cyklu <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Monthly Recurring Revenue — miesięczny przychód powtarzalny">MRR</span>, a faktury wystawiamy z terminem <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Płatność w ciągu 14 dni od daty wystawienia" data-pl-tooltip-options="pos: bottom">NET 14</span>.</p>
 <p class="pl-flex pl-flex-middle" style="gap: .375rem">
-  Klucz API <span tabindex="0" style="display: inline-flex; color: var(--pl-text-subtle)" data-pl-tooltip="title: Klucz znajdziesz w Ustawieniach, w zakładce Integracje; pos: right"><span data-pl-icon="circle-help"></span></span>
+  Klucz API <span tabindex="0" style="display: inline-flex; color: var(--pl-text-subtle)" data-pl-tooltip="Klucz znajdziesz w Ustawieniach, w zakładce Integracje" data-pl-tooltip-options="pos: right"><span data-pl-icon="circle-help"></span></span>
 </p>
 ```
 
@@ -148,7 +148,7 @@ Po przeniesieniu wyzwalacza do aktywnego dialogu otwarty dymek zachowuje stan, p
 
 ### Opcje
 
-Sama treść: `data-pl-tooltip="Tekst"`. Z opcjami: `data-pl-tooltip="title: Tekst; pos: bottom; delay: 300"`.
+Sama treść: `data-pl-tooltip="Tekst"`. Z opcjami: `data-pl-tooltip="Tekst" data-pl-tooltip-options="pos: bottom; delay: 300"`.
 
 | Opcja | Typ | Domyślnie | Opis |
 | --- | --- | --- | --- |

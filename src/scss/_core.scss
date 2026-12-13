@@ -1,7 +1,7 @@
 // Plossy core: tokens → base → components → utilities.
 // Default look ("soft" style), light and dark theme, accents. Without data-pl-style presets
 // and without the optional Bootstrap layer (plossy.bootstrap.scss).
-@use 'tokens';
+@forward 'tokens' show $accents;
 @use 'base';
 
 @use 'components';

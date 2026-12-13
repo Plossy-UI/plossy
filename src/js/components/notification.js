@@ -1,11 +1,13 @@
 import { Component, register, api, animationsDone, showLayer, hideLayer, prefersReducedMotion, t } from '../core.js';
-import { composing } from '../dismiss.js';
+import { activeModal, composing, onModalChange } from '../dismiss.js';
+import { canFocus, focusables } from '../focus.js';
+import './icon.js';
 import { onDetach } from '../detach.js';
 
 /**
  * Notification: stacked toasts.
  * Plossy.notification('Saved') or Plossy.notification({ message, title, status, pos, timeout }).
- * Declarative: <button data-pl-notification="message: Saved; status: success">
+ * Declarative: <button data-pl-notification="Saved" data-pl-notification-options="status: success">
  */
 
 const POSITIONS = ['top-right', 'top-left', 'top-center', 'bottom-left', 'bottom-center', 'bottom-right'];
@@ -34,12 +36,14 @@ const containers = new Map(); // pos → element
 const active = new Set();
 const hostCleanup = new WeakMap();
 
-/** Focus identifies the active modal; DOM order cannot tell us which dialog is on top. */
-function getHost() {
-  const focusedModal = document.activeElement?.closest('dialog:modal');
-  if (focusedModal) return focusedModal;
-  const modals = document.querySelectorAll('dialog:modal');
-  return modals.length === 1 ? modals[0] : document.body;
+let stopWatching;
+const getHost = () => activeModal() || document.body;
+
+function relocate(container) {
+  const next = getHost();
+  if (container.parentElement === next || !container.childElementCount) return;
+  moveContainer(container, next);
+  showLayer(container);
 }
 
 function unbindHost(container) {
@@ -52,17 +56,14 @@ function moveContainer(container, host) {
   host.appendChild(container);
   if (host === document.body) return;
 
-  const relocate = () => {
-    if (container.parentElement !== host || !container.childElementCount) return;
-    const next = getHost();
-    if (next !== host) moveContainer(container, next);
-    showLayer(container);
+  const update = () => {
+    if (container.parentElement === host) relocate(container);
   };
-  const unwatch = onDetach(host, relocate);
-  host.addEventListener('close', relocate);
+  const unwatch = onDetach(host, update);
+  host.addEventListener('close', update);
   hostCleanup.set(container, () => {
     unwatch();
-    host.removeEventListener('close', relocate);
+    host.removeEventListener('close', update);
   });
 }
 
@@ -72,11 +73,14 @@ function getContainer(pos) {
     container = document.createElement('div');
     container.className = `pl-notification pl-notification-${pos}`;
     containers.set(pos, container);
+    stopWatching ??= onModalChange(() => {
+      for (const stack of containers.values()) relocate(stack);
+    });
   }
   const host = getHost();
   if (container.parentElement !== host) {
     moveContainer(container, host);
-  } else {
+  } else if (!container.contains(document.activeElement)) {
     // Showing again moves the stack to the top of the top layer.
     try {
       if (container.matches(':popover-open')) container.hidePopover();
@@ -87,11 +91,16 @@ function getContainer(pos) {
   return container;
 }
 
-function releaseContainer(container) {
+function releaseContainer(container, position) {
   if (container.childElementCount) return;
   unbindHost(container);
   hideLayer(container);
   container.remove();
+  containers.delete(position);
+  if (!containers.size) {
+    stopWatching?.();
+    stopWatching = null;
+  }
 }
 
 class Toast {
@@ -175,7 +184,10 @@ class Toast {
     // Pause the timer on hover and while focus is inside.
     el.addEventListener('pointerenter', (event) => event.pointerType !== 'touch' && this.pause('hover'));
     el.addEventListener('pointerleave', () => this.resume('hover'));
-    el.addEventListener('focusin', () => this.pause('focus'));
+    el.addEventListener('focusin', (event) => {
+      if (!el.contains(event.relatedTarget)) this.previousFocus = event.relatedTarget;
+      this.pause('focus');
+    });
     el.addEventListener('focusout', () => this.resume('focus'));
     el.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !composing(event)) {
@@ -329,10 +341,16 @@ class Toast {
       await collapse.finished.catch(() => {});
     }
 
-    const focused = document.activeElement;
-    if (el.contains(focused)) focused.blur?.();
+    if (el.contains(document.activeElement)) {
+      const host = getHost();
+      const previous = this.previousFocus;
+      const target = previous?.isConnected && host.contains(previous) && !el.contains(previous) && canFocus(previous)
+        ? previous : focusables(host).find((candidate) => !candidate.closest('.pl-notification') && candidate !== host);
+      (target || host).focus({ preventScroll: true });
+    }
+    this.previousFocus = null;
     item.remove();
-    releaseContainer(container);
+    releaseContainer(container, this.options.pos);
     this.options.onClose?.(this.handle);
     el.dispatchEvent(new CustomEvent('pl:hidden', { detail: { notification: this.handle } }));
     document.dispatchEvent(new CustomEvent('pl:notificationclose', { detail: { notification: this.handle } }));
@@ -385,6 +403,7 @@ class Notification extends Component {
     progress: { type: 'boolean' },
   };
   static primary = 'message';
+  static literalContent = true;
 
   init() {
     this.on(this.el, 'click', (event) => {
@@ -395,7 +414,7 @@ class Notification extends Component {
 
   show() {
     if (!this.emit('beforeshow', {}, true)) return null;
-    return notification({ ...this.options });
+    return notification(this._hasScriptOption('message') ? this.options : { ...this.options, html: false });
   }
 }
 

@@ -36,7 +36,8 @@ export function scrollParent(el) {
  * Resolves true when done, false when interrupted by the user.
  */
 export function scrollTo(target, options = {}) {
-  const { offset = 0, duration = 'auto', easing = 'ease-in-out' } = options;
+  const { offset = 0, duration = 'auto', easing = 'ease-in-out', signal } = options;
+  if (signal?.aborted) return Promise.resolve(false);
   const root = document.scrollingElement || document.documentElement;
   const { element: el, fragment } = resolveTarget(target);
   if (typeof target !== 'number' && !el && !isTop(fragment)) return Promise.resolve(false);
@@ -61,7 +62,7 @@ export function scrollTo(target, options = {}) {
   const ease = typeof easing === 'function' ? easing : EASINGS[easing] || EASINGS['ease-in-out'];
 
   if (!distance || !time || prefersReducedMotion()) {
-    container.scrollTop = end;
+    container.scrollTo({ top: end, behavior: 'instant' });
     return Promise.resolve(true);
   }
 
@@ -69,23 +70,34 @@ export function scrollTo(target, options = {}) {
     let frame = 0;
     const startTime = performance.now();
     // Our animation must not fight CSS scroll-behavior: smooth.
-    const behavior = container.style.scrollBehavior;
-    container.style.scrollBehavior = 'auto';
+    const hadStyle = container.hasAttribute('style');
+    const behavior = container.style.getPropertyValue('scroll-behavior');
+    const priority = container.style.getPropertyPriority('scroll-behavior');
+    container.style.setProperty('scroll-behavior', 'auto', 'important');
     const abortEvents = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     const finish = (done) => {
+      if (running.get(container) !== finish) return;
       cancelAnimationFrame(frame);
       abortEvents.forEach((type) => window.removeEventListener(type, abort, true));
-      container.style.scrollBehavior = behavior;
+      signal?.removeEventListener('abort', stop);
+      if (container.style.scrollBehavior === 'auto' && container.style.getPropertyPriority('scroll-behavior') === 'important') {
+        container.style.setProperty('scroll-behavior', behavior, priority);
+        if (!hadStyle && !container.style.length) container.removeAttribute('style');
+      }
       running.delete(container);
       resolve(done);
     };
+    const stop = () => finish(false);
     const abort = (event) => {
       if (event.type === 'keydown' && !/^(Arrow|Page|Home|End| |Escape)/.test(event.key)) return;
       finish(false);
     };
     const step = (now) => {
+      if (running.get(container) !== finish) return;
       const t = clamp((now - startTime) / time, 0, 1);
-      container.scrollTop = start + distance * ease(t);
+      const progress = ease(t);
+      if (running.get(container) !== finish) return;
+      container.scrollTop = start + distance * progress;
       if (t < 1) frame = requestAnimationFrame(step);
       else {
         container.scrollTop = end;
@@ -94,6 +106,7 @@ export function scrollTo(target, options = {}) {
     };
     abortEvents.forEach((type) => window.addEventListener(type, abort, { capture: true, passive: true }));
     running.set(container, finish);
+    signal?.addEventListener('abort', stop, { once: true });
     frame = requestAnimationFrame(step);
   });
 }

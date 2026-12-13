@@ -1,5 +1,6 @@
 import { Component, register, api, $$, lockScroll, unlockScroll, prefersReducedMotion, t, isRtl } from '../core.js';
 import { dismissable } from '../dismiss.js';
+import { canRestoreFocus } from '../focus.js';
 
 /**
  * Lightbox: links inside [data-pl-lightbox] open in a full-screen gallery (image, video, iframe).
@@ -8,8 +9,8 @@ import { dismissable } from '../dismiss.js';
 
 const IMAGE = /\.(avif|bmp|gif|jpe?g|png|svg|webp)([?#].*)?$/i;
 const VIDEO = /\.(mp4|m4v|mov|ogv|webm)([?#].*)?$/i;
-const YOUTUBE = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i;
-const VIMEO = /vimeo\.com\/(?:video\/)?(\d+)/i;
+const YOUTUBE = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'];
+const VIMEO = ['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'];
 
 const ICONS = {
   previous: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
@@ -17,23 +18,42 @@ const ICONS = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>',
 };
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function until(task, limit, signal) {
+  if (signal.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, limit);
+    signal.addEventListener('abort', finish, { once: true });
+    task.then(finish, finish);
+  });
+}
 
 function detectType(source = '', type = '') {
   if (['image', 'video', 'iframe'].includes(type)) return type;
   if (IMAGE.test(source)) return 'image';
   if (VIDEO.test(source)) return 'video';
-  if (YOUTUBE.test(source) || VIMEO.test(source)) return 'iframe';
+  if (playerUrl(source)) return 'iframe';
   return null;
 }
 
 /** YouTube / Vimeo URL → embed URL. */
-function embedUrl(source) {
-  const youtube = source.match(YOUTUBE);
-  if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1&rel=0`;
-  const vimeo = source.match(VIMEO);
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1`;
-  return source;
+function playerUrl(source) {
+  const resolved = safeUrl(source, 'iframe');
+  if (!resolved) return null;
+  const { hostname, port, username, password, pathname, searchParams } = new URL(resolved);
+  if (port || username || password) return null;
+  let youtube;
+  if (hostname === 'youtu.be') youtube = pathname.split('/')[1];
+  else if (YOUTUBE.includes(hostname)) {
+    youtube = pathname === '/watch' ? searchParams.get('v') : pathname.match(/^\/(?:embed|shorts)\/([\w-]+)\/?$/)?.[1];
+  }
+  if (youtube && /^[\w-]{6,}$/.test(youtube)) return `https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&rel=0`;
+  const vimeo = VIMEO.includes(hostname) && pathname.match(/^\/(?:video\/)?(\d+)\/?$/)?.[1];
+  return vimeo ? `https://player.vimeo.com/video/${vimeo}?autoplay=1` : null;
 }
 
 const WEB = ['http:', 'https:'];
@@ -58,31 +78,36 @@ function safeUrl(source, type) {
   return null;
 }
 
-const PLAYERS = ['www.youtube-nocookie.com', 'player.vimeo.com'];
+const PLAYERS = ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'];
 /** Video players need their own origin (cookies, storage); safe because they are known foreign hosts. */
-const PLAYER_SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-popups';
+const PLAYER_SANDBOX = 'allow-scripts allow-same-origin';
 /** Any other page: scripts run, but in an opaque origin — it can't reach this page even on the same domain. */
-const STRICT_SANDBOX = 'allow-scripts allow-presentation';
+const STRICT_SANDBOX = 'allow-scripts';
 
 /**
  * sandbox option → attribute value, or null for no sandbox.
  * true (the default): the player profile for YouTube / Vimeo, the strict profile for any other page; a string: custom tokens; false: none.
  */
-function sandboxValue(option, src) {
+function sandboxValue(option, src, frame) {
   const url = new URL(src);
-  if (option == null || option === true || option === 'true' || option === '') return PLAYERS.includes(url.hostname) ? PLAYER_SANDBOX : STRICT_SANDBOX;
+  const origin = frame.ownerDocument.defaultView?.origin;
+  if (option == null || option === true || option === 'true' || option === '') {
+    const presentation = frame.sandbox.supports?.('allow-presentation') ? ' allow-presentation' : '';
+    return PLAYERS.includes(url.origin) && url.origin !== origin
+      ? `${PLAYER_SANDBOX}${presentation} allow-popups` : STRICT_SANDBOX + presentation;
+  }
   if (typeof option !== 'string' || option === 'false') return null;
   const tokens = option.split(/\s+/);
-  if (tokens.includes('allow-scripts') && tokens.includes('allow-same-origin') && url.origin === location.origin) {
+  if (tokens.includes('allow-scripts') && tokens.includes('allow-same-origin') && url.origin === origin) {
     console.warn('[Plossy] lightbox: "allow-scripts allow-same-origin" gives no isolation for a same-origin page.', src);
   }
   return option;
 }
 
-function settle(nodes, limit = 1200) {
+function settle(nodes, signal, limit = 1200) {
   const animations = nodes.filter(Boolean).flatMap((node) => node.getAnimations());
   if (!animations.length) return Promise.resolve();
-  return Promise.race([Promise.allSettled(animations.map((a) => a.finished)), wait(limit)]);
+  return until(Promise.allSettled(animations.map((animation) => animation.finished)), limit, signal);
 }
 
 function springEasing() {
@@ -110,13 +135,13 @@ class LightboxPanel {
     this.el = null;
   }
 
-  emit(type, detail = {}) {
+  emit(type, detail = {}, el = this.el) {
     const payload = { index: this.index, item: this.items[this.index], panel: this, ...detail };
     if (this.emitter) return this.emitter(type, payload);
-    this.el?.dispatchEvent(new CustomEvent(`pl:${type}`, { bubbles: true, detail: payload }));
+    el?.dispatchEvent(new CustomEvent(`pl:${type}`, { bubbles: true, detail: payload }));
   }
 
-  build() {
+  build(signal) {
     const { thumbs, counter, animation } = this.options;
     const many = this.items.length > 1;
     const el = document.createElement('dialog');
@@ -128,18 +153,18 @@ class LightboxPanel {
       <div class="pl-lightbox-backdrop"></div>
       <div class="pl-lightbox-toolbar">
         ${counter && many ? '<span class="pl-lightbox-counter" aria-live="polite"></span>' : ''}
-        <button class="pl-close pl-lightbox-close" type="button" aria-label="${t('close', {}, el)}"></button>
+        <button class="pl-close pl-lightbox-close" type="button"></button>
       </div>
       <div class="pl-lightbox-stage"></div>
       ${
         many
-          ? `<button class="pl-lightbox-nav pl-lightbox-previous pl-slidenav-previous" type="button" aria-label="${t('previous', {}, el)}">${ICONS.previous}</button>
-             <button class="pl-lightbox-nav pl-lightbox-next pl-slidenav-next" type="button" aria-label="${t('next', {}, el)}">${ICONS.next}</button>`
+          ? `<button class="pl-lightbox-nav pl-lightbox-previous pl-slidenav-previous" type="button">${ICONS.previous}</button>
+             <button class="pl-lightbox-nav pl-lightbox-next pl-slidenav-next" type="button">${ICONS.next}</button>`
           : ''
       }
       <div class="pl-lightbox-footer">
         <div class="pl-lightbox-caption"></div>
-        ${thumbs && many ? `<div class="pl-lightbox-thumbs" role="tablist" aria-label="${t('lightbox.thumbs', {}, el)}"></div>` : ''}
+        ${thumbs && many ? `<div class="pl-lightbox-thumbs" role="tablist"></div>` : ''}
       </div>`;
 
     this.el = el;
@@ -149,6 +174,10 @@ class LightboxPanel {
     this.thumbs = el.querySelector('.pl-lightbox-thumbs');
     this.prevButton = el.querySelector('.pl-lightbox-previous');
     this.nextButton = el.querySelector('.pl-lightbox-next');
+    el.querySelector('.pl-lightbox-close').setAttribute('aria-label', t('close', {}, el));
+    this.prevButton?.setAttribute('aria-label', t('previous', {}, el));
+    this.nextButton?.setAttribute('aria-label', t('next', {}, el));
+    this.thumbs?.setAttribute('aria-label', t('lightbox.thumbs', {}, el));
 
     if (this.thumbs) {
       this.items.forEach((item, i) => {
@@ -168,7 +197,7 @@ class LightboxPanel {
         } else {
           button.innerHTML = ICONS.play;
         }
-        button.addEventListener('click', () => this.go(i));
+        button.addEventListener('click', () => this.go(i), { signal });
         this.thumbs.append(button);
       });
     }
@@ -181,7 +210,7 @@ class LightboxPanel {
       if (target.closest('.pl-lightbox-next')) return void this.next();
       // Clicking outside the media closes the gallery.
       if (!target.closest('.pl-lightbox-media, .pl-lightbox-error, .pl-lightbox-thumbs, .pl-lightbox-caption, button, a')) this.hide();
-    });
+    }, { signal });
 
     el.addEventListener('keydown', (event) => {
       if (event.defaultPrevented) return;
@@ -197,36 +226,40 @@ class LightboxPanel {
       if (!action) return;
       event.preventDefault();
       action();
-    });
+    }, { signal });
 
     el.addEventListener('cancel', (event) => {
       event.preventDefault();
       this.hide();
-    });
+    }, { signal });
 
     el.addEventListener('close', () => {
-      if (this.state !== 'closed') this.finish();
-    });
+      if (this.el === el) this.finish();
+    }, { signal });
 
-    this.onResize = () => this.stage.querySelectorAll('[data-fit]').forEach((node) => this.fit(node));
-    window.addEventListener('resize', this.onResize, { passive: true });
+    const stage = this.stage;
+    window.addEventListener('resize', () => stage.querySelectorAll('[data-fit]').forEach((node) => this.fit(node)),
+      { passive: true, signal });
 
-    this.bindSwipe();
+    this.bindSwipe(signal);
   }
 
   /** Touch: sideways swipe changes item, vertical swipe closes. */
-  bindSwipe() {
+  bindSwipe(signal) {
     const stage = this.stage;
     let drag = null;
+    let swipeTimer;
+    this.swiped = false;
+    signal.addEventListener('abort', () => clearTimeout(swipeTimer), { once: true });
 
     stage.addEventListener('pointerdown', (event) => {
       this.swiped = false;
       if (event.pointerType === 'mouse' || event.target.closest('video, iframe, button')) return;
       drag = { x: event.clientX, y: event.clientY, dx: 0, dy: 0, axis: null, item: this.current, sign: isRtl(this.el) ? -1 : 1 };
-    });
+    }, { signal });
 
     stage.addEventListener('pointermove', (event) => {
-      if (!drag || !drag.item) return;
+      if (!drag || drag.item !== this.current) return;
       drag.dx = event.clientX - drag.x;
       drag.dy = event.clientY - drag.y;
       if (!drag.axis) {
@@ -248,9 +281,10 @@ class LightboxPanel {
       const { dy, axis, item } = drag;
       const dx = drag.dx * drag.sign;
       drag = null;
-      if (!axis || !item) return;
+      if (!axis || item !== this.current) return;
       this.swiped = true;
-      setTimeout(() => (this.swiped = false), 350);
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => (this.swiped = false), 350);
       const cancelled = event.type === 'pointercancel';
       if (!cancelled && axis === 'x' && Math.abs(dx) > 56 && this.target(this.index + (dx < 0 ? 1 : -1)) !== null) {
         return void (dx < 0 ? this.next() : this.prev());
@@ -261,8 +295,8 @@ class LightboxPanel {
       item.style.opacity = '';
     };
 
-    stage.addEventListener('pointerup', end);
-    stage.addEventListener('pointercancel', end);
+    stage.addEventListener('pointerup', end, { signal });
+    stage.addEventListener('pointercancel', end, { signal });
   }
 
   /** Target index with looping; null when out of range. */
@@ -275,6 +309,8 @@ class LightboxPanel {
 
   /** Item element (image / video / iframe) with a spinner. */
   render(item) {
+    const { signal } = this.mount;
+    const { el } = this;
     const wrap = document.createElement('div');
     wrap.className = 'pl-lightbox-item pl-loading';
     wrap.dataset.type = item.type;
@@ -291,16 +327,16 @@ class LightboxPanel {
       done();
       const error = document.createElement('div');
       error.className = 'pl-lightbox-error';
-      error.textContent = t('lightbox.error', {}, this.el);
+      error.textContent = t('lightbox.error', {}, el);
       wrap.querySelector('.pl-lightbox-media')?.replaceWith(error);
     };
 
-    const source = safeUrl(item.type === 'iframe' ? embedUrl(String(item.source ?? '')) : item.source, item.type);
+    const source = safeUrl(item.type === 'iframe' ? (playerUrl(item.source) ?? item.source) : item.source, item.type);
     if (!source) {
       console.warn(`[Plossy] lightbox: blocked unsafe or invalid ${item.type} address.`, item.source);
       const error = document.createElement('div');
       error.className = 'pl-lightbox-error';
-      error.textContent = t('lightbox.error', {}, this.el);
+      error.textContent = t('lightbox.error', {}, el);
       wrap.append(error);
       return wrap;
     }
@@ -313,8 +349,8 @@ class LightboxPanel {
       media.preload = 'metadata';
       const poster = safeUrl(item.poster, 'image');
       if (poster) media.poster = poster;
-      media.addEventListener('loadedmetadata', done, { once: true });
-      media.addEventListener('error', fail, { once: true });
+      media.addEventListener('loadedmetadata', done, { once: true, signal });
+      media.addEventListener('error', fail, { once: true, signal });
       media.src = source;
     } else if (item.type === 'iframe') {
       media = document.createElement('iframe');
@@ -322,9 +358,9 @@ class LightboxPanel {
       media.allowFullscreen = true;
       media.title = item.caption || t('lightbox.embed', {}, this.el);
       media.referrerPolicy = 'strict-origin-when-cross-origin';
-      const sandbox = sandboxValue(this.options.sandbox, source);
+      const sandbox = sandboxValue(this.options.sandbox, source, media);
       if (sandbox !== null) media.setAttribute('sandbox', sandbox);
-      media.addEventListener('load', done, { once: true });
+      media.addEventListener('load', done, { once: true, signal });
       media.src = source;
     } else {
       media = document.createElement('img');
@@ -338,9 +374,9 @@ class LightboxPanel {
           if (vector) this.fit(wrap);
           done();
         },
-        { once: true },
+        { once: true, signal },
       );
-      media.addEventListener('error', fail, { once: true });
+      media.addEventListener('error', fail, { once: true, signal });
       if (vector) wrap.dataset.fit = '';
       media.src = source;
       if (media.complete && media.naturalWidth) done();
@@ -385,6 +421,8 @@ class LightboxPanel {
     }
 
     const old = this.current;
+    this.itemOperation?.abort();
+    this.itemOperation = new AbortController();
     const item = this.items[index];
     const node = this.render(item);
     node.style.setProperty('--pl-lightbox-dir', String(direction));
@@ -399,7 +437,7 @@ class LightboxPanel {
       old.classList.remove('pl-lightbox-enter', 'pl-lightbox-first', 'pl-lightbox-snap');
       old.classList.add('pl-lightbox-leave');
       old.setAttribute('aria-hidden', 'true');
-      settle([old], 800).then(() => old.remove());
+      settle([old], this.mount.signal, 800).then(() => old.remove());
     }
 
     if (this.counter) this.counter.innerHTML = `<b>${index + 1}</b> / ${count}`;
@@ -459,13 +497,13 @@ class LightboxPanel {
   }
 
   /** Returns false when the plain animation must be used. */
-  async zoomIn(node, origin) {
+  async zoomIn(node, origin, signal) {
     const image = node.querySelector('img.pl-lightbox-media');
     if (!image || !origin || prefersReducedMotion()) return false;
     node.classList.add('pl-lightbox-pending');
-    await Promise.race([image.decode?.().catch(() => {}) ?? wait(0), wait(280)]);
+    await until(image.decode?.() ?? Promise.resolve(), 280, signal);
     node.classList.remove('pl-lightbox-pending');
-    if (!image.complete || !image.naturalWidth || this.current !== node || this.state !== 'open') return false;
+    if (signal.aborted || !image.complete || !image.naturalWidth || this.current !== node || this.state !== 'open') return false;
     node.classList.remove('pl-loading');
     if ('fit' in node.dataset) this.fit(node);
     const frames = this.flipFrames(image, origin);
@@ -493,8 +531,10 @@ class LightboxPanel {
 
   async show(index = this.start) {
     if (this.state !== 'closed' || !this.items.length) return this;
-    if (!this.el) this.build();
+    const mount = this.mount = new AbortController();
+    this.build(mount.signal);
     const el = this.el;
+    const current = () => this.mount === mount && this.state === 'open';
     index = this.target(index) ?? 0;
     this.opener = document.activeElement;
     document.body.append(el);
@@ -504,55 +544,87 @@ class LightboxPanel {
       el.showModal();
     } catch (error) {
       console.error('[Plossy] lightbox:', error);
-      this.finish();
+      if (this.mount === mount) this.finish();
       return this;
     }
+    if (!current()) return this;
     this.undismiss = dismissable(el, () => this.hide(), { anchor: this.opener, modal: true });
-    const node = this.go(index, 1, true);
+    const first = this.current || this.go(index, 1, true);
+    const firstIndex = this.index;
+    if (!current()) return this;
     this.emit('show');
-    const zoomed = node ? await this.zoomIn(node, this.items[index].el ? this.origin(index) : null) : false;
-    if (!zoomed && node?.isConnected && this.state === 'open') node.classList.add('pl-lightbox-first');
-    if (node) await settle([node, node.querySelector('.pl-lightbox-media')]);
-    if (this.state === 'open') this.emit('shown');
+    while (current() && this.current) {
+      const node = this.current;
+      const { signal } = this.itemOperation;
+      if (node === first) {
+        const zoomed = await this.zoomIn(node, this.origin(firstIndex), signal);
+        if (!zoomed && current() && !signal.aborted) node.classList.add('pl-lightbox-first');
+      }
+      if (!current()) break;
+      if (signal.aborted) continue;
+      await settle([node, node.querySelector('.pl-lightbox-media')], signal);
+      if (current() && !signal.aborted) {
+        this.emit('shown');
+        break;
+      }
+    }
     return this;
   }
 
   hide() {
     if (this.state !== 'open') return this.closing || Promise.resolve();
+    const mount = this.mount;
+    const el = this.el;
     this.state = 'closing';
+    this.itemOperation?.abort();
     this.undismiss?.();
+    this.undismiss = null;
+    // Publish the closing promise before callbacks can call hide() again.
+    let resolve;
+    const closing = this.closing = new Promise((done) => { resolve = done; });
+    const finish = () => {
+      if (this.mount === mount) this.finish();
+      resolve();
+    };
     this.emit('hide');
+    if (this.mount !== mount) {
+      resolve();
+      return closing;
+    }
     this.zoomOut();
-    this.el.classList.add('pl-closing');
+    el.classList.add('pl-closing');
     const node = this.current;
-    this.closing = settle([this.el.querySelector('.pl-lightbox-backdrop'), node, node?.querySelector('.pl-lightbox-media')]).then(() =>
-      this.finish(),
-    );
-    return this.closing;
+    settle([el.querySelector('.pl-lightbox-backdrop'), node, node?.querySelector('.pl-lightbox-media')], mount.signal).then(finish);
+    return closing;
   }
 
   finish() {
     if (this.state === 'closed') return;
-    const index = this.index;
+    const { el, index, opener, mount, itemOperation, undismiss } = this;
     const item = this.items[index];
     this.state = 'closed';
-    this.closing = null;
-    this.undismiss?.();
-    const el = this.el;
-    if (el) {
-      el.querySelectorAll('video').forEach((video) => video.pause());
-      if (el.open) el.close();
-    }
-    window.removeEventListener('resize', this.onResize);
-    unlockScroll();
-    const focusTarget = item?.el?.isConnected ? item.el : this.opener;
-    if (focusTarget?.isConnected && focusTarget !== document.body) focusTarget.focus?.({ preventScroll: true });
-    // Emit with the correct index (and before removing the dialog), then clean up.
-    this.emit('hidden', { index, item });
-    el?.remove();
-    this.el = null;
-    this.current = null;
+    this.mount = this.itemOperation = this.closing = this.undismiss = null;
+    this.el = this.current = this.opener = null;
+    this.stage = this.counter = this.caption = this.thumbs = this.prevButton = this.nextButton = null;
     this.index = -1;
+
+    itemOperation?.abort();
+    mount.abort();
+    undismiss?.();
+    unlockScroll();
+    el.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    el.querySelectorAll('video').forEach((video) => video.pause());
+    if (el.open) el.close();
+    // Native close can return to the original thumbnail or run a focus handler
+    // that chooses a different destination or opens the panel again.
+    const active = el.ownerDocument.activeElement;
+    if (!this.mount && (active === opener || !canRestoreFocus(el, active))) {
+      const target = [item?.el, opener].find(node => canRestoreFocus(el, node));
+      if (target && target !== active) target.focus?.({ preventScroll: true });
+    }
+    // Deliver the final event on the old dialog even if a callback opens a new one.
+    this.emit('hidden', { index, item }, el);
+    el.remove();
   }
 
   destroy() {
@@ -595,7 +667,15 @@ class Lightbox extends Component {
   /** Links that form the gallery (images, video, iframes). */
   get links() {
     const all = this.el.matches('a[href]') ? [this.el] : $$('a[href]', this.el);
-    return all.filter((link) => !link.closest('[data-pl-lightbox-ignore]') && detectType(link.getAttribute('href'), link.dataset.type));
+    return all.filter((link) => {
+      if (link.closest('[data-pl-lightbox-ignore]')) return false;
+      const source = link.getAttribute('href');
+      const type = detectType(source, link.dataset.type);
+      if (type !== 'iframe') return Boolean(type);
+      const url = safeUrl(source, 'iframe');
+      // Keep the existing error item for invalid URLs. Only usable external links bypass the gallery.
+      return !url || new URL(url).origin === link.ownerDocument.defaultView?.origin || Boolean(playerUrl(source));
+    });
   }
 
   get items() {
@@ -619,14 +699,17 @@ class Lightbox extends Component {
   }
 
   show(index = 0) {
+    if (this.signal.aborted) return Promise.resolve(null);
     if (this.panel && this.panel.state !== 'closed') {
       this.panel.go(index);
       return Promise.resolve(this.panel);
     }
     const items = this.items;
     if (!items.length) return Promise.resolve(null);
+    const sandbox = this._scriptOption('sandbox');
     this.panel = new LightboxPanel({
       ...this.options,
+      sandbox: typeof sandbox === 'string' || typeof sandbox === 'boolean' ? sandbox : true,
       items,
       index,
       emit: (type, detail) => this.emit(type, detail),

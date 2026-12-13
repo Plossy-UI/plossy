@@ -13,7 +13,7 @@ Powered by native web APIs (`<dialog>`, the Popover API, `:has()`, CSS logical p
 
 **[Documentation](https://plossyui.com/docs/start/introduction/)** · **[Guides](https://plossyui.com/docs/guides/migration/)** · **[Components](https://plossyui.com/docs/elements/button/)** · **[Examples](https://plossyui.com/examples/)** · **[Theme builder](https://plossyui.com/builder/)** · **[Live store (PrestaShop 9.2)](https://ecommerce.plossyui.com/)** · [Dokumentacja po polsku](https://plossyui.com/pl/)
 
-![Plossy — One framework. Many personalities.](https://plossyui.com/og.png?v=3)
+![Plossy — An open-source UI framework. Built with CSS and Vanilla JavaScript.](https://raw.githubusercontent.com/Plossy-UI/plossy/main/assets/readme-banner.png)
 
 ## Why Plossy
 
@@ -34,7 +34,7 @@ Powered by native web APIs (`<dialog>`, the Popover API, `:has()`, CSS logical p
 - **Declarative and reactive to the DOM.** Add `data-pl-modal`, `data-pl-combobox` or `data-pl-datepicker` and the component starts on its own — also for HTML inserted later by AJAX, a router, a CMS or a micro-frontend.
 - **Automatic resource management.** Each instance owns an `AbortController`: when its element leaves the DOM, listeners on `window`/`document`, observers, timers, floating layers and pending requests are released automatically — covered by lifecycle tests that check for leftover listeners, timers and requests. Moved elements keep their state; `data-pl-persist` keeps cached SPA views alive. `destroy()` undoes what the component added to the DOM and keeps the user's state.
 - **One consistent API.** Options from attributes or JSON, `Plossy.{component}(el)` in code, bubbling `pl:*` events (with cancelable `pl:before*` events), and a public `Component` base class for your own components with the same lifecycle.
-- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~<!-- size:module -->16 kB<!-- /size --> gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
+- **Modular and typed.** `import { modal } from 'plossy/modal'` loads one component plus a shared core (~<!-- size:module -->17 kB<!-- /size --> gzipped); every module shares one runtime. TypeScript declarations cover every component's options and methods.
 
 ### Accessible, international, verified
 
@@ -83,11 +83,21 @@ writeFileSync('plossy.generated.css', assets.map(({ specifier }) => `@import "${
 
 Give the generated stylesheet to your bundler. For CDN links, use the same result's `path` values relative to the exact package version, or export the selection from the Theme Builder. Load your own CSS after the generated entry. CSS selection is independent of JavaScript imports. [Theme Builder](https://plossyui.com/builder/) · [Installation guide](https://plossyui.com/docs/start/install-step-by-step/)
 
+### Select accents and JavaScript independently
+
+`resolveCss({ components: ['button'], accents: ['ink'] })` loads the selective base and the Ink channels. Omit `accents` for the legacy base with all built-ins, or pass `accents: []` for the selective base without built-in accent files. Preset defaults and `data-pl-accent="custom"` remain available.
+
+For Sass, configure the first package import with `@use 'pkg:plossy' with ($accents: ('lagoon': (0.54, 0.13, 210)));`. Use `$accents: ()` to omit the built-ins. Derive a partial override from `$built-in` in `pkg:plossy/scss/default-accents`.
+
+`plossy/manifest.json` describes component IDs, usage scenarios, CSS dependencies, public ESM entries and the emitted JS graph. Builder exports full JS, selected ESM or CSS only independently of the CSS choice. For npm builds, import public entries such as `plossy/modal`; for CDN exports Builder pins an exact package version. Shared chunks are resolved by the module loader. [Implementation and measurements](ARCHITECTURE.md)
+
+Build public documentation with `npm run docs:public`. It checks the exact package version on npm and checks Builder assets against the actual versioned CDN files before building the deployable site. `npm run docs` remains the local preview build.
+
 ### CDN
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css">
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css">
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.js" defer></script>
 ```
 
 ## Quick start
@@ -133,9 +143,10 @@ Naming conventions: classes start with `pl-`, behavior attributes with `data-pl-
 | `plossy.core.min.css` | Core with the default style, both themes, all accents | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | One extra style | ~3 kB | ~1 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Optional: Bootstrap utility classes, grid and widget styles | 295 kB | 39 kB | 28 kB |
-| `plossy.min.js` | All components, icons included | 316 kB | 96 kB | 81 kB |
-| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 43 kB | 16 kB | 14 kB |
-| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 43 kB | 15 kB | 13 kB |
+| `plossy.min.js` | All components, icons included | 349 kB | 107 kB | 89 kB |
+| `import { modal } from 'plossy/modal'` | One component with the shared core (after bundling) | 45 kB | 17 kB | 15 kB |
+| `plossy.bootstrap.min.js` | Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap | 42 kB | 14 kB | 13 kB |
+| `plossy.esm.min.js` | All components in one native module, with a source map | 420 kB | 119 kB | 97 kB |
 <!-- /sizes -->
 
 Most CDNs, jsDelivr included, serve Brotli — that is what actually travels over the network.
@@ -152,7 +163,7 @@ Plossy uses modern CSS (`oklch`, `color-mix`, `:has`, the Popover API, `<dialog>
 
 ## Quality
 
-Playwright discovers **877 tests** in the local configuration and **857** in CI configuration. [GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
+[GitHub Actions](https://github.com/plossy-ui/plossy/actions/workflows/test.yml) runs the CI suite in Chromium, Firefox and WebKit on pushes to `main` and pull requests. The Chromium job also runs the TypeScript compiler. The release gate includes regressions for all [15 architectural invariants](ARCHITECTURE.md#niezmienniki-i-kryteria-odbioru), including [Trust Boundary Integrity](ARCHITECTURE.md#trust-boundary-integrity). Run `CI=true PW_CHANNEL=none npx playwright test --config=playwright.release.config.mjs --list` to enumerate the current release matrix. Browser-specific tests, such as the Chromium IME test, only run where their required APIs are available.
 
 | Suite | Coverage |
 | --- | --- |
@@ -173,9 +184,9 @@ Plossy follows [Semantic Versioning](https://semver.org/). While it is in `0.x`:
 - **minor** releases (`0.4 → 0.5`) may change behavior; every such change is listed in the [changelog](./CHANGELOG.md), together with a way to keep the previous behavior where possible (for example `Plossy.config.autoDestroy = false`);
 - **patch** releases (`0.4.0 → 0.4.1`) contain fixes and backward-compatible additions — existing code keeps working. TypeScript types may get stricter when that catches real mistakes (like a typo in a component name); such changes are listed in the changelog.
 
-The CDN links above use `plossy@0.11`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
+The CDN links above use `plossy@0.12`, so you get fixes and additions automatically but never an unexpected minor update. From `1.0` on, breaking changes will only happen in major versions.
 
-The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/css/…`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
+The public interface is what the documentation describes: class names, `data-pl-*` attributes and options, `--pl-*` design tokens, events, the `Plossy` JavaScript API, the documented `Plossy.util` helpers, and the package entry points listed in `package.json` (`plossy`, `plossy/core`, `plossy/<component>`, `plossy/locale/<code>`, `plossy/manifest.json`, `plossy/css/…`, `plossy/dist/…`, `plossy/scss/…`). Anything else — helpers marked `@internal` in the types (`$`, `$$`, `uid`, `clamp`, `parseOptions`, `queryTargets`), internal chunk files, undocumented options — may change in any release.
 
 ### Deprecations
 
@@ -229,6 +240,6 @@ Created by **Katarzyna Płoska**. Questions, bugs and ideas: [plossyui.com/conta
 
 [MIT](./LICENSE) © 2026 Katarzyna Płoska
 
-Icons from [Lucide](https://lucide.dev) (ISC License); the license text ships with the package in `dist/LICENSE-LUCIDE`.
+Lucide artwork is distributed under ISC, with MIT notices for Feather-derived icons. Standalone JavaScript files and their maps carry the notices for their contents. The complete upstream notice ships in `dist/LICENSE-LUCIDE`. [Lucide license](https://lucide.dev/license)
 
 Plossy™ is a trademark of Katarzyna Płoska. The MIT license covers the code — not the Plossy name or logo. You're welcome to say that your project is built with Plossy; please don't use the name for your own forks or products.

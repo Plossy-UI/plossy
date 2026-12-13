@@ -29,12 +29,12 @@ document.querySelector('#demo-notification-title').addEventListener('click', () 
 
 ## Wyzwalacz deklaratywny
 
-Bez pisania kodu: atrybut `data-pl-notification` na przycisku pokazuje powiadomienie po kliknięciu.
+Atrybut `data-pl-notification` przechowuje dosłowną treść powiadomienia i włącza je po kliknięciu. Opcje nadawane przez aplikację wpisz w `data-pl-notification-options`. Atrybut tekstowy nigdy nie renderuje HTML, także gdy globalne ustawienia fabryki włączają HTML dla kodu JavaScript.
 
 ```html example center
 <button class="pl-button" type="button" data-pl-notification="Skopiowano do schowka">Sam tekst</button>
-<button class="pl-button" type="button" data-pl-notification="message: Zapisano; status: success">Ze statusem</button>
-<button class="pl-button" type="button" data-pl-notification="title: Brak połączenia; message: Sprawdź sieć i spróbuj ponownie.; status: danger; pos: bottom-center">Z tytułem, na dole</button>
+<button class="pl-button" type="button" data-pl-notification="Zapisano" data-pl-notification-options="status: success">Ze statusem</button>
+<button class="pl-button" type="button" data-pl-notification data-pl-notification-options="title: Brak połączenia; message: Sprawdź sieć i spróbuj ponownie.; status: danger; pos: bottom-center">Z tytułem, na dole</button>
 ```
 
 ## Statusy
@@ -42,12 +42,12 @@ Bez pisania kodu: atrybut `data-pl-notification` na przycisku pokazuje powiadomi
 Opcja `status` nadaje kolor znaczeniowy i domyślną ikonę. Statusy `warning` i `danger` są ogłaszane przez czytniki ekranu natychmiast (`role="alert"`), pozostałe — grzecznie (`role="status"`).
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: Powiadomienie neutralne">Neutralne</button>
-<button class="pl-button pl-button-primary" type="button" data-pl-notification="message: Dostępna jest nowa wersja aplikacji; status: primary">Primary</button>
-<button class="pl-button pl-button-success" type="button" data-pl-notification="message: Płatność została przyjęta; status: success">Success</button>
-<button class="pl-button pl-button-warning" type="button" data-pl-notification="message: Kończy się miejsce na dysku; status: warning">Warning</button>
-<button class="pl-button pl-button-danger" type="button" data-pl-notification="message: Nie udało się wysłać pliku; status: danger">Danger</button>
-<button class="pl-button pl-button-info" type="button" data-pl-notification="message: Przerwa techniczna w sobotę o 22:00; status: info">Info</button>
+<button class="pl-button" type="button" data-pl-notification="Powiadomienie neutralne">Neutralne</button>
+<button class="pl-button pl-button-primary" type="button" data-pl-notification="Dostępna jest nowa wersja aplikacji" data-pl-notification-options="status: primary">Primary</button>
+<button class="pl-button pl-button-success" type="button" data-pl-notification="Płatność została przyjęta" data-pl-notification-options="status: success">Success</button>
+<button class="pl-button pl-button-warning" type="button" data-pl-notification="Kończy się miejsce na dysku" data-pl-notification-options="status: warning">Warning</button>
+<button class="pl-button pl-button-danger" type="button" data-pl-notification="Nie udało się wysłać pliku" data-pl-notification-options="status: danger">Danger</button>
+<button class="pl-button pl-button-info" type="button" data-pl-notification="Przerwa techniczna w sobotę o 22:00" data-pl-notification-options="status: info">Info</button>
 ```
 
 ### Wariant wypełniony
@@ -55,10 +55,13 @@ Opcja `status` nadaje kolor znaczeniowy i domyślną ikonę. Statusy `warning` i
 Klasa `pl-notification-solid` (opcja `cls`) wypełnia powiadomienie kolorem statusu; bez statusu daje ciemną, „atramentową" kartę.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: Wysłano 3 zaproszenia; cls: pl-notification-solid; icon: send">Atramentowe</button>
-<button class="pl-button pl-button-success pl-button-soft" type="button" data-pl-notification="title: Gotowe; message: Kopia zapasowa została utworzona.; status: success; cls: pl-notification-solid">Solid success</button>
-<button class="pl-button pl-button-danger pl-button-soft" type="button" data-pl-notification="title: Błąd serwera; message: Spróbuj ponownie za chwilę.; status: danger; cls: pl-notification-solid">Solid danger</button>
+<button class="pl-button" type="button" data-pl-notification="Wysłano 3 zaproszenia" data-pl-notification-options="cls: pl-notification-solid; icon: send">Atramentowe</button>
+<button class="pl-button pl-button-success pl-button-soft" type="button" data-pl-notification data-pl-notification-options="title: Gotowe; message: Kopia zapasowa została utworzona.; status: success; cls: pl-notification-solid">Solid success</button>
+<button class="pl-button pl-button-danger pl-button-soft" type="button" data-pl-notification data-pl-notification-options="title: Błąd serwera; message: Spróbuj ponownie za chwilę.; status: danger; cls: pl-notification-solid">Solid danger</button>
 ```
+
+Otwarte powiadomienia przechodzą do aktywnego Modala, blokującego Offcanvas albo Lightboxa. Dotyczy to również blokujących warstw adaptera Bootstrap. Otwarcie powiadomienia zachowuje bieżący fokus. Zamknięcie powiadomienia spod klawiatury oddaje fokus dostępnemu elementowi w bieżącym kontekście. Moduł ESM `plossy/notification` dołącza Icon przez statyczny import. Resolver i Builder uwzględniają ten zasób w grafie JS.
+
 
 ## Pozycje
 
@@ -66,12 +69,12 @@ Sześć pozycji; każda ma własny stos. U góry najnowsze powiadomienie ląduje
 
 ```html example
 <div class="pl-grid pl-grid-small pl-child-width-1-3" style="max-width: 34rem; margin-inline: auto">
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Lewy górny róg; pos: top-left">top-left</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Góra, na środku; pos: top-center">top-center</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Prawy górny róg; pos: top-right">top-right</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Lewy dolny róg; pos: bottom-left">bottom-left</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Dół, na środku; pos: bottom-center">bottom-center</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Prawy dolny róg; pos: bottom-right">bottom-right</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Lewy górny róg" data-pl-notification-options="pos: top-left">top-left</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Góra, na środku" data-pl-notification-options="pos: top-center">top-center</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Prawy górny róg" data-pl-notification-options="pos: top-right">top-right</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Lewy dolny róg" data-pl-notification-options="pos: bottom-left">bottom-left</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Dół, na środku" data-pl-notification-options="pos: bottom-center">bottom-center</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Prawy dolny róg" data-pl-notification-options="pos: bottom-right">bottom-right</button></div>
 </div>
 ```
 
@@ -80,10 +83,10 @@ Sześć pozycji; każda ma własny stos. U góry najnowsze powiadomienie ląduje
 `timeout` to czas w milisekundach; cienki pasek pokazuje, ile go zostało. Wartość `0` tworzy powiadomienie „przyklejone", które zamknie dopiero użytkownik lub kod. `progress: false` ukrywa pasek.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: Zniknę po 1,5 sekundy; timeout: 1500">1,5 sekundy</button>
-<button class="pl-button" type="button" data-pl-notification="message: Mam czas — 10 sekund. Najedź, aby wstrzymać odliczanie.; timeout: 10000; status: info">10 sekund</button>
-<button class="pl-button" type="button" data-pl-notification="title: Wymagana aktualizacja; message: Zamknij mnie przyciskiem lub przeciągnięciem.; timeout: 0; status: warning">Przyklejone</button>
-<button class="pl-button" type="button" data-pl-notification="message: Bez paska postępu; progress: false">Bez paska</button>
+<button class="pl-button" type="button" data-pl-notification="Zniknę po 1,5 sekundy" data-pl-notification-options="timeout: 1500">1,5 sekundy</button>
+<button class="pl-button" type="button" data-pl-notification="Mam czas — 10 sekund. Najedź, aby wstrzymać odliczanie." data-pl-notification-options="timeout: 10000; status: info">10 sekund</button>
+<button class="pl-button" type="button" data-pl-notification data-pl-notification-options="title: Wymagana aktualizacja; message: Zamknij mnie przyciskiem lub przeciągnięciem.; timeout: 0; status: warning">Przyklejone</button>
+<button class="pl-button" type="button" data-pl-notification="Bez paska postępu" data-pl-notification-options="progress: false">Bez paska</button>
 ```
 
 ## Akcja
@@ -168,9 +171,9 @@ document.querySelector('#demo-notification-close-all').addEventListener('click',
 `icon` przyjmuje nazwę ikony z zestawu Plossy albo `false`, aby ją ukryć. `close: false` usuwa przycisk zamykania — powiadomienie nadal można zamknąć przeciągnięciem.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: Dodano do ulubionych; icon: heart; status: danger">Własna ikona</button>
-<button class="pl-button" type="button" data-pl-notification="message: Zapisano szkic; status: success; icon: false">Bez ikony</button>
-<button class="pl-button" type="button" data-pl-notification="message: Bez przycisku zamykania; close: false; icon: bell-off">Bez zamykania</button>
+<button class="pl-button" type="button" data-pl-notification="Dodano do ulubionych" data-pl-notification-options="icon: heart; status: danger">Własna ikona</button>
+<button class="pl-button" type="button" data-pl-notification="Zapisano szkic" data-pl-notification-options="status: success; icon: false">Bez ikony</button>
+<button class="pl-button" type="button" data-pl-notification="Bez przycisku zamykania" data-pl-notification-options="close: false; icon: bell-off">Bez zamykania</button>
 ```
 
 ## Dostępność

@@ -6,7 +6,7 @@ const expectTooltipTransfer = (reducedMotion) => async ({ page }) => {
   const errors = await bare(page, `<button id="outside">Outside</button>
     <dialog id="first" class="pl-modal" data-pl-modal><div class="pl-modal-dialog" data-pl-theme="light">
       <button id="source-focus" autofocus>First action</button>
-      <button id="trigger" data-pl-tooltip="title: Hint; pos: bottom-start" aria-describedby="hint">Trigger</button>
+      <button id="trigger" data-pl-tooltip="Hint" data-pl-tooltip-options="pos: bottom-start" aria-describedby="hint">Trigger</button>
       <span id="hint">Author hint</span>
     </div></dialog>
     <dialog id="second" class="pl-modal" data-pl-modal="stack: true"><div id="destination" class="pl-modal-dialog"
@@ -118,7 +118,7 @@ test('moving an open Popover anchor between live hosts keeps its instance and to
     #third { --audit-page-token: 29px; }
     </style>
     <main id="first" style="padding:80px">
-    <button id="trigger" data-pl-popover="content: Info; pos: bottom-start; focus: false">Trigger</button>
+    <button id="trigger" data-pl-popover="Info" data-pl-popover-options="pos: bottom-start; focus: false">Trigger</button>
     </main>
     <dialog id="dialog" style="min-width:500px; padding:60px">
       <section id="second" data-pl-style="toy" data-pl-theme="dark" data-pl-accent="plum"
@@ -183,8 +183,8 @@ test('moving an open Popover anchor between live hosts keeps its instance and to
 test('a permanently detached persistent Popover closes and can reopen on the same instance', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bare(page, `<main id="root" style="padding:80px">
-    <button id="trigger" data-pl-persist data-pl-popover="target: #details; focus: false">Trigger</button>
-    <section id="home"><div id="details" hidden>Borrowed details</div></section>
+    <button id="trigger" data-pl-persist data-pl-popover data-pl-popover-options="target: #details; focus: false">Trigger</button>
+    <section id="home"><div id="details" data-pl-popover-content hidden>Borrowed details</div></section>
     </main>`);
   const expectState = (open) => expect.poll(() => page.evaluate(() => [
     instance === Plossy.getInstance(anchor, 'popover'),
@@ -214,7 +214,7 @@ test('a permanently detached persistent Popover closes and can reopen on the sam
 
 test('moving a Popover anchor into a closed or inactive dialog releases the portal', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await bare(page, `<dialog id="first"><button id="trigger" data-pl-popover="content: Info; focus: false">Trigger</button></dialog>
+  await bare(page, `<dialog id="first"><button id="trigger" data-pl-popover="Info" data-pl-popover-options="focus: false">Trigger</button></dialog>
     <dialog id="second"><button autofocus id="second-focus">Second action</button></dialog>
     <dialog id="third"><button autofocus id="third-focus">Third action</button></dialog>`);
   const checkClosed = () => expect.poll(() => page.evaluate(() => [

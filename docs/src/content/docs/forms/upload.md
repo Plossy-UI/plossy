@@ -183,12 +183,14 @@ Opcje przekazujesz w atrybucie: `data-pl-upload="multiple: true; max-size: 5"`.
 | `max-files` | number | `0` | Maksymalna liczba plików (`0` = bez limitu). |
 | `url` | string | `''` | Adres wysyłki plików przez XHR. Atrybut przyjmuje wyłącznie adres HTTP(S) w tym samym originie. Inny adres ustaw w JavaScripcie. |
 | `name` | string | `'file'` | Nazwa pola w `FormData` (oraz tworzonego pola, gdy brak `<input>`). |
-| `method` | string | `'POST'` | Metoda HTTP. |
+| `method` | string | `'POST'` | W HTML dozwolone są `POST`, `PUT` i `PATCH`. Niedozwolona deklaracja blokuje żądania i zgłasza ostrzeżenie. Inną metodę ustaw jawnie w JavaScript. |
 | `auto` | boolean | `true` | Wysyła pliki od razu po wybraniu. Przy `false` wywołaj `upload()`. |
 | `thumbnails` | boolean | `true` | Miniatury dla obrazów. |
 | `list` | string | `''` | Selektor własnej listy plików (domyślnie tworzona za strefą). |
 | `messages` | boolean | `true` | Pokazuje komunikaty błędów pod strefą. |
 | `timeout` | number | `120` | Liczba sekund bez postępu lub odpowiedzi, po której wysyłanie kończy się błędem (`0` = bez limitu). |
+
+Maksymalny czas oczekiwania wynosi 2 147 483,647 s, zgodnie z limitem pojedynczego timera przeglądarki.
 
 ### Metody
 

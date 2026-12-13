@@ -69,7 +69,7 @@ test('Toggle, Tooltip and Popover share a keyboard interaction without taking ea
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = await bare(page, `<main style="padding: 40px">
     <button id="toggle" data-pl-toggle="#panel" data-pl-tooltip="More filters">Filters</button>
-    <section id="panel" hidden><button id="pop" data-pl-popover="content: Filter help; focus: false">Help</button></section>
+    <section id="panel" hidden><button id="pop" data-pl-popover="Filter help" data-pl-popover-options="focus: false">Help</button></section>
   </main>`);
   const toggle = page.locator('#toggle');
   const panel = page.locator('#panel');
@@ -110,7 +110,7 @@ test('a live theme change keeps form values, overlay ownership and rendered styl
       <div id="otp" data-pl-otp="name: code"></div>
       <div data-pl-sortable><div>One</div><div>Two</div></div>
       <button type="button" class="pl-button" id="trigger" data-pl-tooltip="Hint" data-pl-toggle="#panel">Toggle</button>
-      <section id="panel" hidden><button id="pop" type="button" data-pl-popover="content: Help">Help</button></section>
+      <section id="panel" hidden><button id="pop" type="button" data-pl-popover="Help">Help</button></section>
     </form></div></dialog>`);
   const state = () => page.evaluate(async () => {
     // Theme changes start CSS transitions, even under reduced motion (1 ms).

@@ -12,7 +12,7 @@ Plossy to kompletny zestaw do budowania stron i aplikacji: 96 gotowych komponent
 - **Twój kolor marki w trzy sekundy** — kolor akcentu ustawisz trzema liczbami, a Plossy sam dobierze do niego odcienie przycisków, tła, ramek i obwódek — w jasnym i ciemnym motywie, z dobrym kontrastem (kolory liczone w nowoczesnej przestrzeni OKLCH).
 - **Różny wygląd w różnych miejscach** — ciemny panel boczny, inny styl w jednej sekcji? Atrybuty stylu, motywu i akcentu działają na całej stronie albo na dowolnym jej fragmencie.
 - **Zarządzany cykl życia: działa samo, także po doładowaniu treści** — komponenty uruchamiają się, gdy tylko pojawią się na stronie, także w treści doczytanej później (koszyk, filtry, kolejna strona produktów). Gdy znikną, Plossy sam po nich sprząta (nasłuchiwacze zdarzeń, liczniki czasu, trwające żądania), więc strona nie zwalnia z czasem i nie gubi pamięci.
-- **Lekki i nowoczesny** — korzysta z tego, co nowe przeglądarki potrafią same (np. natywne okna `<dialog>`), zamiast dokładać ciężkie biblioteki. Zero zależności: jeden plik CSS i jeden JS — albo tylko te komponenty, których używasz.
+- **Nowoczesny** — korzysta z tego, co nowe przeglądarki potrafią same (np. natywne okna `<dialog>`), zamiast dokładać ciężkie biblioteki. Zero zależności: jeden plik CSS i jeden JS — albo tylko te komponenty, których używasz.
 - **Dla wszystkich** — obsługa klawiatury, czytników ekranu i ustawienia „ogranicz ruch”, teksty w języku strony, a także języki pisane od prawej, jak arabski. Wszystko sprawdzane automatycznymi testami.
 - **Zgodność z Bootstrapem** — opcjonalna warstwa sprawia, że działają znane klasy (`d-flex`, `my-2`, `col-md-6`), a opcjonalny adapter uruchamia kod HTML pisany pod skrypty Bootstrapa (`data-bs-toggle="modal"` i pozostałe) bez Bootstrapa.
 
@@ -40,8 +40,8 @@ Import JavaScriptu uruchamia automatyczną inicjalizację komponentów z atrybut
 Bez instalacji — dołącz pliki prosto ze strony:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.js" defer></script>
 ```
 
 Skrypt udostępnia globalny obiekt `window.Plossy`.
@@ -53,8 +53,8 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 **Klasy Bootstrapa są opcjonalne i nie ma ich w `plossy.min.css`.** Jeśli chcesz, żeby działały nazwy klas z Bootstrapa (`d-flex`, `col-md-6`, `.btn`…), załaduj [warstwę zgodności](/docs/start/bootstrap/) jako drugi plik, po Plossy:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.bootstrap.min.css" />
 ```
 
 <!-- sizes -->
@@ -65,9 +65,10 @@ Skrypt udostępnia globalny obiekt `window.Plossy`.
 | `plossy.core.min.css` | Rdzeń z domyślnym stylem, oba motywy, wszystkie akcenty | 499 kB | 72 kB | 56 kB |
 | `presets/{style}.min.css` | Jeden dodatkowy styl | ~3 kB | ~1 kB | ~1 kB |
 | `plossy.bootstrap.min.css` | Opcjonalnie: klasy narzędziowe, siatka i style widżetów Bootstrapa | 295 kB | 39 kB | 28 kB |
-| `plossy.min.js` | Wszystkie komponenty z ikonami | 316 kB | 96 kB | 81 kB |
-| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 43 kB | 16 kB | 14 kB |
-| `plossy.bootstrap.min.js` | Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa | 43 kB | 15 kB | 13 kB |
+| `plossy.min.js` | Wszystkie komponenty z ikonami | 349 kB | 107 kB | 89 kB |
+| `import { modal } from 'plossy/modal'` | Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem) | 45 kB | 17 kB | 15 kB |
+| `plossy.bootstrap.min.js` | Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa | 42 kB | 14 kB | 13 kB |
+| `plossy.esm.min.js` | Wszystkie komponenty w jednym module natywnym, z mapą źródłową | 420 kB | 119 kB | 97 kB |
 <!-- /sizes -->
 
 Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on faktycznie idzie przez sieć.
@@ -75,11 +76,11 @@ Większość CDN-ów, w tym jsDelivr, wysyła pliki w formacie Brotli — to on 
 Najmniejszy wynik da sam rdzeń z dołożonymi tylko potrzebnymi częściami — w tej kolejności:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.core.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.core.min.css" />
 <!-- opcjonalnie: wybrany styl (data-pl-style="flat") -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/presets/flat.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/presets/flat.min.css" />
 <!-- opcjonalnie: klasy Bootstrapa (d-flex, col-md-6, .btn …) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.bootstrap.min.css" />
 ```
 
 Rdzeń ma domyślny wygląd (styl „soft"), jasny i ciemny motyw oraz wszystkie akcenty. Pojedynczy preset dokłada 1–2 kB po gzip, a warstwa Bootstrapa ok. <!-- size:bootstrap -->39 kB<!-- /size -->.
@@ -94,7 +95,7 @@ import { Drop } from 'plossy/drop';          // klasa — np. do instanceof albo
 import { tooltip } from 'plossy/tooltip';
 ```
 
-Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->16 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->96 kB<!-- /size -->.
+Nazwa po ukośniku to nazwa komponentu z dokumentacji (`plossy/datepicker`, `plossy/height-match`…). Moduł eksportuje klasę komponentu (także jako `default`) i funkcję o nazwie z API, taką jak `Plossy.modal`. Sam modal z rdzeniem to ok. <!-- size:module -->17 kB<!-- /size --> po gzip, a cała biblioteka ok. <!-- size:js -->107 kB<!-- /size -->.
 
 Wszystkie importy korzystają z jednego wspólnego rdzenia, więc można je mieszać z `import Plossy from 'plossy'` — żaden element nie uruchomi się dwa razy. `plossy/core` daje sam rdzeń: `register`, `Component`, `config`, `api` — do [własnych komponentów](/docs/start/javascript/#własny-komponent). Import pojedynczych komponentów nie tworzy globalnego `window.Plossy`.
 
@@ -112,7 +113,7 @@ Paczka zawiera źródła SCSS. Z Sassem 1.71+ (importer `pkg:`) możesz zbudowa�
 
 Nazwy plików nie zawsze pokrywają się z nazwami komponentów — pola formularzy, selecty, checkboksy i przełączniki są w `components/form`, pole kodu OTP w `components/otp`. Każda strona komponentu podaje swój plik na początku sekcji **API**.
 
-`@use 'pkg:plossy'` wczytuje całość (to samo co `plossy.css`). Kompilator potrzebuje importera paczek — w Sassie z Node: `sass.compile(plik, { importers: [new sass.NodePackageImporter()] })`, z wiersza poleceń: `sass --pkg-importer=node`. Wygląd zmieniasz zmiennymi CSS (`--pl-…`, zob. [Motywy i tokeny](/docs/start/motywy/)), nie zmiennymi Sassa — w kolejnych wersjach nazwy plików SCSS mogą się zmieniać, stabilne są klasy i zmienne CSS.
+`@use 'pkg:plossy'` wczytuje całość (to samo co `plossy.css`). Kompilator potrzebuje importera paczek — w Sassie z Node: `sass.compile(plik, { importers: [new sass.NodePackageImporter()] })`, z wiersza poleceń: `sass --pkg-importer=node`. Wygląd zmieniasz zmiennymi CSS (`--pl-…`, zob. [Motywy i tokeny](/docs/start/motywy/)), a listę akcentów w kompilacji ustawiasz przez [`$accents`](/pl/docs/start/motywy/#wybór-akcentów-w-kompilacji).
 
 ### Pliki w paczce
 
@@ -204,7 +205,7 @@ To samo, tylko słowami, których używają programiści, porównując framework
 | Wszystko wygląda spójnie | Spójny system wizualny oparty na współdzielonych tokenach (zmienne CSS `--pl-*`) |
 | Różny wygląd w różnych miejscach | Motywy o zasięgu lokalnym: styl, motyw i akcent na dowolnym fragmencie drzewa DOM |
 | Działa samo i sprząta po sobie | Deklaratywne komponenty z automatycznym zarządzaniem cyklem życia — start przez `MutationObserver`, zwalnianie zasobów przez `AbortController` |
-| Lekki i nowoczesny | Oparty na natywnych API przeglądarki: `<dialog>`, Popover API, `:has()`, `@layer`, właściwości logiczne, `Intl` |
+| Nowoczesny | Oparty na natywnych API przeglądarki: `<dialog>`, Popover API, `:has()`, `@layer`, właściwości logiczne, `Intl` |
 | Tylko to, czego używasz | Moduły ES z tree-shakingiem i wspólnym rdzeniem, źródła SCSS, deklaracje TypeScript |
 | Dla wszystkich | Dostępność (klawiatura, zarządzanie fokusem, ARIA, ograniczanie ruchu) i internacjonalizacja (odmiana liczebników, RTL) |
 | Pasuje do istniejącej strony | Niezależny od frameworka, zero zależności w runtime; wersja w warstwach kaskady dla istniejących motywów |

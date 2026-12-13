@@ -53,6 +53,18 @@ The `data-pl-accent` attribute picks one of the built-in accents: `iris` (defaul
 <button class="pl-button pl-button-primary" data-pl-accent="ink" type="button">Ink</button>
 ```
 
+### Select accents at build time
+
+Pass the `$accents` map when you first load the Sass entry point. Keys are `data-pl-accent` values and can contain lowercase ASCII letters, digits and hyphens. Values are OKLCH triples in lightness, chroma, hue order.
+
+```scss
+@use 'pkg:plossy' with ($accents: ('lagoon': (0.54, 0.13, 210)));
+```
+
+The map replaces the defaults. Use `$accents: ()` to omit every built-in accent. Base colors, style preset defaults and `data-pl-accent="custom"` are available in either configuration. To change only part of the list, use `$built-in` from `pkg:plossy/scss/default-accents` with `map.remove` or `map.merge`.
+
+For prebuilt CSS modules, use `resolveCss({ accents: ["ink"] })`. Omitting the option keeps the existing base with every accent. `accents: []` selects the selective base without built-in accent files. Builder offers the same option in its modular export.
+
 ### Custom accent
 
 The accent is parametric — it's described by three numbers in the OKLCH space: lightness, chroma and hue. Everything derived from it (hover, "soft" backgrounds, borders, the focus ring) is recalculated automatically, in the dark theme too.

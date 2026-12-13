@@ -259,7 +259,7 @@ test.describe('lifecycle — real components', () => {
     const card = (i) => `
       <article class="pl-card">
         <button class="pl-button" type="button" data-pl-tooltip="Add to wishlist">♥</button>
-        <button class="pl-button" type="button" id="pop-${i}" data-pl-popover="content: Free shipping over $50; mode: click">Shipping</button>
+        <button class="pl-button" type="button" id="pop-${i}" data-pl-popover="Free shipping over $50" data-pl-popover-options="mode: click">Shipping</button>
         <div class="pl-quantity" data-pl-quantity="min: 1; max: 9"><input class="pl-input" type="number" value="1" aria-label="Quantity"></div>
         <div data-pl-sticky="offset: 20"><span>Price</span></div>
       </article>`;

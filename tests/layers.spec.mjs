@@ -9,6 +9,7 @@ import { expect, test } from '@playwright/test';
 import { STYLES, THEMES } from './helpers.mjs';
 
 const ACCENTS = ['moss', 'coral', 'ocean', 'plum', 'ink'];
+const EXAMPLE_TIME = '2026-12-11T12:34:17Z';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'http://layers.test';
@@ -49,6 +50,8 @@ async function open(page, css, body, options) {
       return route.fulfill({ status: 404, body: '' });
     }
   });
+  // Countdown reads the same date for both stylesheets, while layout and timers still run.
+  await page.clock.setFixedTime(EXAMPLE_TIME);
   await page.goto(`${ORIGIN}/`);
   await page.evaluate(() => document.fonts.ready);
   // Components measuring themselves after start (e.g. the tab indicator) — wait until they finish.
@@ -57,7 +60,8 @@ async function open(page, css, body, options) {
 
 /**
  * Computed styles of all elements (and their ::before/::after): "name: value", names sorted.
- * `compact` returns one hash per element instead — Firefox runs out of memory on the full lists.
+ * Chromium compares the complete arrays encoded as text to avoid sending a nested protocol object
+ * for each property. Other engines retain the compact hash comparison.
  */
 const computedStyles = (page, compact) =>
   page.evaluate((compact) => {
@@ -70,18 +74,20 @@ const computedStyles = (page, compact) =>
     const read = (el, pseudo) => {
       const cs = getComputedStyle(el, pseudo);
       const lines = names.map((p) => `${p}: ${cs.getPropertyValue(p)}`);
-      return compact ? [hash(lines.join('\n'))] : lines;
+      return compact ? hash(lines.join('\n')) : JSON.stringify(lines);
     };
-    // Grouped by example (section.sample) — elements added by scripts at a different moment
-    // (a different count) must not shift the comparison in other examples.
-    return [...document.querySelectorAll('section.sample')].map((section) =>
-      [section, ...section.querySelectorAll('*:not(script)')].flatMap((el, i) =>
-        ['', '::before', '::after'].map((pseudo) => ({
-          element: `example ${section.dataset.i}, #${i} <${el.tagName.toLowerCase()} class="${el.className}">${pseudo}`,
-          styles: read(el, pseudo),
-        })),
-      ),
-    );
+    return [...document.querySelectorAll('section.sample')].map((section) => {
+      const nodes = [section, ...section.querySelectorAll('*')];
+      const positions = new Map(nodes.map((el, i) => [el, i]));
+      return {
+        structure: nodes.map((el) => [el.nodeName, el.namespaceURI, positions.get(el.parentElement) ?? -1]),
+        styles: nodes.flatMap((el, i) => el.localName === 'script' ? [] :
+          ['', '::before', '::after'].map((pseudo) => ({
+            element: `example ${section.dataset.i}, #${i} <${el.tagName.toLowerCase()} class="${el.className}">${pseudo}`,
+            styles: read(el, pseudo),
+          }))),
+      };
+    });
   }, compact);
 
 // Animations stopped — otherwise e.g. a spinner would be caught in different frames.
@@ -114,18 +120,18 @@ for (const group of GROUPS) {
         await page.close();
       }
       const { pure, layered } = results;
-      expect(layered.length, `${combo.style}/${combo.theme}: number of examples`).toBe(pure.length);
+      const label = `${combo.style}/${combo.theme}/${combo.accent || 'iris'}`;
+      expect(layered.length, `${label}: number of examples`).toBe(pure.length);
       for (let n = 0; n < pure.length; n++) {
-        // CSS doesn't change the element count — the difference is the example's script (counter, random data).
-        if (pure[n].length !== layered[n].length) {
-          test.info().annotations.push({ type: 'skipped example', description: `${combo.style}/${combo.theme}: example ${n} (elements added by a script)` });
-          continue;
-        }
-        for (let i = 0; i < pure[n].length; i++) {
-          const at = pure[n][i].styles.findIndex((line, j) => line !== layered[n][i].styles[j]);
-          if (at !== -1) {
-            throw new Error(`${combo.style}/${combo.theme}/${combo.accent || 'iris'}: ${pure[n][i].element}\n  pure:    ${pure[n][i].styles[at]}\n  layered: ${layered[n][i].styles[at]}`);
-          }
+        expect(layered[n].structure, `${label}: DOM structure of example ${n}`).toEqual(pure[n].structure);
+        for (const [i, entry] of pure[n].styles.entries()) {
+          const before = entry.styles;
+          const after = layered[n].styles[i].styles;
+          if (before === after) continue;
+          const expected = browserName === 'chromium' ? JSON.parse(before) : [before];
+          const actual = browserName === 'chromium' ? JSON.parse(after) : [after];
+          const at = expected.findIndex((line, j) => line !== actual[j]);
+          throw new Error(`${label}: ${entry.element}\n  pure:    ${expected[at]}\n  layered: ${actual[at]}`);
         }
       }
     }

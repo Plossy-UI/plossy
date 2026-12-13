@@ -1,0 +1,26 @@
+// Named accent channels. The base palette is independent of the enabled names.
+@use 'sass:list';
+@use 'sass:string';
+
+@forward 'default-accents';
+@use 'default-accents';
+
+$accents: default-accents.$built-in !default;
+
+@function selector($name) {
+  @if $name == 'custom' or $name == 'default' or string.length($name) == 0 {
+    @error "Invalid Plossy accent name: #{$name}";
+  }
+  @for $i from 1 through string.length($name) {
+    @if not string.index('abcdefghijklmnopqrstuvwxyz0123456789-', string.slice($name, $i, $i)) {
+      @error "Invalid Plossy accent name: #{$name}";
+    }
+  }
+  @return "[data-pl-accent='#{$name}']";
+}
+
+@mixin channels($value) {
+  --pl-accent-l: #{list.nth($value, 1)};
+  --pl-accent-c: #{list.nth($value, 2)};
+  --pl-accent-h: #{list.nth($value, 3)};
+}

@@ -9,6 +9,7 @@ import en from './locale/en.js';
 import { lockScroll, unlockScroll } from './scroll-lock.js';
 import { captureFocus, focusables, tabbables } from './focus.js';
 import { flushDetached } from './detach.js';
+import { prefersReducedMotion, transitionHeight } from './height-transition.js';
 
 const registry = new Map();
 /** element → Map(name → live instance) */
@@ -32,6 +33,7 @@ let observeAttributes = false;
 /** Opts out of auto-destroy: on the detached element or on the container its children are taken from. */
 const PERSIST = 'data-pl-persist';
 const VISUAL_CLONE = '[data-pl-sortable-clone]';
+const connected = (node) => Object.getOwnPropertyDescriptor(Node.prototype, 'isConnected').get.call(node);
 
 export const config = {
   /** Destroy instances of elements removed from the document. */
@@ -71,8 +73,8 @@ function languageTag(tag) {
 /** Language tag: config.locale, closest [lang], <html lang>, 'en'. */
 export function langOf(el) {
   if (config.locale) return languageTag(String(config.locale));
-  const owner = el?.closest?.('[lang]') || document.documentElement;
-  return languageTag(owner.getAttribute('lang') || 'en');
+  const owner = (el instanceof Element && Element.prototype.closest.call(el, '[lang]')) || document.documentElement;
+  return languageTag(Element.prototype.getAttribute.call(owner, 'lang') || 'en');
 }
 
 /** Exact match ('pt-br'), then base language ('pt'), then 'en'. */
@@ -106,7 +108,9 @@ export function addLocale(code, messages) {
 export const api = {};
 
 
-export const $ = (sel, ctx = document) => (typeof sel === 'string' ? ctx.querySelector(sel) : sel || null);
+export const $ = (sel, ctx = document) => typeof sel === 'string'
+  ? (ctx instanceof Element ? Element.prototype.querySelector.call(ctx, sel) : ctx.querySelector(sel))
+  : sel || null;
 
 export const $$ = (sel, ctx = document) =>
   typeof sel === 'string' ? [...ctx.querySelectorAll(sel)] : sel ? (sel instanceof Element ? [sel] : [...sel]) : [];
@@ -118,7 +122,7 @@ export const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 export const camel = (str) => str.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
-export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export { prefersReducedMotion };
 
 const BREAKPOINTS = { s: 640, m: 960, l: 1200, xl: 1600 };
 
@@ -160,7 +164,6 @@ export function queryTargets(el, target) {
     return [];
   }
 }
-
 
 
 function coerce(value, rule, fallback) {
@@ -222,6 +225,7 @@ export class Component {
   static primary = null;
   /** Options accepted only from JavaScript, never from data-pl-* (attributes may hold user content). */
   static scriptOnly = [];
+  static literalContent = false;
   /** Address options: from data-pl-* only same-origin addresses are accepted, any address from JavaScript. */
   static sameOrigin = [];
   /**
@@ -238,7 +242,7 @@ export class Component {
     if (!(el instanceof Element)) throw new TypeError(`[Plossy] ${name}: the first argument must be an element.`);
     if (store.get(el)?.has(name)) throw new Error(`[Plossy] ${name}: already running on this element — use Plossy.getInstance(el, '${name}').`);
     this.el = el;
-    meta.set(this, { options, declarative: el.hasAttribute(`data-pl-${name}`), destroyed: false });
+    meta.set(this, { options, declarative: Element.prototype.hasAttribute.call(el, `data-pl-${name}`), destroyed: false });
     // destroy() runs once, even when a subclass overrides it.
     const destroy = this.destroy;
     Object.defineProperty(this, 'destroy', {
@@ -274,6 +278,15 @@ export class Component {
   _hasScriptOption(key) {
     const options = meta.get(this).options;
     return options != null && Object.hasOwn(options, key);
+  }
+
+  _scriptOption(key) {
+    return this._hasScriptOption(key) ? meta.get(this).options[key] : undefined;
+  }
+
+  /** Resolve declarative addresses at the point of use, before a request can follow a changed base URL. */
+  _resolveAddress(key, address) {
+    return meta.get(this).addressOptions.has(key) ? sameOrigin(address, this.el.ownerDocument) : address;
   }
 
   /** A nested declarative or programmatic instance owns its own controls. */
@@ -312,7 +325,8 @@ export class Component {
       };
       registration = { target, type, capture, listener, owner: null, next: listeners.get(handler) };
       const nativeOptions = options?.passive === undefined ? capture : { capture, passive: options.passive };
-      target.addEventListener(type, listener, nativeOptions);
+      const add = typeof target.addEventListener === 'function' ? target.addEventListener : EventTarget.prototype.addEventListener;
+      add.call(target, type, listener, nativeOptions);
       listeners.set(handler, registration);
     }
     for (let entry = registration.owner; entry; entry = entry.next) {
@@ -335,7 +349,8 @@ export class Component {
       const index = cleanup.indexOf(off);
       if (index >= 0) cleanup.splice(index, 1);
       if (registration.owner) return;
-      target.removeEventListener(type, registration.listener, capture);
+      const remove = typeof target.removeEventListener === 'function' ? target.removeEventListener : EventTarget.prototype.removeEventListener;
+      remove.call(target, type, registration.listener, capture);
       const first = listeners.get(handler);
       if (first === registration) {
         if (registration.next) listeners.set(handler, registration.next);
@@ -402,6 +417,11 @@ export class Component {
     claim(this, el, `:${property}`, next);
   }
 
+  /** Releases selected DOM claims when an operation ends before the mount does. */
+  _release(el, ...keys) {
+    restore(this, el, keys);
+  }
+
   /**
    * Dispatches a bubbling `pl:{type}`. Returns false if cancelled —
    * also when a listener of a cancelable event destroyed or reconfigured the instance.
@@ -413,8 +433,21 @@ export class Component {
       detail: { ...detail, component: this },
     });
     const signal = this._life?.signal;
-    this.el.dispatchEvent(event);
+    const dispatch = typeof this.el.dispatchEvent === 'function' ? this.el.dispatchEvent : EventTarget.prototype.dispatchEvent;
+    dispatch.call(this.el, event);
     return !event.defaultPrevented && !(cancelable && signal?.aborted);
+  }
+
+  /** Validates a script patch without changing the current mount. */
+  _validatedPatch(patch) {
+    const C = this.constructor;
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+      console.warn(`[Plossy] ${C.componentName}: options must be an object. Changes were ignored.`, this.el);
+      return null;
+    }
+    const keys = Object.keys(patch);
+    const candidate = validateOptions(C, { ...this.options, ...patch }, this.el, new Set(keys));
+    return candidate && Object.fromEntries(keys.map((key) => [key, candidate[key]]));
   }
 
   /**
@@ -424,7 +457,18 @@ export class Component {
   configure(options = {}) {
     const state = meta.get(this);
     if (!state || state.destroyed) return this;
-    state.options = { ...state.options, ...options };
+    const { signal } = this;
+    const patch = this._validatedPatch(options);
+    if (!patch) return this;
+    const next = { ...state.options, ...patch };
+    // Components can check DOM-dependent constraints before the current mount is disturbed.
+    if (this._validateConfiguration) {
+      const C = this.constructor;
+      const resolved = validateOptions(C, { ...C.defaults, ...attributeOptions(C, this.el), ...next }, this.el);
+      if (this._validateConfiguration(resolved) === false) return this;
+    }
+    if (signal.aborted) return this;
+    state.options = next;
     this.destroy();
     mount(this);
     return this;
@@ -435,6 +479,8 @@ export class Component {
     if (state) state.destroyed = true;
     // Signal first, so late continuations (requests, animations) see the instance is dead.
     this._life?.abort();
+    clearTimeout(this._pruneTimer);
+    this._pruneTimer = 0;
     const name = this.constructor.componentName;
     for (const fn of this._cleanup.splice(0)) {
       // One failing cleanup must not block the others.
@@ -489,8 +535,8 @@ const claims = new WeakMap();
 
 const CHANGES = {
   '@': {
-    read: (el, name) => el.getAttribute(name),
-    write: (el, name, value) => (value === null ? el.removeAttribute(name) : el.setAttribute(name, value)),
+    read: (el, name) => Element.prototype.getAttribute.call(el, name),
+    write: (el, name, value) => (value === null ? Element.prototype.removeAttribute.call(el, name) : Element.prototype.setAttribute.call(el, name, value)),
   },
   '.': {
     read: (el, name) => el.classList.contains(name),
@@ -641,7 +687,7 @@ function claim(instance, el, key, value) {
       if (entry) settle(record, el, key);
       return;
     }
-    if (!record) claims.set(el, (record = { keys: new Map(), bare: { class: !el.hasAttribute('class'), style: !el.hasAttribute('style') } }));
+    if (!record) claims.set(el, (record = { keys: new Map(), bare: { class: !Element.prototype.hasAttribute.call(el, 'class'), style: !Element.prototype.hasAttribute.call(el, 'style') } }));
     const base = original(record, el, key);
     if (entry) entry.base = base;
     else record.keys.set(key, (entry = { base, owners: [], seen: now }));
@@ -664,9 +710,8 @@ function claim(instance, el, key, value) {
   if (!keys) {
     instance._undo.set(el, (keys = new Set()));
     // Without the observer (autoDestroy off, stop()) removed children are dropped here.
-    if (instance._undo.size % 32 === 0 && !instance._pruning) {
-      instance._pruning = true;
-      setTimeout(() => prune(instance));
+    if (instance._undo.size % 32 === 0 && !instance._pruneTimer) {
+      instance._pruneTimer = setTimeout(() => prune(instance));
     }
   }
   // Last written, first restored.
@@ -675,17 +720,17 @@ function claim(instance, el, key, value) {
 }
 
 function prune(instance) {
-  instance._pruning = false;
-  if (!instance.el.isConnected) return;
-  for (const el of [...instance._undo.keys()]) if (!el.isConnected && !el.closest(`[${PERSIST}]`)) restore(instance, el);
+  instance._pruneTimer = 0;
+  if (!connected(instance.el)) return;
+  for (const el of [...instance._undo.keys()]) if (!connected(el) && !Element.prototype.closest.call(el, `[${PERSIST}]`)) restore(instance, el);
 }
 
 /** Elements that left the document for good are given back by the components that changed them. */
 function giveBack(root) {
-  if (root.isConnected) return;
+  if (connected(root)) return;
   for (const el of subtree(root)) {
     const record = claims.get(el);
-    if (!record || el.closest(`[${PERSIST}]`)) continue;
+    if (!record || Element.prototype.closest.call(el, `[${PERSIST}]`)) continue;
     const owners = new Set();
     for (const entry of record.keys.values()) for (const { owner } of entry.owners) owners.add(owner);
     for (const owner of owners) restore(owner, el);
@@ -693,12 +738,15 @@ function giveBack(root) {
 }
 
 /** Gives back everything `instance` changed on `el`. */
-function restore(instance, el) {
+function restore(instance, el, selected) {
   const keys = instance._undo.get(el);
-  instance._undo.delete(el);
+  if (!selected) instance._undo.delete(el);
   const record = claims.get(el);
-  if (!keys || !record) return;
+  if (!keys) return;
   for (const key of [...keys].reverse()) {
+    if (selected && !selected.includes(key)) continue;
+    if (selected) keys.delete(key);
+    if (!record) continue;
     try {
       const entry = record.keys.get(key);
       const at = entry ? entry.owners.findIndex(({ owner }) => owner === instance) : -1;
@@ -713,10 +761,11 @@ function restore(instance, el) {
       console.error(`[Plossy] ${instance.constructor.componentName}:`, error);
     }
   }
+  if (selected && !keys.size && instance._undo.get(el) === keys) instance._undo.delete(el);
 }
 
 /** Applies `static schema` to merged options (see Component.schema). */
-function validateOptions(C, options, el) {
+function validateOptions(C, options, el, patch) {
   const warn = (message) => console.warn(`[Plossy] ${C.componentName}: ${message}`, el);
   const show = (value) => {
     try {
@@ -725,26 +774,36 @@ function validateOptions(C, options, el) {
       return typeof value;
     }
   };
+  const invalid = (key, description, value, fallback) => {
+    const outcome = patch ? 'changes were ignored' : `using ${show(fallback)}`;
+    warn(`"${key}" ${description} — got ${show(value)}, ${outcome}.`);
+  };
   const custom = (key, rule, value, fallback) => {
-    if (typeof rule.validate !== 'function') return;
+    if (typeof rule.validate !== 'function') return true;
     let result;
     try {
       result = rule.validate(options[key], options);
     } catch (error) {
       result = error?.message || false;
     }
-    if (result === true || result === undefined) return;
-    warn(`"${key}" ${typeof result === 'string' && result ? result : 'is not valid'} — got ${show(value)}, using ${show(fallback)}.`);
+    if (result === true || result === undefined) return true;
+    invalid(key, typeof result === 'string' && result ? result : 'is not valid', value, fallback);
     options[key] = fallback;
+    return false;
   };
   for (const [key, rule] of Object.entries(C.schema)) {
+    if (patch && !patch.has(key)) continue;
     const value = options[key];
     const fallback = C.defaults[key];
     if (value === fallback || (value == null && (rule.nullable || fallback == null))) {
-      custom(key, rule, value, fallback);
+      if (!custom(key, rule, value, fallback) && patch) return null;
       continue;
     }
     if (value == null) {
+      if (patch) {
+        invalid(key, 'must have a value', value, fallback);
+        return null;
+      }
       options[key] = fallback;
       continue;
     }
@@ -755,7 +814,7 @@ function validateOptions(C, options, el) {
       continue;
     }
     if (rule.values?.includes(value)) {
-      custom(key, rule, value, fallback);
+      if (!custom(key, rule, value, fallback) && patch) return null;
       continue;
     }
     if (types.includes('number')) {
@@ -773,7 +832,7 @@ function validateOptions(C, options, el) {
           number = bounded;
         }
         options[key] = number;
-        custom(key, rule, number, fallback);
+        if (!custom(key, rule, number, fallback) && patch) return null;
         continue;
       }
     }
@@ -782,12 +841,13 @@ function validateOptions(C, options, el) {
       if (types.includes('string') && (typeof value === 'number' || typeof value === 'boolean')) options[key] = String(value);
       else if (types.length || rule.values) {
         const expected = [types.map((type) => TYPE_NAMES[type] || `a ${type}`).join(' or '), rule.values && `one of ${rule.values.map(show).join(', ')}`].filter(Boolean).join(', or ');
-        warn(`"${key}" must be ${expected} — got ${show(value)}, using ${show(fallback)}.`);
+        invalid(key, `must be ${expected}`, value, fallback);
+        if (patch) return null;
         options[key] = fallback;
         continue;
       }
     }
-    custom(key, rule, value, fallback);
+    if (!custom(key, rule, value, fallback) && patch) return null;
   }
   return options;
 }
@@ -796,17 +856,19 @@ function sameOrigin(address, doc) {
   try {
     const url = new URL(String(address), doc.baseURI);
     const origin = doc.defaultView?.origin;
-    return Boolean(origin && origin !== 'null' && /^https?:$/.test(url.protocol) && url.origin === origin);
+    return origin && origin !== 'null' && /^https?:$/.test(url.protocol) && url.origin === origin ? url.href : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-function mount(instance) {
-  const C = instance.constructor;
-  const el = instance.el;
-  const state = meta.get(instance);
-  const fromAttribute = parseOptions(el.getAttribute(`data-pl-${C.componentName}`), C.defaults, C.primary, C.schema);
+function attributeOptions(C, el) {
+  const name = `data-pl-${C.componentName}`;
+  const value = CHANGES['@'].read(el, name);
+  const fromAttribute = C.literalContent
+    ? parseOptions(value === null ? null : CHANGES['@'].read(el, `${name}-options`), C.defaults, null, C.schema)
+    : parseOptions(value, C.defaults, C.primary, C.schema);
+  if (C.literalContent && value) fromAttribute[C.primary] = value;
   for (const key of C.scriptOnly) {
     if (!Object.hasOwn(fromAttribute, key)) continue;
     delete fromAttribute[key];
@@ -817,9 +879,19 @@ function mount(instance) {
     delete fromAttribute[key];
     console.warn(`[Plossy] ${C.componentName}: "${key}" in data-pl-${C.componentName} must point to this site — set other addresses from JavaScript.`, el);
   }
+  return fromAttribute;
+}
+
+function mount(instance) {
+  const C = instance.constructor;
+  const el = instance.el;
+  const state = meta.get(instance);
+  const fromAttribute = attributeOptions(C, el);
+  state.addressOptions = new Set(C.sameOrigin.filter((key) => Object.hasOwn(fromAttribute, key) && !instance._hasScriptOption(key)));
   instance.options = validateOptions(C, { ...C.defaults, ...fromAttribute, ...state.options }, el);
   instance._cleanup = [];
   instance._undo = new Map();
+  instance._pruneTimer = 0;
   instance._life = new AbortController();
   state.destroyed = false;
   let map = store.get(el);
@@ -909,7 +981,7 @@ function wake(el, only) {
     if (only && name !== only) continue;
     forget(instance);
     // A declarative component whose attribute was removed meanwhile doesn't come back.
-    if (getInstance(el, name) || (meta.get(instance).declarative && !el.hasAttribute(`data-pl-${name}`))) continue;
+    if (getInstance(el, name) || (meta.get(instance).declarative && !Element.prototype.hasAttribute.call(el, `data-pl-${name}`))) continue;
     try {
       mount(instance);
       woken = instance;
@@ -920,14 +992,14 @@ function wake(el, only) {
   return woken;
 }
 
-const subtree = (root) => (root instanceof Element ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')]);
+const subtree = (root) => (root instanceof Element ? [root, ...Element.prototype.querySelectorAll.call(root, '*')] : [...root.querySelectorAll('*')]);
 
 /** Destroys instances in a detached subtree, deepest first. */
 function release(root) {
-  if (!liveCount || root.isConnected) return;
+  if (!liveCount || connected(root)) return;
   for (const el of subtree(root).reverse()) {
     const map = store.get(el);
-    if (!map || el.isConnected || el.closest(`[${PERSIST}]`)) continue;
+    if (!map || connected(el) || Element.prototype.closest.call(el, `[${PERSIST}]`)) continue;
     for (const [name, instance] of [...map]) {
       if (map.get(name) !== instance) continue;
       try {
@@ -989,15 +1061,16 @@ export function register(name, Class) {
  * Initializes components in `root`, reviving instances destroyed on detach first.
  */
 export function scan(root = document) {
-  if (root instanceof Element && root.closest(VISUAL_CLONE)) return;
+  const element = root instanceof Element;
+  if (element && Element.prototype.closest.call(root, VISUAL_CLONE)) return;
   if (dormantCount) subtree(root).forEach((el) => wake(el));
   if (!selector) return;
-  const nodes = [...root.querySelectorAll(selector)];
-  if (root instanceof Element && root.matches(selector)) nodes.unshift(root);
+  const nodes = element ? [...Element.prototype.querySelectorAll.call(root, selector)] : [...root.querySelectorAll(selector)];
+  if (element && Element.prototype.matches.call(root, selector)) nodes.unshift(root);
   for (const el of nodes) {
-    if (el.closest(VISUAL_CLONE)) continue;
+    if (Element.prototype.closest.call(el, VISUAL_CLONE)) continue;
     for (const name of registry.keys()) {
-      if (el.hasAttribute(`data-pl-${name}`) && !getInstance(el, name)) {
+      if (Element.prototype.hasAttribute.call(el, `data-pl-${name}`) && !getInstance(el, name)) {
         try {
           create(el, name);
         } catch (error) {
@@ -1014,20 +1087,21 @@ function observe() {
   if (observeAttributes && registry.size) {
     options.attributes = true;
     options.attributeOldValue = true;
-    options.attributeFilter = [...registry.keys()].map((name) => `data-pl-${name}`);
+    options.attributeFilter = [...registry].flatMap(([name, C]) =>
+      C.literalContent ? [`data-pl-${name}`, `data-pl-${name}-options`] : [`data-pl-${name}`]);
   }
   observer.observe(document.documentElement, options);
 }
 
-function attributeChanged(el, name, oldValue, before) {
-  if (!registry.has(name) || !el.isConnected || el.closest(VISUAL_CLONE)) return;
-  const value = el.getAttribute(`data-pl-${name}`);
+function attributeChanged(el, name, { before, values }) {
+  if (!connected(el) || Element.prototype.closest.call(el, VISUAL_CLONE)) return;
+  const value = CHANGES['@'].read(el, `data-pl-${name}`);
   const instance = getInstance(el, name);
   try {
     if (value === null) {
       if (instance && meta.get(instance).declarative) instance.destroy();
     } else if (!instance) create(el, name);
-    else if (instance === before && value !== oldValue) instance.configure();
+    else if (instance === before && [...values].some(([attribute, oldValue]) => CHANGES['@'].read(el, attribute) !== oldValue)) instance.configure();
   } catch (error) {
     console.error(`[Plossy] ${name}:`, error);
   }
@@ -1039,25 +1113,31 @@ function onMutations(records) {
     if (record.type === 'attributes') {
       let names = attributes.get(record.target);
       if (!names) attributes.set(record.target, (names = new Map()));
-      const name = record.attributeName.slice(8);
-      if (!names.has(name)) names.set(name, [record.oldValue, getInstance(record.target, name)]);
+      const { target, attributeName, oldValue } = record;
+      const attribute = attributeName.slice(8);
+      const component = attribute.endsWith('-options') ? attribute.slice(0, -8) : '';
+      const name = registry.has(attribute) ? attribute : registry.get(component)?.literalContent ? component : null;
+      if (!name) continue;
+      if (!names.has(name)) names.set(name, { before: getInstance(target, name), values: new Map() });
+      const { values } = names.get(name);
+      if (!values.has(attributeName)) values.set(attributeName, oldValue);
     }
   }
   for (const record of records) {
     if (record.type === 'attributes') continue;
     // Children removed from a data-pl-persist container are protected too.
-    if (config.autoDestroy && !record.target.closest?.(`[${PERSIST}]`)) {
+    if (config.autoDestroy && !(record.target instanceof Element && Element.prototype.closest.call(record.target, `[${PERSIST}]`))) {
       for (const node of record.removedNodes) {
-        if (node.nodeType === 1) removed.add(node);
+        if (node instanceof Element) removed.add(node);
       }
     }
     for (const node of record.addedNodes) {
       // Added and removed again — never initialized.
-      if (node.nodeType === 1 && node.isConnected) scan(node);
+      if (node instanceof Element && connected(node)) scan(node);
     }
   }
   for (const [el, names] of attributes) {
-    for (const [name, [oldValue, before]] of names) attributeChanged(el, name, oldValue, before);
+    for (const [name, change] of names) attributeChanged(el, name, change);
   }
   // Destroy after the task ends: an element moved or re-inserted in the same task (even after awaiting
   // a resolved promise) keeps its instance. Detached across network / timers / events → destroy and
@@ -1123,58 +1203,9 @@ export async function animateClass(el, className) {
   el.classList.remove(className);
 }
 
-const heightAnimations = new WeakMap();
-/** element → its own inline overflow, restored when the height animation ends. */
-const savedOverflow = new WeakMap();
-const restoreOverflow = (el) => {
-  if (!savedOverflow.has(el)) return;
-  el.style.overflow = savedOverflow.get(el);
-  savedOverflow.delete(el);
-};
-
-const HEIGHT_PROPS = ['height', 'minHeight', 'paddingTop', 'paddingBottom', 'marginTop', 'marginBottom', 'borderTopWidth', 'borderBottomWidth'];
-
-/**
- * Smoothly expands / collapses (height, padding, margin, border, opacity); sets `hidden` when collapsed.
- */
-export function toggleHeight(el, show, { duration = 360, easing = 'cubic-bezier(0.33, 0.5, 0.2, 1)' } = {}) {
-  const frame = (cs, height, opacity) => {
-    const out = { opacity };
-    for (const prop of HEIGHT_PROPS) out[prop] = cs ? cs[prop] : '0px';
-    if (height) out.height = height;
-    return out;
-  };
-  const running = heightAnimations.get(el);
-  const from = running ? getComputedStyle(el) : null;
-  const startFrame = from ? frame(from, null, from.opacity) : null;
-  running?.cancel();
-
-  const collapsed = frame(null, null, 0);
-
-  if (prefersReducedMotion() || !duration) {
-    el.hidden = !show;
-    heightAnimations.delete(el);
-    restoreOverflow(el);
-    return Promise.resolve();
-  }
-
-  // Keep the element's own overflow (an interrupted animation already replaced it).
-  if (!savedOverflow.has(el)) savedOverflow.set(el, el.style.overflow);
-  el.style.overflow = 'hidden';
-  if (show) el.hidden = false;
-  const expanded = frame(getComputedStyle(el), `${el.offsetHeight}px`, 1);
-  const frames = show ? [startFrame || collapsed, expanded] : [startFrame || expanded, collapsed];
-  const animation = el.animate(frames, { duration, easing, fill: 'forwards' });
-  heightAnimations.set(el, animation);
-
-  return animation.finished
-    .then(() => {
-      if (!show) el.hidden = true;
-      restoreOverflow(el);
-      heightAnimations.delete(el);
-      animation.cancel();
-    })
-    .catch(() => {});
+/** Smoothly expands or collapses a target. */
+export async function toggleHeight(el, show, options) {
+  await transitionHeight(el, show, options);
 }
 
 
@@ -1313,15 +1344,20 @@ export function announce(message) {
 }
 
 
-export function rafThrottle(fn) {
+export function rafThrottle(fn, signal) {
   let frame = 0;
-  return (...args) => {
-    if (frame) return;
+  const throttled = (...args) => {
+    if (frame || signal?.aborted) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      fn(...args);
+      if (!signal?.aborted) fn(...args);
     });
   };
+  throttled.cancel = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+  return throttled;
 }
 
 export function debounce(fn, wait = 150) {

@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createRecipeRenderer, exampleRecipe } from '../../../build/interop/recipe.mjs';
 
 const LABELS = { html: 'HTML', js: 'JavaScript', css: 'CSS' };
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('../../../package.json', import.meta.url)), 'utf8'));
@@ -20,19 +21,22 @@ const CDN = `plossy@${pkg.version.split('.').slice(0, 2).join('.')}`;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-function transform(parent) {
+function transform(parent, renderRecipe) {
   if (!Array.isArray(parent.children)) return;
   const out = [];
   for (let i = 0; i < parent.children.length; i++) {
     const node = parent.children[i];
     const meta = (node.meta || '').trim().split(/\s+/);
     if (node.type !== 'code' || !meta.includes('example')) {
-      transform(node);
+      transform(node, renderRecipe);
       out.push(node);
       continue;
     }
 
-    const flags = meta.filter((f) => f && f !== 'example');
+    const locale = meta.includes('interop-toggle-modal-pl') ? 'pl'
+      : meta.includes('interop-toggle-modal-en') ? 'en' : null;
+    if (locale) node.value = `${renderRecipe(exampleRecipe(locale))}\n\n${node.value}`;
+    const flags = meta.filter((f) => f && f !== 'example' && !f.startsWith('interop-'));
     const blocks = [node];
     while (
       parent.children[i + 1]?.type === 'code' &&
@@ -73,5 +77,5 @@ function transform(parent) {
 }
 
 export default function remarkExample() {
-  return (tree) => transform(tree);
+  return (tree) => transform(tree, createRecipeRenderer());
 }

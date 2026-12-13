@@ -7,18 +7,29 @@ import { resolveFromManifest } from '../src/css/resolve.mjs';
 
 export async function buildCssModules({ root, dist, scss, part, banner, version }) {
   const { manifest, sources } = cssCatalog();
-  const { components, presets, utilities, entries } = manifest;
+  const { components, presets, utilities, accents, entries } = manifest;
   const files = Object.values(entries).map(({ file }) => file).filter(Boolean);
   if (new Set(files).size !== files.length) throw new Error('Duplicate file in the CSS catalogue');
   // Traverse every recipe, including utility dependencies hidden by the aggregate.
-  resolveFromManifest(manifest, { components, presets, utilities });
+  resolveFromManifest(manifest, { components, presets, utilities, accents: accents.map(({ id }) => id) });
 
   const target = join(dist, 'css');
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
   const license = `/*! Plossy v${version} | MIT License */`;
-  for (const [file, imports] of Object.entries(sources)) {
-    const css = dedupeDerived(part(imports.map((name) => `@use '${name}';`).join('\n')), scss);
+  const sassSources = Object.entries(sources).map(([file, imports]) =>
+    [file, imports.map((name) => `@use '${name}';`).join('\n')]);
+  for (const { id } of accents) {
+    sassSources.push([entries[`accent/${id}`].file, `
+      @use 'sass:map';
+      @use 'accents';
+      #{accents.selector('${id}')} {
+        @include accents.channels(map.get(accents.$built-in, '${id}'));
+      }
+    `]);
+  }
+  for (const [file, source] of sassSources) {
+    const css = dedupeDerived(part(source), scss);
     const { code } = await transform(css, { loader: 'css', minify: true });
     const dest = join(dist, file);
     mkdirSync(dirname(dest), { recursive: true });

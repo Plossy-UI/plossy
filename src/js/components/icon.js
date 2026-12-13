@@ -1,5 +1,5 @@
 import { Component, register, api } from '../core.js';
-import icons from '../icons.js';
+import icons, { getIcon } from '../icons.js';
 
 /**
  * Icon: inserts an SVG from the built-in set (Lucide, ISC license).
@@ -24,7 +24,7 @@ class Icon extends Component {
   }
 
   render(name = this.options.name) {
-    const body = icons[name];
+    const body = getIcon(name);
     this.addClass(this.el, 'pl-icon');
     if (!body) {
       if (name) console.warn(`[Plossy] icon: unknown icon "${name}".`, this.el);
@@ -49,9 +49,7 @@ api.icons = {
   names() {
     return Object.keys(icons).sort();
   },
-  get(name) {
-    return icons[name] || null;
-  },
+  get: getIcon,
 };
 
 export default Icon;

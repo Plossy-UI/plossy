@@ -31,7 +31,7 @@ An empty `data-pl-tooltip` uses the text of the `title` attribute. The browser's
 
 ```html example center
 <button class="pl-button" type="button" title="Text taken from the title attribute" data-pl-tooltip>Button with title</button>
-<a href="#" title="Opens in a new tab" data-pl-tooltip="pos: bottom">API documentation</a>
+<a href="#" title="Opens in a new tab" data-pl-tooltip data-pl-tooltip-options="pos: bottom">API documentation</a>
 ```
 
 ## Position
@@ -39,12 +39,12 @@ An empty `data-pl-tooltip` uses the text of the `title` attribute. The browser's
 The `pos` option sets the side (`top`, `bottom`, `left`, `right`) and an optional alignment (`-start`, `-end`). When there isn't enough room, the tooltip flips to the opposite side, and the arrow always points at the center of the element.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-tooltip="title: On top; pos: top">top</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: On the right; pos: right">right</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: At the bottom; pos: bottom">bottom</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: On the left; pos: left">left</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Aligned to the start of the button; pos: top-start">top-start</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Aligned to the end of the button; pos: bottom-end">bottom-end</button>
+<button class="pl-button" type="button" data-pl-tooltip="On top" data-pl-tooltip-options="pos: top">top</button>
+<button class="pl-button" type="button" data-pl-tooltip="On the right" data-pl-tooltip-options="pos: right">right</button>
+<button class="pl-button" type="button" data-pl-tooltip="At the bottom" data-pl-tooltip-options="pos: bottom">bottom</button>
+<button class="pl-button" type="button" data-pl-tooltip="On the left" data-pl-tooltip-options="pos: left">left</button>
+<button class="pl-button" type="button" data-pl-tooltip="Aligned to the start of the button" data-pl-tooltip-options="pos: top-start">top-start</button>
+<button class="pl-button" type="button" data-pl-tooltip="Aligned to the end of the button" data-pl-tooltip-options="pos: bottom-end">bottom-end</button>
 ```
 
 ## Delay and offset
@@ -52,9 +52,9 @@ The `pos` option sets the side (`top`, `bottom`, `left`, `right`) and an optiona
 `delay` sets the time (ms) before showing, `offset` the distance between the bubble and the element.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-tooltip="title: Right away; delay: 0">No delay</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: After half a second; delay: 500">500 ms delay</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Keeping my distance; offset: 20">20 px offset</button>
+<button class="pl-button" type="button" data-pl-tooltip="Right away" data-pl-tooltip-options="delay: 0">No delay</button>
+<button class="pl-button" type="button" data-pl-tooltip="After half a second" data-pl-tooltip-options="delay: 500">500 ms delay</button>
+<button class="pl-button" type="button" data-pl-tooltip="Keeping my distance" data-pl-tooltip-options="offset: 20">20 px offset</button>
 ```
 
 ## Variants
@@ -62,21 +62,21 @@ The `pos` option sets the side (`top`, `bottom`, `left`, `right`) and an optiona
 The `cls` option adds classes to the bubble. `.pl-tooltip-light` gives a light surface with a border, and the tone classes add a semantic color.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-tooltip="title: Default, ink-colored">Default</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Light surface with a border; cls: pl-tooltip-light">Light</button>
-<button class="pl-button pl-button-primary" type="button" data-pl-tooltip="title: New in this version; cls: pl-tooltip-primary">Primary</button>
-<button class="pl-button pl-button-success" type="button" data-pl-tooltip="title: Saved successfully; cls: pl-tooltip-success">Success</button>
-<button class="pl-button pl-button-warning" type="button" data-pl-tooltip="title: Needs attention; cls: pl-tooltip-warning">Warning</button>
-<button class="pl-button pl-button-danger" type="button" data-pl-tooltip="title: This can't be undone; cls: pl-tooltip-danger">Danger</button>
-<button class="pl-button pl-button-info" type="button" data-pl-tooltip="title: Extra information; cls: pl-tooltip-info">Info</button>
+<button class="pl-button" type="button" data-pl-tooltip="Default, ink-colored">Default</button>
+<button class="pl-button" type="button" data-pl-tooltip="Light surface with a border" data-pl-tooltip-options="cls: pl-tooltip-light">Light</button>
+<button class="pl-button pl-button-primary" type="button" data-pl-tooltip="New in this version" data-pl-tooltip-options="cls: pl-tooltip-primary">Primary</button>
+<button class="pl-button pl-button-success" type="button" data-pl-tooltip="Saved successfully" data-pl-tooltip-options="cls: pl-tooltip-success">Success</button>
+<button class="pl-button pl-button-warning" type="button" data-pl-tooltip="Needs attention" data-pl-tooltip-options="cls: pl-tooltip-warning">Warning</button>
+<button class="pl-button pl-button-danger" type="button" data-pl-tooltip="This can't be undone" data-pl-tooltip-options="cls: pl-tooltip-danger">Danger</button>
+<button class="pl-button pl-button-info" type="button" data-pl-tooltip="Extra information" data-pl-tooltip-options="cls: pl-tooltip-info">Info</button>
 ```
 
 ### Sizes
 
 ```html example center
-<button class="pl-button pl-button-small" type="button" data-pl-tooltip="title: Small; cls: pl-tooltip-small">Small</button>
-<button class="pl-button" type="button" data-pl-tooltip="title: Standard size">Default</button>
-<button class="pl-button pl-button-large" type="button" data-pl-tooltip="title: A bigger bubble fits a longer explanation — the text is left-aligned and wraps at 22 rem.; cls: pl-tooltip-large">Large</button>
+<button class="pl-button pl-button-small" type="button" data-pl-tooltip="Small" data-pl-tooltip-options="cls: pl-tooltip-small">Small</button>
+<button class="pl-button" type="button" data-pl-tooltip="Standard size">Default</button>
+<button class="pl-button pl-button-large" type="button" data-pl-tooltip="A bigger bubble fits a longer explanation — the text is left-aligned and wraps at 22 rem." data-pl-tooltip-options="cls: pl-tooltip-large">Large</button>
 ```
 
 ## Longer content and HTML
@@ -98,16 +98,16 @@ Plossy.tooltip('#demo-tooltip-format', {
 });
 ```
 
-Content that contains a semicolon or quotes is easiest to pass as JSON, as shown above.
+Semicolons, quotes and text that resembles an option are preserved in `data-pl-tooltip`. HTML-escape the value when placing it in markup. Keep author-controlled configuration in `data-pl-tooltip-options`.
 
 ## In text and on icons
 
 Tooltips work on any element. Non-interactive elements should have `tabindex="0"` so they're reachable from the keyboard; the `.pl-tooltip-hint` class adds a dotted underline.
 
 ```html example
-<p>Billing runs on an <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Monthly Recurring Revenue">MRR</span> cycle, and invoices are issued with <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="title: Payment due within 14 days of the issue date; pos: bottom">NET 14</span> terms.</p>
+<p>Billing runs on an <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Monthly Recurring Revenue">MRR</span> cycle, and invoices are issued with <span class="pl-tooltip-hint" tabindex="0" data-pl-tooltip="Payment due within 14 days of the issue date" data-pl-tooltip-options="pos: bottom">NET 14</span> terms.</p>
 <p class="pl-flex pl-flex-middle" style="gap: .375rem">
-  API key <span tabindex="0" style="display: inline-flex; color: var(--pl-text-subtle)" data-pl-tooltip="title: You'll find the key in Settings, on the Integrations tab; pos: right"><span data-pl-icon="circle-help"></span></span>
+  API key <span tabindex="0" style="display: inline-flex; color: var(--pl-text-subtle)" data-pl-tooltip="You'll find the key in Settings, on the Integrations tab" data-pl-tooltip-options="pos: right"><span data-pl-icon="circle-help"></span></span>
 </p>
 ```
 
@@ -147,7 +147,7 @@ Moving an open tooltip’s trigger to an active dialog keeps the same hint open.
 
 ### Options
 
-Content only: `data-pl-tooltip="Text"`. With options: `data-pl-tooltip="title: Text; pos: bottom; delay: 300"`.
+Content only: `data-pl-tooltip="Text"`. With options: `data-pl-tooltip="Text" data-pl-tooltip-options="pos: bottom; delay: 300"`.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |

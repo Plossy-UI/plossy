@@ -1,0 +1,18 @@
+// The selective CSS profile resolves colors at the same scope as the full build.
+// Accent modules supply channels; the names share one copy of the color rules.
+@use 'sass:list';
+@use 'tokens' with ($accents: ());
+@use 'accents';
+@use 'tokens-mixins' as tokens-mixins;
+
+$selectors: ();
+@each $name, $value in accents.$built-in {
+  $selectors: list.append($selectors, accents.selector($name), comma);
+}
+
+@if list.length($selectors) > 0 {
+  #{$selectors} {
+    @include tokens-mixins.on-primary;
+    @include tokens-mixins.derived;
+  }
+}

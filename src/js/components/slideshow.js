@@ -10,26 +10,27 @@ const sc = (value) => `scale(${value.toFixed(4)})`;
  */
 const ANIMATIONS = {
   slide: (p, dir) => [{ transform: tx(-dir * p) }, { transform: tx(dir * (1 - p)) }],
-  fade: (p) => [{ opacity: 1 }, { opacity: p, zIndex: 1 }],
+  fade: (p) => [{ opacity: 1 }, { opacity: p, 'z-index': 1 }],
   scale: (p) => [
     { opacity: 1 - p, transform: sc(1 - 0.12 * p) },
-    { opacity: p, transform: sc(1.12 - 0.12 * p), zIndex: 1 },
+    { opacity: p, transform: sc(1.12 - 0.12 * p), 'z-index': 1 },
   ],
   zoom: (p) => [
-    { opacity: 1 - p, transform: sc(1 + 0.45 * p), zIndex: 1 },
+    { opacity: 1 - p, transform: sc(1 + 0.45 * p), 'z-index': 1 },
     { transform: sc(0.86 + 0.14 * p) },
   ],
   push: (p, dir) => [
     { transform: tx(-dir * p * 0.3), filter: `brightness(${(1 - 0.45 * p).toFixed(3)})` },
-    { transform: tx(dir * (1 - p)), zIndex: 1 },
+    { transform: tx(dir * (1 - p)), 'z-index': 1 },
   ],
   pull: (p, dir) => [
-    { transform: tx(-dir * p), zIndex: 1 },
+    { transform: tx(-dir * p), 'z-index': 1 },
     { transform: tx(dir * (1 - p) * 0.3), filter: `brightness(${(0.55 + 0.45 * p).toFixed(3)})` },
   ],
 };
 
 const NO_DRAG = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), .pl-drag-ignore';
+const TRANSITION_CLAIMS = [':transform', ':opacity', ':z-index', ':filter', '.pl-transition-active'];
 
 /**
  * Slideshow: one slide at a time with animated transitions.
@@ -71,6 +72,7 @@ class Slideshow extends Carousel {
     if (!this.setup()) return;
     const { options, list, el } = this;
     this.tr = null;
+    this.navigation = 0;
     this.drag = null;
     this.suppressClick = 0;
 
@@ -88,27 +90,26 @@ class Slideshow extends Carousel {
     this.update();
     this.addClass(el, 'pl-slideshow-ready');
     this.onDestroy(() => {
-      const tr = this.tr;
-      this.tr = null;
-      tr?.anim?.stop();
-      for (const slide of [tr?.from, tr?.to]) {
-        if (!slide) continue;
-        for (const prop of ['transform', 'opacity', 'zIndex', 'filter']) slide.style[prop] = '';
-        slide.classList.remove('pl-transition-active');
-      }
+      if (this.tr) this.clearTransition(this.tr);
+      if (this.drag && list.hasPointerCapture?.(this.drag.id)) list.releasePointerCapture(this.drag.id);
+      this.drag = null;
       el.classList.remove('pl-slideshow-dragging');
       this.ownBar?.remove();
       this.ownBar = null;
+      this.progress = null;
     });
     this.tick(true);
   }
 
   update() {
-    if (!this.list) return;
+    const { signal } = this;
+    if (signal.aborted || !this.list) return;
+    const navigation = ++this.navigation;
     if (this.tr) this.finish();
+    if (signal.aborted || navigation !== this.navigation) return;
     const slides = this.slides;
     this.index = clamp(this.index, 0, Math.max(0, slides.length - 1));
-    slides.forEach((slide, i) => slide.classList.toggle('pl-active', i === this.index));
+    slides.forEach((slide, i) => this.toggleClass(slide, 'pl-active', i === this.index));
     this.labelSlides();
     this.buildNav();
 
@@ -125,6 +126,7 @@ class Slideshow extends Carousel {
     }
     this.progress = bar;
     this.updateNav();
+    if (slides.length < 2) this.tick(false);
   }
 
   updateNav() {
@@ -138,7 +140,7 @@ class Slideshow extends Carousel {
   canMove() {
     const n = this.slides.length;
     if (!this.options.finite) return [n > 1, n > 1];
-    return [this.index > 0, this.index < n - 1];
+    return [n > 1 && this.index > 0, this.index < n - 1];
   }
 
   /** Target slide index, or -1 when no move is possible. */
@@ -152,8 +154,15 @@ class Slideshow extends Carousel {
 
   /** Index, 'next' or 'previous'. */
   show(target, { velocity = 0 } = {}) {
-    if (!this.list) return;
+    const { signal } = this;
+    if (signal.aborted || !this.slides.length) return;
+    const navigation = ++this.navigation;
     if (this.tr) this.finish();
+    if (signal.aborted || navigation !== this.navigation || !this.slides.length) return;
+    if (this.index >= this.slides.length) {
+      this.update();
+      if (signal.aborted || this.navigation !== navigation + 1 || !this.slides.length) return;
+    }
     let index;
     let dir;
     if (target === 'next' || target === 'previous') {
@@ -173,8 +182,9 @@ class Slideshow extends Carousel {
       dir = index > this.index ? 1 : -1;
     }
     this.begin(index, dir);
+    const tr = this.tr;
     if (this.commit()) this.run(1, velocity);
-    else this.finish();
+    else if (!signal.aborted && this.tr === tr) this.finish();
   }
 
   begin(toIndex, dir) {
@@ -182,29 +192,33 @@ class Slideshow extends Carousel {
     const from = slides[this.index];
     const to = toIndex >= 0 ? slides[toIndex] : null;
     this.tr = { from, to, fromIndex: this.index, toIndex, dir, sign: isRtl(this.el) ? -1 : 1, p: 0, committed: false, anim: null };
-    from.classList.add('pl-transition-active');
-    to?.classList.add('pl-transition-active');
+    this.addClass(from, 'pl-transition-active');
+    if (to) this.addClass(to, 'pl-transition-active');
     this.renderTransition();
   }
 
   /** Commits the transition: the target becomes active. */
   commit() {
-    const tr = this.tr;
+    const { signal, tr } = this;
+    const current = () => !signal.aborted && this.tr === tr;
     const detail = { index: tr.toIndex, item: tr.to, previous: tr.fromIndex };
-    if (!this.emit('beforeitemshow', detail, true)) return false;
+    if (!this.emit('beforeitemshow', detail, true) || !current()) return false;
     tr.committed = true;
-    tr.from.classList.remove('pl-active');
-    tr.to.classList.add('pl-active');
+    this.toggleClass(tr.from, 'pl-active', false);
+    this.addClass(tr.to, 'pl-active');
     this.index = tr.toIndex;
     this.updateNav();
     this.emit('itemhide', { index: tr.fromIndex, item: tr.from });
+    if (!current()) return false;
     this.emit('itemshow', detail);
+    if (!current()) return false;
     this.tick(true);
     return true;
   }
 
   run(end, velocity = 0) {
-    const tr = this.tr;
+    const { signal, tr } = this;
+    if (!tr || signal.aborted) return;
     const width = this.list.offsetWidth || 1;
     const speed = Math.max(Number(this.options.velocity) || 1, 0.1);
     tr.anim = spring({
@@ -215,10 +229,10 @@ class Slideshow extends Carousel {
       damping: 29 * speed,
       update: (x) => {
         tr.p = x / width;
-        if (this.tr === tr) this.renderTransition();
+        if (!signal.aborted && this.tr === tr) this.renderTransition();
       },
       done: () => {
-        if (this.tr === tr) this.finish();
+        if (!signal.aborted && this.tr === tr) this.finish();
       },
     });
   }
@@ -227,26 +241,27 @@ class Slideshow extends Carousel {
     const { from, to, p } = this.tr;
     const dir = this.tr.dir * this.tr.sign;
     if (!to) {
-      from.style.transform = tx(-dir * Math.max(p, 0));
+      this.style(from, 'transform', tx(-dir * Math.max(p, 0)));
       return;
     }
     const animation = ANIMATIONS[this.options.animation] || ANIMATIONS.slide;
     const [out, into] = animation(clamp(p, 0, 1), dir);
-    Object.assign(from.style, out);
-    Object.assign(to.style, into);
+    for (const [slide, styles] of [[from, out], [to, into]]) {
+      for (const [property, value] of Object.entries(styles)) this.style(slide, property, value);
+    }
+  }
+
+  clearTransition(tr) {
+    this.tr = null;
+    tr.anim?.stop();
+    for (const slide of [tr.from, tr.to]) if (slide) this._release(slide, ...TRANSITION_CLAIMS);
   }
 
   /** Finishes (or abandons) the current transition and cleans up styles. */
   finish() {
     const tr = this.tr;
     if (!tr) return;
-    this.tr = null;
-    tr.anim?.stop();
-    for (const slide of [tr.from, tr.to]) {
-      if (!slide) continue;
-      for (const prop of ['transform', 'opacity', 'zIndex', 'filter']) slide.style[prop] = '';
-      slide.classList.remove('pl-transition-active');
-    }
+    this.clearTransition(tr);
     if (!tr.committed) return;
     tr.from.querySelectorAll('video').forEach((video) => video.pause());
     tr.to.querySelectorAll('video[autoplay]').forEach((video) => video.play?.()?.catch?.(() => {}));
@@ -257,6 +272,7 @@ class Slideshow extends Carousel {
 
   setupDrag() {
     const c = this.list;
+    const { signal } = this;
 
     this.on(c, 'pointerdown', (event) => {
       if (!this.options.draggable || this.drag || !this.slides.length) return;
@@ -277,7 +293,9 @@ class Slideshow extends Carousel {
           return;
         }
         if (Math.abs(dx) < 5) return;
+        const navigation = this.navigation;
         if (this.tr) this.finish();
+        if (signal.aborted || this.drag !== d || this.navigation !== navigation || !this.slides.length) return;
         d.active = true;
         d.x0 = event.clientX;
         d.width = c.offsetWidth || 1;
@@ -292,7 +310,9 @@ class Slideshow extends Carousel {
       }
       const dir = dx <= 0 ? 1 : -1;
       if (!this.tr || this.tr.dir !== dir) {
+        const navigation = this.navigation;
         this.finish();
+        if (signal.aborted || this.drag !== d || this.navigation !== navigation || !this.slides.length) return;
         this.begin(this.resolve(dir > 0 ? 'next' : 'previous'), dir);
       }
       const distance = Math.abs(dx);
@@ -319,7 +339,7 @@ class Slideshow extends Carousel {
       const v = event.type === 'pointercancel' ? 0 : -d.tracker.get(event.timeStamp) * tr.dir;
       const forward = tr.to && (v > 320 || (tr.p > 0.5 && v > -320));
       if (forward && this.commit()) this.run(1, v);
-      else this.run(0, v);
+      else if (!signal.aborted && this.tr === tr) this.run(0, v);
     };
     this.on(window, 'pointerup', release);
     this.on(window, 'pointercancel', release);

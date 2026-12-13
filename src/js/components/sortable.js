@@ -6,13 +6,20 @@ const EASE = 'cubic-bezier(0.33, 0.5, 0.2, 1)';
 const HOLD = 260; // touch hold before dragging (without a handle)
 
 const animating = new WeakMap();
+const dropping = new WeakMap();
+const dragging = new Set();
+let authoredDraggingClass;
 
 /** FLIP: records children's positions, runs the DOM change and animates the difference. */
-function flip(containers, mutate, duration) {
-  const els = [...new Set(containers)].flatMap((c) => [...c.children]);
+function flip(containers, mutate, duration, signals = []) {
+  if (!duration || prefersReducedMotion()) {
+    mutate();
+    return;
+  }
+  const els = [...new Set(containers)].filter(Boolean).flatMap((container) => [...container.children]);
   const first = new Map(els.map((el) => [el, el.getBoundingClientRect()]));
   mutate();
-  if (!duration || prefersReducedMotion()) return;
+  if (signals.some((signal) => signal.aborted)) return;
   for (const [el, a] of first) {
     animating.get(el)?.cancel();
     if (!el.isConnected || typeof el.animate !== 'function') continue;
@@ -22,9 +29,16 @@ function flip(containers, mutate, duration) {
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
     const anim = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration, easing: EASE });
     animating.set(el, anim);
-    anim.onfinish = anim.oncancel = () => {
+    const release = () => {
       if (animating.get(el) === anim) animating.delete(el);
+      for (const signal of signals) signal.removeEventListener('abort', abort);
     };
+    const abort = () => {
+      release();
+      anim.cancel();
+    };
+    anim.onfinish = anim.oncancel = release;
+    for (const signal of signals) signal.addEventListener('abort', abort, { once: true });
   }
 }
 
@@ -61,10 +75,22 @@ function a11yNodes() {
   return { liveRegion, helpText };
 }
 
-function announce(text) {
+let cancelAnnouncement;
+function announce(text, signal) {
+  cancelAnnouncement?.();
   const { liveRegion: region } = a11yNodes();
   region.textContent = '';
-  setTimeout(() => (region.textContent = text), 30);
+  const cancel = () => {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', cancel);
+    if (cancelAnnouncement === cancel) cancelAnnouncement = null;
+  };
+  const timer = setTimeout(() => {
+    cancel();
+    region.textContent = text;
+  }, 30);
+  cancelAnnouncement = cancel;
+  signal.addEventListener('abort', cancel, { once: true });
 }
 
 /**
@@ -92,10 +118,13 @@ class Sortable extends Component {
   static primary = 'group';
 
   init() {
-    const { el } = this;
+    const { el, signal } = this;
+    this.operation = 0;
+    this.dropCleanups = new Set();
     this.session = null;
     this.kb = null;
     this.kbMoving = false;
+    this.keyStarting = false;
     this.suppressClick = 0;
     this.addClass(el, 'pl-sortable');
     this.toggleClass(el, 'pl-sortable-by-handle', Boolean(this.options.handle));
@@ -129,11 +158,15 @@ class Sortable extends Component {
     });
 
     if (typeof MutationObserver === 'function') {
-      const mo = new MutationObserver(() => this.refresh());
+      const mo = new MutationObserver(() => { if (!signal.aborted) this.refresh(); });
       mo.observe(el, { childList: true });
       this.onDestroy(() => mo.disconnect());
     }
-    this.onDestroy(() => this.finishDrag(true, true));
+    this.onDestroy(() => {
+      this.finishDrag(true, true);
+      this.dropKey(true, true);
+      for (const settle of this.dropCleanups) settle();
+    });
     this.refresh();
   }
 
@@ -177,7 +210,7 @@ class Sortable extends Component {
 
 
   onDown(event) {
-    if (this.session || this.kb) return;
+    if (this.signal.aborted || this.session || this.kb) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     const item = this.itemOf(event.target);
     if (!item || event.target === this.el) return;
@@ -190,6 +223,7 @@ class Sortable extends Component {
     }
     const touch = event.pointerType === 'touch';
     this.session = {
+      operation: ++this.operation,
       id: event.pointerId,
       item,
       x0: event.clientX,
@@ -217,7 +251,7 @@ class Sortable extends Component {
       }
       if (distance < this.options.threshold) return;
       this.startDrag();
-      if (!this.session) return;
+      if (this.session !== s || !s.started) return;
     }
     if (event.cancelable) event.preventDefault();
     this.moveClone();
@@ -232,24 +266,21 @@ class Sortable extends Component {
 
   startDrag() {
     const s = this.session;
-    if (!s || s.started) return;
+    const { signal } = this;
+    if (!s || s.started || s.starting || signal.aborted) return;
     clearTimeout(s.hold);
+    s.starting = true;
     const { item } = s;
     const index = this.items.indexOf(item);
-    if (index < 0 || !this.emit('start', { item, index, from: index }, true)) {
+    const accepted = index >= 0 && this.emit('start', { item, index, from: index }, true);
+    if (signal.aborted || this.session !== s) return;
+    if (!accepted || item.parentElement !== this.el) {
       this.session = null;
       return;
     }
-    s.started = true;
-    if (s.touch) {
-      // Only an active touch drag blocks native scrolling.
-      s.stopTouchMove = this.on(document, 'touchmove', (event) => {
-        if (event.cancelable) event.preventDefault();
-      }, { passive: false });
-    }
-    // Esc cancels the drag before anything around it closes.
-    s.undismiss = dismissable(this.el, () => this.finishDrag(true), { first: 2 });
-    s.origin = { parent: this.el, next: item.nextElementSibling, index };
+    dropping.get(item)?.();
+    animating.get(item)?.cancel();
+    if (signal.aborted || this.session !== s || item.parentElement !== this.el) return;
     const rect = item.getBoundingClientRect();
     s.offsetX = s.x0 - rect.left;
     s.offsetY = s.y0 - rect.top;
@@ -279,12 +310,27 @@ class Sortable extends Component {
       boxSizing: 'border-box',
       pointerEvents: 'none',
     });
+    if (signal.aborted || this.session !== s || item.parentElement !== this.el) return;
+    s.started = true;
+    if (s.touch) {
+      // Only an active touch drag blocks native scrolling.
+      s.stopTouchMove = this.on(document, 'touchmove', (event) => {
+        if (event.cancelable) event.preventDefault();
+      }, { passive: false });
+    }
+    // Esc cancels the drag before anything around it closes.
+    s.undismiss = dismissable(this.el, () => this.finishDrag(true), { first: 2 });
+    s.origin = { parent: this.el, next: item.nextElementSibling, index };
     s.clone = clone;
-    (item.closest('dialog[open]') || document.body).append(clone);
-    this.moveClone();
-
+    s.addedPlaceholder = !item.classList.contains(this.options.clsPlaceholder);
     item.classList.add(this.options.clsPlaceholder);
-    document.documentElement.classList.add('pl-sortable-dragging');
+    const root = document.documentElement;
+    if (!dragging.size) authoredDraggingClass = root.classList.contains('pl-sortable-dragging');
+    dragging.add(s);
+    root.classList.add('pl-sortable-dragging');
+    (item.closest('dialog[open]') || document.body).append(clone);
+    if (signal.aborted || this.session !== s) return;
+    this.moveClone();
     getSelection?.()?.removeAllRanges();
     try {
       this.el.setPointerCapture(s.id); // events arrive from outside the window too
@@ -294,9 +340,9 @@ class Sortable extends Component {
     if (s.needsHold) navigator.vibrate?.(8);
 
     const loop = () => {
-      if (this.session !== s) return;
+      if (signal.aborted || this.session !== s) return;
       if (this.autoScroll()) this.track();
-      s.frame = requestAnimationFrame(loop);
+      if (!signal.aborted && this.session === s) s.frame = requestAnimationFrame(loop);
     };
     s.frame = requestAnimationFrame(loop);
   }
@@ -357,10 +403,22 @@ class Sortable extends Component {
   }
 
   insert(sortable, ref) {
-    const { item } = this.session;
+    const s = this.session;
+    const { item } = s;
     if (ref === item || (item.parentElement === sortable.el && item.nextElementSibling === ref)) return;
+    const { signal } = sortable;
+    if (signal.aborted) return;
+    if (s.destination !== sortable) {
+      s.releaseDestination?.();
+      s.destination = sortable;
+      const abort = () => {
+        if (this.session === s) this.finishDrag(true, true);
+      };
+      if (sortable !== this) signal.addEventListener('abort', abort, { once: true });
+      s.releaseDestination = () => signal.removeEventListener('abort', abort);
+    }
     const from = item.parentElement;
-    flip([from, sortable.el], () => move(sortable.el, item, ref), this.options.animation);
+    flip([from, sortable.el], () => move(sortable.el, item, ref), this.options.animation, [...new Set([this.signal, signal])]);
   }
 
   /** Scrolls the nearest scroll container when the pointer is near its edge. */
@@ -401,56 +459,74 @@ class Sortable extends Component {
   finishDrag(cancelled = false, immediate = false) {
     const s = this.session;
     if (!s) return;
+    const { signal, options } = this;
     this.session = null;
     clearTimeout(s.hold);
+    s.releaseDestination?.();
     if (!s.started) return;
     s.stopTouchMove?.();
     s.undismiss();
     cancelAnimationFrame(s.frame);
+    if (this.el.hasPointerCapture(s.id)) this.el.releasePointerCapture(s.id);
     const { item, clone, origin } = s;
-    const { options } = this;
-    document.documentElement.classList.remove('pl-sortable-dragging');
+    dragging.delete(s);
+    if (!dragging.size && !authoredDraggingClass) document.documentElement.classList.remove('pl-sortable-dragging');
     this.suppressClick = performance.now() + 250;
+
+    let animation;
+    let targetSignal;
+    const cleanups = this.dropCleanups;
+    const settle = () => {
+      if (dropping.get(item) !== settle) return;
+      dropping.delete(item);
+      cleanups.delete(settle);
+      targetSignal?.removeEventListener('abort', settle);
+      if (s.addedPlaceholder) item.classList.remove(options.clsPlaceholder);
+      animation?.cancel();
+      clone.remove();
+    };
+    dropping.set(item, settle);
+    cleanups.add(settle);
 
     if (cancelled && (item.parentElement !== origin.parent || item.nextElementSibling !== origin.next)) {
       const ref = origin.next?.parentElement === origin.parent ? origin.next : null;
-      flip([item.parentElement, origin.parent], () => move(origin.parent, item, ref), immediate ? 0 : options.animation);
-    }
-
-    const settle = () => {
-      clone.remove();
-      item.classList.remove(options.clsPlaceholder);
-    };
-    if (immediate || prefersReducedMotion() || typeof clone.animate !== 'function') {
-      settle();
-    } else {
-      // The clone "lands" in the placeholder's place.
-      const rect = item.getBoundingClientRect();
-      const cs = getComputedStyle(clone);
-      clone.classList.add('pl-sortable-drop');
-      clone
-        .animate(
-          [
-            { translate: cs.translate, rotate: cs.rotate, scale: cs.scale },
-            { translate: `${rect.left}px ${rect.top}px`, rotate: '0deg', scale: '1' },
-          ],
-          { duration: Math.max(options.animation, 120) * 1.2, easing: EASE, fill: 'forwards' },
-        )
-        .finished.then(settle, settle);
+      flip([item.parentElement, origin.parent], () => move(origin.parent, item, ref), immediate ? 0 : options.animation, [signal]);
     }
 
     const target = getInstance(item.parentElement, 'sortable') || this;
+    targetSignal = target.signal;
+    const targetOperation = target.operation;
+    const current = () => !signal.aborted && !targetSignal.aborted && this.operation === s.operation
+      && (target === this || target.operation === targetOperation) && item.parentElement === target.el;
+    if (dropping.get(item) !== settle) return;
+    if (immediate || !current() || prefersReducedMotion() || typeof clone.animate !== 'function') settle();
+    else {
+      targetSignal.addEventListener('abort', settle, { once: true });
+      const rect = item.getBoundingClientRect();
+      const cs = getComputedStyle(clone);
+      clone.classList.add('pl-sortable-drop');
+      animation = clone.animate(
+        [
+          { translate: cs.translate, rotate: cs.rotate, scale: cs.scale },
+          { translate: `${rect.left}px ${rect.top}px`, rotate: '0deg', scale: '1' },
+        ],
+        { duration: Math.max(options.animation, 120) * 1.2, easing: EASE, fill: 'forwards' },
+      );
+      animation.finished.then(settle, settle);
+    }
+    if (!current()) return;
     const to = target.items.indexOf(item);
     const from = origin.index;
     this.refresh();
     if (target !== this) {
       target.refresh();
       this.emit('removed', { item, from, to, target });
+      if (!current()) return;
       target.emit('added', { item, from, to, source: this });
     } else if (to !== from) {
       this.emit('moved', { item, from, to });
     }
-    this.emit('stop', { item, from, to, target, cancelled });
+    if (current()) this.emit('stop', { item, from, to, target, cancelled });
   }
 
 
@@ -485,8 +561,9 @@ class Sortable extends Component {
   }
 
   onKey(event) {
+    const { signal } = this;
     const item = this.itemOf(event.target);
-    if (!item || event.target !== item || this.session) return;
+    if (signal.aborted || !item || event.target !== item || this.session) return;
     const { key } = event;
     const arrow = key.startsWith('Arrow');
     const count = this.items.length;
@@ -495,10 +572,17 @@ class Sortable extends Component {
       if (key === ' ') {
         event.preventDefault();
         const index = this.items.indexOf(item);
-        if (!this.emit('start', { item, index, from: index }, true)) return;
-        this.kb = { item, next: item.nextElementSibling, index };
+        if (this.keyStarting) return;
+        this.keyStarting = true;
+        const previous = this.operation;
+        const accepted = this.emit('start', { item, index, from: index }, true);
+        if (signal.aborted) return;
+        this.keyStarting = false;
+        if (!accepted || this.operation !== previous || item.parentElement !== this.el) return;
+        dropping.get(item)?.();
+        this.kb = { item, next: item.nextElementSibling, index, operation: ++this.operation };
         item.classList.add('pl-sortable-grabbed');
-        announce(t('sortable.lifted', { label: this.label(item), n: index + 1, count }, this.el));
+        announce(t('sortable.lifted', { label: this.label(item), n: index + 1, count }, this.el), signal);
       } else if (arrow || key === 'Home' || key === 'End') {
         const next = key === 'Home' ? this.items[0] : key === 'End' ? this.items[count - 1] : this.neighbor(item, key);
         if (next) {
@@ -514,12 +598,15 @@ class Sortable extends Component {
       const other = this.neighbor(item, key);
       if (!other) return;
       const before = key === 'ArrowUp' || key === (isRtl(this.el) ? 'ArrowRight' : 'ArrowLeft');
+      const k = this.kb;
       this.kbMoving = true;
-      flip([this.el], () => move(this.el, item, before ? other : other.nextElementSibling), this.options.animation);
+      flip([this.el], () => move(this.el, item, before ? other : other.nextElementSibling), this.options.animation, [signal]);
+      if (signal.aborted || this.kb !== k) return;
       item.focus({ preventScroll: true });
+      if (signal.aborted || this.kb !== k) return;
       this.kbMoving = false;
       item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      announce(t('sortable.moved', { n: this.items.indexOf(item) + 1, count }, this.el));
+      announce(t('sortable.moved', { n: this.items.indexOf(item) + 1, count }, this.el), signal);
     } else if (key === ' ' || key === 'Enter') {
       event.preventDefault();
       this.dropKey();
@@ -530,29 +617,36 @@ class Sortable extends Component {
     }
   }
 
-  dropKey(cancelled = false) {
+  dropKey(cancelled = false, immediate = false) {
     const k = this.kb;
     if (!k) return;
+    const { signal } = this;
     this.kb = null;
+    const current = () => !signal.aborted && this.operation === k.operation;
     const { item } = k;
     item.classList.remove('pl-sortable-grabbed');
     if (cancelled) {
       const hadFocus = document.activeElement === item;
       this.kbMoving = true;
       const ref = k.next?.parentElement === this.el ? k.next : null;
-      if (item.nextElementSibling !== ref) flip([this.el], () => move(this.el, item, ref), this.options.animation);
-      if (hadFocus) item.focus({ preventScroll: true });
-      this.kbMoving = false;
+      if (item.parentElement === this.el && item.nextElementSibling !== ref) {
+        flip([this.el], () => move(this.el, item, ref), immediate ? 0 : this.options.animation, [signal]);
+      }
+      if (!immediate && current() && hadFocus) item.focus({ preventScroll: true });
+      if (!signal.aborted) this.kbMoving = false;
     }
+    if (!signal.aborted) this.kbMoving = false;
+    if (!current()) return;
     const to = this.items.indexOf(item);
     const count = this.items.length;
     announce(
       cancelled
         ? t('sortable.cancelled', { label: this.label(item), n: to + 1, count }, this.el)
         : t('sortable.dropped', { label: this.label(item), n: to + 1, count }, this.el),
+      signal,
     );
     if (to !== k.index) this.emit('moved', { item, from: k.index, to });
-    this.emit('stop', { item, from: k.index, to, target: this, cancelled });
+    if (current()) this.emit('stop', { item, from: k.index, to, target: this, cancelled });
   }
 }
 

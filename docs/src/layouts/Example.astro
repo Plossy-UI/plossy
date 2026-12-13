@@ -17,20 +17,16 @@ import '@fontsource/dm-serif-display/400.css';
 import '@fontsource/dm-serif-display/400-italic.css';
 import '../styles/plossy.scss';
 import { styles } from '../styles';
+import type { cssCatalog } from '../../../build/css-catalog.mjs';
+
+declare const __PLOSSY_CSS_MANIFEST__: ReturnType<typeof cssCatalog>['manifest'];
 import { useT, languages, langs, langFromPath, toKey, pathFor } from '../i18n';
 
 interface Props {
   title: string;
   description?: string;
 }
-const accents = [
-  ['iris', 'Iris'],
-  ['moss', 'Moss'],
-  ['coral', 'Coral'],
-  ['ocean', 'Ocean'],
-  ['plum', 'Plum'],
-  ['ink', 'Ink'],
-];
+const { accents } = __PLOSSY_CSS_MANIFEST__;
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
 const key = toKey(Astro.url.pathname);
@@ -90,7 +86,7 @@ const { title, description = t('example.description') } = Astro.props;
       </label>
       <div class="example-bar-accents" role="group" aria-label={t('accent.group')}>
         <button type="button" class="example-accent" data-example-accent="" title={t('example.defaultAccent')} aria-label={t('example.defaultAccent')}></button>
-        {accents.map(([id, label]) => (
+        {accents.map(({ id, label }) => (
           <button type="button" class="example-accent" data-example-accent={id} data-pl-accent={id} title={label} aria-label={t('accent.item', { name: label })} />
         ))}
       </div>

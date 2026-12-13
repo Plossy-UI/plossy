@@ -1,4 +1,5 @@
-import { Component, register, $, uid, t, langOf } from '../core.js';
+import { Component, register, $, uid, t, langOf, parseOptions } from '../core.js';
+import { MAX_TIMER_DELAY } from '../timers.js';
 import icons from '../icons-ui.js';
 
 const svg = (name) =>
@@ -66,7 +67,7 @@ class Upload extends Component {
   static schema = {
     maxSize: { type: 'number', min: 0 },
     maxFiles: { type: 'number', min: 0, integer: true },
-    timeout: { type: 'number', min: 0 },
+    timeout: { type: 'number', min: 0, max: MAX_TIMER_DELAY / 1000 },
     multiple: { type: 'boolean', nullable: true },
     accept: { type: 'string' },
     url: { type: 'string' },
@@ -80,7 +81,14 @@ class Upload extends Component {
 
   init() {
     const { el, options } = this;
+    const declared = parseOptions(el.getAttribute('data-pl-upload'), Upload.defaults, null, Upload.schema);
+    const method = Object.hasOwn(declared, 'method') ? declared.method : options.method;
+    this.validMethod = this._hasScriptOption('method')
+      ? typeof this._scriptOption('method') === 'string'
+      : typeof method === 'string' && /^(POST|PUT|PATCH)$/i.test(method);
+    if (!this.validMethod) console.warn('[Plossy] upload: invalid HTTP method. Use POST, PUT, or PATCH in HTML. Requests are disabled.', el);
     this.entries = [];
+    this.removals = new Map();
     this.dragDepth = 0;
     this.ownList = false;
     this.errorEl = null;
@@ -167,6 +175,11 @@ class Upload extends Component {
         this.release(entry);
         entry.el.remove();
       });
+      this.removals.forEach((timer, item) => {
+        clearTimeout(timer);
+        item.remove();
+      });
+      this.removals.clear();
       if (this.ownList) this.list.remove();
       this.errorEl?.remove();
       clearTimeout(this.invalidTimer);
@@ -213,7 +226,8 @@ class Upload extends Component {
 
   /** Adds files (validating type, size and count). */
   add(files) {
-    const { options } = this;
+    const { options, signal } = this;
+    if (signal.aborted) return [];
     const accepted = [];
     const errors = [];
     this.clearErrors();
@@ -232,7 +246,10 @@ class Upload extends Component {
       }
     }
 
-    errors.forEach((error) => this.emit('error', error));
+    for (const error of errors) {
+      this.emit('error', error);
+      if (signal.aborted) return [];
+    }
 
     if (!options.multiple && accepted.length) this.clear(true);
     if (errors.length) this.showErrors(errors);
@@ -241,7 +258,9 @@ class Upload extends Component {
     this.sync();
     if (entries.length) {
       this.emit('select', { files: accepted });
-      if (options.url && options.auto) entries.forEach((entry) => this.send(entry));
+      if (!signal.aborted && options.url && options.auto) entries.forEach((entry) => {
+        if (!signal.aborted) this.send(entry);
+      });
     }
     return accepted;
   }
@@ -299,11 +318,15 @@ class Upload extends Component {
   }
 
   complete(target, response = null, xhr = null) {
+    const { signal } = this;
+    if (signal.aborted) return;
     const entry = this.find(target);
     if (!entry || entry.status === 'done') return;
     this.markDone(entry);
     this.emit('complete', { file: entry.file, response, xhr });
-    if (this.entries.every((other) => other.status === 'done')) this.emit('completeall', { files: this.files });
+    if (!signal.aborted && this.entries.includes(entry) && this.entries.every((other) => other.status === 'done')) {
+      this.emit('completeall', { files: this.files });
+    }
   }
 
   markDone(entry) {
@@ -333,25 +356,29 @@ class Upload extends Component {
   }
 
   send(entry) {
-    const { options } = this;
+    const { options, signal } = this;
+    if (!this.validMethod || signal.aborted || entry.xhr || !this.entries.includes(entry)) return;
     const xhr = new XMLHttpRequest();
     const data = new FormData();
     data.append(options.name, entry.file, entry.file.name);
     entry.xhr = xhr;
+    const current = () => !signal.aborted && entry.xhr === xhr && this.entries.includes(entry);
     try {
-      xhr.open(options.method, options.url);
+      const url = this._resolveAddress('url', options.url);
+      if (!url) throw new TypeError('Invalid Upload URL.');
+      xhr.open(options.method, url);
     } catch {
       entry.xhr = null;
       this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);
       return;
     }
-    const limit = Number(options.timeout) * 1000;
+    const limit = Math.min(Number(options.timeout) * 1000, MAX_TIMER_DELAY);
     let stall = 0;
     const watch = () => {
       clearTimeout(stall);
-      if (!(limit > 0)) return;
+      if (!current() || !(limit > 0)) return;
       stall = setTimeout(() => {
-        if (entry.xhr !== xhr) return;
+        if (!current()) return;
         entry.xhr = null;
         xhr.abort();
         this.fail(entry, t('upload.failedTimeout', {}, this.el), xhr);
@@ -360,12 +387,14 @@ class Upload extends Component {
     xhr.addEventListener('loadend', () => clearTimeout(stall));
     xhr.addEventListener('progress', watch);
     xhr.upload.addEventListener('progress', (event) => {
+      if (!current()) return;
       watch();
       if (event.lengthComputable) {
         this.setProgress(entry, (event.loaded / event.total) * 100, { loaded: event.loaded, total: event.total });
       }
     });
     xhr.addEventListener('load', () => {
+      if (!current()) return;
       entry.xhr = null;
       if (xhr.status >= 200 && xhr.status < 300) {
         let response = xhr.responseText;
@@ -380,14 +409,17 @@ class Upload extends Component {
       }
     });
     xhr.addEventListener('error', () => {
+      if (!current()) return;
       entry.xhr = null;
       this.fail(entry, t('upload.failedNetwork', {}, this.el), xhr);
     });
     if (!this.emit('beforesend', { file: entry.file, xhr, data }, true)) {
-      entry.xhr = null;
+      if (current()) this.release(entry);
       return;
     }
+    if (!current()) return;
     this.setProgress(entry, 0);
+    if (!current()) return;
     try {
       xhr.send(data);
       watch();
@@ -398,20 +430,28 @@ class Upload extends Component {
   }
 
   release(entry) {
-    entry.xhr?.abort();
+    const xhr = entry.xhr;
     entry.xhr = null;
-    if (entry.objectUrl) URL.revokeObjectURL(entry.objectUrl);
+    xhr?.abort();
+    if (entry.objectUrl) {
+      URL.revokeObjectURL(entry.objectUrl);
+      entry.objectUrl = null;
+    }
   }
 
   /** Removes a file (aborts its upload). */
   remove(target) {
+    if (this.signal.aborted) return;
     const entry = this.find(target);
     if (!entry) return;
     this.entries.splice(this.entries.indexOf(entry), 1);
     this.release(entry);
     const item = entry.el;
     item.classList.add('pl-upload-item-leave');
-    setTimeout(() => item.remove(), 200);
+    this.removals.set(item, setTimeout(() => {
+      this.removals.delete(item);
+      item.remove();
+    }, 200));
     this.clearErrors();
     this.sync();
     this.emit('remove', { file: entry.file });

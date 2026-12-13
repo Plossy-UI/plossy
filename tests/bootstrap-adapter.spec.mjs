@@ -1217,14 +1217,14 @@ test.describe('next to Plossy', () => {
     <button id="first">First</button>
     <input class="pl-input" id="date" data-pl-datepicker>
     <select class="pl-select" id="city" data-pl-combobox><option value="">Choose</option><option value="a">Alpha</option><option value="b">Beta</option></select>
-    <button id="pop" data-pl-popover="target: #tpl">Popover</button>
+    <button id="pop" data-pl-popover data-pl-popover-options="target: #tpl">Popover</button>
     <button id="menu">Menu</button><div class="pl-drop" id="drop" data-pl-drop><button id="drop-in">Item</button></div>
-    <button id="tip" data-pl-tooltip="title: Hint">Tip</button>
+    <button id="tip" data-pl-tooltip="Hint">Tip</button>
     <button id="nested">Nested</button>
     <button id="last">Last</button>`;
   const PAGE = `<button id="open" data-bs-toggle="modal" data-bs-target="#m">Open</button>
     <div class="modal fade" id="m" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-body">${BODY}</div></div></div></div>
-    <div id="tpl"><button id="pop-in">Inside the popover</button></div>${DIALOG('native')}`;
+    <div id="tpl" data-pl-popover-content><button id="pop-in">Inside the popover</button></div>${DIALOG('native')}`;
   const active = (page) => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);
   const state = (page, id, name) => page.evaluate(([i, n]) => Boolean(window.Plossy.getInstance(document.getElementById(i), n).isOpen), [id, name]);
   // Where focus is: in the popup that `id` controls, in the modal, or elsewhere.

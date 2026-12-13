@@ -182,12 +182,14 @@ Pass options in the attribute: `data-pl-upload="multiple: true; max-size: 5"`.
 | `max-files` | number | `0` | Maximum number of files (`0` = no limit). |
 | `url` | string | `''` | Upload address. When set, files are sent via XHR. The attribute accepts same-origin HTTP(S) addresses only. Use JavaScript to set a different address. |
 | `name` | string | `'file'` | Field name in `FormData` (and of the created input when there's no `<input>`). |
-| `method` | string | `'POST'` | HTTP method. |
+| `method` | string | `'POST'` | HTML accepts `POST`, `PUT` and `PATCH`. An unsupported declaration disables requests and reports a warning. Set another method explicitly from JavaScript. |
 | `auto` | boolean | `true` | Uploads files right after they're picked. With `false`, call `upload()`. |
 | `thumbnails` | boolean | `true` | Thumbnails for images. |
 | `list` | string | `''` | Selector of your own file list (by default one is created after the zone). |
 | `messages` | boolean | `true` | Shows error messages under the zone. |
 | `timeout` | number | `120` | Seconds without progress or a response before the upload fails (`0` = no limit). |
+
+The maximum wait is 2,147,483.647 seconds, matching the browser’s single-timer limit.
 
 ### Methods
 

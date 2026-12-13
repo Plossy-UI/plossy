@@ -85,3 +85,42 @@ test('examples: the bar has a language switcher, links stay in the page language
   expect(links.filter((href) => /^\/(examples|docs|builder|contact)\//.test(href)), 'links to the English version').toEqual([]);
   await expect(page.locator('.example-bar-back')).toHaveAttribute('href', '/pl/examples/');
 });
+
+test('home and gallery footers link to the localized contact page and the project', async ({ page }) => {
+  for (const [prefix, contact] of [['/', '/contact/'], ['/pl/', '/pl/kontakt/']]) {
+    for (const path of [prefix, prefix + 'examples/']) {
+      await open(page, path, { theme: 'dark' });
+      const links = page.locator('footer.home-footer').getByRole('link');
+      await expect(links).toHaveCount(2);
+      await expect(links.first()).toHaveAttribute('href', contact);
+      await expect(links.last()).toHaveAttribute('href', 'https://github.com/plossy-ui/plossy');
+      await links.first().click();
+      await expect.poll(() => new URL(page.url()).pathname).toBe(contact);
+      await switcher(page).click();
+      await expect.poll(() => new URL(page.url()).pathname).toBe(prefix === '/' ? '/pl/kontakt/' : '/contact/');
+    }
+  }
+});
+
+test('the homepage presents the localized hero copy before its entry links', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, title, lead, facts, motto, start, browse] of [
+    ['/', 'An open-source UI framework.', 'Built with CSS and Vanilla JavaScript.',
+      'Parametric design system · Modular architecture · Zero runtime dependencies',
+      'Made to create. Made to share.', 'Get started', 'Browse components'],
+    ['/pl/', 'Framework UI open source.', 'Oparty na CSS i Vanilla JavaScript.',
+      'Parametryczny system projektowy · Modularna architektura · Zero zależności runtime',
+      'Stworzony, by tworzyć. Stworzony, by się dzielić.', 'Zacznij', 'Przeglądaj komponenty'],
+  ]) {
+    await open(page, path);
+    const hero = page.locator('.home-hero');
+    await expect(hero.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+    await expect(hero.locator('h1 + p')).toHaveText(lead);
+    await expect(hero.locator('h1 + p + p')).toHaveText(facts);
+    await expect(hero.locator('h1 + p + p + p > em')).toHaveText(motto);
+    const actions = hero.locator('h1 + p + p + p + .home-actions');
+    await expect(actions.getByRole('link', { name: start, exact: true })).toBeVisible();
+    await expect(actions.getByRole('link', { name: browse, exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+});

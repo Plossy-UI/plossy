@@ -1,6 +1,6 @@
 {
   "name": "plossy",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "One framework, many personalities. A modular, runtime-themable UI framework: 96 components, 10 complete styles, an OKLCH design-token engine and vanilla JS with automatic lifecycle management — zero runtime dependencies.",
   "keywords": [
     "ui",
@@ -198,8 +198,11 @@
       "types": "./dist/css/resolve.d.ts",
       "default": "./dist/css/resolve.js"
     },
+    "./manifest.json": "./dist/manifest.json",
     "./css/manifest.json": "./dist/css/manifest.json",
     "./css/base.css": "./dist/css/base.css",
+    "./css/base-selective.css": "./dist/css/base-selective.css",
+    "./css/accents/*.css": "./dist/css/accents/*.css",
     "./css/shared.css": "./dist/css/shared.css",
     "./css/utilities.css": "./dist/css/utilities.css",
     "./css/components/*.css": "./dist/css/components/*.css",
@@ -212,6 +215,7 @@
   "scripts": {
     "dev": "astro dev --root docs",
     "docs": "node build/clean-docs-cache.mjs && astro build --root docs",
+    "docs:public": "npm run dist && node build/verify-docs-cdn.mjs && npm run docs",
     "preview": "astro preview --ignore-lock --root docs",
     "icons": "node build/icons.mjs",
     "dist": "node build/dist.mjs",
@@ -222,7 +226,7 @@
     "test:snapshots": "npm run docs && playwright test visual --update-snapshots",
     "typecheck": "tsc -p tests/types && tsc -p tests/types --module nodenext --moduleResolution nodenext",
     "test:api-snapshot": "API_SNAPSHOT=1 playwright test api --workers=1",
-    "test:layers": "LAYERS_FULL=1 playwright test layers",
+    "test:layers": "playwright test -c playwright.cascade.config.mjs",
     "test:performance": "PERFORMANCE=1 playwright test performance",
     "test:a11y-baseline": "npm run docs && A11Y_BASELINE=1 playwright test accessibility"
   },

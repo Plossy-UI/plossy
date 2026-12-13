@@ -1,4 +1,5 @@
 import { Component, register, uid, queryTargets, focusables, tabbables, captureFocus, animationsDone, showLayer, hideLayer, autoPlace, place, t } from '../core.js';
+import { isContentTarget } from '../content-target.js';
 import { dismissable } from '../dismiss.js';
 import { accessibleAnchor, connectLayerContext } from '../layer-context.js';
 
@@ -52,7 +53,7 @@ class Popover extends Component {
     delayHide: { type: 'number', min: 0, max: 600000 },
     title: { type: 'string' },
     content: { type: 'string' },
-    target: { type: ['string', 'element'], nullable: true },
+    target: { type: ['target', 'element'], nullable: true },
     pos: { type: 'placement' },
     close: { type: 'boolean' },
     dismiss: { type: 'boolean' },
@@ -61,11 +62,14 @@ class Popover extends Component {
     focus: { type: 'boolean' },
   };
   static primary = 'content';
+  static literalContent = true;
 
   init() {
     const { el, options } = this;
     this.isOpen = false;
     this.opening = null;
+    this.hiding = false;
+    this.suppressFocus = false;
     this.token = 0;
     this.timer = 0;
     this.pop = null;
@@ -76,6 +80,7 @@ class Popover extends Component {
     const native = el.getAttribute('title');
     this.scriptTitle = this._hasScriptOption('title') && Boolean(options.title);
     this.scriptContent = this._hasScriptOption('content') && Boolean(options.content);
+    this.scriptTarget = this._hasScriptOption('target') && options.target === this._scriptOption('target');
     if (native != null) {
       if (!options.title && !options.content) options.content = native;
       else if (!options.title) options.title = native;
@@ -219,14 +224,14 @@ class Popover extends Component {
     body.className = 'pl-popover-body';
     if (!hasTitle && options.close) body.append(closeButton());
 
-    const target = options.target ? queryTargets(el, options.target)[0] : null;
+    const target = this.contentTarget;
     if (target) {
       // Move the target element into the popover (it returns in destroy()).
       this.targetEl = target;
       this.targetHome = document.createComment('pl-popover');
-      this.targetHidden = target.hidden;
-      target.before(this.targetHome);
-      target.hidden = false;
+      this.targetHidden = Element.prototype.getAttribute.call(target, 'hidden');
+      Element.prototype.before.call(target, this.targetHome);
+      Element.prototype.removeAttribute.call(target, 'hidden');
       body.append(target);
     } else if (options.html && this.scriptContent) body.insertAdjacentHTML('beforeend', String(options.content));
     else body.append(String(options.content));
@@ -239,9 +244,17 @@ class Popover extends Component {
 
   restoreTarget() {
     if (!this.targetEl) return;
-    this.targetEl.hidden = this.targetHidden;
+    if (this.targetHidden === null) Element.prototype.removeAttribute.call(this.targetEl, 'hidden');
+    else Element.prototype.setAttribute.call(this.targetEl, 'hidden', this.targetHidden);
     this.targetHome.replaceWith(this.targetEl);
     this.targetEl = this.targetHome = null;
+  }
+
+  get contentTarget() {
+    const target = this.targetEl || queryTargets(this.el, this.options.target)[0];
+    if (!isContentTarget(this.el, target) || !isContentTarget(this.pop, target) ||
+        (this.pop && target !== this.targetEl && this.pop.contains(target))) return null;
+    return this.scriptTarget || Element.prototype.hasAttribute.call(target, 'data-pl-popover-content') ? target : null;
   }
 
   onKeydown(event) {
@@ -260,9 +273,13 @@ class Popover extends Component {
 
   /** Updates options (title, content…) and refreshes an open popover. */
   update(options = {}) {
-    if (Object.hasOwn(options, 'title')) this.scriptTitle = true;
-    if (Object.hasOwn(options, 'content')) this.scriptContent = true;
-    Object.assign(this.options, options);
+    if (this.signal.aborted) return;
+    const patch = this._validatedPatch(options);
+    if (!patch) return;
+    if (Object.hasOwn(patch, 'title')) this.scriptTitle = true;
+    if (Object.hasOwn(patch, 'content')) this.scriptContent = true;
+    if (Object.hasOwn(patch, 'target')) this.scriptTarget = true;
+    Object.assign(this.options, patch);
     if (this.isOpen) this.build();
   }
 
@@ -274,7 +291,7 @@ class Popover extends Component {
     clearTimeout(this.timer);
     const { el, options, signal } = this;
     if (this.isOpen || this.opening || signal.aborted || !el.isConnected) return;
-    if (!options.target && options.content === '' && options.title === '') return;
+    if (!this.contentTarget && options.content === '' && options.title === '') return;
     const opening = (this.opening = {});
     try {
       if (!this.emit('beforeshow', {}, true) || this.opening !== opening || signal.aborted || !el.isConnected) return;
@@ -350,17 +367,25 @@ class Popover extends Component {
   async hide(refocus = false) {
     clearTimeout(this.timer);
     this.opening = null;
-    if (!this.isOpen) return;
-    if (!this.emit('beforehide', {}, true)) return;
+    const { el, pop, signal } = this;
+    if (!this.isOpen || this.hiding || signal.aborted) return;
 
-    const { el, pop } = this;
-    // Popovers opened from inside this one first.
-    [...open].forEach((other) => {
-      if (other !== this && pop.contains(other.el)) other.hide();
-    });
+    // A reentrant hide must share the pending beforehide decision.
+    this.hiding = true;
+    try {
+      if (!this.emit('beforehide', {}, true)) return;
+
+      // Popovers opened from inside this one first.
+      for (const other of [...open]) {
+        if (other === this || !pop.contains(other.el)) continue;
+        other.hide();
+        if (signal.aborted || !this.isOpen) return;
+      }
+    } finally {
+      if (!signal.aborted) this.hiding = false;
+    }
 
     const token = ++this.token;
-    const { signal } = this;
     const hadFocus = pop.contains(document.activeElement);
     this.isOpen = false;
     this.undismiss?.();
@@ -373,12 +398,15 @@ class Popover extends Component {
     if (hadFocus || (refocus === true && this.options.mode === 'click')) {
       this.suppressFocus = true;
       el.focus({ preventScroll: true });
+      if (signal.aborted) return;
       this.suppressFocus = false;
+      if (token !== this.token) return;
     }
 
     pop.classList.add('pl-leave');
     pop.classList.remove('pl-open');
     this.emit('hide');
+    if (signal.aborted || token !== this.token) return;
     await animationsDone(pop);
     // After destroy() (also before re-init) a late close does nothing.
     if (signal.aborted || token !== this.token) return;

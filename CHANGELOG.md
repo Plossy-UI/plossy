@@ -5,6 +5,64 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-13
+
+### Security
+
+- Tooltip, Popover and Notification read literal content and authored configuration from separate attributes. A declarative Popover requires explicit permission on the element it moves. [Markup migration](docs/src/content/docs-en/guides/migration.md#tooltip-popover-notification)
+- FormValidate and the Bootstrap adapter preserve validation and initialization when form control names or page IDs collide with DOM or library properties. Declarative Notification keeps its message as text even when the JavaScript factory defaults enable HTML.
+- Range and CharCount protect structural output targets. Declarative Upload and Combobox revalidate request addresses at use time.
+- Lightbox gallery links retain the built-in sandbox unless JavaScript explicitly configures the gallery or panel.
+- Bootstrap Tooltip and Popover sanitize fallback titles read from attributes, including when a JavaScript callback returns no title. Localized labels render as text, and Icon looks up registered entries only.
+- Declarative Lightbox iframe links use the document origin or a recognized YouTube or Vimeo player. Declarative Upload accepts `POST`, `PUT` and `PATCH`. [Migration](docs/src/content/docs-en/guides/migration.md#lightbox-iframe-upload-modal-and-range)
+
+### Added
+
+- A standalone `plossy.esm.min.js` with a linked source map and the same exports and types as the readable ESM.
+
+- Sass accent configuration through `$accents`, with generated metadata and selective CSS via `resolveCss({ accents })`.
+- Canonical distribution metadata at `plossy/manifest.json` and independently selectable full, ESM or no JavaScript in Builder. Builder exports npm imports and exact-version CDN URLs.
+- Local DTCG interoperability and Studio prototypes for validating and rendering project documents.
+
+### Changed
+
+- JavaScript bundles carry their applicable license notices. Split ESM repeats Lucide and Feather notices only in files containing the artwork.
+
+- Offcanvas reads computed text direction only when resolving the logical `start` and `end` sides.
+- Split ESM now ships minified code with linked source maps and the same public entry points.
+- Studio updates only the affected positions when reordering items within a slot, while keeping intermediate limits and final validation.
+- Combobox and Datepicker emit `input`, `change`, and `pl:change` in order after the component changes its source value. Editing text preserves native events. Resets, silent writes, and unchanged values produce no additional events.
+
+- `configure()` and the option patches used by Datepicker, Popover, and Countdown reject invalid changes before altering current state or resources.
+
+- Studio opens compatible documents across Plossy releases and provides explicit migration. CLI exports publish an entire new or empty directory and include scoped-token CSS and an asset checksum manifest.
+
+### Fixed
+
+- FormValidate respects custom errors on every radio in a group, releases obsolete field and animation state, and stops stale validation after a focus handler changes the mount.
+- Combobox respects removed and moved fields, keeps its accessible name and synchronizes selection, labels and disabled options after `setOptions()`. External select changes still notify once.
+- OTP and Combobox follow the current form owner on reset. OTP and Datepicker preserve newer API writes. Datepicker keeps the submitted ISO value with the active source and its calendar accessible across dialogs.
+- Quantity respects fractional steps from an explicit minimum. Drop, Popover, Lightbox and Bootstrap Modal respect newer operations during event and focus handling.
+- Standalone Combobox and Upload entries include their icons. Combobox shares the icon catalog without mounting Icon.
+- TypeScript declarations accept selectors for `validateField()` and reflect asynchronous Modal and Offcanvas methods. Custom overrides of `hide()` and `toggle()` must return `Promise<void>`. [Migration guide](docs/src/content/docs-en/guides/migration.md).
+- Notification follows active Plossy and Bootstrap adapter layers and restores focus on dismissal. Its ESM entry includes Icon.
+- Bootstrap adapter factories provide inert instances for missing targets, including repeatable disposal.
+
+- Incomplete Accordion items and Slideshow lists avoid invalid transitions. Bootstrap selector paths handle missing targets safely.
+- Datepicker enforces selection bounds, and silent updates keep native values and existing validation messages in sync.
+- Combobox handles comma-separated select options, Quantity preserves exponential steps, and Upload and the Bootstrap Carousel respect browser timer limits.
+
+- ScrollspyNav updates history and focus only when the latest navigation completes. Reduced motion bypasses smooth scrolling.
+- Toggle, Accordion, and Nav suppress completion events from superseded or canceled animations and release transition resources.
+- LightboxPanel checks ownership after gallery events and media transitions. Sortable validates both list mounts after drag events and releases pending drop resources.
+- Confirm and Prompt return a positive result only after the accepted confirmation closes the dialog. Range enforces attainable gaps on both native step grids and keeps its current configuration when a new gap is impossible.
+- Offcanvas swipes track one pointer and release styles owned by the gesture. Range and Nav restore author markup on destruction.
+- Sticky, Totop, Navbar, Spotlight, Switcher and Parallax discard stale frame work. Drop, OTP and Video retire deferred work with the owning mount or operation.
+
+- Builder describes component types to assistive technology and uses a JavaScript-specific size comparison message.
+- Select-backed Combobox reflects native `required` as `aria-required` on its visible control.
+- Studio validates the final state of an atomic batch and loads the Polish locale before component entries for Polish projects.
+
 ## [0.11.0] — 2026-12-08
 
 ### Security
@@ -527,7 +585,8 @@ Fully backward compatible: every existing file (`plossy.css`, `plossy.pure.css`,
 
 - First public release: components, utilities, styles, themes and accents in CSS and vanilla JavaScript, with no dependencies.
 
-[Unreleased]: https://github.com/plossy-ui/plossy/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/plossy-ui/plossy/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/plossy-ui/plossy/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/plossy-ui/plossy/compare/v0.10.0...v0.11.0
 [0.6.2]: https://github.com/plossy-ui/plossy/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/plossy-ui/plossy/compare/v0.6.0...v0.6.1

@@ -1,4 +1,5 @@
-import { Component, register, $$, uid, toggleHeight, rafThrottle } from '../core.js';
+import { Component, register, $$, uid, rafThrottle } from '../core.js';
+import { transitionHeight } from '../height-transition.js';
 
 /**
  * Navbar: reacts to scrolling. Past `offset` it gets `pl-navbar-scrolled`;
@@ -29,7 +30,8 @@ class Navbar extends Component {
     this.scrolled = false;
     this.hidden = false;
 
-    const update = rafThrottle(() => this.update());
+    const update = rafThrottle(() => this.update(), this.signal);
+    this.onDestroy(update.cancel);
     this.on(this.scroller || window, 'scroll', update, { passive: true });
     // Keyboard focus inside the hidden bar — show it.
     this.on(this.el, 'focusin', () => this.show());
@@ -47,6 +49,8 @@ class Navbar extends Component {
 
   update() {
     const { offset, cls, hide, hideOffset, tolerance } = this.options;
+    const { signal } = this;
+    if (signal.aborted) return;
     const y = this.position;
 
     const scrolled = y > offset;
@@ -54,13 +58,14 @@ class Navbar extends Component {
       this.scrolled = scrolled;
       this.toggleClass(this.el, cls, scrolled);
       this.emit('scrolled', { scrolled });
+      if (signal.aborted) return;
     }
 
     if (hide) {
       const delta = y - this.last;
       if (y <= hideOffset || delta < -tolerance) this.show();
       else if (delta > tolerance && !this.busy) this.hide();
-      if (Math.abs(delta) > tolerance) this.last = y;
+      if (!signal.aborted && Math.abs(delta) > tolerance) this.last = y;
     } else {
       this.last = y;
     }
@@ -97,13 +102,16 @@ class Nav extends Component {
   };
 
   init() {
+    this.operations = new WeakMap();
+    this.proposals = new WeakSet();
+    this.opening = new WeakMap();
     this.parents.forEach((item) => {
       const { link, sub } = this.parts(item);
       if (!link || !sub) return;
       // A submenu with the active item starts open.
       const open = item.classList.contains('pl-open') || Boolean(sub.querySelector('.pl-active'));
-      item.classList.toggle('pl-open', open);
-      sub.hidden = !open;
+      this.toggleClass(item, 'pl-open', open);
+      this.attr(sub, 'hidden', open ? null : '');
       if (!sub.id) this.attr(sub, 'id', uid('pl-nav-sub'));
       this.attr(link, 'aria-controls', sub.id);
       this.attr(link, 'aria-expanded', String(open));
@@ -159,36 +167,71 @@ class Nav extends Component {
   }
 
   async show(item) {
+    const { signal } = this;
+    if (signal.aborted) return;
     item = this.resolve(item);
     if (!item || item.classList.contains('pl-open')) return;
-    if (!this.emit('beforeshow', { item }, true)) return;
+    if (!this.accept(item, () => this.emit('beforeshow', { item }, true), signal)) return;
+    const operation = {};
+    this.operations.set(item, operation);
+    const current = () => !signal.aborted && this.operations.get(item) === operation;
     if (!this.options.multiple) {
+      const group = item.parentElement || this.el;
+      this.opening.set(group, operation);
       // Close siblings on the same level.
-      this.parents
-        .filter((other) => other !== item && other.parentElement === item.parentElement && other.classList.contains('pl-open'))
-        .forEach((other) => this.hide(other, true));
+      for (const other of this.parents) {
+        if (other !== item && other.parentElement === item.parentElement && other.classList.contains('pl-open')) this.hide(other, true);
+        if (!current() || this.opening.get(group) !== operation) return;
+      }
     }
     const { link, sub } = this.parts(item);
-    item.classList.add('pl-open');
+    this.addClass(item, 'pl-open');
     this.attr(link, 'aria-expanded', 'true');
     this.emit('show', { item });
-    const { signal } = this;
-    await toggleHeight(sub, true, { duration: this.options.duration });
-    if (!signal.aborted) this.emit('shown', { item });
+    if (!current()) return;
+    const completed = await transitionHeight(sub, true, {
+      duration: this.options.duration, signal, setHidden: (value) => this.attr(sub, 'hidden', value ? '' : null),
+    });
+    if (!current()) return;
+    if (completed) this.emit('shown', { item });
+    else this.restore(item, link, sub);
   }
 
   async hide(item, force = false) {
+    const { signal } = this;
+    if (signal.aborted) return;
     item = this.resolve(item);
     if (!item || !item.classList.contains('pl-open')) return;
     if (!force && !this.options.collapsible) return;
-    if (!this.emit('beforehide', { item }, true)) return;
+    if (!this.accept(item, () => this.emit('beforehide', { item }, true), signal)) return;
+    const operation = {};
+    this.operations.set(item, operation);
+    const current = () => !signal.aborted && this.operations.get(item) === operation;
     const { link, sub } = this.parts(item);
-    item.classList.remove('pl-open');
+    this.toggleClass(item, 'pl-open', false);
     this.attr(link, 'aria-expanded', 'false');
     this.emit('hide', { item });
-    const { signal } = this;
-    await toggleHeight(sub, false, { duration: this.options.duration });
-    if (!signal.aborted) this.emit('hidden', { item });
+    if (!current()) return;
+    const completed = await transitionHeight(sub, false, {
+      duration: this.options.duration, signal, setHidden: (value) => this.attr(sub, 'hidden', value ? '' : null),
+    });
+    if (!current()) return;
+    if (completed) this.emit('hidden', { item });
+    else this.restore(item, link, sub);
+  }
+
+  restore(item, link, sub) {
+    this.toggleClass(item, 'pl-open', !sub.hidden);
+    this.attr(link, 'aria-expanded', String(!sub.hidden));
+  }
+
+  // Skip recursion from a before-event until that proposal has been accepted or rejected.
+  accept(item, before, signal) {
+    if (this.proposals.has(item)) return false;
+    this.proposals.add(item);
+    const accepted = before();
+    this.proposals.delete(item);
+    return accepted && !signal.aborted;
   }
 }
 

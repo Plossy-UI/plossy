@@ -50,7 +50,8 @@ class Counter extends Component {
   static primary = 'to';
 
   init() {
-    const { el, options } = this;
+    this.operation = 0;
+    const { el, options, signal } = this;
     this.frame = 0;
     this.timer = 0;
     this.done = false;
@@ -110,6 +111,7 @@ class Counter extends Component {
     if (options.autostart && typeof IntersectionObserver === 'function') {
       const observer = new IntersectionObserver(
         ([entry]) => {
+          if (signal.aborted) return;
           if (entry.isIntersecting) {
             if (options.once) observer.disconnect();
             this.start();
@@ -148,6 +150,7 @@ class Counter extends Component {
   }
 
   stop() {
+    this.operation++;
     cancelAnimationFrame(this.frame);
     clearTimeout(this.timer);
     this.frame = 0;
@@ -155,19 +158,24 @@ class Counter extends Component {
   }
 
   reset() {
+    if (this.signal.aborted) return;
     this.stop();
     this.done = false;
     this.render(this.from);
   }
 
   start(to) {
-    const { options } = this;
+    const { options, signal } = this;
+    if (signal.aborted) return;
     if (Number.isFinite(to)) {
       this.to = to;
       this.label.textContent = this.format(to);
     }
     this.stop();
+    const operation = this.operation;
+    const current = () => !signal.aborted && operation === this.operation;
     this.emit('start', { value: this.from });
+    if (!current()) return;
 
     const finish = () => {
       this.render(this.to);
@@ -184,8 +192,11 @@ class Counter extends Component {
     const ease = EASINGS[options.easing] || EASINGS['ease-out'];
     const { from, to: end } = this;
     const run = () => {
+      if (!current()) return;
+      this.timer = 0;
       const startTime = performance.now();
       const step = (now) => {
+        if (!current()) return;
         const t = Math.min((now - startTime) / duration, 1);
         if (t < 1) {
           this.render(from + (end - from) * ease(t));

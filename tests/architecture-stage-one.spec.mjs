@@ -214,8 +214,8 @@ test('anchored popups follow their source context while open in nested scopes', 
     <dialog class="pl-modal" id="host" data-pl-modal data-pl-style="flat" data-pl-theme="dark">
       <div class="pl-modal-dialog" style="padding: 48px; min-width: 430px">
         <section id="scope" data-pl-style="toy" data-pl-theme="light" data-pl-accent="plum" style="--audit-local: 11px">
-          <button id="trigger" data-pl-tooltip="title: Short hint; pos: bottom-start" style="--audit-direct: 19px; --pl-radius-sm: 17px">Tip</button>
-          <button id="popover" data-pl-popover="content: More information; pos: bottom-start; focus: false">Info</button>
+          <button id="trigger" data-pl-tooltip="Short hint" data-pl-tooltip-options="pos: bottom-start" style="--audit-direct: 19px; --pl-radius-sm: 17px">Tip</button>
+          <button id="popover" data-pl-popover="More information" data-pl-popover-options="pos: bottom-start; focus: false">Info</button>
           <input id="date" data-pl-datepicker>
         </section>
       </div>
@@ -287,9 +287,9 @@ test('a nested popup relays live CSS overrides without replacing its own cascade
     .pl-tooltip { --pl-radius: 27px; }
     </style>
     <main id="scope" class="custom" data-pl-style="flat" data-pl-accent="mint" style="padding: 140px">
-      <button id="outside" data-pl-popover="target: #content; pos: bottom-start">Details</button>
-      <div id="content" hidden><section data-pl-style="toy" style="--audit-inner: 41px">
-        <button id="inside" data-pl-tooltip="title: Hint; pos: bottom-start">Inner button</button>
+      <button id="outside" data-pl-popover data-pl-popover-options="target: #content; pos: bottom-start">Details</button>
+      <div id="content" data-pl-popover-content hidden><section data-pl-style="toy" style="--audit-inner: 41px">
+        <button id="inside" data-pl-tooltip="Hint" data-pl-tooltip-options="pos: bottom-start">Inner button</button>
       </section></div>
     </main>`);
   const outside = page.locator('#outside');
@@ -432,7 +432,7 @@ test('hidden, destroyed and detached anchored layers release their wrappers and 
   });
   await bare(page, `<main id="root" data-pl-theme="dark" style="padding: 80px">
     <button id="tip" data-pl-tooltip="Hint">Hint</button>
-    <button id="pop" data-pl-popover="content: Info; focus: false">Info</button>
+    <button id="pop" data-pl-popover="Info" data-pl-popover-options="focus: false">Info</button>
     <input id="date" data-pl-datepicker>
     </main>`);
   const { baseline, destroyed } = await page.evaluate(() => {

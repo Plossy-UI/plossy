@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "plossyVersion": "0.12.0",
+  "title": "Form and Combobox",
+  "lang": "en",
+  "nodes": [
+    {
+      "id": "form-card", "kind": "card", "scope": { "accent": "ink" },
+      "slots": { "body": [
+        {
+          "id": "signup", "kind": "form",
+          "props": { "action": "/example-submit/", "method": "post", "validate": true, "submitLabel": "Submit", "resetLabel": "Reset" },
+          "slots": { "body": [
+            {
+              "id": "project-name", "kind": "field",
+              "props": { "type": "text", "name": "tag", "label": "Project name", "initialValue": "Demo project", "required": true }
+            },
+            {
+              "id": "demo-flag", "kind": "field",
+              "props": { "type": "checkbox", "name": "tag", "label": "Demo mode", "initialValue": "demo", "initialChecked": true }
+            },
+            {
+              "id": "inactive", "kind": "field",
+              "props": { "type": "text", "name": "ignored", "label": "Disabled field", "disabled": true, "initialValue": "not submitted" }
+            },
+            {
+              "id": "colors", "kind": "combobox",
+              "props": {
+                "name": "tag", "label": "Colors", "multiple": true, "initialSelection": ["blue", "green"],
+                "options": [
+                  { "value": "blue", "label": "Blue" },
+                  { "value": "green", "label": "Green" },
+                  { "value": "red", "label": "Red" }
+                ]
+              }
+            },
+            {
+              "id": "shipping", "kind": "combobox",
+              "props": {
+                "name": "shipping", "label": "Shipping", "required": true, "initialSelection": [""],
+                "options": [
+                  { "value": "", "label": "Choose shipping" },
+                  { "value": "standard", "label": "Standard" },
+                  { "value": "express", "label": "Express", "disabled": true }
+                ]
+              }
+            }
+          ] }
+        },
+        {
+          "id": "other-form", "kind": "form", "props": { "submitLabel": "Save settings" },
+          "slots": { "body": [
+            { "id": "count", "kind": "field", "props": { "type": "number", "name": "count", "label": "Count", "initialValue": "2" } }
+          ] }
+        }
+      ] }
+    }
+  ]
+}

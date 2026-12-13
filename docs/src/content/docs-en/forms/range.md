@@ -146,7 +146,7 @@ for (const value of [0, 50, 100]) {
 | `dual` | boolean | `false` | Two thumbs; the element is a `.pl-range-dual` wrapper with two inputs. |
 | `tooltip` | boolean \| `always` | `false` | Value bubble above the thumb. |
 | `ticks` | number | `0` | Number of generated tick marks (2–101). |
-| `gap` | number | `0` | Minimum distance between the thumbs in `dual` mode. |
+| `gap` | number | `0` | Minimum gap on the two native value grids. An unattainable initial gap uses the largest attainable difference and logs a warning. An unattainable `configure()` keeps the current mount and logs a warning. |
 | `prefix` / `suffix` | string | `''` | Text before / after the value (bubble, ticks, `output`). |
 | `output` | string | `''` | Selector of the element that receives the formatted value. |
 

@@ -65,21 +65,58 @@ function onKeydown(event) {
   if (!event.repeat) entry.close();
 }
 
+const stateOf = () => (document[KEY] ??= { entries: [], listener: null, seq: 0 });
+
+/** The active native top layer takes priority over in-document adapter dialogs. */
+export function activeModal() {
+  const entries = document[KEY]?.entries ?? [];
+  const focused = document.activeElement?.closest(TOP);
+  if (focused) return focused;
+  const dialogs = document.querySelectorAll(TOP);
+  if (dialogs.length === 1) return dialogs[0];
+  if (dialogs.length > 1) {
+    // DOM order cannot tell which unregistered native dialog is physically on top.
+    const registered = entries.filter(({ modal, el }) => modal && el.matches(TOP) && el.isConnected);
+    return registered.length === dialogs.length ? registered.at(-1).el : null;
+  }
+  return newest(entries, ({ modal, el }) => modal && el.isConnected && !el.matches('dialog'))?.el || null;
+}
+
+export function onModalChange(callback) {
+  const state = stateOf();
+  const watchers = (state.watchers ??= new Set());
+  watchers.add(callback);
+  return () => watchers.delete(callback);
+}
+
+function modalChanged(state) {
+  if (!state.watchers?.size || state.notifying) return;
+  state.notifying = true;
+  queueMicrotask(() => {
+    state.notifying = false;
+    for (const callback of [...state.watchers]) {
+      if (state.watchers.has(callback)) callback();
+    }
+  });
+}
+
 /**
  * Registers an open element for Escape and returns the function that removes the registration.
  * `anchor` — the element it was opened from, when it sits elsewhere in the DOM; `modal` — it blocks
  * the page around it; `first` — priority within the layer (1 for tooltip, 2 for drag).
  */
 export function dismissable(el, close, { anchor = null, modal = false, first = 0 } = {}) {
-  const state = (document[KEY] ??= { entries: [], listener: null, seq: 0 });
+  const state = stateOf();
   const entry = { el, close, anchor, modal, first, seq: state.seq++ };
   state.entries.push(entry);
+  if (modal) modalChanged(state);
   // At window bubble, after handlers on the target and document, in window listener order.
   if (!state.listener) window.addEventListener('keydown', (state.listener = onKeydown));
   return () => {
     const index = state.entries.indexOf(entry);
     if (index < 0) return;
     state.entries.splice(index, 1);
+    if (modal) modalChanged(state);
     if (state.entries.length) return;
     window.removeEventListener('keydown', state.listener);
     state.listener = null;

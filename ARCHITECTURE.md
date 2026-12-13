@@ -1,6 +1,6 @@
 # Architektura Plossy i niezmienniki systemowe
 
-Czternaście niezmienników obowiązuje każdy nowy komponent i każdą refaktoryzację, także po wydaniu 1.0. Obejmują udokumentowane sposoby konfiguracji, łączenia i ładowania Plossy. Implementacja ma jedno źródło prawdy dla danego stanu, a każda warstwa posiada tylko zasoby i decyzje z zakresu swojej odpowiedzialności. Obsługa zdarzenia zmienia stan jedynie wtedy, gdy komponent posiada dany kontekst lub wprost uczestniczy we wspólnym mechanizmie.
+Piętnaście niezmienników obowiązuje każdy nowy komponent i każdą refaktoryzację, także po wydaniu 1.0. Obejmują udokumentowane sposoby konfiguracji, łączenia i ładowania Plossy. Implementacja ma jedno źródło prawdy dla danego stanu, a każda warstwa posiada tylko zasoby i decyzje z zakresu swojej odpowiedzialności. Obsługa zdarzenia zmienia stan jedynie wtedy, gdy komponent posiada dany kontekst lub wprost uczestniczy we wspólnym mechanizmie.
 
 Weryfikacja obejmuje kompatybilność publicznego API, dziedziczenie tokenów, modułowe wejścia i pakiet bez zależności wykonawczych. Jeśli nowy scenariusz wymaga zmiany istniejącego kontraktu, zarejestruj przykład i ustal zakres zmiany przed edycją wspólnego mechanizmu.
 
@@ -36,24 +36,27 @@ Adapter Bootstrap ma osobne `placeTip()`, kolejkę opóźnień i obsługę zdarz
 
 ### Bieżąca ocena realizacji
 
-Każdy punkt poniżej określa aktualne pokrycie, pozostałe luki, odpowiedzialność i kryterium odbioru.
+Plossy ma 15 niezmienników architektonicznych. Każdy punkt poniżej określa aktualne pokrycie, pozostałe luki, odpowiedzialność i kryterium odbioru.
 
 | Niezmiennik | Stan |
 | --- | --- |
-| 1. Escape | Dobre pokrycie |
-| 2. Fokus | Kolejność przywracania fokusu zabezpieczona dla Modal i Offcanvas |
-| 3. Scroll lock | Odtwarzanie zasobów aplikacji zabezpieczone testem |
-| 4. Formularze | Anulowany reset i odtworzenie proxy zabezpieczone testami oraz sekwencjami formularza |
-| 5. Zdarzenia | Wymaga uzupełnienia |
-| 6. `destroy()` | Wykonane `once` i osłony portali objęte pomiarem zasobów |
-| 7. `configure()` | Walidacja Comboboxa zachowana bez ponownego `validate()` |
-| 8. `mount()` | Dobre pokrycie |
-| 9. Asynchroniczność | Zastępowanie odpowiedzi Comboboxa oraz operacji nakładek objęte testami kontrolowanej kolejności |
-| 10. Modularność | Resolver, Builder oraz modułowe wejścia CSS i JS zweryfikowane na zainstalowanym tarballu |
-| 11. Anulowalność | Anulowanie resetu i operacji nakładek zabezpieczone testami |
-| 12. Reentrancy | Testy obejmują Combobox oraz zagnieżdżone `show()` w Tooltipie i Popoverze |
-| 13. Integralność animacji | Testy zastępowania animacji Comboboxa w obu preferencjach ruchu oraz kontrolowanego przerwania animacji Modala |
-| 14. Integralność kontekstu stylistycznego | Kontekst automatycznych portali i jego sprzątanie objęte testami |
+| 1. Escape | Testy stosów, portali i adaptera sprawdzają zamknięcie tylko najwyższej uprawnionej warstwy. W scenariuszu CDN porównano też kolejne naciśnięcia Escape w czterech formatach JavaScriptu. |
+| 2. Fokus | Modal, Offcanvas i Notification mają regresje przywracania fokusu. ScrollspyNav przenosi go po ukończeniu aktualnego przewijania. VII.B obejmuje kolejność rozstrzygnięcia dialogu i obsługi fokusu. |
+| 3. Scroll lock | Zagnieżdżone warstwy Plossy i adaptera dzielą blokadę. Testy obejmują różną kolejność zamykania i odtworzenie autorskich stylów. |
+| 4. Formularze | Testy obejmują anulowany reset, synchronizację natywnych pól Datepickera i Comboboxa oraz FormValidate. VII.B sprawdza wartości Range na obu siatkach, reset i FormData. |
+| 5. Zdarzenia | Toggle, Datepicker, Combobox, LightboxPanel i Sortable mają regresje liczby, kolejności i aktualności zdarzeń. VII.B obejmuje stare klatki Totop i Navbar. |
+| 6. `destroy()` | Regresje sprawdzają timery, klatki i obserwatory. VII.B obejmuje również Sticky, Switcher, Parallax, Drop, OTP i Video oraz przywracanie autorskiego DOM w Offcanvas, Range i Nav. Uśpiona instancja pozostaje wznawialna, dopóki aplikacja posiada jej odłączony element. |
+| 7. `configure()` | Testy generacji i atomowej walidacji obejmują m.in. Combobox, Countdown, Slideshow, HeightMatch i Upload. VII.B sprawdza zachowanie montowania Range przy niewykonalnym odstępie oraz odrzucanie pracy poprzedniego montowania w Drop, Spotlight i Parallax. |
+| 8. `mount()` | Regresje sprawdzają ponowne montowanie, tożsamość wznawianych instancji i brak duplikacji. Próbnik Chromium odtworzył wznowienie 12 uśpionych komponentów. |
+| 9. Asynchroniczność | Odpowiedzi Comboboxa, zdarzenia formularzy oraz kolejki przewijania i animacji mają regresje właściciela. VII.B rozszerza je na opóźnione operacje Sticky, Navbar, Totop, Spotlight, Switcher, Parallax, Drop, OTP i Video. |
+| 10. Modularność | Resolver, Builder i Sass sprawdzono na instalowanym tarballu. VII.C zweryfikował graf i bajty 82 plików split ESM, mapy oraz zachowanie IIFE, czytelnego pełnego ESM, pełnego minifikowanego ESM i split ESM w przykładzie CDN. Współdzielony Core i zakres rejestracji wejść pozostają elementami kontraktu. |
+| 11. Anulowalność | Regresje obejmują reset, Toggle, nakładki i przewijanie. VII.B sprawdza zachowanie oczekującej obietnicy po wecie Modal, wycofanie gestu Offcanvas i brak skutków niewykonalnej rekonfiguracji Range. |
+| 12. Reentrancy | Testy obejmują ponowne wywołania API w zdarzeniach Countdown, Slideshow, ScrollspyNav, LightboxPanel i Sortable. VII.B zabezpiecza m.in. wynik przerywanego Confirm i Prompt oraz kontynuację Navbar po zdarzeniu `scrolled`. |
+| 13. Integralność animacji | Regresje obejmują zastępowane przejścia Toggle, Accordion, Nav, LightboxPanel i Sortable oraz ścieżki z ograniczonym ruchem. VII.B sprawdza własność gestu Offcanvas, ukrycia w Nav i timera animacji OTP. |
+| 14. Integralność kontekstu stylistycznego | Testy sprawdzają portale, dynamiczny motyw i zagnieżdżone tokeny Studio przy restrykcyjnym CSP. VII.C porównał cztery formaty JS w scenariuszu Buildera i potwierdził identyczne bajty wszystkich 124 arkuszy. |
+| 15. Trust Boundary Integrity | Regresje VII.B obejmują pochodzenie treści Bootstrap, etykiety, katalog Icon, deklaratywne iframe Lightbox i metody Upload. VII.C uruchomił testy granic zaufania i restrykcyjnego CSP także z nowym pełnym ESM. Zakres CSP dotyczy polityki źródeł, a Trusted Types pozostaje osobnym kontraktem. |
+
+Szczegółowe luki i kryteria pozostają poniżej.
 
 ### 1. Escape
 
@@ -167,7 +170,49 @@ Każdy punkt poniżej określa aktualne pokrycie, pozostałe luki, odpowiedzialn
 - **Odpowiedzialność** — system design tokens odpowiada za rozwiązywanie wartości stylistycznych, a właściciel generowanego DOM za zachowanie właściwego kontekstu przy otwarciu, zmianie hosta i zmianach zakresu źródłowego.
 - **Kryterium odbioru** — komponent zachowuje zamierzony wygląd po zmianie hosta, motywu, akcentu, kierunku tekstu i lokalnych nadpisań. Test porównuje obliczone właściwości i rzeczywiste położenie między równoważnymi wariantami hostowania. W tym samym przebiegu sprawdza poprawność fokusu, powiązań dostępności i top layer przy każdej zmianie kontekstu.
 
-[Workflow wydania](.github/workflows/release.yml) uruchamia [wspólny workflow testów](.github/workflows/test.yml) jako warunek publikacji. Nowe specy są częścią tej istniejącej bramki we wszystkich trzech silnikach. Zrzuty porównywane do lokalnych plików bazowych pozostają osobnym przebiegiem. Jeżeli pełna zgodność obrazów ma być automatycznym warunkiem wydania, potrzebne będzie zatwierdzone i wersjonowane źródło baz dla CI. Testy właściwości obliczonych działają już bez tych plików.
+<a id="trust-boundary-integrity"></a>
+
+### 15. Trust Boundary Integrity — Integralność granic zaufania
+
+**Kontrakt.** Niezaufana treść nie może uzyskiwać uprawnień konfiguracyjnych, wykonawczych ani uprawnień do modyfikowania innych elementów systemu.
+
+- Treść i konfiguracja mają jednoznaczne, odrębne ścieżki wejścia. Zaufanie wynika z pochodzenia danych. Składnia JSON, HTML ani inny format nie nadają uprawnień.
+- Komponent zapewnia bezpieczne ustawienia domyślne. Zaufany kod może jawnie nadać dodatkowe uprawnienia konkretnemu przypadkowi, w najmniejszym niezbędnym zakresie.
+- Inicjalizacja, rekonfiguracja, ponowne montowanie, przenoszenie i pozostałe przejścia cyklu życia zachowują granicę zaufania. Globalne `defaults` nie mogą niejawnie osłabić zabezpieczeń niezaufanej treści.
+- Pełna dystrybucja i niezależne moduły zapewniają równoważny poziom bezpieczeństwa. Każdy odbiorca konfigurowalnych danych sprawdza uprawnienie przy operacji, którą wykonuje.
+- Brak opcjonalnej funkcji przeglądarki zachowuje wymagane zabezpieczenia. Komponent włącza dodatkową możliwość tylko w obsługującym ją silniku, z zachowaniem izolacji.
+
+**Odpowiedzialność.** Integracja zachowuje rozdzielenie kanałów danych. Komponent identyfikuje pochodzenie treści, waliduje cele według podejmowanej operacji i stosuje bezpieczne ustawienia. Wspólne mechanizmy zachowują ten kontrakt przy zmianie opcji i sposobu ładowania. [Polityka bezpieczeństwa](SECURITY.md)
+
+**Kryterium odbioru.** Przypadki kontrolne potwierdzają dosłowne renderowanie niezaufanej treści, brak wykonania, ochronę struktury DOM, poprawność formularzy mimo kolizji nazw i zachowanie zabezpieczeń po zmianie domyślnych ustawień lub ponownym montażu. Próba Lightboxa wymusza brak opcjonalnego `allow-presentation` i sprawdza aktywny sandbox oraz odmowę odczytu dokumentu nadrzędnego przez ramkę. Jawna, prawidłowa ścieżka zaufanego API przechodzi testy pozytywne. Kontrakt przechodzi w Chromium, Firefoxie i WebKit dla pełnego bundla i ESM w testach parytetu, uzupełnionych regresjami wyspecjalizowanych komponentów i adaptera. [Parytet granic zaufania](tests/trust-boundary.spec.mjs) · [Regresje bezpieczeństwa](tests/security.spec.mjs) · [Regresje wydaniowe](tests/release-audit.spec.mjs) · [Adapter](tests/bootstrap-adapter.spec.mjs)
+
+**Zakres.** Weryfikacja obejmuje przetestowane wejścia i operacje komponentów. Zaufana aplikacja nadal odpowiada za własne szablony, kontrolę autoryzacji serwera i konfigurację CSP. Dodatkowe regresje weryfikują pochodzenie treści zastępczej adaptera Bootstrap oraz ograniczenia deklaratywnych żądań Upload i osadzeń Lightboxa. [Regresje etapu VII.B](tests/audit-vii-b.spec.mjs)
+
+[Workflow wydania](.github/workflows/release.yml) uruchamia [wspólny workflow testów](.github/workflows/test.yml) jako warunek publikacji. Pełne wykrywanie specyfikacji Playwright w trzech silnikach obejmuje obowiązkowe regresje wszystkich 15 niezmienników, w tym `trust-boundary.spec.mjs` i `security.spec.mjs`. Pełna kaskada jest osobnym obowiązkowym zadaniem w każdym silniku, z jednym workerem. Porównanie sprawdza strukturę DOM i właściwości obliczone przy wspólnym zegarze przykładów. Zrzuty porównywane do lokalnych plików bazowych pozostają osobnym przebiegiem. Jeżeli pełna zgodność obrazów ma być automatycznym warunkiem wydania, CI musi używać zatwierdzonej wersji przeglądarki i wzorców z `tests/snapshots/`. [Konfiguracja kaskady](playwright.cascade.config.mjs) · [Test porównawczy](tests/layers.spec.mjs)
+
+## Plan stabilizacji przed 0.12.0
+
+Kryterium wspólne dla wszystkich etapów obejmuje 15 niezmienników, parytet dystrybucji i zero zależności wykonawczych. Zmiany publicznych kontraktów wymagają opisania wpływu i zaakceptowanej migracji.
+
+| Etap | Kryterium akceptacji |
+| --- | --- |
+| I. Bezpieczeństwo | Sprawdzić niezmiennik 15 w pełnym bundlu i ESM oraz potwierdzić zgodność `SECURITY.md` z implementacją. Regresje obejmują treść, defaults, uprawnienia do operacji DOM, formularze i adapter. |
+| II. Cykl życia | Zniszczone lub zastąpione instancje oddają zasoby. Kolejna generacja ponownie ustala dozwolone uprawnienia. [Regresje własności](tests/lifecycle-ownership.spec.mjs) |
+| III. Zdarzenia i animacje | Zastąpione operacje nie mutują bieżącego DOM, stanu ani fokusu. Anulowanie zachowuje granice zaufania. [Regresje zdarzeń](tests/event-integrity.spec.mjs) · [Regresje LightboxPanel i Sortable](tests/operation-callbacks.spec.mjs) |
+| IV. Błędna konfiguracja | Niepoprawne lub niepełne wejście ma bezpieczny, przewidywalny wynik i nie zwiększa uprawnień. [Regresje](tests/configuration-resilience.spec.mjs) |
+| V. Kontrakty i interoperacyjność | Udokumentować i sprawdzić kontrakty adaptera, CSP i Studio oraz zakres zachowanej kompatybilności. |
+| VI. Rozmiar i wydajność | Zamknięty dla Plossy UI. VI.A zabezpiecza punkt odniesienia i mierzy koszty. VI.B wdraża zaakceptowane optymalizacje oraz budżet rozmiaru i pomiarów. VI.C analizuje rzeczywistą dystrybucję e-commerce i sprawdza warianty na izolowanej kopii przed decyzją o wdrożeniu. |
+| VII. Końcowy audyt i bramka wydaniowa | Przeprowadzić niezależny audyt ostatecznych artefaktów i pełną bramkę wydaniową po etapie VI. Zweryfikować 15 niezmienników, parytet dystrybucji, publiczne API, zero zależności wykonawczych oraz budżet wydajności. Punktem wejścia jest niezmienna migawka przygotowana po VI. |
+
+### Pomiary etapu VI
+
+- **Rozmiar transferu** obejmuje minified, gzip i Brotli pełnej i modularnej dystrybucji oraz liczbę żądań. Analiza uwzględnia rozmiar Core i komponentów, graf zależności i współdzielone chunki, skuteczność tree shakingu, minifikację ESM oraz zbędne i powtarzające się reguły CSS.
+- **Koszt działania w przeglądarce** obejmuje osobne pomiary parsowania, inicjalizacji i wykonywania JS oraz pamięci, listenerów, obserwatorów i operacji DOM. Scenariusze pomiarowe ujawniają warunki przebiegu, użyte artefakty i konfigurację, aby wyniki dało się odtworzyć.
+- Przegląd kodu wskazuje powielone mechanizmy, helpery i kod wraz z kosztami ich ewentualnego współdzielenia. Próby porównują Plossy z Bootstrapem uzupełnionym o biblioteki zapewniające równoważne funkcje, na tych samych scenariuszach i warunkach pomiaru.
+- Budżet wydajności określa osobne progi dla transferu i kosztu wykonania, scenariusze odniesienia oraz sposób automatycznej weryfikacji. Wynika z pomiarów po etapach IV i V.
+
+Każda optymalizacja zachowuje wszystkie 15 niezmienników, modularność, publiczne API i zero zależności wykonawczych. Zachowanie funkcji, zabezpieczeń i dostępności jest kryterium odbioru również wtedy, gdy ich utrzymanie wiąże się z większym artefaktem.
+
 
 ## Plan etapów 0.11.0
 
@@ -271,6 +316,83 @@ Dotychczasowe pliki dystrybucyjne zachowują tożsamość bajtową. Dla całego 
 
 Lokalny tarball zawiera 450 plików. Próba po instalacji rozwiązała 94 ścieżki modularne, sprawdziła dotychczasowe importy, kompilację Sass i typy oraz uruchomiła Modal w trzech silnikach. Pierwszy test w Firefoxie liczył powtórne żądania CSS przy niedeklarowanym kodowaniu dokumentu testowego. Po podaniu UTF-8 każde żądanie odpowiadało jednemu arkuszowi, a asercja liczby pobrań pozostała w teście. Audyt końcowego wydania pozostaje częścią Etapu 4.
 
+#### Konfiguracja akcentów
+
+Domyślne kanały OKLCH pochodzą z `src/scss/_default-accents.scss`. Sass udostępnia zastępowalną mapę `$accents`, a build odczytuje domyślne wartości przez API Sass i generuje katalog używany w manifeście oraz Builderze. Identyfikator akcentu służy jako klucz w HTML, manifeście i adresie Buildera. Metadane przechowują kanały w kolejności L, C, H. Kanał zależny od motywu zachowuje wyrażenie CSS, np. wartość jasności Ink. Przyszłe integracje z Figmą, Claude Artifacts i MCP mogą korzystać z tych identyfikatorów i metadanych. Eksport wartości bez wyrażeń CSS będzie wymagał jawnego kontekstu motywu i stylu.
+
+Pominięcie `accents` w resolverze zachowuje `base.css`. Jawna lista wybiera `base-selective.css`, a moduły akcentów dostarczają tylko kanały. Baza selektywna współdzieli reguły wyliczania kolorów dla znanych nazw, więc brak modułu pozostawia kanały wynikające z kaskady. Obejmuje to listę pustą. Reguły wyliczania mają tę samą specyficzność, a presety pozostają na końcu. Builder odróżnia dotychczasowy eksport od selektywnego przez parametr `selectAccents` i dołącza moduł aktywnego gotowego akcentu.
+
+#### Moduły JavaScript w Builderze
+
+Katalog dostępny przez `plossy/manifest.json` wiąże stabilne identyfikatory komponentów z przepisami CSS, rejestracjami JS i opcjonalnymi scenariuszami. Build generuje 36 publicznych wejść komponentów ESM i sprawdza ich eksporty npm. Na przykład Button i Card nie mają wejścia ESM. Scenariusz Toggle otwierający Modal dołącza oba komponenty, a scenariusz tabów dołącza Switcher. Stabilne identyfikatory i opisy przeznaczenia mogą zasilać przyszłe integracje z Figmą, Claude Artifacts i MCP.
+
+Resolver bierze graf plików z metadanych esbuild. Offcanvas importuje wspólny kod Modala, Slideshow importuje Slider, a Scrollspy importuje Scroll. Rozmiary i liczba żądań wynikają z unii plików osiągalnych z wybranych wejść. Eksport CDN używa adresów z jednej, dokładnie przypiętej wersji paczki, dzięki czemu moduły współdzielą Core. Eksport npm podaje publiczne specyfikatory i polecenie esbuild. Polski eksport ESM ładuje locale przed wejściami komponentów.
+
+Tryby CSS i JS są niezależne. Brak parametru JS w linku zachowuje dotychczasowy pełny skrypt. Tryb bez JS pozostawia arkusze i pomija kod wykonywalny. Builder pokazuje bajty i liczbę plików CDN oraz informuje, w których formatach pełny pakiet jest mniejszy. Polecenie `build/js-sizes.mjs` mierzy także jeden minifikowany bundle npm.
+
+**Pomiar lokalnego buildu w bajtach.** Każda trójka to rozmiar plików, gzip 9 i Brotli 11. Suma CDN kompresuje każde żądanie osobno. Prototyp minifikuje składnię i białe znaki w każdym pliku oddzielnie, zachowuje nazwy i ścieżki importów oraz pomija odnośniki do map źródłowych. Liczba żądań jest taka sama dla obecnego i prototypowego ESM.
+
+| Zestaw | Żądania CDN | Pliki CDN | Prototyp minifikowanego CDN | Jeden minifikowany bundle npm |
+| --- | ---: | ---: | ---: | ---: |
+| Pełny IIFE / pełne wejście npm | 1 | 315 521 / 95 682 / 80 623 | — | 315 122 / 96 650 / 80 337 |
+| Modal | 4 | 86 676 / 28 080 / 23 828 | 68 585 / 24 675 / 21 107 | 43 261 / 16 384 / 14 453 |
+| Modal + Toggle + Tooltip | 9 | 133 172 / 45 140 / 37 778 | 106 819 / 40 239 / 33 875 | 58 575 / 21 227 / 18 820 |
+| Modal + Toggle + Tooltip + Datepicker + locale PL | 15 | 195 299 / 66 470 / 55 583 | 159 367 / 59 886 / 50 268 | 85 201 / 28 903 / 25 617 |
+| Wszystkie wejścia komponentów i locale PL | 79 | 801 145 / 287 138 / 237 175 | 667 807 / 261 278 / 216 570 | 315 993 / 97 224 / 80 791 |
+
+Prototyp uruchamia się na plikach z zainstalowanego tarballa pod adresami CDN przechwyconymi lokalnie przez Playwright. Dystrybucja ewidencjonowana w manifeście i używana w eksporcie korzysta z istniejących plików ESM. Kod Core oraz wejścia komponentów pozostają wspólne i zachowują dotychczasową zawartość. [Testy eksportu i parytetu](tests/js-distribution.spec.mjs)
+
+### Prototyp interoperacyjności
+
+Po `npm run dist` polecenie `node build/interop/export.mjs /tmp/plossy-interop chromium` zapisuje wersjonowany manifest i próbki DTCG 2025.10. Można wskazać też `firefox` albo `webkit`, używając osobnego katalogu dla wyników. Prototyp posiada kontrakty Button i Modal oraz relacje scenariusza `toggle-modal`. Ten sam generator HTML obsługuje dokumentację Toggle, eksport i testy. Waliduje dozwolone właściwości, tekst slotów i powiązania. Przy osadzaniu w istniejącym dokumencie generator może zarezerwować jego identyfikatory przez argument `createRecipeRenderer(existingIds)`.
+
+Manifest odsyła do rzeczywistych zasobów CSS i JS wybranych przez resolvery. Metadane tokenów zawierają oryginalne wyrażenia z kompilacji Sass, warunki i odwołania. Próbki przechowują wartości wyliczone przez zadeklarowany silnik przeglądarki. Obejmują zakres domyślny, Ink, własny akcent, preset Toy, zakres zagnieżdżony, otwarty Modal i przeniesiony Tooltip. Tooltip jest wyłącznie sondą pomiarową. Zmiana motywu zachodzi podczas otwarcia portalu, a wynik jest porównywany z kontekstem jego wyzwalacza. Dane DTCG zawierają typowane liczby i kolory OKLCH dla konkretnej próbki. Dynamiczne reguły CSS pozostają w metadanych Plossy. [Przepis HTML](build/interop/recipe.mjs) · [Eksport](build/interop/export.mjs) · [Testy](tests/interop.spec.mjs)
+
+#### Plan przyszłej integracji z Claude
+
+Anthropic przeniósł środowisko projektowe do Claude Artifacts i zamyka samodzielny serwis 14 grudnia 2026 r. Po tej dacie jego MCP i dotychczasowe logowanie przestają udostępniać projekty standalone. Przyszły adapter ma korzystać z Artifacts oraz opcjonalnego przepływu Claude Code. [Zmiana produktu](https://claude.com/changelog/claude-design-has-moved-into-claude) · [Zakres migracji i wycofania MCP](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)
+
+- **`/design`.** Zaplanować próbę utworzenia i edycji projektu na płótnie Design w Artifacts, a następnie pobrania kodu. Komenda Claude Code tworzy artboardy i otwiera ich edycję w przeglądarce. Eksport pojedynczej strony i ZIP projektu sprawdzimy osobno. [Claude Code · Artifacts](https://code.claude.com/docs/en/artifacts#draft-a-design-canvas) · [Eksport projektu](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)
+- **`/design-sync`.** Publikuje Design System artifact z lokalnego repozytorium. Oficjalnie opisany przepływ dotyczy komponentów React. Późniejsza próba ma ustalić, czy zadziała bezpośrednio na HTML, CSS i Vanilla JS Plossy. Zalecana do próby wersja Claude Code to co najmniej 2.1.334 w zgodnej lokalnej sesji. Zapis identyfikatora artefaktu, jeśli potrzebny, należy do integracji Claude. Jeżeli synchronizacja wymaga Reacta, plan zachowuje użycie wygenerowanych przykładów i manifestu jako kontekstu dla Artifacts. Ewentualna cienka prezentacja w React wymaga osobnego uzasadnienia i użycia kanonicznego renderera Plossy. [Dokumentacja `/design-sync`](https://code.claude.com/docs/en/artifacts#sync-a-design-system-from-your-repository)
+
+Pierwszy scenariusz próbny ma użyć Button + Toggle + Modal z istniejącego przepisu. Zweryfikujemy przypięte zasoby Plossy w CSP Artifacts, działanie klawiatury, Escape i fokusu, formularze natywne oraz wygląd przy zmianie motywu, akcentu i lokalnych tokenów. Punktem odniesienia będzie ten sam projekt uruchomiony z lokalnego eksportu Studio. Druga próba obejmie edycję Card i Grid oraz ponowne otwarcie projektu po eksporcie. Publikowany prototyp może użyć wyłącznie statycznych danych testowych. [Ograniczenia stron Artifacts](https://code.claude.com/docs/en/artifacts#page-constraints)
+
+Kanonicznym zapisem pozostaje wersjonowany dokument Studio oparty na stabilnych ID, kontraktach komponentów i resolverach. DTCG przenosi wartości wymiany, a metadane Plossy zachowują wyrażenia OKLCH, zależności i kontekst zakresu. Adapter będzie mapował tylko udokumentowane możliwości dostawcy. Dane przekazane z zewnątrz przejdą ten sam walidator Studio. Zmiany dające się opisać typowanymi operacjami można zastosować lokalnie, a dowolny wyeksportowany HTML pozostaje kodem do przeglądu. W kryterium odbioru to samo JSON otwiera się, edytuje i renderuje offline do HTML, CSS i JS przy wyłączonej sieci i bez konta Anthropic. Pliki projektu i zapasowa kopia pozostają u autora. Integracja z MCP może korzystać z tych samych formatów niezależnie od usług Claude.
+
+### Studio — Card i Grid
+
+Prototyp działa w warstwie narzędziowej `build/studio`. Dokument zapisuje niezależne `schemaVersion` i `plossyVersion`, tytuł, język i uporządkowane drzewo. Card ma sloty `header`, `body` i `footer`. Grid przyjmuje listę komórek, a komórka przechowuje treść. Treść może zawierać Card, Grid, nagłówek lub tekst. Typy i liczność slotów oraz maksymalna głębokość są sprawdzane przy odczycie, edycji i renderowaniu. Kontrakt obejmuje tekst i kompozycję tych elementów. Nie przyjmuje dowolnego HTML, CSS ani kodu JavaScript.
+
+Identyfikatory są zachowywane w zapisie i podczas przenoszenia. Operacja jest wykonywana na kopii i publikowana dopiero po walidacji całego wyniku. Kopiowanie nadaje nowe identyfikatory wszystkim węzłom w poddrzewie i przepisuje wewnętrzne relacje `labelledBy`. Domyślnie odrzuca relacje wychodzące poza poddrzewo. Opcja `external: 'preserve'` zachowuje je ze wskazaniem na pierwotny cel. Usunięcie celu nadal używanego przez inny węzeł jest błędem z identyfikatorem i ścieżką. Indeks miejsca docelowego operacji przeniesienia oznacza pozycję po wyjęciu węzła z poprzedniego slotu.
+
+Breakpointy pochodzą z gotowego CSS Plossy. Eksport używa klas szerokości siatki i komórki, a atrybuty motywu, presetu i akcentu trafiają na odpowiednie elementy. Nadpisania tokenów mają ograniczoną listę i typowane wartości. Wyrenderowany HTML jest używany przez podgląd i eksport. Zasoby wybierają istniejące resolvery. Card i Grid nie pobierają JS, a dokument nie zapisuje stanu runtime. Kontrakt `toggle-modal` pozostaje odrębny i zachowuje wcześniejszy format.
+
+Po `npm run dist` polecenie `node build/studio/export.mjs build/studio/card-grid.example.json /tmp/plossy-studio-card-grid` zapisuje stronę i jej zasoby w nowym katalogu. Zapis projektu obsługują `parse` i `serialize`, a edycję `edit`. `schemaVersion` określa format dokumentu, a `plossyVersion` zapisuje pochodzenie. Dokument tego samego schematu można otworzyć na innym wydaniu, o ile jego elementy, zakresy, breakpointy i zależności pasują do bieżącego katalogu. `migrate()` zapisuje wersję docelową w zwalidowanej kopii. Błąd migracji nie zmienia źródła. [Model](build/studio/document.mjs) · [Przykładowy dokument](build/studio/card-grid.example.json) · [Testy](tests/studio.spec.mjs)
+
+Odczyt i zapis obsługują do 2 MiB JSON w UTF-8, do 10 tys. węzłów i głębokość do 64. Partia edycji zawiera maksymalnie 256 operacji, a limity działają też w stanach pośrednich. Walidacja relacji i liczności slotów nadal dotyczy całej migawki po zakończeniu partii.
+
+`render()` zwraca `html`, `css`, `js` i `generated`. Podgląd udostępnia zawartość `generated` pod odpowiadającymi ścieżkami. Jeśli dokument nadpisuje lokalne tokeny, zawiera ona arkusz `studio-scopes.css`. CLI buduje stronę i listę sum SHA-256 w katalogu roboczym obok docelowego, po czym publikuje cały katalog jednym przeniesieniem. Katalog docelowy musi być nowy albo pusty. [Model eksportu](build/studio/export.mjs) · [Testy migracji, zapisu i CSP](tests/studio-contracts.spec.mjs)
+
+### Studio — Accordion
+
+Accordion zapisuje uporządkowany slot `items`, a każdy `accordion-item` ma własne ID, tekst tytułu i slot `panel`, który przyjmuje zagnieżdżone komponenty Studio. Właściwość `initialOpen` wskazuje unikalne ID bezpośrednich elementów. Kilka ID wymaga `multiple: true`. Renderer zaznacza te elementy klasą `pl-open` i przekazuje opcje w `data-pl-accordion` istniejącemu komponentowi. Identyfikatory przycisku i panelu są pochodnymi ID elementu. Pozostałe ARIA, obsługę klawiatury, animacje i reakcję na zmianę `media` obsługuje runtime Accordion. Projekt przechowuje konfigurację startową, dzięki czemu ponowne otwarcie lub eksport odtwarzają stan projektowy.
+
+Sortowanie zachowuje odniesienia do początkowo otwartych elementów. Kopia całego Accordion przepisuje te odniesienia na ID skopiowanych elementów. Kopia pojedynczego elementu nie dziedziczy wyboru zapisanego w jego dotychczasowym Accordion. Przeniesienie zaznaczonego elementu poza właściciela lub jego usunięcie wymaga jawnego usunięcia odniesienia. Można to zrobić w jednym `editBatch` przez `set-initial-open` przed operacją na drzewie. Operacje zwracają nowe dokumenty i nie modyfikują źródła, również gdy późniejszy krok grupy się nie powiedzie. Przyszłe Undo/Redo może przechowywać migawki przed i po grupie.
+
+Po zbudowaniu dystrybucji polecenie `node build/studio/export.mjs build/studio/accordion.example.json /tmp/plossy-studio-accordion` zapisuje stronę i zasoby. Tryb `media` przyjmuje breakpoint Plossy, szerokość w pikselach lub zapytanie interpretowane przez przeglądarkę. Przepis `toggle-modal` i zapis Card/Grid pozostają kompatybilne. [Dokument przykładowy](build/studio/accordion.example.json) · [Testy](tests/studio-accordion.spec.mjs)
+
+### Studio — Form i Combobox
+
+Form zawiera uporządkowaną treść i może być osadzony w istniejących slotach Studio. Walidacja śledzi właściciela formularza przez całe poddrzewo, odrzuca zagnieżdżony formularz i pole bez właściciela. Etykieta należy do pola (eksport tworzy natywne powiązanie z jego ID), więc przeniesienie zachowuje powiązanie, a kopia dostaje nową parę kontrolka–etykieta. `editBatch` sprawdza dokument przed wykonaniem grupy i po niej, a operacje nakłada na jedną kopię. Pozwala to zamienić elementy między slotami o wymaganej liczności. Błędna operacja lub nieprawidłowy wynik końcowy nie publikuje dokumentu pośredniego.
+
+`editBatch(document, [])` waliduje dokument i zwraca tę samą referencję. Migawki dokumentu należy traktować jako niezmienne. API edycji nie modyfikuje wejścia, a obiekty JavaScript pozostają niezablokowane. Historia edycji może wykrywać pustą operację przez porównanie referencji.
+
+Projekt zapisuje wyłącznie właściwości autora i jawne wartości początkowe. Zakres natywnych pól obejmuje tekst, liczby, e-mail, checkbox i hasło. E-mail i hasło nie przyjmują zapisanej wartości początkowej, a pole hasła wymaga metody POST. `action` jest ścieżką od korzenia tej samej witryny bez parametrów czy fragmentu, a `method` to GET lub POST. Combobox składa się z natywnego `select` i statycznych opcji z unikalnymi wartościami. Renderer obsługuje `required`, `disabled`, `multiple` i powtarzalne nazwy pól. Wygenerowana strona używa natywnego `FormData` i resetu. Dane wpisywane przez użytkownika, błędy walidacji i stan listy pozostają w runtime. Combobox przekazuje widocznemu polu etykietę, stan błędu i jego opis. Widoczne pole odzwierciedla natywne `required` przez `aria-required`, a walidację i wysyłkę nadal obsługuje natywny select.
+
+Form bez ulepszeń dostaje CSS formularza. Opcja `validate` włącza niezmieniony FormValidate i jego wejście ESM. Combobox korzysta z istniejącego wejścia ESM, a resolver wybiera jego zależności i locale na podstawie języka dokumentu. Podgląd i eksport używają tego samego HTML. W testach edycja tekstu w kontrolce daje `input`, a wybór w Comboboxie daje jedno `change` na natywnym `select`, zgodnie z kontraktem Plossy.
+
+Po `npm run dist` polecenie `node build/studio/export.mjs build/studio/form-combobox.example.json /tmp/plossy-studio-form-combobox` zapisuje stronę i zasoby. Przykładowa ścieżka `action` wymaga obsługi po stronie aplikacji docelowej. [Przykładowy dokument](build/studio/form-combobox.example.json) · [Testy](tests/studio-form.spec.mjs)
+
 ### Etap 4 — odbiór wydania
 
 - [x] Pełna macierz trzech silników w zakresie bramki wydania.
@@ -280,4 +402,4 @@ Lokalny tarball zawiera 450 plików. Próba po instalacji rozwiązała 94 ście�
 
 Odbiór dotyczy tego samego artefaktu, który ma zostać wydany. Weryfikacja obejmuje zawartość paczki, eksporty, typy, rozmiar, wynik macierzy, zgodność z baseline’ami i najnowsze kryteria odbioru niezmienników.
 
-[Raport lokalnego odbioru](RELEASE-READINESS.md) zapisuje wyniki dla 14 niezmienników, łączny wynik bramki po zatwierdzeniu ośmiu eksportów CSS oraz pomiary na zainstalowanej paczce. Rozszerzony test warstw w Chromium pozostał nieukończony z powodu limitu czasu. Domyślna próba CI i oddzielne porównanie 16 konfiguracji przeszły. Kontrolny tarball zawiera bieżącą wersję z manifestu.
+Lokalny raport odbioru 0.11.0 zapisuje wyniki dla 14 ówczesnych niezmienników, łączny wynik bramki po zatwierdzeniu ośmiu eksportów CSS oraz pomiary na zainstalowanej paczce. Rozszerzony test warstw w Chromium pozostał nieukończony z powodu limitu czasu. Domyślna próba CI i oddzielne porównanie 16 konfiguracji przeszły. Kontrolny tarball zawiera bieżącą wersję z manifestu.

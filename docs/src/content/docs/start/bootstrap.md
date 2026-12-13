@@ -7,13 +7,15 @@ order: 5
 **Warstwa Bootstrapa jest opcjonalna.** To osobny plik, a nie część `plossy.min.css` — załaduj go po Plossy, gdy chcesz, żeby działały nazwy klas z Bootstrapa:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.11/dist/plossy.bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plossy@0.12/dist/plossy.bootstrap.min.css" />
 ```
 
 Sam Plossy nie potrzebuje ani Bootstrapa, ani tej warstwy: każdy komponent działa na samych klasach `pl-*`.
 
 Arkusz CSS używa nazw z Bootstrapa 5 i klas wspólnych dla obu wersji, np. `.form-control`. Obsługuje też klasy Bootstrapa 4 `.sr-only`, `.sr-only-focusable`, `.custom-select` i jej rozmiary, `.custom-range`, `.no-gutters`, `.btn-block` oraz narzędzia lewego i prawego marginesu i wyrównania tekstu. Te dwie ostatnie grupy zachowują fizyczne strony w RTL. Kierunki logiczne zapewniają `.ms-*`, `.me-*`, `.text-start` i `.text-end`. Klasy takie jak `.close` i `.custom-control` wymagają odpowiedniej struktury Bootstrapa 5. Adapter JavaScript obsługuje opisane niżej widżety i atrybuty obu wersji.
+
+Atrybuty Bootstrapa w adapterze zachowują swoją składnię. Przy zamianie na natywny Tooltip lub Popover Plossy zastosuj nowy podział tekstu i opcji. [Migration](/pl/docs/guides/migration/#tooltip-popover-notification)
 
 ## Narzędzia
 
@@ -155,7 +157,7 @@ Czym adapter różni się od Bootstrapa:
 
 - **Kolejność obsługi kliknięcia w modalu.** Zarówno `data-toggle="modal"`, jak i `data-bs-toggle="modal"` działają po dotarciu kliknięcia do dokumentu w fazie bąbelkowania. Bootstrap 5 obsługuje swój atrybut wcześniej, w fazie przechwytywania. W Plossy `stopPropagation()` w obsłudze przycisku blokuje przełączenie z atrybutu. Samo `preventDefault()` anuluje akcję domyślną przeglądarki, a anulowanie `show.bs.modal` lub `hide.bs.modal` blokuje akcję modala. Dla jednego kliknięcia wybierz jeden sposób otwierania: atrybut albo własny handler wywołujący `show()`. Połączenie obu sposobów może zamknąć okno zaraz po jego otwarciu.
 - **Tooltip i popover nie wymagają inicjalizacji.** W Bootstrapie trzeba wywołać `new bootstrap.Tooltip(el)` dla każdego elementu; tutaj wystarczy atrybut `data-bs-toggle="tooltip"` — instancja powstaje przy pierwszym najechaniu, fokusie albo kliknięciu. Kod, który inicjalizuje je ręcznie, działa bez zmian.
-- **HTML w tooltipie i popoverze tylko z JavaScriptu.** `data-bs-html="true"` jest ignorowane, bo atrybuty `data-*` w sklepach i CMS-ach mogą pochodzić od użytkowników. `new bootstrap.Popover(el, { html: true, content: '<b>…</b>' })` działa. Gdy przy `html: true` treść i tak jest czytana z atrybutu (`title`, `data-bs-title`, `data-bs-content`), adapter najpierw ją oczyszcza: zostaje proste formatowanie (`b`, `i`, `a`, `img`, listy…), a znikają skrypty, atrybuty `on*` i adresy `javascript:`. Treść przekazana z JavaScriptu trafia do dymka bez zmian.
+- **HTML w tooltipie i popoverze tylko z JavaScriptu.** `data-bs-html="true"` jest ignorowane, bo atrybuty `data-*` w sklepach i CMS-ach mogą pochodzić od użytkowników. `new bootstrap.Popover(el, { html: true, content: '<b>…</b>' })` działa. Gdy przy `html: true` treść i tak jest czytana z atrybutu (`title`, `data-bs-title`, `data-bs-content`), adapter najpierw ją oczyszcza: zostaje proste formatowanie (`b`, `i`, `a`, `img`, listy…), a znikają skrypty, atrybuty `on*` i adresy `javascript:`. Treść przekazana z JavaScriptu trafia do dymka bez zmian. Jeżeli funkcja tytułu nie zwróci wartości, adapter sanitizuje zastępczy tytuł odczytany z elementu.
 - **Opcje JSON.** `data-bs-config='{"keyboard":false,"backdrop":"static"}'` podaje ustawienia domyślne widżetu. Pojedynczy atrybut ma pierwszeństwo przed JSON-em, a jawne opcje JavaScriptu mają pierwszeństwo przed oboma. Adapter sprawdza obsługiwane klucze i typy osobno dla każdego widżetu. Pomija błędny JSON, nieznane klucze i niepoprawne wartości. Tooltip i Popover nadal przyjmują zaufany HTML i własny kontener tylko z JavaScriptu.
 - **Opóźnienia.** W Toast `data-bs-delay` określa czas do automatycznego ukrycia. Tooltip i Popover przyjmują liczbę milisekund lub osobne opóźnienia pokazania i ukrycia, np. `data-bs-delay='{"show":150,"hide":80}'`. Opóźnienia dotyczą najechania, fokusu i kliknięcia. Wywołania `show()`, `hide()` i `toggle()` działają od razu. Wyłączenie tooltipa lub popovera blokuje jego otwarcie i anuluje oczekujące pokazanie. Zaplanowane ukrycie nadal następuje po swoim opóźnieniu.
 - **Pozycjonowanie.** Menu, tooltip i popover korzystają z pozycjonowania Plossy względem obszaru widocznego. Do Tooltip i Popover służy `placement`, a do menu klasy kierunku rozwijania. `popperConfig` zależy od modyfikatorów Poppera i po podaniu wyświetla ostrzeżenie. Opcje Poppera `offset` i `boundary` są pomijane.
@@ -169,6 +171,9 @@ Czym adapter różni się od Bootstrapa:
 - **TypeScript.** `dist/plossy.bootstrap.d.ts` opisuje to, co adapter naprawdę ma: jedenaście klas z opcjami, metodami i zdarzeniami (`show.bs.modal`…) oraz globalny obiekt `bootstrap`. Wczytasz je przez `import 'plossy/dist/plossy.bootstrap.js'`. Plik jest zwykłym skryptem, który definiuje obiekt globalny i niczego nie eksportuje, dlatego klasy można importować tylko jako typy (`import type { Modal } from 'plossy/dist/plossy.bootstrap.js'`); w działającym kodzie używaj `bootstrap.Modal`. API Bootstrapa, którego adapter nie implementuje (`bootstrap.Button`, `popperConfig`…), nie jest zadeklarowane, więc kompilator je wskaże. Wywołania wtyczek jQuery (`$(el).modal('show')`) działają, ale nie mają typów.
 - **`autoClose` z JavaScriptu.** `new bootstrap.Dropdown(el, { autoClose: 'outside' })` działa tak jak atrybut `data-bs-auto-close`.
 - Wygląd pochodzi z Plossy: modal, offcanvas, dropdown, zakładki, pigułki, akordeon, tooltip i popover dziedziczą style odpowiednich komponentów Plossy, a toast, karuzela i navbar są zbudowane na tokenach Plossy. Nie jest identyczny z Bootstrapem co do piksela. Kod, który sięga do prywatnych pól Bootstrapa (`_config`, `_popper`), może wymagać poprawki.
+
+- **Brak elementu docelowego.** `getInstance()` zwraca `null`. `getOrCreateInstance()` i konstruktor dla brakującego celu albo błędnego selektora zwracają nieaktywną instancję. Jej metody, w tym wielokrotne `dispose()`, nie zmieniają strony. Z chwilą pojawienia się elementu kolejne wywołanie fabryki może go zainicjalizować. Bootstrap 5.3.3 nie gwarantuje takiego zachowania, a w Bootstrapie 4.6.2 wywołanie wtyczki jQuery na pustym zbiorze działa bez tworzenia instancji. [Bootstrap 5](https://github.com/twbs/bootstrap/blob/v5.3.3/js/src/modal.js#L60-L70) · [Bootstrap 4](https://github.com/twbs/bootstrap/blob/v4.6.2/js/src/modal.js#L498-L511)
+
 
 ## Zakres
 

@@ -1,65 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { accentCatalog } from './accent-catalog.mjs';
+import { optional, required } from './component-catalog.mjs';
 
 const scss = fileURLToPath(new URL('../src/scss/', import.meta.url));
-
-// Required modules style generated markup or a documented part of the component.
-// Optional modules style author-composed markup or options that use another widget.
-const required = {
-  alert: ['close'],
-  drop: ['icon'],
-  form: ['form-fields', 'form-extras'],
-  'form-extras': ['form-fields'],
-  lightbox: ['close', 'slidenav'],
-  modal: ['button', 'close', 'form-fields'],
-  notification: ['close', 'icon'],
-  offcanvas: ['close'],
-  popover: ['close'],
-  slideshow: ['slider'], // Shared fallback rules for both carousels live in the Slider partial.
-  sticky: ['utility/animation'],
-  toggle: ['utility/animation'],
-  scrollspy: ['utility/animation'],
-};
-
-const optional = {
-  alert: ['icon'],
-  article: ['avatar'],
-  avatar: ['icon'],
-  badge: ['button', 'icon'],
-  breadcrumb: ['icon'],
-  button: ['badge', 'icon', 'spinner'],
-  card: ['image'],
-  chip: ['icon'],
-  combobox: ['form'],
-  comment: ['icon'],
-  datepicker: ['form-fields'],
-  drop: ['badge', 'label', 'nav'],
-  form: ['button', 'icon', 'combobox'],
-  grid: ['divider'],
-  iconnav: ['icon', 'badge'],
-  label: ['icon'],
-  list: ['icon', 'badge', 'label'],
-  marker: ['icon'],
-  modal: ['form', 'toggle'],
-  nav: ['icon', 'badge', 'label'],
-  navbar: ['drop', 'icon'],
-  offcanvas: ['button', 'nav', 'toggle'],
-  overlay: ['icon'],
-  pagination: ['icon'],
-  range: ['form'],
-  search: ['button', 'icon'],
-  slider: ['slidenav', 'dotnav', 'thumbnav'],
-  slideshow: ['slidenav', 'dotnav', 'thumbnav'],
-  spinner: ['button'],
-  stepper: ['icon'],
-  sticky: ['navbar'],
-  subnav: ['icon', 'switcher'],
-  switcher: ['tab', 'subnav', 'nav'],
-  tab: ['icon', 'switcher'],
-  totop: ['icon'],
-  upload: ['form', 'button', 'progress', 'icon'],
-};
 
 const imports = (file, folder) => [...readFileSync(join(scss, file), 'utf8')
   .matchAll(new RegExp(`^@use '${folder}/([a-z-]+)';`, 'gm'))].map((match) => match[1]);
@@ -72,6 +17,7 @@ export function cssCatalog() {
     if (sass.length) sources[file] = sass;
   }
 
+  const { accents, baseAccent } = accentCatalog();
   add('base', 'css/base.css', 'tokens', 'base');
   const componentOrder = imports('_components.scss', 'components');
   const componentFiles = readdirSync(join(scss, 'components')).filter((file) => file.endsWith('.scss')).map((file) => file.slice(1, -5));
@@ -92,6 +38,9 @@ export function cssCatalog() {
   add('scrollspy', null);
   const components = Object.keys(entries).slice(1).filter((name) => name !== 'form-extras');
 
+  add('base/selective', 'css/base-selective.css', 'modular-tokens', 'base');
+  for (const { id } of accents) add(`accent/${id}`, `css/accents/${id}.css`);
+
   add('utilities', 'css/utilities.css', 'utilities', 'hidden');
   add('shared', 'css/shared.css', 'utilities/shared', 'utilities/inverse', 'hidden');
   const utilities = imports('_utilities.scss', 'utilities');
@@ -109,5 +58,7 @@ export function cssCatalog() {
       if (!Object.hasOwn(entries, dependency)) throw new Error(`Unlisted CSS dependency for ${name}: ${dependency}`);
     }
   }
-  return { manifest: { components, utilities, presets, loadOrder: Object.keys(entries), entries }, sources };
+  const order = Object.keys(entries).filter((name) => name !== 'base/selective' && !name.startsWith('accent/'));
+  const loadOrder = [order[0], 'base/selective', ...accents.map(({ id }) => `accent/${id}`), ...order.slice(1)];
+  return { manifest: { components, utilities, presets, accents, baseAccent, loadOrder, entries }, sources };
 }

@@ -1,0 +1,35 @@
+name: Download verified npm candidate
+description: Check the exact archive from the pack job before using its contents
+inputs:
+  artifact-id:
+    required: true
+    description: Artifact ID from upload-artifact
+  sha256:
+    required: true
+    description: SHA-256 of the tgz, supplied separately by the pack job
+  restore-dist:
+    default: 'false'
+    description: Extract dist for tests and the local documentation build
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
+      run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+    - uses: actions/download-artifact@v4
+      with:
+        artifact-ids: ${{ inputs.artifact-id }}
+        merge-multiple: true
+        path: ${{ runner.temp }}/candidate
+    - shell: bash
+      env:
+        EXPECTED_SHA256: ${{ inputs.sha256 }}
+        RESTORE_DIST: ${{ inputs.restore-dist }}
+      run: |
+        file=$(node build/verify-tarball.mjs "$RUNNER_TEMP/candidate" "$EXPECTED_SHA256")
+        echo "PLOSSY_TARBALL=$file" >> "$GITHUB_ENV"
+        echo "EXPECTED_SHA256=$EXPECTED_SHA256" >> "$GITHUB_ENV"
+        if [[ "$RESTORE_DIST" == true ]]; then
+          tar -xzf "$file" --strip-components=1 package/dist
+        fi

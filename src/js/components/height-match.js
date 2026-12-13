@@ -16,13 +16,19 @@ class HeightMatch extends Component {
   static primary = 'target';
 
   init() {
-    this.update = rafThrottle(() => this.match());
+    const { signal } = this;
+    const update = this.update = rafThrottle(() => this.match(), signal);
     this.observed = new Set();
+    this.onDestroy(() => {
+      update.cancel();
+      this.observed.clear();
+      this.observer?.disconnect();
+      this.observer = null;
+    });
 
     if (typeof ResizeObserver === 'function') {
       this.observer = new ResizeObserver(this.update);
       this.observer.observe(this.el);
-      this.onDestroy(() => this.observer.disconnect());
     }
     // Content added or changed later.
     const mutations = new MutationObserver(this.update);
@@ -31,8 +37,7 @@ class HeightMatch extends Component {
 
     this.on(window, 'resize', this.update, { passive: true });
     this.on(window, 'load', this.update);
-    const { signal } = this;
-    document.fonts?.ready.then(() => !signal.aborted && this.update()).catch(() => {});
+    document.fonts?.ready.then(() => !signal.aborted && update()).catch(() => {});
 
     this.match();
   }
@@ -50,18 +55,24 @@ class HeightMatch extends Component {
   }
 
   match() {
+    if (this.signal.aborted) return;
     const targets = this.targets;
 
-    if (this.observer) {
-      for (const target of targets) {
-        if (this.observed.has(target)) continue;
-        this.observed.add(target);
-        this.observer.observe(target);
-      }
+    const current = new Set(targets);
+    for (const target of this.observed) {
+      if (current.has(target)) continue;
+      this.observer?.unobserve(target);
+      this.observed.delete(target);
+      this._release(target, ':min-height');
+    }
+    for (const target of targets) {
+      if (this.observed.has(target)) continue;
+      this.observed.add(target);
+      this.observer?.observe(target);
     }
 
     // Measure natural heights (without the previous equalization).
-    targets.forEach((target) => this.style(target, 'min-height', null));
+    targets.forEach((target) => this._release(target, ':min-height'));
     const measured = targets.map((target) => {
       const rect = target.getBoundingClientRect();
       return { target, top: Math.round(rect.top), height: target.offsetHeight };
@@ -116,11 +127,12 @@ class HeightViewport extends Component {
   };
 
   init() {
-    this.update = rafThrottle(() => this.resize());
+    const { signal } = this;
+    const update = this.update = rafThrottle(() => this.resize(), signal);
+    this.onDestroy(update.cancel);
     this.on(window, 'resize', this.update, { passive: true });
     this.on(window, 'load', this.update);
-    const { signal } = this;
-    document.fonts?.ready.then(() => !signal.aborted && this.update()).catch(() => {});
+    document.fonts?.ready.then(() => !signal.aborted && update()).catch(() => {});
     if (typeof ResizeObserver === 'function' && this.options.expand) {
       const observer = new ResizeObserver(this.update);
       observer.observe(document.body);
@@ -141,6 +153,7 @@ class HeightViewport extends Component {
   }
 
   resize() {
+    if (this.signal.aborted) return;
     const { el, options } = this;
     if (!el.getClientRects().length) return;
     const min = Number(options.min) || 0;

@@ -5,11 +5,14 @@ import { bare } from './helpers.mjs';
 test('release publishes only after the reusable browser and type checks pass', () => {
   const release = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
   const checks = readFileSync(new URL('../.github/workflows/test.yml', import.meta.url), 'utf8');
-  expect(release).toMatch(/^  verify:\s+uses: \.\/\.github\/workflows\/test\.yml\s+publish:\s+needs: verify\b/m);
+  expect(release).toMatch(/^  verify:\s+uses: \.\/\.github\/workflows\/test\.yml\s+with:\s+full_cascade: true\s+publish:\s+needs: verify\b/m);
   expect(checks).toMatch(/^  workflow_call:/m);
   expect(checks).toMatch(/playwright install --with-deps chromium/);
   expect(checks).toMatch(/browser: \[firefox, webkit\]/);
+  expect(checks).toMatch(/^  cascade:\s+needs: package\s+if: inputs\.full_cascade[\s\S]*browser: \[chromium, firefox, webkit\][\s\S]*run: npm run test:layers -- --project=/m);
   expect(checks).toContain('run: npm run typecheck');
+  // Both jobs must discover all required invariant specs, including Trust Boundary Integrity.
+  expect(checks.match(/^[ \t]*run: npx playwright test[ \t]*$/gm)).toHaveLength(2);
 });
 
 test('Strength change reports the score and rules without including the password', async ({ page }) => {
@@ -296,7 +299,7 @@ test('Slider dot links support Space alongside native button activation', async 
 test('Tooltip remains readable across the gap, while hovered and while keyboard focus stays', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bare(page, `<button id="trigger" style="position:fixed;left:200px;top:200px"
-      data-pl-tooltip="title: Read this hint; pos: bottom; delay: 0; offset: 30">Hover here</button>
+      data-pl-tooltip="Read this hint" data-pl-tooltip-options="pos: bottom; delay: 0; offset: 30">Hover here</button>
     <button id="other" style="position:fixed;left:40px;top:40px">Other control</button>`);
   const trigger = page.locator('#trigger');
   const tooltip = page.getByRole('tooltip');
@@ -326,7 +329,7 @@ test('Tooltip remains readable across the gap, while hovered and while keyboard 
 const hoverMarkup = `
   <button id="toggle" type="button" data-pl-toggle="target: #panel; mode: hover">Toggle</button>
   <div id="panel" hidden>Panel</div>
-  <button id="popover" type="button" data-pl-popover="content: Hint; mode: hover; delay-show: 0; delay-hide: 0">Popover</button>
+  <button id="popover" type="button" data-pl-popover="Hint" data-pl-popover-options="mode: hover; delay-show: 0; delay-hide: 0">Popover</button>
 `;
 
 test('hover Toggle and Popover keep an open surface on a mouse click without pointerType', async ({ page }) => {

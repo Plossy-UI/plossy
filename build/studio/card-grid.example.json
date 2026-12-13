@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "plossyVersion": "0.12.0",
+  "title": "Card and Grid",
+  "lang": "en",
+  "nodes": [
+    {
+      "id": "layout",
+      "kind": "grid",
+      "props": { "columns": { "base": "1-1", "m": "1-2" } },
+      "scope": { "style": "toy", "theme": "dark" },
+      "slots": {
+        "cells": [
+          {
+            "id": "first",
+            "kind": "cell",
+            "slots": {
+              "body": [
+                {
+                  "id": "panel",
+                  "kind": "card",
+                  "props": { "variant": "outline", "labelledBy": "panel-title" },
+                  "scope": { "theme": "light", "accent": "ink" },
+                  "slots": {
+                    "header": [
+                      { "id": "panel-title", "kind": "heading", "props": { "text": "Project details" } }
+                    ],
+                    "body": [
+                      {
+                        "id": "inner-grid",
+                        "kind": "grid",
+                        "slots": {
+                          "cells": [
+                            {
+                              "id": "inner-cell",
+                              "kind": "cell",
+                              "props": { "width": { "base": "1-1", "s": "1-2" } },
+                              "slots": {
+                                "body": [
+                                  {
+                                    "id": "inner-card",
+                                    "kind": "card",
+                                    "scope": {
+                                      "accent": "custom",
+                                      "tokens": { "--pl-accent-l": 0.53, "--pl-accent-c": 0.12, "--pl-accent-h": 245 }
+                                    },
+                                    "slots": {
+                                      "body": [
+                                        { "id": "inner-copy", "kind": "text", "props": { "text": "Nested card" } }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "second",
+            "kind": "cell",
+            "slots": {
+              "body": [
+                {
+                  "id": "another",
+                  "kind": "card",
+                  "slots": {
+                    "body": [{ "id": "another-copy", "kind": "text", "props": { "text": "Another card" } }]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

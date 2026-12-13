@@ -105,7 +105,7 @@ class Parallax extends Component {
   };
 
   init() {
-    const { el, options } = this;
+    const { options, signal } = this;
     this.props = {};
     for (const name of Object.keys(PROPS)) {
       if (options[name] !== null && options[name] !== '') this.props[name] = parseStops(options[name], name);
@@ -114,10 +114,12 @@ class Parallax extends Component {
     this.visible = true;
     this.progress = -1;
     this.applied = false;
+    this.image = null;
 
     if (!Object.keys(this.props).length) return;
 
-    this.update = rafThrottle(() => this.refresh());
+    this.update = rafThrottle(() => this.refresh(), signal);
+    this.onDestroy(this.update.cancel);
     this.on(window, 'scroll', () => this.visible && this.update(), { passive: true });
     this.on(window, 'resize', () => this.refresh(true), { passive: true });
     this.on(window, 'load', () => this.refresh(true));
@@ -129,6 +131,7 @@ class Parallax extends Component {
       // Nothing to compute off-screen; the margin covers transform offsets.
       const observer = new IntersectionObserver(
         ([entry]) => {
+          if (signal.aborted) return;
           this.visible = entry.isIntersecting;
           if (this.visible) this.refresh();
         },
@@ -158,14 +161,16 @@ class Parallax extends Component {
 
   /** Enlarges the background so moving it never reveals empty edges. */
   prepareBackground() {
-    const { el } = this;
+    const { el, signal } = this;
     const source = getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
     if (!source) return;
     const image = new Image();
     image.onload = () => {
+      if (signal.aborted) return;
       this.image = { width: image.naturalWidth, height: image.naturalHeight };
       this.refresh(true);
     };
+    this.onDestroy(() => { image.onload = null; });
     image.src = source;
   }
 

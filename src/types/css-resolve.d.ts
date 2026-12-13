@@ -2,6 +2,8 @@
 export interface CssSelection {
   components?: readonly string[];
   presets?: readonly string[];
+  /** Omit for all built-in accents, or supply an explicit list (including an empty list). */
+  accents?: readonly string[];
   utilities?: 'minimal' | 'all' | readonly string[];
 }
 

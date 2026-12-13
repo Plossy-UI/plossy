@@ -65,7 +65,7 @@ export async function editorData() {
 
   const attributes = [...components.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, { C, page }]) => {
+    .flatMap(([name, { C, page }]) => {
       const options = docs.get(`${pascal(name)}Options`) || {};
       const scriptOnly = new Set(C.scriptOnly || []);
       const rows = Object.entries(C.defaults)
@@ -85,7 +85,15 @@ export async function editorData() {
         });
       const lead = C.primary ? `A bare value sets \`${kebab(C.primary)}\`. ` : '';
       const description = `Plossy ${name}. ${lead}Options as \`key: value; key: value\`.${rows.length ? `\n\n${rows.join('\n')}` : ''}`;
-      return { name: `data-pl-${name}`, description, url: urls.get(name) || urls.get(page) || `${site}/docs/` };
+      const attribute = `data-pl-${name}`;
+      const url = urls.get(name) || urls.get(page) || `${site}/docs/`;
+      if (!C.literalContent) return [{ name: attribute, description, url }];
+      const list = [
+        { name: attribute, description: `Literal text for Plossy ${name}. Set options separately in \`${attribute}-options\`.`, url },
+        { name: `${attribute}-options`, description: `Author-controlled options for Plossy ${name} (JSON or \`key: value; key: value\`).\n\n${rows.join('\n')}`, url },
+      ];
+      if (name === 'popover') list.push({ name: 'data-pl-popover-content', description: 'Allows a declaratively configured Popover to move this element while open.', url });
+      return list;
     });
 
   writeFileSync(

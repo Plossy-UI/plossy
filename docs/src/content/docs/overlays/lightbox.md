@@ -88,14 +88,16 @@ Atrybut `data-pl-lightbox` może stać bezpośrednio na odnośniku — powstaje 
 
 ## Wideo i iframe
 
-Typ pozycji rozpoznawany jest po adresie: pliki `.mp4`, `.webm` i podobne otwierają się w odtwarzaczu `<video controls>`, a adresy YouTube i Vimeo zamieniane są na osadzony odtwarzacz. Typ można też wymusić atrybutem `data-type="image | video | iframe"` — np. dla obrazów bez rozszerzenia w adresie lub dowolnej strony w `iframe`. Plakat wideo ustawisz przez `data-poster`.
+Galeria zadeklarowana w HTML przyjmuje iframe z tego samego originu oraz rozpoznawane linki odtwarzaczy YouTube i Vimeo. Pozostałe odnośniki HTTP(S) działają jak zwykłe linki. Aby osadzić zaufaną zewnętrzną stronę, przekaż jawnie pozycję `{ source, type: 'iframe' }` do `Plossy.lightboxPanel()`. Sandbox nadal obowiązuje, a osadzana strona musi zezwalać na wyświetlanie w ramce.
+
+Typ pozycji rozpoznawany jest po adresie: pliki `.mp4`, `.webm` i podobne otwierają się w odtwarzaczu `<video controls>`, a adresy YouTube i Vimeo zamieniane są na osadzony odtwarzacz. Typ można też wymusić atrybutem `data-type="image | video | iframe"` — np. dla obrazów bez rozszerzenia w adresie lub strony z tego samego originu w `iframe`. Plakat wideo ustawisz przez `data-poster`.
 
 ```html
 <div data-pl-lightbox>
   <a href="/media/prezentacja.mp4" data-poster="/img/photo-4.svg" data-caption="Prezentacja produktu">Film MP4</a>
   <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">YouTube</a>
   <a href="https://vimeo.com/76979871">Vimeo</a>
-  <a href="https://example.com/mapa" data-type="iframe">Dowolna strona</a>
+  <a href="/pl/examples/" data-type="iframe">Galeria przykładów</a>
   <a href="/api/obraz/42" data-type="image">Obraz bez rozszerzenia</a>
 </div>
 ```
@@ -153,6 +155,8 @@ Opcje przekazujesz w atrybucie: `data-pl-lightbox="animation: fade; thumbs: true
 | `thumbs` | boolean | `false` | Pasek miniatur na dole. |
 | `counter` | boolean | `true` | Licznik pozycji „3 / 8". |
 | `sandbox` | boolean \| string | `true` | Uruchamia osadzone strony (`iframe`) w piaskownicy. `true` dobiera profil: odtwarzacze YouTube i Vimeo dostają to, czego potrzebują, a każda inna strona jest w pełni odizolowana od Twojej. Możesz też podać własną listę, np. `allow-scripts allow-forms`, albo `false`, żeby wyłączyć piaskownicę. Tylko opcja JavaScript. |
+
+Galerie otwierane z atrybutów zachowują domyślną izolację. Wyjątki z globalnego `Lightbox.defaults.sandbox` przenieś do jawnej konfiguracji konkretnej zaufanej galerii lub panelu, np. `Plossy.lightbox("#gallery").configure({ sandbox: false })`.
 
 
 ### Bezpieczne adresy

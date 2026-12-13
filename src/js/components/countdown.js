@@ -22,7 +22,8 @@ class Countdown extends Component {
   static schema = {
     seconds: { type: 'number', min: 0, max: 31536000000 },
     pad: { type: 'number', min: 0, max: 10, integer: true },
-    date: { type: ['number', 'string', 'date'], nullable: true },
+    date: { type: ['number', 'string', 'date'], nullable: true,
+      validate: (value) => value == null || value === '' || Number.isFinite(new Date(value).getTime()) || 'must be a valid date' },
     autostart: { type: 'boolean' },
     reload: { type: 'boolean' },
   };
@@ -30,6 +31,9 @@ class Countdown extends Component {
 
   init() {
     this.timer = null;
+    this.operation = 0;
+    this.flips = new Map();
+    this.srKey = null;
     this.target = 0;
     this.remaining = 0; // ms left when stopped
     this.ended = false;
@@ -57,6 +61,7 @@ class Countdown extends Component {
     this.el.append(this.sr);
     this.onDestroy(() => {
       this.stop();
+      this.flips.forEach((finish) => finish());
       this.sr.remove();
       original.forEach((nodes, cell) => cell.replaceChildren(...nodes));
     });
@@ -65,14 +70,14 @@ class Countdown extends Component {
       if (!document.hidden && this.timer) this.tick();
     });
 
-    this.reset(false);
+    this.reset();
     if (this.options.autostart) this.start();
   }
 
   resolveTarget() {
     const { date, seconds } = this.options;
     if (date !== '' && date !== null && date !== undefined) {
-      const time = typeof date === 'number' ? date : Date.parse(date);
+      const time = new Date(date).getTime();
       if (!Number.isNaN(time)) return time;
       console.warn(`[Plossy] countdown: invalid date "${date}"`);
     }
@@ -84,16 +89,18 @@ class Countdown extends Component {
   }
 
   start() {
-    if (this.running || this.ended) return;
+    if (this.signal.aborted || this.running || this.ended) return;
     // A relative countdown resumes where it stopped.
     if (this.relative) this.target = Date.now() + this.remaining;
     this.addClass(this.el, 'pl-countdown-running');
+    this.operation++;
     this.timer = 0;
     this.tick();
   }
 
   /** Stops (for absolute dates time keeps running). */
   stop() {
+    this.operation++;
     if (this.timer === null) return;
     clearTimeout(this.timer);
     this.timer = null;
@@ -102,27 +109,35 @@ class Countdown extends Component {
   }
 
   reset(options) {
+    if (this.signal.aborted) return;
+    const patch = options === undefined ? null : this._validatedPatch(options);
+    if (options !== undefined && !patch) return;
     const wasRunning = this.running;
     this.stop();
-    if (options && typeof options === 'object') {
-      if ('seconds' in options && !('date' in options)) this.options.date = '';
-      Object.assign(this.options, options);
+    this.flips.forEach((finish) => finish());
+    if (patch) {
+      if (Object.hasOwn(patch, 'seconds') && !Object.hasOwn(patch, 'date')) this.options.date = '';
+      Object.assign(this.options, patch);
     }
     const { date } = this.options;
-    this.relative = date === '' || date === null || date === undefined || Number.isNaN(typeof date === 'number' ? date : Date.parse(date));
+    this.relative = date === '' || date === null || date === undefined || Number.isNaN(new Date(date).getTime());
     this.target = this.resolveTarget();
     this.remaining = Math.max(0, this.target - Date.now());
     this.total = this.remaining;
     this.ended = false;
     for (const name of ['pl-countdown-ended', 'pl-countdown-finish']) this.toggleClass(this.el, name, false);
     this.render(this.remaining, false);
-    if (wasRunning || (options && typeof options === 'object' && this.options.autostart)) this.start();
+    if (wasRunning || (patch && this.options.autostart)) this.start();
   }
 
   tick() {
+    const { signal } = this;
+    if (signal.aborted || !this.running) return;
+    const operation = ++this.operation;
     clearTimeout(this.timer);
     const left = this.target - Date.now();
     this.render(Math.max(0, left));
+    if (signal.aborted || operation !== this.operation) return;
 
     if (left <= 0) {
       this.timer = null;
@@ -131,6 +146,7 @@ class Countdown extends Component {
       this.remaining = 0;
       this.addClass(this.el, 'pl-countdown-ended', 'pl-countdown-finish');
       this.emit('end');
+      if (signal.aborted || operation !== this.operation) return;
       if (this.options.reload && this.relative && this.options.seconds > 0) {
         this.reset();
         this.start();
@@ -138,7 +154,9 @@ class Countdown extends Component {
       return;
     }
     // Next tick right after the second boundary.
-    this.timer = setTimeout(() => this.tick(), (left % 1000) + 20);
+    this.timer = setTimeout(() => {
+      if (!signal.aborted && operation === this.operation) this.tick();
+    }, (left % 1000) + 20);
   }
 
   /** Splits the remaining time into the units present in the markup. */
@@ -182,6 +200,7 @@ class Countdown extends Component {
   renderCell(cell, text, animate) {
     let digits = [...cell.querySelectorAll(':scope > .pl-countdown-digit')];
     if (digits.length !== text.length) {
+      for (const digit of digits) this.flips.get(digit)?.();
       cell.textContent = '';
       digits = [...text].map(() => {
         const digit = document.createElement('span');
@@ -195,6 +214,7 @@ class Countdown extends Component {
       const next = text[index];
       const prev = digit.dataset.value;
       if (prev === next) return;
+      this.flips.get(digit)?.();
       digit.dataset.value = next;
       const incoming = document.createElement('span');
       incoming.textContent = next;
@@ -203,8 +223,15 @@ class Countdown extends Component {
         const outgoing = document.createElement('span');
         outgoing.className = 'pl-countdown-digit-out';
         outgoing.textContent = prev;
-        outgoing.addEventListener('animationend', () => outgoing.remove(), { once: true });
-        setTimeout(() => outgoing.remove(), 700);
+        const finish = () => {
+          clearTimeout(timer);
+          off();
+          this.flips.delete(digit);
+          outgoing.remove();
+        };
+        const off = this.on(outgoing, 'animationend', finish, { once: true });
+        const timer = setTimeout(finish, 700);
+        this.flips.set(digit, finish);
         digit.replaceChildren(incoming, outgoing);
       } else {
         digit.replaceChildren(incoming);

@@ -2,7 +2,7 @@
  * Resolve one stylesheet's worth of modules. Dependencies decide membership,
  * while the canonical Sass order decides precedence.
  */
-export function resolveFromManifest(manifest, { components = [], presets = [], utilities = 'minimal' } = {}) {
+export function resolveFromManifest(manifest, { components = [], presets = [], accents, utilities = 'minimal' } = {}) {
   const { entries, loadOrder } = manifest;
   const list = (values, allowed, kind) => {
     if (!Array.isArray(values)) throw new TypeError(`CSS ${kind} must be an array`);
@@ -23,7 +23,12 @@ export function resolveFromManifest(manifest, { components = [], presets = [], u
     selected.add(name);
   }
 
-  visit('base');
+  if (accents === undefined) {
+    visit('base');
+  } else {
+    visit('base/selective');
+    for (const id of list(accents, manifest.accents.map(({ id }) => id), 'accent')) visit(`accent/${id}`);
+  }
   for (const name of list(components, manifest.components, 'component')) visit(name);
   for (const name of list(presets, manifest.presets, 'preset')) {
     if (name !== 'soft') visit(`preset/${name}`);

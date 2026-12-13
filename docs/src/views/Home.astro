@@ -66,8 +66,10 @@ const features = [
           {t('home.pill', { version: pkg.version, count })}
           <span data-pl-icon="arrow-right"></span>
         </a>
-        <h1 class="home-title" set:html={t('home.titleHtml')} />
-        <p class="home-lead">{t('home.lead')}</p>
+        <h1 class="home-title">{t('home.title')} <em>{t('home.titleAccent')}</em></h1>
+        <p class="home-lead pl-margin-small-bottom">{t('home.lead')}</p>
+        <p class="pl-text-small pl-text-muted pl-margin-remove-top pl-margin-small-bottom">{t('home.facts')}</p>
+        <p class="pl-margin-remove-top pl-margin-medium-bottom"><em>{t('home.motto')}</em></p>
         <div class="home-actions">
           <a class="pl-button pl-button-primary pl-button-large" href={intro}>
             {t('home.start')}
@@ -166,10 +168,10 @@ const features = [
             <p class="home-tile-label">{t('home.tile.toasts')}</p>
             <p class="home-tile-note">{t('home.tile.toastsNote')}</p>
             <div class="home-row">
-              <button class="pl-button pl-button-small" type="button" data-pl-notification={`message: ${t('home.tile.successMessage')}; status: success`}>
+              <button class="pl-button pl-button-small" type="button" data-pl-notification={t('home.tile.successMessage')} data-pl-notification-options="status: success">
                 {t('home.tile.success')}
               </button>
-              <button class="pl-button pl-button-small" type="button" data-pl-notification={`message: ${t('home.tile.errorMessage')}; status: danger`}>
+              <button class="pl-button pl-button-small" type="button" data-pl-notification={t('home.tile.errorMessage')} data-pl-notification-options="status: danger">
                 {t('home.tile.error')}
               </button>
             </div>

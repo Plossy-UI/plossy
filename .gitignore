@@ -1,38 +1,56 @@
-# Zależności
+# Dependencies and generated builds
 node_modules/
-
-# Pliki generowane — powstają z `npm run dist` i `npm run docs`
 dist/
-docs/dist/
 docs/.astro/
-*.tgz
-plossy-docs.zip
 build/.indexnow-state.json
 /build/.bundle-variants/
 
-# Sekrety i ustawienia lokalne
+# Local configuration, editors and OS
 .env
 .env.*
 .npmrc
-
-# System i edytory
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Claude Code: ustawienia, pamięć i notatki lokalne
 .claude/
-# CLAUDE.md
+.agents/
+.codex/
+.aws/
 CLAUDE.local.md
-# AGENTS.md
+/CONVENTIONS.md
+/BUILDER-SELECTIVE-EXPORT.md
 
-# Notatki wewnętrzne
-CONVENTIONS.md
-*.log
-
-# Tests: results, report and local screenshot baselines (43 MB — recreated with `npm run test:snapshots`)
+# Test output only. Keep the API, screenshot and accessibility baselines.
 tests/.results/
 tests/.report/
-tests/snapshots/
-tests/known-violations
+test-results/
+playwright-report/
+blob-report/
+coverage/
+*.log
+
+# Local investigations, reports, measurements and telemetry
+/audit/
+/audit-*/
+/audyt/
+/audyt-*/
+/AUDIT-*.md
+/STABILIZATION-*.md
+/RELEASE-READINESS.md
+/measurements/
+/telemetry/
+/bench-results/
+*.jsonl
+*.heapsnapshot
+*.cpuprofile
+
+# Package archives, evidence bundles and their checksums
+*.tgz
+*.tgz.sha256
+*.tar
+*.tar.sha256
+*.tar.gz
+*.tar.gz.sha256
+*.zip
+*.zip.sha256

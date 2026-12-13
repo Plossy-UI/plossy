@@ -1,5 +1,5 @@
 import { clamp, Component, register, $, t } from '../core.js';
-import { onFormReset } from '../form-reset.js';
+import { onControlReset } from '../form-reset.js';
 
 /**
  * OTP: one-time code typed into separate boxes (created by JS).
@@ -58,6 +58,7 @@ class Otp extends Component {
 
     this.boxes = [];
     this.generated = [];
+    this.shakes = new Map();
     let group = null;
     for (let i = 0; i < length; i++) {
       if (!group || (options.separator > 0 && i % options.separator === 0)) {
@@ -180,9 +181,11 @@ class Otp extends Component {
       }
     });
 
-    onFormReset(this, this.input.form, () => this.clear());
+    this.cancelPendingReset = onControlReset(this, this.input, this.boxes, () => this.clear());
 
     this.onDestroy(() => {
+      this.shakes.forEach((timer) => clearTimeout(timer));
+      this.shakes.clear();
       this.generated.forEach((node) => node.remove());
       if (this.ownInput) this.input.remove();
     });
@@ -240,10 +243,26 @@ class Otp extends Component {
 
   /** Disallowed character — a short shake. */
   reject(box) {
-    box.classList.remove('pl-otp-shake');
-    void box.offsetWidth;
-    box.classList.add('pl-otp-shake');
-    setTimeout(() => box.classList.remove('pl-otp-shake'), 450);
+    this.shake(box);
+  }
+
+  shake(node) {
+    const { signal, shakes } = this;
+    this.stopShake(node);
+    this.toggleClass(node, 'pl-otp-shake', false);
+    void node.offsetWidth;
+    this.addClass(node, 'pl-otp-shake');
+    const timer = setTimeout(() => {
+      if (signal.aborted || shakes.get(node) !== timer) return;
+      this.stopShake(node);
+      this.toggleClass(node, 'pl-otp-shake', false);
+    }, 450);
+    shakes.set(node, timer);
+  }
+
+  stopShake(node) {
+    clearTimeout(this.shakes.get(node));
+    this.shakes.delete(node);
   }
 
   write(code, silent = false) {
@@ -278,6 +297,7 @@ class Otp extends Component {
   }
 
   setValue(code) {
+    this.cancelPendingReset();
     this.write(code ?? '');
   }
 
@@ -295,13 +315,10 @@ class Otp extends Component {
   /** Error state with a shake; `clear: true` clears the code. */
   error({ clear = false } = {}) {
     const { el, signal } = this;
-    for (const name of ['pl-otp-success', 'pl-otp-shake']) this.toggleClass(el, name, false);
-    void el.offsetWidth;
-    this.addClass(el, 'pl-otp-danger', 'pl-otp-shake');
+    this.toggleClass(el, 'pl-otp-success', false);
+    this.addClass(el, 'pl-otp-danger');
+    this.shake(el);
     this.boxes.forEach((box) => box.setAttribute('aria-invalid', 'true'));
-    setTimeout(() => {
-      if (!signal.aborted) this.toggleClass(el, 'pl-otp-shake', false);
-    }, 450);
     if (clear) {
       this.lastComplete = null;
       this.boxes.forEach((box) => { box.value = ''; });
@@ -312,6 +329,7 @@ class Otp extends Component {
 
   /** Success state (a wave across the boxes). */
   success() {
+    this.stopShake(this.el);
     for (const name of ['pl-otp-danger', 'pl-otp-shake']) this.toggleClass(this.el, name, false);
     this.addClass(this.el, 'pl-otp-success');
     this.boxes.forEach((box) => {
@@ -321,6 +339,7 @@ class Otp extends Component {
   }
 
   reset() {
+    this.stopShake(this.el);
     for (const name of ['pl-otp-danger', 'pl-otp-success', 'pl-otp-shake']) this.toggleClass(this.el, name, false);
     this.boxes.forEach((box) => box.removeAttribute('aria-invalid'));
   }

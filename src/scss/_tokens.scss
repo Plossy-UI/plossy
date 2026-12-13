@@ -1,6 +1,7 @@
 // Plossy — design tokens (CSS custom properties).
 // Default look: warm sandy neutrals + "iris" accent + lime "spark".
-@use 'sass:list';
+@forward 'accents' show $accents;
+@use 'accents';
 @use 'abstracts' as *;
 // Mixins (on-primary, derived, light, dark) are also available as tokens.derived etc.
 @forward 'tokens-mixins';
@@ -18,9 +19,7 @@
 
 // Match the specificity of preset defaults so their later rules can override Iris.
 :where(:root) {
-  --pl-accent-l: 0.52;
-  --pl-accent-c: 0.21;
-  --pl-accent-h: 282;
+  @include accents.channels(accents.$base-accent);
 }
 
 // Global scale and layout tokens inherit through style scopes.
@@ -145,20 +144,9 @@
 }
 
 // ── Accent presets
-$accents: (
-  'iris': (0.52, 0.21, 282),
-  'moss': (0.5, 0.115, 165),
-  'coral': (0.57, 0.19, 32),
-  'ocean': (0.53, 0.15, 245),
-  'plum': (0.5, 0.19, 340),
-  'ink': (var(--_pl-ink-accent-lightness), 0.015, 85),
-);
-
-@each $name, $v in $accents {
-  [data-pl-accent='#{$name}'] {
-    --pl-accent-l: #{list.nth($v, 1)};
-    --pl-accent-c: #{list.nth($v, 2)};
-    --pl-accent-h: #{list.nth($v, 3)};
+@each $name, $value in accents.$accents {
+  #{accents.selector($name)} {
+    @include accents.channels($value);
     @include on-primary;
     @include derived;
   }

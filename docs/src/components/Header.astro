@@ -1,5 +1,8 @@
 ---
 import { styles } from '../styles';
+import type { cssCatalog } from '../../../build/css-catalog.mjs';
+
+declare const __PLOSSY_CSS_MANIFEST__: ReturnType<typeof cssCatalog>['manifest'];
 import pkg from '../../../package.json';
 import LangSwitch from './LangSwitch.astro';
 import { useT, langFromPath, pathFor } from '../i18n';
@@ -11,14 +14,7 @@ interface Props {
 const { home = false, sidebar = false } = Astro.props;
 const lang = langFromPath(Astro.url.pathname);
 const t = useT(lang);
-const accents = [
-  ['iris', 'Iris'],
-  ['moss', 'Moss'],
-  ['coral', 'Coral'],
-  ['ocean', 'Ocean'],
-  ['plum', 'Plum'],
-  ['ink', 'Ink'],
-];
+const { accents } = __PLOSSY_CSS_MANIFEST__;
 ---
 
 <header class="docs-header" transition:name="docs-header" transition:animate="none">
@@ -71,7 +67,7 @@ const accents = [
 
     <div class="docs-accents" role="radiogroup" aria-label={t('accent.group')}>
       {
-        accents.map(([id, label]) => (
+        accents.map(({ id, label }) => (
           <label class="docs-accent" data-pl-accent={id} title={label}>
             <input type="radio" name="docs-accent-header" data-docs-accent={id} checked={id === 'iris'} aria-label={t('accent.item', { name: label })} />
             <span aria-hidden="true"></span>

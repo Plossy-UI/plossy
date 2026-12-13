@@ -4,6 +4,7 @@ import { lockScroll, unlockScroll } from './scroll-lock.js';
 import { tabbables } from './focus.js';
 import { dismissable } from './dismiss.js';
 import { connectLayerContext } from './layer-context.js';
+import { MAX_TIMER_DELAY } from './timers.js';
 
 const data = (el, name) => el.getAttribute(`data-bs-${name}`) ?? el.getAttribute(`data-${name}`);
 const having = (name) => `[data-bs-${name}], [data-${name}]`;
@@ -22,7 +23,8 @@ function jsonObject(value) {
   }
 }
 
-const validTime = (value) => Number.isFinite(value) && value >= 0 && value <= 2147483647;
+const nonnegativeTime = (value) => Number.isFinite(value) && value >= 0;
+const validTime = (value) => nonnegativeTime(value) && value <= MAX_TIMER_DELAY;
 const isBoolean = (value) => typeof value === 'boolean';
 const isString = (value) => typeof value === 'string';
 const oneOf = (...values) => (value) => values.includes(value);
@@ -35,6 +37,15 @@ const isSelector = (value) => {
     return false;
   }
 };
+function find(selector, closestTo) {
+  if (selector instanceof Element) return selector;
+  if (typeof selector !== 'string' || !selector) return null;
+  try {
+    return closestTo?.closest(selector) || document.querySelector(selector);
+  } catch {
+    return null;
+  }
+}
 const layerOptions = { backdrop: oneOf(true, false, 'static'), keyboard: isBoolean };
 const tipOptions = {
   title: isString,
@@ -65,7 +76,7 @@ function fire(el, type, kind, detail = {}, cancelable = false) {
   const name = `${type}.bs.${kind}`;
   const $ = window.jQuery;
   let prevented = false;
-  if ($) {
+  if (typeof $ === 'function' && typeof $.Event === 'function') {
     const jqEvent = $.Event(name, detail);
     $(el).trigger(jqEvent);
     prevented = jqEvent.isDefaultPrevented();
@@ -126,7 +137,7 @@ class Base {
 
   // `new` on an element that already has an instance returns that instance, so listeners are never doubled.
   constructor(element, config = {}) {
-    const el = typeof element === 'string' ? document.querySelector(element) : element;
+    const el = find(element);
     const existing = el && instances.get(el)?.get(new.target);
     if (existing) {
       Object.assign(existing._config, config || {});
@@ -178,7 +189,7 @@ class Base {
   }
 
   static getInstance(element) {
-    const el = typeof element === 'string' ? document.querySelector(element) : element;
+    const el = find(element);
     return (el && instances.get(el)?.get(this)) || null;
   }
 
@@ -206,7 +217,7 @@ class Base {
   }
 
   dispose() {
-    if (this._disposed) return;
+    if (!this._element || this._disposed) return;
     this._disposed = true;
     clearTimeout(this._step);
     this._step = 0;
@@ -248,7 +259,7 @@ class Collapse extends Base {
     const el = this._element;
     if (this._busy || this.shown) return;
     const parentSelector = this.option('parent', null);
-    const parent = parentSelector instanceof Element ? parentSelector : parentSelector ? el.closest(parentSelector) || document.querySelector(parentSelector) : null;
+    const parent = find(parentSelector, el);
     const open = parent ? [...parent.querySelectorAll('.collapse.show')].filter((other) => other !== el && !other.contains(el) && !el.contains(other)) : [];
     if (!this.allow(el, 'show', 'collapse', {})) return;
     open.forEach((other) => Collapse.getOrCreateInstance(other, { toggle: false }).hide());
@@ -526,8 +537,9 @@ class Layer extends Base {
     el.setAttribute('aria-hidden', 'true');
     el.removeAttribute('aria-modal');
     el.removeAttribute('role');
-    if (this._restore?.isConnected) this._restore.focus({ preventScroll: true });
+    const restore = this._restore;
     this._restore = null;
+    if (restore?.isConnected) restore.focus({ preventScroll: true });
   }
 
   focus() {
@@ -583,10 +595,22 @@ class Modal extends Layer {
 
   static kind = 'modal';
 
+  afterFocus(operation, done) {
+    // Focus handlers can reopen and even close the modal again. A stale
+    // operation must not replace the newer timer or complete its transition.
+    const current = () => this._operation === operation && !this._disposed;
+    if (!current()) return;
+    const el = this._element;
+    this.after(el.querySelector('.modal-dialog') || el, () => {
+      if (current()) done();
+    });
+  }
+
   show(relatedTarget) {
     const el = this._element;
     if (this.shown) return;
     if (!this.allow(el, 'show', 'modal', { relatedTarget })) return;
+    const operation = (this._operation = {});
     this.open(relatedTarget);
     this.hold();
     el.style.display = 'block';
@@ -595,18 +619,19 @@ class Modal extends Layer {
     reflow(el);
     el.classList.add('show');
     this.focus();
-    this.after(el.querySelector('.modal-dialog') || el, () => fire(el, 'shown', 'modal', { relatedTarget }));
+    this.afterFocus(operation, () => fire(el, 'shown', 'modal', { relatedTarget }));
   }
 
   hide() {
     const el = this._element;
     if (!this.shown) return;
     if (!this.allow(el, 'hide', 'modal', {})) return;
+    const operation = (this._operation = {});
     el.classList.remove('show');
     removeBackdrop(this._backdrop);
     this._backdrop = null;
     this.close();
-    this.after(el.querySelector('.modal-dialog') || el, () => {
+    this.afterFocus(operation, () => {
       this.free();
       el.style.display = 'none';
       fire(el, 'hidden', 'modal');
@@ -823,17 +848,19 @@ class Tooltip extends Base {
     return typeof value === 'function' ? value.call(this._element, this._element) : value;
   }
 
+  tipContent(name, fallback) {
+    const fromScript = this._config[name] != null;
+    const value = this.text(name);
+    return value == null ? { value: fallback() ?? '', trusted: false } : { value, trusted: fromScript };
+  }
+
   title() {
     const el = this._element;
-    return this.text('title') ?? el.getAttribute('data-bs-original-title') ?? el.getAttribute('data-original-title') ?? '';
+    return this.tipContent('title', () => el.getAttribute('data-bs-original-title') ?? el.getAttribute('data-original-title'));
   }
 
   hasContent() {
-    return Boolean(this.title());
-  }
-
-  given(name) {
-    return this._config[name] !== undefined && this._config[name] !== null;
+    return Boolean(this.title().value);
   }
 
   // HTML only with `html: true` set from JavaScript; content read from an attribute is sanitized first.
@@ -856,7 +883,7 @@ class Tooltip extends Base {
     const tip = document.createElement('div');
     tip.className = 'tooltip fade';
     tip.innerHTML = '<div class="tooltip-arrow"></div><div class="tooltip-inner"></div>';
-    this.fill(tip.lastChild, title, this.given('title'));
+    this.fill(tip.lastChild, title.value, title.trusted);
     return tip;
   }
 
@@ -912,7 +939,7 @@ class Tooltip extends Base {
     tip.setAttribute('role', 'tooltip');
     const container = this._config.container;
     // Inside a native modal dialog the tip must be in the dialog: the rest of the page is under its layer.
-    const explicit = container instanceof Element ? container : typeof container === 'string' && document.querySelector(container);
+    const explicit = find(container);
     if (explicit) explicit.append(tip);
     else this._layerContext = connectLayerContext(tip, el, el.closest('dialog[open]') || document.body, { onChange: () => this.update() });
     if (!this.canShow()) {
@@ -1054,11 +1081,11 @@ class Popover extends Tooltip {
   static placement = 'right';
 
   content() {
-    return this.text('content') ?? '';
+    return this.tipContent('content', () => '');
   }
 
   hasContent() {
-    return Boolean(this.title() || (this.canShow() && this.content()));
+    return Boolean(this.title().value || (this.canShow() && this.content().value));
   }
 
   build() {
@@ -1070,9 +1097,9 @@ class Popover extends Tooltip {
     tip.className = 'popover fade';
     tip.innerHTML = '<div class="popover-arrow"></div><h3 class="popover-header"></h3><div class="popover-body"></div>';
     const [, header, body] = tip.children;
-    if (title) this.fill(header, title, this.given('title'));
+    if (title.value) this.fill(header, title.value, title.trusted);
     else header.remove();
-    this.fill(body, content, this.given('content'));
+    this.fill(body, content.value, content.trusted);
     return tip;
   }
 }
@@ -1155,7 +1182,7 @@ const SLIDE_TO = '[data-bs-slide-to], [data-slide-to]';
 class Carousel extends Base {
   static METHODS = ['next', 'prev', 'nextWhenVisible', 'pause', 'cycle', 'to', 'dispose'];
   static dataOptions = {
-    interval: (value) => value === false || validTime(value),
+    interval: (value) => value === false || nonnegativeTime(value),
     keyboard: isBoolean, pause: oneOf(false, 'hover'), ride: oneOf(true, false, 'carousel'),
     touch: isBoolean, wrap: isBoolean,
   };
@@ -1233,7 +1260,7 @@ class Carousel extends Base {
     const active = this.items.find((item) => item.classList.contains('active'));
     const interval = (active && data(active, 'interval')) ?? this.option('interval', 5000);
     const delay = Number(interval);
-    if (interval !== false && delay > 0) this._interval = setInterval(() => this.nextWhenVisible(), delay);
+    if (nonnegativeTime(delay) && delay > 0) this._interval = setInterval(() => this.nextWhenVisible(), Math.min(delay, MAX_TIMER_DELAY));
   }
 
   slide(step, target) {
@@ -1325,7 +1352,7 @@ class ScrollSpy extends Base {
   refresh() {
     const el = this._element;
     const target = this.option('target', null);
-    const nav = target instanceof Element ? target : target ? document.querySelector(target) : null;
+    const nav = find(target);
     if (!nav) return;
     const page = this._scroller === window;
     const base = page ? 0 : el.getBoundingClientRect().top;
@@ -1427,6 +1454,7 @@ function onClick(event) {
   if (LAYERS[kind]) {
     if (trigger.matches('a, area')) event.preventDefault();
     const targets = targetsOf(trigger);
+    if (!targets.length) return;
     if (kind === 'modal') for (const other of [...layers]) if (other instanceof Modal && !targets.includes(other._element)) other.hide();
     for (const el of targets) LAYERS[kind].getOrCreateInstance(el).toggle(trigger);
   } else if (kind === 'collapse') {
@@ -1537,7 +1565,7 @@ const bridged = new WeakSet();
 
 // Bootstrap assigns its class's own jQuery interface, with the constructor attached.
 function hasBootstrapPlugins($) {
-  const fn = $?.fn;
+  const fn = typeof $ === 'function' && $.fn;
   return !!fn && pluginNames.some((name) => {
     const plugin = fn[name];
     if (typeof plugin !== 'function') return false;
@@ -1550,7 +1578,7 @@ function hasBootstrapPlugins($) {
 
 // $('#id').modal('show') and friends — the Bootstrap 4 way.
 function bridge($) {
-  if (!$?.fn || bridged.has($.fn)) return;
+  if (typeof $ !== 'function' || !$.fn || bridged.has($.fn)) return;
   bridged.add($.fn);
   const plugin = (Class, initial) =>
     function (argument, ...rest) {
@@ -1579,13 +1607,14 @@ function bridge($) {
   }
 }
 
-// Public methods of a disposed instance do nothing.
+// A missing target has no registration or resources. It uses the same inert public surface as a disposed instance.
 for (const Class of [Alert, Carousel, Collapse, Dropdown, Layer, Modal, Offcanvas, ScrollSpy, Tab, Toast, Tooltip]) {
   for (const name of Class.METHODS) {
-    if (name === 'dispose' || !Object.prototype.hasOwnProperty.call(Class.prototype, name)) continue;
+    if (!Object.hasOwn(Class.prototype, name)) continue;
     const method = Class.prototype[name];
     Class.prototype[name] = function (...args) {
-      if (!this._disposed) return method.apply(this, args);
+      if (this._element && !this._disposed) return method.apply(this, args);
+      if (name === 'isShown') return false;
     };
   }
 }
@@ -1594,7 +1623,11 @@ const adapter = { Alert, Carousel, Collapse, Dropdown, Modal, Offcanvas, Popover
 
 // Real Bootstrap on the page (5: window.bootstrap, 4: jQuery plugins) keeps handling its own markup —
 // also when it loads after the adapter.
-const present = typeof window !== 'undefined' && (window.bootstrap || hasBootstrapPlugins(window.jQuery));
+const present = typeof window !== 'undefined' && (
+  (Object.hasOwn(window, 'bootstrap') && window.bootstrap &&
+    !(window.bootstrap instanceof Element) && !(window.bootstrap instanceof HTMLCollection)) ||
+  hasBootstrapPlugins(window.jQuery)
+);
 const active = () => window.bootstrap === adapter && !hasBootstrapPlugins(window.jQuery);
 // Bootstrap took over: what the adapter still holds open is closed, the rest is Bootstrap's.
 const release = () => {

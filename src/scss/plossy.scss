@@ -1,4 +1,4 @@
 // Plossy — core + all style presets.
 // Separately: plossy.core.scss (core), styles/_{name}.scss (preset), plossy.bootstrap.scss (optional Bootstrap classes).
-@use 'core';
+@forward 'core';
 @use 'presets';

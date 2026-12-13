@@ -15,6 +15,8 @@ An attribute is all it takes. Plossy watches the document, so elements added lat
 
 Pass options in the attribute value as `key: value` pairs separated by semicolons. Write multi-word names with hyphens. Types (numbers, `true` / `false`) are detected automatically; you can also use JSON.
 
+Tooltip, Popover and Notification separate text from configuration. Put the literal text in `data-pl-tooltip`, `data-pl-popover` or `data-pl-notification` and keep application-controlled settings in the corresponding `-options` attribute. [Markup migration](/docs/guides/migration/#tooltip-popover-notification)
+
 ```html
 <div data-pl-accordion="multiple: true; duration: 200">…</div>
 <div data-pl-accordion='{"multiple": true, "duration": 200}'>…</div>
@@ -300,3 +302,19 @@ declare module 'plossy' {
 | `animationsDone(el)` | Promise resolved when the element's running CSS animations and transitions finish. |
 | `t(key, vars, el)`, `langOf(el)` | UI text in the element's language and its language tag (see [Localization](/docs/start/jezyki/)). |
 | `prefersReducedMotion()`, `isRtl(el)` | Reduced motion setting; whether the element is in right-to-left text. |
+
+### Distribution metadata
+
+Use `plossy/manifest.json` to read component IDs, usage scenarios, CSS recipes and the published ESM graph. Resolve stylesheet dependencies with `plossy/css/resolve`. Its `accents` option is optional. Omission selects the legacy base, an empty array selects the base without built-in accent modules, and a list adds just those named modules. In Sass, the configurable `$accents` map replaces the built-ins on the first `@use 'pkg:plossy'`.
+
+Builder lets you select full JS, modular ESM or no JS separately from CSS. Its npm output uses public imports such as `plossy/modal` and adds `plossy/locale/pl` for Polish ESM exports. The CDN output uses exact versions. Shared chunk names are build artifacts and public import specifiers are the stable interface.
+
+### Choosing a distribution
+
+**Full CDN** delivers all JS in one request. It suits projects that need many components or a short cold-load request chain. **Modular CDN** delivers minified modules with source maps and a shared Core. Use Builder to compare compressed bytes and request counts, especially when modules load further chunks. **A selective npm bundle** lets your bundler combine chosen entry points. In the measured profiles this reduced transfer and request counts compared with separate CDN files. Measure readiness on both cold and warm caches under the network conditions of your application.
+
+`plossy.esm.min.js` is the complete native ES module with a linked source map. Load it as `type="module` or import `plossy/dist/plossy.esm.min.js` from npm. It registers all components automatically and has the same exports and declarations as the readable `plossy.esm.js`. For component-level imports, keep using `plossy/<component>` and the shared Core.
+
+## Rejected option updates
+
+`configure()` checks the patch against the option schema before teardown. If a type or value fails validation, the console identifies the option and the existing options, state, and resources stay active. Numeric bounds still normalize values as described by each option. Datepicker and Popover use the same validation for `update()`, and Countdown uses it for `reset(options)`. Invalid options on the initial mount fall back to their schema defaults.

@@ -15,6 +15,7 @@ declare abstract class Base<Options = {}> {
   /** The Bootstrap API version the adapter follows (modules check it) — not full compatibility with it. */
   static readonly VERSION: string;
   static getInstance<T extends Base<any>>(this: new (element: Target, config?: any) => T, element: Target): T | null;
+  /** An invalid selector or a missing element returns an inert instance. Selecting again can find a later element. */
   static getOrCreateInstance<T extends Base<any>>(this: new (element: Target, config?: any) => T, element: Target, config?: T extends Base<infer O> ? O : never): T;
   /** On an element that already has an instance, returns that instance. */
   constructor(element: Target, config?: Options);
@@ -89,7 +90,7 @@ export interface TooltipOptions {
   delay?: number | { show?: number; hide?: number };
   /** Inserts text content as HTML. Works only from JavaScript; content still read from an attribute is sanitized. */
   html?: boolean;
-  /** Where the tip is appended (default: `<body>`). */
+  /** Where the tip is appended. Without a container, uses the containing native modal or the document body. */
   container?: Target;
 }
 declare class Tooltip<Options extends TooltipOptions = TooltipOptions> extends Base<Options> {

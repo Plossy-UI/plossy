@@ -60,7 +60,7 @@ const share = [
             </div>
             <ul class="pl-iconnav pl-iconnav-bar pl-iconnav-pill" aria-label="Udostępnij artykuł">
               {share.map((item) => (
-                <li><a href="#" aria-label={item.label} data-wpis-share={item.action} data-pl-tooltip={`title: ${item.label}; pos: bottom`}><span data-pl-icon={item.icon}></span></a></li>
+                <li><a href="#" aria-label={item.label} data-wpis-share={item.action} data-pl-tooltip={item.label} data-pl-tooltip-options="pos: bottom"><span data-pl-icon={item.icon}></span></a></li>
               ))}
             </ul>
           </div>

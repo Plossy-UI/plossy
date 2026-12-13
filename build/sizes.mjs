@@ -39,6 +39,7 @@ const rows = [
   { file: '`plossy.min.js`', size: file('plossy.min.js'), en: 'All components, icons included', pl: 'Wszystkie komponenty z ikonami' },
   { file: "`import { modal } from 'plossy/modal'`", size: await bundled('modal.js'), en: 'One component with the shared core (after bundling)', pl: 'Jeden komponent ze wspólnym rdzeniem (po spakowaniu bundlerem)' },
   { file: '`plossy.bootstrap.min.js`', size: file('plossy.bootstrap.min.js'), en: 'Optional: runs Bootstrap 4 / 5 markup (`data-bs-*`, `*.bs.*` events) without Bootstrap', pl: 'Opcjonalnie: uruchamia kod HTML Bootstrapa 4 / 5 (`data-bs-*`, zdarzenia `*.bs.*`) bez Bootstrapa' },
+  { file: '`plossy.esm.min.js`', size: file('plossy.esm.min.js'), en: 'All components in one native module, with a source map', pl: 'Wszystkie komponenty w jednym module natywnym, z mapą źródłową' },
 ];
 
 const HEAD = {

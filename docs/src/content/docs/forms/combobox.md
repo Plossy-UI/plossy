@@ -252,7 +252,7 @@ Plossy.combobox('#demo-combo-async', {
 
 ## Zdarzenia i metody
 
-Komponent wysyła `pl:change` (oraz natywne `change` na elemencie źródłowym). Instancję pobierzesz przez `Plossy.combobox(element)`.
+Gdy Combobox zmieni wartość, element źródłowy otrzymuje bąbelkujące zdarzenia `input`, `change` i `pl:change` w tej kolejności. Ręczna edycja pola tekstowego zachowuje jego natywne zdarzenia i dodaje tylko `pl:change` po zatwierdzeniu nowej wartości. Reset, zapis z `silent: true` i ponowne ustawienie tej samej wartości nie emitują dodatkowych zdarzeń. Instancję pobierzesz przez `Plossy.combobox(element)`.
 
 ```html example narrow tall
 <select class="pl-select" id="demo-combo-api" aria-label="Waluta" data-pl-combobox="clearable: true">
@@ -309,6 +309,8 @@ Opcje przekazujesz w atrybucie: `data-pl-combobox="clearable: true; placeholder:
 | `empty-text` | string | wg języka strony: `'Brak wyników'` | Tekst pustej listy. |
 | `loading-text` | string | wg języka strony: `'Szukam…'` | Tekst podczas ładowania. |
 | `create-text` | string | wg języka strony: `'Dodaj'` | Etykieta pozycji tworzenia. |
+
+`options` przyjmuje listę rozdzieloną przecinkami zarówno dla `select`, jak i pola tekstowego. Adres `source` jest prefiksem, do którego Combobox dopisuje zakodowane zapytanie. Przykład to `/search?q=`.
 
 ### Metody
 

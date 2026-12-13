@@ -3,13 +3,17 @@
 // Ustawia tokeny Plossy na podglądzie i wypisuje gotowy CSS.
 import BuilderChoices from '../components/BuilderChoices.astro';
 import Base from '../layouts/Base.astro';
-import { useT, pick, type Lang } from '../i18n';
+import { useT, pick, type Key, type Lang } from '../i18n';
 import { styles } from '../styles';
 import pkg from '../../../package.json';
+import type { componentCatalog } from '../../../build/component-catalog.mjs';
 import type { cssCatalog } from '../../../build/css-catalog.mjs';
 import type { measureSize } from '../../../build/measure-size.mjs';
 
-declare const __PLOSSY_CSS_MANIFEST__: ReturnType<typeof cssCatalog>['manifest'];
+declare const __PLOSSY_DISTRIBUTION__: ReturnType<typeof componentCatalog> & {
+  css: ReturnType<typeof cssCatalog>['manifest'];
+  js: { entries: Record<string, { path: string; specifier: string }> };
+};
 declare const __PLOSSY_CSS_SIZES__: Record<string, ReturnType<typeof measureSize>>;
 
 // Adresy CDN w eksporcie wskazują bieżące wydanie (np. 0.3).
@@ -20,8 +24,13 @@ interface Props {
 const { lang } = Astro.props;
 const t = useT(lang);
 
-const cdn = `https://cdn.jsdelivr.net/npm/plossy@${pkg.version.split('.').slice(0, 2).join('.')}`;
-const cssManifest = __PLOSSY_CSS_MANIFEST__;
+const catalog = __PLOSSY_DISTRIBUTION__;
+const cssManifest = catalog.css;
+const hasEsm = Object.keys(catalog.js.entries).length > 0;
+const componentChoices = Object.entries(catalog.components).map(([id, { css, js }]) => ({
+  value: id, label: id, css: Boolean(css), interactive: Boolean(js),
+}));
+const scenarioChoices = Object.keys(catalog.scenarios).map((id) => ({ value: id, label: t(`builder.scenario.${id}` as Key) }));
 const cssSizeRows = [
   ['files', t('builder.cssSizeFiles')],
   ['minified', t('builder.cssSizeMinified')],
@@ -45,8 +54,8 @@ const fonts = [
 ---
 
 <Base title={t('builder.title')} description={t('builder.description')}>
-  <main id="main" class="kreator" data-kreator data-cdn={cdn} data-package-cdn={`https://cdn.jsdelivr.net/npm/plossy@${pkg.version}`}
-    data-css-manifest={JSON.stringify(cssManifest)} data-css-sizes={JSON.stringify(__PLOSSY_CSS_SIZES__)}
+  <main id="main" class="kreator" data-kreator data-version={pkg.version} data-package-cdn={`https://cdn.jsdelivr.net/npm/plossy@${pkg.version}`}
+    data-distribution={JSON.stringify(catalog)} data-css-sizes={JSON.stringify(__PLOSSY_CSS_SIZES__)}
     data-lang={lang} data-i18n={JSON.stringify(pick(lang, 'builderJs.'))}>
     <header class="kreator-head">
       <p class="pl-heading-eyebrow">{t('builder.eyebrow')}</p>
@@ -72,27 +81,24 @@ const fonts = [
           <BuilderChoices id="k-accent" name="accentPreset" label={t('accent.label')} selected="default"
             choices={[
               { value: 'default', label: t('builder.fromStyle') },
-              ...['Iris', 'Moss', 'Coral', 'Ocean', 'Plum', 'Ink'].map((label) => {
-                const value = label.toLowerCase();
-                return { value, label, accent: value };
-              }),
+              ...cssManifest.accents.map(({ id, label }) => ({ value: id, label, accent: id })),
             ]} />
-          <label class="pl-form-check">
+          <label class="pl-form-check pl-margin-top">
             <input class="pl-switch" type="checkbox" role="switch" name="accentOn">
             {t('builder.accentOn')}
           </label>
           <div class="kreator-sub" data-kreator-sub="accentOn">
             <div class="pl-form-field">
               <label class="pl-form-label" for="k-h">{t('builder.hue')} <output data-kreator-out="h"></output></label>
-              <input class="kreator-hue" id="k-h" name="h" type="range" min="0" max="360" step="1" value="282">
+              <input class="kreator-hue" id="k-h" name="h" type="range" min="0" max="360" step="1" value={cssManifest.baseAccent[2]}>
             </div>
             <div class="pl-form-field">
               <label class="pl-form-label" for="k-c">{t('builder.chroma')} <output data-kreator-out="c"></output></label>
-              <input class="pl-range" data-pl-range id="k-c" name="c" type="range" min="0" max="0.3" step="0.005" value="0.21">
+              <input class="pl-range" data-pl-range id="k-c" name="c" type="range" min="0" max="0.3" step="0.005" value={cssManifest.baseAccent[1]}>
             </div>
             <div class="pl-form-field">
               <label class="pl-form-label" for="k-l">{t('builder.lightness')} <output data-kreator-out="l"></output></label>
-              <input class="pl-range" data-pl-range id="k-l" name="l" type="range" min="0.25" max="0.8" step="0.005" value="0.52">
+              <input class="pl-range" data-pl-range id="k-l" name="l" type="range" min="0.25" max="0.85" step="0.005" value={cssManifest.baseAccent[0]}>
             </div>
           </div>
         </fieldset>
@@ -226,13 +232,35 @@ const fonts = [
           </div>
           <form class="kreator-group" data-kreator-css-form>
             <BuilderChoices id="k-css-mode" name="mode" label={t('builder.cssMode')} selected="core"
-              choices={[{ value: 'core', label: t('builder.cssCore') }, { value: 'modules', label: t('builder.cssModular') }]} />
-            <div class="kreator-sub" data-kreator-css-modules hidden>
+              choices={[{ value: 'core', label: t('builder.cssCore') }, { value: 'full', label: t('builder.cssFull') },
+                { value: 'modules', label: t('builder.cssModular') }]} />
+            <BuilderChoices id="k-js-mode" name="jsMode" label={t('builder.jsMode')} selected="full"
+              choices={[{ value: 'full', label: t('builder.jsFull') },
+                ...(hasEsm ? [{ value: 'esm', label: t('builder.jsEsm') }] : []),
+                { value: 'none', label: t('builder.jsNone') }]} />
+            <p class="pl-form-help" data-kreator-no-js hidden>{t('builder.jsNoneNote')}</p>
+            <div class="kreator-sub" data-kreator-components hidden>
               <BuilderChoices id="k-css-components" name="components" label={t('builder.cssComponents')} multiple describedBy="k-css-components-hint"
-                choices={[...cssManifest.components].sort().map((name) => ({ value: name, label: name }))} />
-              <p class="pl-form-help" id="k-css-components-hint">{t('builder.cssComponentsHint')}</p>
+                choices={componentChoices.map(({ value, label, css, interactive }) => ({
+                  value, label, onlyJs: !css, description: interactive ? t('builder.jsInteractive') : t('builder.jsStyles'),
+                }))}>
+                <p slot="help" class="pl-form-help pl-margin-small-bottom" id="k-css-components-hint">{t('builder.componentHint')}</p>
+              </BuilderChoices>
+              {scenarioChoices.length > 0 && <BuilderChoices id="k-js-scenarios" name="scenarios" label={t('builder.jsScenarios')}
+                multiple choices={scenarioChoices} />}
+            </div>
+            <div class="kreator-sub" data-kreator-css-modules hidden>
               <BuilderChoices id="k-css-presets" name="presets" label={t('builder.cssPresets')} multiple
                 choices={styles.filter(({ id }) => id !== 'soft').map(({ id, label }) => ({ value: id, label }))} />
+              <label class="pl-form-check">
+                <input class="pl-switch" type="checkbox" role="switch" name="selectAccents">
+                {t('builder.cssSelectAccents')}
+              </label>
+              <div data-kreator-css-accents hidden>
+                <BuilderChoices id="k-css-accents" name="accents" label={t('builder.cssAccents')} multiple describedBy="k-css-accents-hint"
+                  choices={cssManifest.accents.map(({ id, label }) => ({ value: id, label }))} />
+                <p class="pl-form-help" id="k-css-accents-hint">{t('builder.cssAccentsHint')}</p>
+              </div>
               <BuilderChoices id="k-css-utilities" name="utilities" label={t('builder.cssUtilities')} selected="minimal"
                 choices={[{ value: 'minimal', label: t('builder.cssMinimal') }, { value: 'all', label: t('builder.cssAll') }]} />
             </div>
@@ -265,9 +293,49 @@ const fonts = [
               <pre class="kreator-code" tabindex="0"><code data-kreator-css-command></code></pre>
             </details>
           </div>
+          <div class="kreator-css-size" data-kreator-js-size hidden>
+            <table class="pl-table pl-table-small" aria-describedby="k-js-size-note">
+              <caption>{t('builder.jsSize')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t('builder.cssSizeMetric')}</th>
+                  <th scope="col">{t('builder.cssSizeExport')}</th>
+                  <th scope="col">{t('builder.cssSizeFull')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[[ 'files', t('builder.jsSizeFiles') ], ['bytes', t('builder.jsSizeBytes')], ['gzip', 'gzip'], ['brotli', 'Brotli']].map(([key, label]) => (
+                  <tr data-js-size={key}>
+                    <th scope="row">{label}</th>
+                    <td data-js-size-selected></td>
+                    <td data-js-size-full></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="kreator-note" id="k-js-size-note">{t('builder.jsSizeNote', { version: pkg.version })}</p>
+            <p class="kreator-note" data-kreator-js-verdict role="status"></p>
+            <details class="kreator-note" data-kreator-js-combined>
+              <summary>{t('builder.jsSizeCombined')}</summary>
+              <p>{t('builder.npmSizeNote')}</p>
+              <pre class="kreator-code" tabindex="0"><code data-kreator-js-command></code></pre>
+            </details>
+          </div>
           <h3 class="kreator-h3">{t('builder.step1')}</h3>
           <p class="kreator-note" set:html={t('builder.step1NoteHtml')} />
           <pre class="kreator-code" tabindex="0" aria-label={t('builder.step1Label')}><code data-kreator-html></code></pre>
+          <p class="kreator-note" data-kreator-markup-migration hidden>
+            <a href={`${lang === 'pl' ? '/pl' : ''}/docs/guides/migration/#tooltip-popover-notification`}>{t('builder.markupMigration')}</a>
+          </p>
+          <details class="kreator-note" data-kreator-npm>
+            <summary>{t('builder.npm')}</summary>
+            <p>{t('builder.npmNote')}</p>
+            <pre class="kreator-code" tabindex="0"><code data-kreator-npm-install></code></pre>
+            <p class="kreator-note" data-kreator-npm-js-note>{t('builder.npmJsNote')}</p>
+            <pre class="kreator-code" tabindex="0" data-kreator-npm-js-box><code data-kreator-npm-js></code></pre>
+            <pre class="kreator-code" tabindex="0"><code data-kreator-npm-css></code></pre>
+            <pre class="kreator-code" tabindex="0"><code data-kreator-npm-command></code></pre>
+          </details>
           <h3 class="kreator-h3">{t('builder.step2')}</h3>
           <p class="kreator-note" data-kreator-cssnote></p>
           <pre class="kreator-code" tabindex="0" aria-label={t('builder.step2Label')}><code data-kreator-css></code></pre>
@@ -538,7 +606,7 @@ const fonts = [
       white-space: nowrap;
     }
 
-    [data-kreator-css-verdict]:empty {
+    :is([data-kreator-css-verdict], [data-kreator-js-verdict]):empty {
       margin: 0;
     }
   }
@@ -569,14 +637,14 @@ const fonts = [
 </style>
 
 <script>
+  import { resolveJs, selectComponents } from '../../../src/js-distribution/resolve.mjs';
   import { resolveFromManifest } from '../../../src/css/resolve.mjs';
 
   // Kreator motywu: formularz → tokeny na całej stronie → kontrast → eksport. Stan mieszka w adresie (#…).
   // Kreator steruje wyglądem całej strony (tak jak przełączniki w nagłówku), więc to, co widać,
   // jest dokładnie tym, co da wyeksportowany kod — bez zagnieżdżania stylu w stylu.
   const RADIUS = { xs: 0.33, sm: 0.67, md: 1, lg: 1.5, xl: 2.33 };
-  const DEFAULTS = { style: 'soft', theme: 'light', accent: 'default', accentPreset: 'default', h: 282, c: 0.21, l: 0.52, shapeOn: false, r: 12, b: 1, s: 1, sz: 1, tint: false, fd: '', fs: '' };
-  const CSS_DEFAULTS = { mode: 'core', components: [], presets: [], utilities: 'minimal' };
+  const EXPORT_DEFAULTS = { mode: 'core', jsMode: 'full', components: [], scenarios: [], presets: [], utilities: 'minimal', selectAccents: false, accents: [] };
   const NUMERIC = ['h', 'c', 'l', 'r', 'b', 's', 'sz'];
   // Editorial nie ma cieni. Flat i Elegant dopuszczają je po włączeniu, a w Pop działa tylko rozmiar.
   const NO_SHADOW = ['editorial'];
@@ -596,13 +664,16 @@ const fonts = [
 
     const page = document.documentElement;
     const form = root.querySelector('[data-kreator-form]');
-    const state = { ...DEFAULTS };
     const exportForm = root.querySelector('[data-kreator-css-form]');
-    const manifest = JSON.parse(root.dataset.cssManifest);
+    const catalog = JSON.parse(root.dataset.distribution);
+    const manifest = catalog.css;
+    const [l, c, h] = manifest.baseAccent;
+    const DEFAULTS = { style: 'soft', theme: 'light', accent: 'default', accentPreset: 'default', h, c, l, shapeOn: false, r: 12, b: 1, s: 1, sz: 1, tint: false, fd: '', fs: '' };
+    const state = { ...DEFAULTS };
     const sizes = JSON.parse(root.dataset.cssSizes);
     const number = new Intl.NumberFormat(root.dataset.lang);
     const list = new Intl.ListFormat(root.dataset.lang);
-    const cssSelection = { ...CSS_DEFAULTS };
+    const cssSelection = { ...EXPORT_DEFAULTS };
     let applied = []; // nazwy zmiennych ustawionych przez kreator na <html>
     let writing = false; // true, gdy atrybuty zmienia sam kreator
     const customAccent = () => state.accent === 'custom';
@@ -624,15 +695,23 @@ const fonts = [
 
     function readSharedSettings() {
       const hash = new URLSearchParams(location.hash.slice(1));
-      if (!Object.keys(DEFAULTS).some((key) => hash.has(key)) && !hash.has('accentOn') && !hash.has('css')) return false;
+      if (!Object.keys(DEFAULTS).some((key) => hash.has(key)) && !hash.has('accentOn') && !hash.has('css') && !hash.has('js')) return false;
       Object.assign(state, DEFAULTS);
-      Object.assign(cssSelection, CSS_DEFAULTS);
+      Object.assign(cssSelection, EXPORT_DEFAULTS);
+      const jsMode = hash.get('js');
+      if (jsMode === 'none' || (jsMode === 'esm' && Object.keys(catalog.js.entries).length)) cssSelection.jsMode = jsMode;
+      if (hash.get('css') === 'full') cssSelection.mode = 'full';
+      if (hash.get('css') === 'modules' || cssSelection.jsMode === 'esm') {
+        cssSelection.components = [...new Set(hash.getAll('component'))].filter((id) => Object.hasOwn(catalog.components, id));
+        cssSelection.scenarios = [...new Set(hash.getAll('scenario'))].filter((id) => Object.hasOwn(catalog.scenarios, id));
+      }
       if (hash.get('css') === 'modules') {
-        const components = new Set(hash.getAll('component'));
         const presets = new Set(hash.getAll('preset'));
+        const accents = new Set(hash.getAll('cssAccent'));
         Object.assign(cssSelection, {
           mode: 'modules',
-          components: manifest.components.filter((name) => components.has(name)),
+          selectAccents: hash.get('selectAccents') === '1',
+          accents: manifest.accents.map(({ id }) => id).filter((id) => accents.has(id)),
           presets: manifest.presets.filter((name) => name !== 'soft' && presets.has(name)),
           utilities: hash.get('utilities') === 'all' ? 'all' : 'minimal',
         });
@@ -662,9 +741,10 @@ const fonts = [
       form.elements.accentOn.checked = customAccent();
       form.elements.shapeOn.checked = state.shapeOn;
       form.elements.tint.checked = state.tint;
-      for (const name of ['mode', 'utilities']) exportForm.elements[name].value = cssSelection[name];
-      for (const name of ['components', 'presets']) {
-        for (const input of exportForm.elements[name]) input.checked = cssSelection[name].includes(input.value);
+      for (const name of ['mode', 'jsMode', 'utilities']) exportForm.elements[name].value = cssSelection[name];
+      exportForm.elements.selectAccents.checked = cssSelection.selectAccents;
+      for (const name of ['components', 'scenarios', 'presets', 'accents']) {
+        for (const input of exportForm.querySelectorAll(`input[name="${name}"]`)) input.checked = cssSelection[name].includes(input.value);
       }
       // Suwaki Plossy odświeżają wypełnienie toru po zmianie wartości z kodu.
       for (const range of form.querySelectorAll('[data-pl-range]')) window.Plossy?.range(range)?.update();
@@ -788,25 +868,38 @@ const fonts = [
       if (accent.length) css.push(block("[data-pl-accent='custom']", accent));
       if (rest.length) css.push(block(state.style === 'soft' ? ':root' : `[data-pl-style='${state.style}']`, rest));
       const modules = cssSelection.mode === 'modules';
-      const { cdn, packageCdn } = root.dataset;
+      const { packageCdn } = root.dataset;
+      const { components, scenarios, jsMode } = cssSelection;
       const selection = modules ? {
-        components: cssSelection.components,
+        components: selectComponents(catalog, components, scenarios).flatMap(({ css }) => css ? [css] : []),
         presets: [...new Set([state.style, ...cssSelection.presets])],
         utilities: cssSelection.utilities,
+        ...(cssSelection.selectAccents && {
+          accents: manifest.accents.map(({ id }) => id).filter((id) => id === state.accent || cssSelection.accents.includes(id)),
+        }),
       } : null;
-      const files = selection
-        ? resolveFromManifest(manifest, selection).map(({ path }) => path)
+      const paths = cssSelection.mode === 'full' ? ['dist/plossy.min.css']
         : ['dist/plossy.core.min.css', ...(state.style === 'soft' ? [] : [`dist/presets/${state.style}.min.css`])];
-      const base = modules ? packageCdn : cdn;
+      const assets = selection ? resolveFromManifest(manifest, selection)
+        : paths.map((path) => ({ path, specifier: `plossy/${path}` }));
+      const files = assets.map(({ path }) => path);
+      const base = packageCdn;
       const head = files.map((path) => `<link rel="stylesheet" href="${base}/${path}">`);
       if (css.length) head.push(`<link rel="stylesheet" href="${T.file}"> <!-- ${T.fileComment} -->`);
-      head.push(`<script src="${base}/dist/plossy.min.js" defer></${'script'}>`);
+      const js = resolveJs(catalog, { mode: jsMode, components, scenarios, locale: root.dataset.lang });
+      if (jsMode === 'esm') {
+        for (const { path } of js.entries) head.push(`<script type="module" src="${packageCdn}/${path}"></${'script'}>`);
+      } else if (jsMode === 'full') {
+        head.push(`<script src="${base}/${catalog.js.full.path}" defer></${'script'}>`);
+      }
       return {
         html: `<html lang="${root.dataset.lang}" ${attrs.join(' ')}>\n<head>\n  ${head.join('\n  ')}\n</head>`,
         css: css.length ? `/* ${T.file} — ${T.cssComment} */\n${css.join('\n\n')}` : '',
         custom: css.length > 0,
         files,
         selection,
+        assets,
+        js,
       };
     }
 
@@ -837,6 +930,41 @@ const fonts = [
       }
     }
 
+    function renderJs({ js, assets }) {
+      const section = root.querySelector('[data-kreator-js-size]');
+      const { full, files } = catalog.js;
+      section.hidden = full.gzip === undefined;
+      const smaller = [];
+      for (const row of section.querySelectorAll('[data-js-size]')) {
+        const key = row.dataset.jsSize;
+        const count = key === 'files';
+        const selected = count ? js.files.length : js.files.reduce((sum, path) =>
+          sum + (path === full.path ? full : files[path])[key], 0);
+        const baseline = count ? 1 : full[key];
+        const unit = count ? '' : ' B';
+        row.querySelector('[data-js-size-selected]').textContent = number.format(selected) + unit;
+        row.querySelector('[data-js-size-full]').textContent = number.format(baseline) + unit;
+        if (!count && selected > baseline) smaller.push(row.querySelector('th').textContent.trim());
+      }
+      const verdict = root.querySelector('[data-kreator-js-verdict]');
+      const message = smaller.length ? T.jsSizeSmaller.replace('{formats}', list.format(smaller)) : '';
+      if (verdict.textContent !== message) verdict.textContent = message;
+      section.querySelector('[data-kreator-js-combined]').hidden = !js.entries.length;
+      const { jsMode, components, scenarios } = cssSelection;
+      root.querySelector('[data-kreator-markup-migration]').hidden = jsMode !== 'full' &&
+        !js.entries.some(({ specifier }) => ['plossy/tooltip', 'plossy/popover', 'plossy/notification', 'plossy/lightbox'].includes(specifier));
+      const jsSelection = { mode: jsMode, components, scenarios, locale: root.dataset.lang };
+      section.querySelector('[data-kreator-js-command]').textContent = `node build/js-sizes.mjs '${JSON.stringify(jsSelection)}'`;
+      const npm = root.querySelector('[data-kreator-npm]');
+      npm.querySelector('[data-kreator-npm-install]').textContent = `npm install plossy@${root.dataset.version}`;
+      npm.querySelector('[data-kreator-npm-js]').textContent = js.entries.map(({ specifier }) => `import "${specifier}";`).join('\n');
+      npm.querySelector('[data-kreator-npm-js-box]').hidden = !js.entries.length;
+      npm.querySelector('[data-kreator-npm-js-note]').hidden = !js.entries.length;
+      npm.querySelector('[data-kreator-npm-css]').textContent = assets.map(({ specifier }) => `@import "${specifier}";`).join('\n');
+      npm.querySelector('[data-kreator-npm-command]').textContent =
+        `npx esbuild plossy-entry.css${js.entries.length ? ' plossy-entry.js' : ''} --bundle --minify --format=esm --outdir=assets`;
+    }
+
     function shareHash() {
       const params = new URLSearchParams({ style: state.style, theme: state.theme, accent: state.accent });
       for (const [key, value] of Object.entries(state)) {
@@ -846,11 +974,19 @@ const fonts = [
         if (!state.shapeOn && ['r', 'b', 's', 'sz', 'tint'].includes(key)) continue;
         params.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
       }
+      if (cssSelection.mode !== 'core') params.set('css', cssSelection.mode);
+      if (cssSelection.jsMode !== 'full') params.set('js', cssSelection.jsMode);
+      if (cssSelection.mode === 'modules' || cssSelection.jsMode === 'esm') {
+        for (const name of Object.keys(catalog.components)) if (cssSelection.components.includes(name)) params.append('component', name);
+        for (const name of Object.keys(catalog.scenarios)) if (cssSelection.scenarios.includes(name)) params.append('scenario', name);
+      }
       if (cssSelection.mode === 'modules') {
-        params.set('css', 'modules');
-        for (const name of manifest.components.filter((value) => cssSelection.components.includes(value))) params.append('component', name);
         for (const name of manifest.presets.filter((value) => cssSelection.presets.includes(value))) params.append('preset', name);
         if (cssSelection.utilities === 'all') params.set('utilities', 'all');
+        if (cssSelection.selectAccents) {
+          params.set('selectAccents', '1');
+          for (const id of cssSelection.accents) params.append('cssAccent', id);
+        }
       }
       return params.toString();
     }
@@ -872,7 +1008,12 @@ const fonts = [
         : T.hardNote;
       const code = exportCode();
       renderCssSize(code);
+      renderJs(code);
+      root.querySelector('[data-kreator-components]').hidden = cssSelection.mode !== 'modules' && cssSelection.jsMode !== 'esm';
+      root.querySelector('[data-kreator-no-js]').hidden = cssSelection.jsMode !== 'none';
+      for (const item of root.querySelectorAll('[data-only-js], [data-kreator-component-kind]')) item.hidden = cssSelection.jsMode !== 'esm';
       root.querySelector('[data-kreator-css-modules]').hidden = cssSelection.mode !== 'modules';
+      root.querySelector('[data-kreator-css-accents]').hidden = !cssSelection.selectAccents;
       root.querySelector('[data-kreator-html]').textContent = code.html;
       const cssBox = root.querySelector('[data-kreator-css]');
       cssBox.textContent = code.css;
@@ -914,9 +1055,11 @@ const fonts = [
     exportForm.addEventListener('submit', (event) => event.preventDefault());
     exportForm.addEventListener('input', () => {
       cssSelection.mode = exportForm.elements.mode.value;
+      cssSelection.jsMode = exportForm.elements.jsMode.value;
       cssSelection.utilities = exportForm.elements.utilities.value;
+      cssSelection.selectAccents = exportForm.elements.selectAccents.checked;
       const values = new FormData(exportForm);
-      for (const name of ['components', 'presets']) {
+      for (const name of ['components', 'scenarios', 'presets', 'accents']) {
         cssSelection[name] = values.getAll(name);
       }
       render();
@@ -926,7 +1069,7 @@ const fonts = [
       const copy = event.target.closest('[data-kreator-copy]');
       if (event.target.closest('[data-kreator-reset]')) {
         Object.assign(state, DEFAULTS);
-        Object.assign(cssSelection, CSS_DEFAULTS);
+        Object.assign(cssSelection, EXPORT_DEFAULTS);
         writeForm();
         render();
       } else if (copy) {

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "plossyVersion": "0.12.0",
+  "title": "Accordion",
+  "lang": "en",
+  "nodes": [
+    {
+      "id": "information",
+      "kind": "accordion",
+      "props": { "initialOpen": ["delivery"], "media": "@m", "duration": 0 },
+      "scope": { "style": "toy" },
+      "slots": {
+        "items": [
+          {
+            "id": "delivery",
+            "kind": "accordion-item",
+            "props": { "title": "Delivery" },
+            "slots": {
+              "panel": [
+                {
+                  "id": "delivery-card",
+                  "kind": "card",
+                  "props": { "labelledBy": "delivery-title" },
+                  "slots": {
+                    "header": [{ "id": "delivery-title", "kind": "heading", "props": { "text": "Shipping terms" } }],
+                    "body": [{ "id": "delivery-copy", "kind": "text", "props": { "text": "Standard delivery is free." } }]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "returns",
+            "kind": "accordion-item",
+            "props": { "title": "Returns" },
+            "slots": {
+              "panel": [{ "id": "returns-copy", "kind": "text", "props": { "text": "Returns are accepted for 30 days." } }]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "help",
+      "kind": "accordion",
+      "slots": {
+        "items": [
+          {
+            "id": "contact",
+            "kind": "accordion-item",
+            "props": { "title": "Contact" },
+            "slots": { "panel": [{ "id": "contact-copy", "kind": "text", "props": { "text": "Contact the support team." } }] }
+          }
+        ]
+      }
+    }
+  ]
+}

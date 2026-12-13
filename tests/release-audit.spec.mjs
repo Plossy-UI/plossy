@@ -19,7 +19,7 @@ test('Tooltip and Popover render attribute content as text even with HTML enable
     const nativeTitle = readTip();
     nativeTip.destroy();
     const trigger = document.getElementById('tip');
-    trigger.setAttribute('data-pl-tooltip', JSON.stringify({ title: markup }));
+    trigger.setAttribute('data-pl-tooltip', markup);
     const tip = Plossy.tooltip(trigger, { html: true });
     tip.show();
     const attributeTitle = readTip();
@@ -27,7 +27,8 @@ test('Tooltip and Popover render attribute content as text even with HTML enable
     const scriptTitle = readTip();
     tip.destroy();
     const anchor = document.getElementById('pop');
-    anchor.setAttribute('data-pl-popover', JSON.stringify({ title: markup, content: markup }));
+    anchor.setAttribute('data-pl-popover', markup);
+    anchor.setAttribute('data-pl-popover-options', JSON.stringify({ title: markup }));
     const pop = Plossy.popover(anchor, { html: true, content: trusted, focus: false });
     pop.show();
     const read = () => ['title', 'body'].map((part) => {
@@ -66,7 +67,8 @@ test('Lightbox iframe sandbox can be changed through JS only', async ({ page }) 
     await lightbox.show();
     return [declarative, sandbox()];
   });
-  expect(states).toEqual(['allow-scripts allow-presentation', null]);
+  const presentation = await page.evaluate(() => document.createElement('iframe').sandbox.supports('allow-presentation'));
+  expect(states).toEqual([presentation ? 'allow-scripts allow-presentation' : 'allow-scripts', null]);
 });
 
 test('declarative address options require real HTTP origin and HTTP URLs', async ({ page }) => {

@@ -1,7 +1,7 @@
-import { Component, register, uid, tabbables, showLayer, hideLayer, autoPlace, place, animationsDone, t, langOf, isRtl } from '../core.js';
+import { Component, register, uid, debounce, getInstance, tabbables, showLayer, hideLayer, autoPlace, place, animationsDone, t, langOf, isRtl } from '../core.js';
 import { composing } from '../dismiss.js';
 import icons from '../icons-ui.js';
-import { connectLayerContext } from '../layer-context.js';
+import { accessibleAnchor, connectLayerContext } from '../layer-context.js';
 import { onFormReset } from '../form-reset.js';
 
 const svg = (name) =>
@@ -10,14 +10,20 @@ const svg = (name) =>
 const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const pad = (n, length = 2) => String(n).padStart(length, '0');
-const strip = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+function civilDate(year, month, day) {
+  const date = new Date(0);
+  date.setHours(0, 0, 0, 0);
+  date.setFullYear(year, month, day);
+  return date;
+}
+const strip = (date) => civilDate(date.getFullYear(), date.getMonth(), date.getDate());
 const today = () => strip(new Date());
 const toISO = (date) => (date ? `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` : '');
 const same = (a, b) => !!a && !!b && a.getTime() === b.getTime();
-const addDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
-const daysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
+const addDays = (date, n) => civilDate(date.getFullYear(), date.getMonth(), date.getDate() + n);
+const daysInMonth = (year, month) => civilDate(year, month + 1, 0).getDate();
 const addMonths = (date, n) => {
-  const first = new Date(date.getFullYear(), date.getMonth() + n, 1);
+  const first = civilDate(date.getFullYear(), date.getMonth() + n, 1);
   first.setDate(Math.min(date.getDate(), daysInMonth(first.getFullYear(), first.getMonth())));
   return first;
 };
@@ -25,21 +31,123 @@ const addMonths = (date, n) => {
 /** Date from: Date, 'YYYY-MM-DD', 'today' or a day offset ('+7', '-30'). */
 function toDate(value) {
   if (value === null || value === undefined || value === '') return null;
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : strip(value);
-  if (typeof value === 'number') return addDays(today(), value);
+  if (value instanceof Date) {
+    const year = value.getFullYear();
+    return year >= 0 && year <= 9999 ? strip(value) : null;
+  }
+  if (typeof value === 'number') {
+    const date = addDays(today(), value);
+    return toDate(date);
+  }
   const text = String(value).trim();
   if (text === 'today') return today();
-  if (/^[+-]\d+$/.test(text)) return addDays(today(), Number(text));
+  if (/^[+-]\d+$/.test(text)) return toDate(Number(text));
   const match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/);
   if (!match) return null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return date.getMonth() === Number(match[2]) - 1 ? date : null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = civilDate(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
+function validBound(key) {
+  return (value, options) => {
+    const date = toDate(value);
+    if (!date) return value == null || value === '' || 'must be a valid calendar date or offset';
+    const other = toDate(options[key === 'min' ? 'max' : 'min']);
+    return !other || (key === 'min' ? date <= other : date >= other) || 'must keep min at or before max';
+  };
 }
 
 const TOKENS = /yyyy|yy|MMMM|MMM|MM|M|dd|d/g;
 
 /** Calendar UI strings (keys of the `labels` option), from the page language. */
 const LABEL_KEYS = ['dialog', 'prevMonth', 'nextMonth', 'prevYear', 'nextYear', 'prevYears', 'nextYears', 'pickMonth', 'pickYear', 'today', 'clear'];
+
+// FormData exposes entries without their originating controls. Locate this
+// particular hidden input in form order, including controls linked by form=.
+function isoOffset(form, hidden, entries, included) {
+  const controls = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, 'elements').get.call(form);
+  let count = 0;
+  let offset;
+  let possibleSubmitter = false;
+  for (const control of controls) {
+    if (control === hidden) {
+      offset = count;
+      if (included) count++;
+      continue;
+    }
+    const { name, type } = control;
+    if (!name || control.matches(':disabled, fieldset, output, object') || control.closest('datalist')) continue;
+    if (type === 'button' || type === 'reset') continue;
+    if ((type === 'checkbox' || type === 'radio') && !control.checked) continue;
+    if (type === 'submit') {
+      // Only a successful submitter adds an extra entry. Its name and
+      // value can both coincide with those of the next ordinary field.
+      if (offset == null && entries[count]?.[0] === name && entries[count][1] === control.value) possibleSubmitter = true;
+    } else if (control.localName === 'select') {
+      count += control.querySelectorAll('option:checked:not(:disabled)').length;
+    } else if (type === 'file') {
+      count += control.files.length || 1;
+    } else {
+      count++;
+      // count excludes the possible submitter until the final length check.
+      // The browser's dirname entry may therefore be one position ahead.
+      const direction = control.dirName;
+      if (direction && (entries[count]?.[0] === direction ||
+        (possibleSubmitter && entries[count + 1]?.[0] === direction))) count++;
+    }
+  }
+  if (offset != null) return offset + Number(possibleSubmitter && entries.length === count + 1);
+}
+
+// Keep the ISO input in the same fieldset (including the first legend)
+// and copy explicit form ownership and disabled state from the visible field.
+function trackIsoField(component, input, hidden) {
+  let parent;
+  const sync = () => {
+    const form = input.getAttribute('form');
+    if (form !== hidden.getAttribute('form')) {
+      if (form === null) hidden.removeAttribute('form');
+      else hidden.setAttribute('form', form);
+    }
+    if (hidden.disabled !== input.disabled) hidden.disabled = input.disabled;
+    if (parent !== input.parentNode) {
+      parent = input.parentNode;
+      observer.disconnect();
+      observer.observe(input, { attributeFilter: ['form', 'disabled'] });
+      // Only a detached input needs to watch for reinsertion elsewhere.
+      observer.observe(parent || input.ownerDocument, { childList: true, subtree: !parent });
+    }
+    if (parent !== hidden.parentNode) {
+      if (parent) input.after(hidden);
+      else hidden.remove();
+    }
+  };
+  const observer = new MutationObserver(sync);
+  sync();
+  component.onDestroy(() => observer.disconnect());
+
+  // FormData may be constructed in the same task, before the observer runs.
+  component.on(input.ownerDocument, 'formdata', ({ target, formData }) => {
+    const expected = input.form === target && !input.matches(':disabled');
+    const included = hidden.form === target && !hidden.matches(':disabled');
+    if (expected === included) return;
+    // Insert at the new position or remove at the old one. Sync before
+    // returning so another Datepicker sees the same order as the entry list.
+    const entries = [...formData];
+    if (expected) sync();
+    const index = isoOffset(target, hidden, entries, included);
+    if (!expected) sync();
+    if (index == null) return;
+    if (expected) entries.splice(index, 0, [hidden.name, hidden.value]);
+    else if (entries[index]?.[0] === hidden.name && entries[index][1] === hidden.value) entries.splice(index, 1);
+    else return;
+
+    // set/delete by name alone would also affect the author's duplicates.
+    for (const key of new Set(formData.keys())) formData.delete(key);
+    for (const [key, value] of entries) formData.append(key, value);
+  }, true);
+}
 
 /**
  * Datepicker: <input data-pl-datepicker> (popup) or <div data-pl-datepicker="inline: true"> (inline).
@@ -69,9 +177,9 @@ class Datepicker extends Component {
     offset: { type: 'number', min: -1000, max: 1000 },
     inline: { type: 'boolean' },
     range: { type: 'boolean' },
-    value: { type: 'string' },
-    min: { type: ['number', 'string', 'date'], nullable: true },
-    max: { type: ['number', 'string', 'date'], nullable: true },
+    value: { type: 'string', validate: (value) => !value || value.split('/').every((part) => toDate(part)) || 'must contain valid calendar dates' },
+    min: { type: ['number', 'string', 'date'], nullable: true, validate: validBound('min') },
+    max: { type: ['number', 'string', 'date'], nullable: true, validate: validBound('max') },
     disabledDays: { type: ['number', 'string', 'array'] },
     disabledDates: { type: ['string', 'array'] },
     locale: { type: 'string', nullable: true },
@@ -93,30 +201,32 @@ class Datepicker extends Component {
     this.layerContext = null;
     this.stopPlace = null;
     options.locale ??= langOf(el);
-    const defaults = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(`datepicker.${key}`, {}, el)]));
-    this.labels = { ...defaults, ...(options.labels || {}) };
     this.isOpen = false;
     this.view = 'days';
     this.start = null;
     this.end = null;
     this.hover = null;
+    this.valueOperation = 0;
+    this.afterNativeChange = debounce((notify) => notify(), 0);
+    this.onDestroy(this.afterNativeChange.cancel);
+    this.writing = false;
+    this.enterValue = undefined;
     this.setup();
 
     if (options.name) {
       this.hidden = document.createElement('input');
       this.hidden.type = 'hidden';
       this.hidden.name = options.name;
-      const form = this.input?.getAttribute('form');
-      if (form != null) this.hidden.setAttribute('form', form);
-      el.after(this.hidden);
+      if (this.input) trackIsoField(this, this.input, this.hidden);
+      else el.after(this.hidden);
     }
 
     this.build();
 
     // Initial value: option → data-value → field text.
     const initial = options.value || el.dataset.value || '';
-    if (initial) this.assign(String(initial).split('/').map(toDate));
-    else if (this.input?.value) this.assign(this.parse(this.input.value));
+    const initialDates = initial ? String(initial).split('/').map(toDate) : this.parse(this.input?.value);
+    if (this.allAllowed(initialDates)) this.assign(initialDates);
     this.cursor = this.clampDate(this.start || today());
     this.write(true);
 
@@ -139,8 +249,11 @@ class Datepicker extends Component {
       if (this.isInput) this.attr(el, 'autocomplete', 'off');
     }
     this.bind();
-    onFormReset(this, this.input?.form ?? this.hidden?.form, () => {
-      this.assign(initial ? String(initial).split('/').map(toDate) : this.parse(this.input?.value ?? ''));
+    this.cancelPendingReset = onFormReset(this, this.input?.form ?? this.hidden?.form, () => {
+      this.enterValue = undefined;
+      this.valueOperation++;
+      const dates = initial ? String(initial).split('/').map(toDate) : this.parse(this.input?.value);
+      this.assign(this.allAllowed(dates) ? dates : []);
       this.hover = null;
       this.cursor = this.clampDate(this.start || today());
       this.view = 'days';
@@ -164,9 +277,11 @@ class Datepicker extends Component {
 
   /** Recomputes derived options (bounds, disabled days, Intl names). */
   setup() {
-    const { options } = this;
-    this.min = toDate(options.min);
-    this.max = toDate(options.max);
+    const { options, el } = this;
+    const defaults = Object.fromEntries(LABEL_KEYS.map((key) => [key, t(`datepicker.${key}`, {}, el)]));
+    this.labels = { ...defaults, ...options.labels };
+    this.min = toDate(options.min) || civilDate(0, 0, 1);
+    this.max = toDate(options.max) || civilDate(9999, 11, 31);
     const list = (value) => (Array.isArray(value) ? value : String(value ?? '').split(',')).map((v) => String(v).trim()).filter(Boolean);
     this.disabledDays = new Set(list(options.disabledDays).map(Number));
     this.disabledDates = new Set(list(options.disabledDates).map((v) => toISO(toDate(v))));
@@ -233,12 +348,12 @@ class Datepicker extends Component {
       if (button.dataset.date) return this.select(toDate(button.dataset.date));
       const keyboard = event.detail === 0;
       if (button.dataset.month) {
-        this.cursor = this.clampDate(new Date(this.cursor.getFullYear(), Number(button.dataset.month), Math.min(this.cursor.getDate(), daysInMonth(this.cursor.getFullYear(), Number(button.dataset.month)))));
+        this.cursor = this.clampDate(civilDate(this.cursor.getFullYear(), Number(button.dataset.month), Math.min(this.cursor.getDate(), daysInMonth(this.cursor.getFullYear(), Number(button.dataset.month)))));
         return this.setView('days', keyboard);
       }
       if (button.dataset.year) {
         const year = Number(button.dataset.year);
-        this.cursor = this.clampDate(new Date(year, this.cursor.getMonth(), Math.min(this.cursor.getDate(), daysInMonth(year, this.cursor.getMonth()))));
+        this.cursor = this.clampDate(civilDate(year, this.cursor.getMonth(), Math.min(this.cursor.getDate(), daysInMonth(year, this.cursor.getMonth()))));
         return this.setView('months', keyboard);
       }
     });
@@ -263,23 +378,19 @@ class Datepicker extends Component {
     }
 
     if (input) {
-      this.on(input, 'change', () => {
+      this.on(input, 'input', () => {
+        if (!this.writing) this.enterValue = undefined;
+      }, true);
+      this.on(input, 'change', (event) => {
         if (this.writing) return;
-        const dates = this.parse(input.value);
-        if (dates.length && dates.every((date) => date && !this.isDisabled(date))) {
-          const before = this.value;
-          this.assign(dates);
-          if (this.value === before) return this.write(true);
-          this.cursor = this.clampDate(this.start);
-          this.write();
-          this.emitChange();
-        } else if (!input.value.trim()) {
-          this.clear();
-        } else {
-          this.write(true); // restore the last valid value
+        if (event.isTrusted && this.enterValue === input.value) {
+          this.enterValue = undefined;
+          event.stopImmediatePropagation();
+          return;
         }
-        if (this.isOpen || this.inline) this.render();
-      });
+        this.enterValue = undefined;
+        this.readInput();
+      }, true);
     }
 
     if (this.inline) return;
@@ -311,7 +422,12 @@ class Datepicker extends Component {
       } else if (event.key === 'Enter' && this.isOpen) {
         // Commit typed text, don't submit the form.
         event.preventDefault();
-        input.dispatchEvent(new Event('change', { bubbles: true }));
+        const { signal } = this;
+        if (input.value !== this.formattedValue) {
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          if (signal.aborted) return;
+          this.enterValue = input.value;
+        }
         this.close();
       } else if (event.key === 'Tab') {
         this.close();
@@ -337,11 +453,16 @@ class Datepicker extends Component {
 
   isDisabled(date) {
     return (
+      !date ||
       (this.min && date < this.min) ||
       (this.max && date > this.max) ||
       this.disabledDays.has(date.getDay()) ||
       this.disabledDates.has(toISO(date))
     );
+  }
+
+  allAllowed(dates) {
+    return dates.every((date) => date && !this.isDisabled(date));
   }
 
   clampDate(date) {
@@ -396,7 +517,7 @@ class Datepicker extends Component {
       else day = Number(part);
     });
     if (month < 0 || month > 11 || day < 1 || day > daysInMonth(year, month)) return null;
-    return new Date(year, month, day);
+    return civilDate(year, month, day);
   }
 
   /** Field text → array of dates ([date] or [from, to]). */
@@ -431,22 +552,56 @@ class Datepicker extends Component {
     return toISO(this.start);
   }
 
-  /** Writes the value to the field, data-value and the hidden input. */
-  write(silent = false) {
-    const { el, input, options } = this;
+  readInput() {
+    const text = this.input.value;
+    const dates = this.parse(text);
+    if (dates.length && this.allAllowed(dates)) {
+      this.assign(dates);
+      this.cursor = this.clampDate(this.start);
+    } else if (!text.trim()) {
+      this.assign([]);
+      this.hover = null;
+    } else {
+      this.assign(this.committedValue.split('/').map(toDate));
+    }
+    this.write(false, true);
+    if (this.isOpen || this.inline) this.render();
+  }
+
+  /** Updates every representation before notifying a consumer. */
+  write(silent = false, nativeChange = false) {
+    const { el, input, options, signal } = this;
     const iso = this.value;
-    let text = '';
-    if (options.range) text = this.start && this.end ? `${this.format(this.start)}${options.separator}${this.format(this.end)}` : '';
-    else text = this.format(this.start);
+    const changed = this.committedValue !== iso;
+    if (changed) this.valueOperation++;
+    const operation = this.valueOperation;
+    const current = () => !signal.aborted && this.valueOperation === operation;
+    const text = options.range
+      ? (this.start && this.end ? `${this.format(this.start)}${options.separator}${this.format(this.end)}` : '')
+      : this.format(this.start);
+    this.committedValue = iso;
+    this.formattedValue = text;
     this.attr(el, 'data-value', iso || null);
     if (this.hidden) this.hidden.value = iso;
-    if (!input || input.value === text) return;
-    input.value = text;
-    if (silent) return;
+    if (input && input.value !== text) input.value = text;
+
+    if (!changed || silent) return current();
+    if (nativeChange) {
+      // A native event may run microtasks between listeners. Wait for the next task.
+      this.afterNativeChange(() => { if (current()) this.emitChange(); });
+      return current();
+    }
+
+    const writing = this.writing;
     this.writing = true;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    this.writing = false;
+    try {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (current()) el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (current()) this.emitChange();
+    } finally {
+      if (!signal.aborted) this.writing = writing;
+    }
+    return current();
   }
 
   emitChange() {
@@ -461,7 +616,9 @@ class Datepicker extends Component {
 
   select(date) {
     if (!date || this.isDisabled(date)) return;
-    const { options } = this;
+    const { options, signal } = this;
+    if (signal.aborted) return;
+    const operation = this.valueOperation;
     const hadFocus = this.picker.contains(document.activeElement);
     this.cursor = date;
     let done = true;
@@ -483,10 +640,8 @@ class Datepicker extends Component {
     if (this.monthOf(date) !== this.shownMonth) this.render(this.monthOf(date) > this.shownMonth ? 'next' : 'prev');
     else this.paint(true);
     if (hadFocus) this.focusCursor();
-    if (!done) return;
-    this.write();
-    this.emitChange();
-    if (!this.inline && options.closeOnSelect) this.close(true);
+    if (!done || signal.aborted || this.valueOperation !== operation) return;
+    if (this.write() && !this.inline && options.closeOnSelect) this.close(true);
   }
 
   goToday() {
@@ -503,11 +658,13 @@ class Datepicker extends Component {
 
   /** Date / ISO, or [from, to] for a range. `null` clears. */
   setDate(value, silent = false) {
-    this.assign((Array.isArray(value) ? value : [value]).map(toDate));
+    if (this.signal.aborted) return;
+    const dates = value == null || value === '' ? [] : (Array.isArray(value) ? value : [value]).map(toDate);
+    if (!this.allAllowed(dates)) return;
+    this.cancelPendingReset?.();
+    this.assign(dates);
     if (this.start) this.cursor = this.clampDate(this.start);
-    this.write(silent);
-    if (this.isOpen || this.inline) this.render();
-    if (!silent) this.emitChange();
+    if (this.write(silent) && (this.isOpen || this.inline)) this.render();
   }
 
   /** Date (or null); [from, to] for a range. */
@@ -517,21 +674,43 @@ class Datepicker extends Component {
   }
 
   clear() {
-    const had = !!this.start;
+    this.cancelPendingReset?.();
     this.start = null;
     this.end = null;
     this.hover = null;
-    this.write();
-    if (this.isOpen || this.inline) this.paint();
-    if (had) this.emitChange();
+    if (this.write() && (this.isOpen || this.inline)) this.paint();
   }
 
   /** Changes options (e.g. min / max) and refreshes the calendar. */
   update(options = {}) {
-    Object.assign(this.options, options);
-    this.setup();
-    this.cursor = this.clampDate(this.cursor);
-    if (this.isOpen || this.inline) this.render();
+    if (this.signal.aborted) return;
+    const patch = this._validatedPatch(options);
+    if (!patch) return;
+    const before = this.committedValue;
+    const displayed = this.input?.value;
+    if (['inline', 'range', 'name', 'footer'].some((key) => Object.hasOwn(patch, key) && patch[key] !== this.options[key])) {
+      const current = patch.range === false ? before.split('/')[0] : before;
+      this.configure({ ...this.options, value: current, ...patch });
+    } else {
+      Object.assign(this.options, patch);
+      this.setup();
+      const setsValue = Object.hasOwn(patch, 'value');
+      const value = setsValue ? patch.value : before;
+      const dates = value ? value.split('/').map(toDate) : [];
+      const allowed = this.allAllowed(dates);
+      if (setsValue && allowed) this.cancelPendingReset?.();
+      const pending = !setsValue && allowed && this.options.range && this.start && !this.end
+        && !this.isDisabled(this.start) ? this.start : null;
+      this.assign(allowed ? dates : []);
+      this.write(true);
+      if (pending) this.assign([pending]);
+      this.hover = null;
+      this.cursor = this.clampDate(this.start || this.cursor);
+      if (this.isOpen || this.inline) this.render();
+    }
+    if (this.input && (before !== this.committedValue || displayed !== this.input.value)) {
+      getInstance(this.input.form, 'form-validate')?._refreshField(this.input);
+    }
   }
 
 
@@ -572,7 +751,7 @@ class Datepicker extends Component {
       this.title.setAttribute('aria-label', `${this.title.textContent} — ${labels.pickMonth}`);
       this.prevButton.setAttribute('aria-label', labels.prevMonth);
       this.nextButton.setAttribute('aria-label', labels.nextMonth);
-      this.setNav(this.min && new Date(year, month, 0) < this.min, this.max && new Date(year, month + 1, 1) > this.max);
+      this.setNav(this.min && civilDate(year, month, 0) < this.min, this.max && civilDate(year, month + 1, 1) > this.max);
 
       const weekStart = Number(this.options.weekStart) || 0;
       const monday = new Date(2024, 0, 1); // a Monday
@@ -580,9 +759,9 @@ class Datepicker extends Component {
       for (let i = 0; i < 7; i++) {
         const ref = addDays(monday, ((weekStart + i + 6) % 7));
         const weekend = ref.getDay() === 0 || ref.getDay() === 6;
-        head += `<th scope="col" abbr="${this.fmt.weekdayLong.format(ref)}"${weekend ? ' class="pl-datepicker-weekend"' : ''}>${this.fmt.weekday.format(ref).replace('.', '')}</th>`;
+        head += `<th scope="col" abbr="${escapeHtml(this.fmt.weekdayLong.format(ref))}"${weekend ? ' class="pl-datepicker-weekend"' : ''}>${escapeHtml(this.fmt.weekday.format(ref).replace('.', ''))}</th>`;
       }
-      const first = new Date(year, month, 1);
+      const first = civilDate(year, month, 1);
       const offset = (first.getDay() - weekStart + 7) % 7;
       let date = addDays(first, -offset);
       let rows = '';
@@ -604,10 +783,10 @@ class Datepicker extends Component {
       const now = today();
       wrap.innerHTML = this.monthShort
         .map((name, m) => {
-          const disabled = (this.min && new Date(year, m + 1, 0) < this.min) || (this.max && new Date(year, m, 1) > this.max);
+          const disabled = (this.min && civilDate(year, m + 1, 0) < this.min) || (this.max && civilDate(year, m, 1) > this.max);
           const selected = [this.start, this.end].some((d) => d && d.getFullYear() === year && d.getMonth() === m);
           const current = now.getFullYear() === year && now.getMonth() === m;
-          return `<button class="pl-datepicker-cell${selected ? ' pl-datepicker-selected' : ''}${current ? ' pl-datepicker-current' : ''}" type="button" data-month="${m}" tabindex="${m === month ? 0 : -1}" aria-label="${this.monthNames[m]} ${year}"${selected ? ' aria-pressed="true"' : ''}${disabled ? ' aria-disabled="true"' : ''}>${name}</button>`;
+          return `<button class="pl-datepicker-cell${selected ? ' pl-datepicker-selected' : ''}${current ? ' pl-datepicker-current' : ''}" type="button" data-month="${m}" tabindex="${m === month ? 0 : -1}" aria-label="${escapeHtml(this.monthNames[m])} ${year}"${selected ? ' aria-pressed="true"' : ''}${disabled ? ' aria-disabled="true"' : ''}>${escapeHtml(name)}</button>`;
         })
         .join('');
     } else {
@@ -657,7 +836,7 @@ class Datepicker extends Component {
       const isStart = same(date, start);
       const isEnd = same(date, end);
       const selected = isStart || isEnd;
-      const inRange = !!(range && from && to && date >= from && date <= to && !same(from, to));
+      const inRange = !!(range && from && to && date && date >= from && date <= to && !same(from, to));
       const wasSelected = button.classList.contains('pl-datepicker-selected');
       button.classList.toggle('pl-datepicker-today', same(date, now));
       button.classList.toggle('pl-datepicker-selected', selected);
@@ -722,6 +901,7 @@ class Datepicker extends Component {
 
     if (this.view === 'days' && target.dataset?.date) {
       const date = toDate(target.dataset.date);
+      if (!date) return;
       const weekStart = Number(this.options.weekStart) || 0;
       const dow = (date.getDay() - weekStart + 7) % 7;
       const back = isRtl(target) ? 1 : -1;
@@ -778,10 +958,22 @@ class Datepicker extends Component {
     this.view = 'days';
     this.hover = null;
     this.cursor = this.clampDate(this.start || this.cursor || today());
-    const host = el.parentElement?.closest('dialog, .pl-popover, [data-pl-theme], [data-pl-accent]');
+    const host = () => {
+      const parent = el.parentElement?.closest('dialog, .pl-popover, [data-pl-theme], [data-pl-accent]');
+      return parent && parent !== document.documentElement ? parent : document.body;
+    };
     const position = { placement: options.placement, offset: options.offset };
-    this.layerContext = connectLayerContext(picker, el, host && host !== document.documentElement ? host : document.body, {
-      onChange: () => { if (this.isOpen) place(picker, el, position); },
+    this.layerContext = connectLayerContext(picker, el, host(), {
+      resolveHost: () => accessibleAnchor(el) ? host() : null,
+      onChange: ({ relocated }) => {
+        if (!this.isOpen) return;
+        // Moving the portal can remove it from the native top layer.
+        if (relocated) {
+          showLayer(picker);
+          if (typeof picker.showPopover === 'function' && !picker.matches(':popover-open')) return this.close();
+        }
+        place(picker, el, position);
+      },
       onDetach: () => this.close(),
     });
     picker.classList.remove('pl-datepicker-out');

@@ -75,7 +75,7 @@ Put the markers inside a `.pl-inline` container and position them with the `.pl-
   <img src="/img/photo-2.svg" alt="Living room with a sofa, a lamp and a coffee table" width="1200" height="800" style="border-radius: var(--pl-radius-lg); display: block">
   <a class="pl-marker pl-position-absolute" href="#" style="position: absolute; top: 28%; left: 22%" data-pl-tooltip="Arko lamp — $89" aria-label="Arko lamp — $89"></a>
   <a class="pl-marker pl-marker-light pl-position-absolute" href="#" style="position: absolute; top: 58%; left: 55%" data-pl-tooltip="Lumo sofa — $849" aria-label="Lumo sofa — $849"></a>
-  <a class="pl-marker pl-marker-spark pl-position-absolute" href="#" style="position: absolute; top: 74%; left: 80%" data-pl-tooltip="title: Fala table — $229; pos: left" aria-label="Fala table — $229"></a>
+  <a class="pl-marker pl-marker-spark pl-position-absolute" href="#" style="position: absolute; top: 74%; left: 80%" data-pl-tooltip="Fala table — $229" data-pl-tooltip-options="pos: left" aria-label="Fala table — $229"></a>
 </div>
 ```
 

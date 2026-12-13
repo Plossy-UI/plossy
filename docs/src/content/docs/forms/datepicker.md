@@ -230,6 +230,8 @@ Opcje przekazujesz w atrybucie: `data-pl-datepicker="range: true; min: today"`.
 | `clear()` | Czyści wybór. |
 | `update(opcje)` | Zmienia opcje w locie (np. `{ min: '2026-06-01' }`) i odświeża widok. |
 
+`setDate()` zachowuje dotychczasową wartość, gdy data albo koniec zakresu narusza `min`, `max`, `disabledDays` lub `disabledDates`. Dotyczy to końców zakresu. Niedozwolona data początkowa pozostawia pole puste podczas montowania i resetu formularza. Zmiana ograniczeń przez `update()` usuwa niedozwolony wybór z pola i wartości wysyłanej przez formularz bez zdarzeń użytkownika. FormValidate odświeża istniejący stan walidacji. Daty kalendarza obsługują czterocyfrowe lata.
+
 ### Zdarzenia
 
 | Zdarzenie | Opis |
@@ -239,7 +241,8 @@ Opcje przekazujesz w atrybucie: `data-pl-datepicker="range: true; min: today"`.
 | `pl:open` | Okienko otwarte. |
 | `pl:close` | Okienko zamknięte. |
 
-Na polu wysyłane są też natywne zdarzenia `input` i `change`.
+Zmiana wartości przez Datepicker emituje na elemencie źródłowym `input`, `change` i `pl:change` w tej kolejności. Ręczne zatwierdzenie daty zachowuje zdarzenia pola i dodaje `pl:change` po `change`. Reset, zapis z `silent: true` i ponowne ustawienie tej samej daty nie emitują dodatkowych zdarzeń.
+
 
 ### Klasy
 

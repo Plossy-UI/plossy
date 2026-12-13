@@ -32,8 +32,8 @@ No code needed: a `data-pl-notification` attribute on a button shows a notificat
 
 ```html example center
 <button class="pl-button" type="button" data-pl-notification="Copied to clipboard">Text only</button>
-<button class="pl-button" type="button" data-pl-notification="message: Saved; status: success">With a status</button>
-<button class="pl-button" type="button" data-pl-notification="title: No connection; message: Check your network and try again.; status: danger; pos: bottom-center">With a title, at the bottom</button>
+<button class="pl-button" type="button" data-pl-notification="Saved" data-pl-notification-options="status: success">With a status</button>
+<button class="pl-button" type="button" data-pl-notification data-pl-notification-options="title: No connection; message: Check your network and try again.; status: danger; pos: bottom-center">With a title, at the bottom</button>
 ```
 
 ## Statuses
@@ -41,12 +41,12 @@ No code needed: a `data-pl-notification` attribute on a button shows a notificat
 The `status` option adds a semantic color and a default icon. The `warning` and `danger` statuses are announced by screen readers immediately (`role="alert"`), the rest politely (`role="status"`).
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: A neutral notification">Neutral</button>
-<button class="pl-button pl-button-primary" type="button" data-pl-notification="message: A new version of the app is available; status: primary">Primary</button>
-<button class="pl-button pl-button-success" type="button" data-pl-notification="message: Payment received; status: success">Success</button>
-<button class="pl-button pl-button-warning" type="button" data-pl-notification="message: You're running out of disk space; status: warning">Warning</button>
-<button class="pl-button pl-button-danger" type="button" data-pl-notification="message: The file couldn't be uploaded; status: danger">Danger</button>
-<button class="pl-button pl-button-info" type="button" data-pl-notification="message: Scheduled maintenance on Saturday at 10 PM; status: info">Info</button>
+<button class="pl-button" type="button" data-pl-notification="A neutral notification">Neutral</button>
+<button class="pl-button pl-button-primary" type="button" data-pl-notification="A new version of the app is available" data-pl-notification-options="status: primary">Primary</button>
+<button class="pl-button pl-button-success" type="button" data-pl-notification="Payment received" data-pl-notification-options="status: success">Success</button>
+<button class="pl-button pl-button-warning" type="button" data-pl-notification="You're running out of disk space" data-pl-notification-options="status: warning">Warning</button>
+<button class="pl-button pl-button-danger" type="button" data-pl-notification="The file couldn't be uploaded" data-pl-notification-options="status: danger">Danger</button>
+<button class="pl-button pl-button-info" type="button" data-pl-notification="Scheduled maintenance on Saturday at 10 PM" data-pl-notification-options="status: info">Info</button>
 ```
 
 ### Solid variant
@@ -54,10 +54,13 @@ The `status` option adds a semantic color and a default icon. The `warning` and 
 The `pl-notification-solid` class (via the `cls` option) fills the notification with the status color; without a status it gives a dark, "ink" card.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: 3 invitations sent; cls: pl-notification-solid; icon: send">Ink</button>
-<button class="pl-button pl-button-success pl-button-soft" type="button" data-pl-notification="title: Done; message: The backup has been created.; status: success; cls: pl-notification-solid">Solid success</button>
-<button class="pl-button pl-button-danger pl-button-soft" type="button" data-pl-notification="title: Server error; message: Please try again in a moment.; status: danger; cls: pl-notification-solid">Solid danger</button>
+<button class="pl-button" type="button" data-pl-notification="3 invitations sent" data-pl-notification-options="cls: pl-notification-solid; icon: send">Ink</button>
+<button class="pl-button pl-button-success pl-button-soft" type="button" data-pl-notification data-pl-notification-options="title: Done; message: The backup has been created.; status: success; cls: pl-notification-solid">Solid success</button>
+<button class="pl-button pl-button-danger pl-button-soft" type="button" data-pl-notification data-pl-notification-options="title: Server error; message: Please try again in a moment.; status: danger; cls: pl-notification-solid">Solid danger</button>
 ```
+
+Open notifications follow the active Modal, blocking Offcanvas, or Lightbox, including blocking Bootstrap adapter layers. Showing a notification preserves the current focus. Closing it from the keyboard returns focus to an available element in the active context. The `plossy/notification` ESM entry imports Icon directly, and the resolver and Builder include it in the JavaScript graph.
+
 
 ## Positions
 
@@ -65,12 +68,12 @@ There are six positions, each with its own stack. At the top, the newest notific
 
 ```html example
 <div class="pl-grid pl-grid-small pl-child-width-1-3" style="max-width: 34rem; margin-inline: auto">
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Top-left corner; pos: top-left">top-left</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Top, centered; pos: top-center">top-center</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Top-right corner; pos: top-right">top-right</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Bottom-left corner; pos: bottom-left">bottom-left</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Bottom, centered; pos: bottom-center">bottom-center</button></div>
-  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="message: Bottom-right corner; pos: bottom-right">bottom-right</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Top-left corner" data-pl-notification-options="pos: top-left">top-left</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Top, centered" data-pl-notification-options="pos: top-center">top-center</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Top-right corner" data-pl-notification-options="pos: top-right">top-right</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Bottom-left corner" data-pl-notification-options="pos: bottom-left">bottom-left</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Bottom, centered" data-pl-notification-options="pos: bottom-center">bottom-center</button></div>
+  <div><button class="pl-button pl-button-small pl-button-block" type="button" data-pl-notification="Bottom-right corner" data-pl-notification-options="pos: bottom-right">bottom-right</button></div>
 </div>
 ```
 
@@ -79,10 +82,10 @@ There are six positions, each with its own stack. At the top, the newest notific
 `timeout` is the time in milliseconds; a thin bar shows how much is left. A value of `0` creates a "sticky" notification that only the user or your code can close. `progress: false` hides the bar.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: I'll disappear after 1.5 seconds; timeout: 1500">1.5 seconds</button>
-<button class="pl-button" type="button" data-pl-notification="message: I've got time — 10 seconds. Hover to pause the countdown.; timeout: 10000; status: info">10 seconds</button>
-<button class="pl-button" type="button" data-pl-notification="title: Update required; message: Close me with the button or a swipe.; timeout: 0; status: warning">Sticky</button>
-<button class="pl-button" type="button" data-pl-notification="message: No progress bar; progress: false">No bar</button>
+<button class="pl-button" type="button" data-pl-notification="I'll disappear after 1.5 seconds" data-pl-notification-options="timeout: 1500">1.5 seconds</button>
+<button class="pl-button" type="button" data-pl-notification="I've got time — 10 seconds. Hover to pause the countdown." data-pl-notification-options="timeout: 10000; status: info">10 seconds</button>
+<button class="pl-button" type="button" data-pl-notification data-pl-notification-options="title: Update required; message: Close me with the button or a swipe.; timeout: 0; status: warning">Sticky</button>
+<button class="pl-button" type="button" data-pl-notification="No progress bar" data-pl-notification-options="progress: false">No bar</button>
 ```
 
 ## Action
@@ -167,9 +170,9 @@ document.querySelector('#demo-notification-close-all').addEventListener('click',
 `icon` takes the name of an icon from the Plossy set, or `false` to hide it. `close: false` removes the close button — the notification can still be dismissed with a swipe.
 
 ```html example center
-<button class="pl-button" type="button" data-pl-notification="message: Added to favorites; icon: heart; status: danger">Custom icon</button>
-<button class="pl-button" type="button" data-pl-notification="message: Draft saved; status: success; icon: false">No icon</button>
-<button class="pl-button" type="button" data-pl-notification="message: No close button; close: false; icon: bell-off">No close button</button>
+<button class="pl-button" type="button" data-pl-notification="Added to favorites" data-pl-notification-options="icon: heart; status: danger">Custom icon</button>
+<button class="pl-button" type="button" data-pl-notification="Draft saved" data-pl-notification-options="status: success; icon: false">No icon</button>
+<button class="pl-button" type="button" data-pl-notification="No close button" data-pl-notification-options="close: false; icon: bell-off">No close button</button>
 ```
 
 ## Accessibility
@@ -201,7 +204,7 @@ document.querySelector('#demo-notification-close-all').addEventListener('click',
 | `html` | boolean | `false` | Inserts `message` as HTML (trusted data only). |
 | `onClose` | function | `null` | Called after closing. |
 
-The `action`, `html` and `onClose` options can't be set in the `data-pl-notification` attribute.
+Set the message as literal text in `data-pl-notification`. Put authored settings in `data-pl-notification-options`. The `action`, `html` and `onClose` options are available through JavaScript. Global factory defaults for HTML do not turn attribute messages into HTML.
 
 ### Methods
 

@@ -229,6 +229,8 @@ Pass options in the attribute: `data-pl-datepicker="range: true; min: today"`.
 | `clear()` | Clears the selection. |
 | `update(options)` | Changes options on the fly (e.g. `{ min: '2026-06-01' }`) and refreshes the view. |
 
+`setDate()` preserves the current value when a date or range endpoint violates `min`, `max`, `disabledDays`, or `disabledDates`. Range checks apply to its endpoints. A disallowed initial selection leaves the field empty on mount and form reset. Applying tighter constraints with `update()` clears a disallowed value from the field and the submitted data without user events. FormValidate refreshes any existing validation state. Calendar dates support four-digit years.
+
 ### Events
 
 | Event | Description |
@@ -238,7 +240,7 @@ Pass options in the attribute: `data-pl-datepicker="range: true; min: today"`.
 | `pl:open` | Popup opened. |
 | `pl:close` | Popup closed. |
 
-The field also fires native `input` and `change` events.
+A value changed by Datepicker emits `input`, `change`, and `pl:change` on the source element in that order. Committing a typed date preserves the field events and adds `pl:change` after `change`. A reset, a silent write, and setting the same date again produce no additional events.
 
 ### Classes
 

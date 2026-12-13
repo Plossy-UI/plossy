@@ -27,6 +27,8 @@ Plossy is built to earn and maintain the trust of developers for years to come. 
 
 ## Definition of done
 
+The [15 architectural invariants](ARCHITECTURE.md#niezmienniki-i-kryteria-odbioru) are part of the release gate. Follow [Trust Boundary Integrity](ARCHITECTURE.md#trust-boundary-integrity) and [SECURITY.md](SECURITY.md) when working with content, configuration, defaults, or DOM privileges.
+
 A change is not complete merely because the code runs or the tests pass.
 
 It is complete when its correctness, consistency, security, accessibility, performance, lifecycle behavior, and impact on the public API have been reasonably verified.

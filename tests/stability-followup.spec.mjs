@@ -69,8 +69,8 @@ test('Tooltip leaves cancelled opens and newer openings from callbacks in a cons
 });
 
 test('Popover opens once when beforeshow calls show again and releases Escape on destroy', async ({ page }) => {
-  const errors = await bare(page, `<button id="trigger" data-pl-popover="target: #details; focus: false">Trigger</button>
-    <section id="home"><div id="details" hidden>Borrowed details</div></section>`);
+  const errors = await bare(page, `<button id="trigger" data-pl-popover data-pl-popover-options="target: #details; focus: false">Trigger</button>
+    <section id="home"><div id="details" data-pl-popover-content hidden>Borrowed details</div></section>`);
   const result = await page.evaluate(() => {
     const popover = Plossy.popover('#trigger');
     const { el } = popover;
@@ -108,7 +108,7 @@ test('Popover opens once when beforeshow calls show again and releases Escape on
 test('Tooltip keeps adjacent controls clickable even under its bubble', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bare(page, `<button id="a" style="position:fixed;left:100px;top:150px;width:100px;height:40px"
-    data-pl-tooltip="title: Account settings tooltip; pos: right; offset: 8; delay: 0">A</button>
+    data-pl-tooltip="Account settings tooltip" data-pl-tooltip-options="pos: right; offset: 8; delay: 0">A</button>
     <button id="b" style="position:fixed;left:210px;top:150px;width:85px;height:40px">B</button>`);
   const other = page.locator('#b');
   await other.evaluate((node) => node.onclick = () => node.dataset.clicked = 'yes');
@@ -127,7 +127,7 @@ test('Tooltip keeps adjacent controls clickable even under its bubble', async ({
 test('Tooltip keeps hover, focus and API ownership independent on the same bubble', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bare(page, `<main style="padding: 40px">
-    <button id="trigger" data-pl-tooltip="title: Hint; pos: bottom; delay: 0">Trigger</button>
+    <button id="trigger" data-pl-tooltip="Hint" data-pl-tooltip-options="pos: bottom; delay: 0">Trigger</button>
     <button id="other">Other</button>
   </main>`);
   const trigger = page.locator('#trigger');
@@ -184,7 +184,7 @@ test('Tooltip keeps hover, focus and API ownership independent on the same bubbl
 test('wide Tooltip triggers allow diagonal pointer travel from their edges in every placement', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await bare(page, `<button id="trigger" style="position:fixed;left:300px;top:220px;width:200px;height:160px"
-    data-pl-tooltip="title: Info; delay: 0; offset: 30">Trigger</button>`);
+    data-pl-tooltip="Info" data-pl-tooltip-options="delay: 0; offset: 30">Trigger</button>`);
   const anchor = page.locator('#trigger');
   const bubble = page.getByRole('tooltip');
   const a = await anchor.boundingBox();
@@ -268,7 +268,7 @@ test('nullable declarative options keep their control value and toggle fallbacks
     <div id="panel" hidden>Panel</div>
     <button id="target" data-pl-toggle="target: null">Target</button><div id="next" hidden>Next</div>
     <div id="accordion" data-pl-accordion="media: null"></div><div id="sticky" data-pl-sticky="media: null"></div>
-    <button id="popover" data-pl-popover="target: null">Popover</button>
+    <button id="popover" data-pl-popover data-pl-popover-options="target: null">Popover</button>
     <div id="switcher" data-pl-switcher="connect: null"></div>
     <input id="combobox" data-pl-combobox="source: null">`);
   expect(await page.evaluate(() => [

@@ -233,7 +233,7 @@ const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', curren
                   </div>
                   <div class="px-chart-bars">
                     {months.map(([m, v], i) => (
-                      <div class={i === months.length - 1 ? 'px-now' : ''} data-pl-tooltip={`title: ${m}: $${v}K; pos: top`}>
+                      <div class={i === months.length - 1 ? 'px-now' : ''} data-pl-tooltip={`${m}: $${v}K`} data-pl-tooltip-options="pos: top">
                         <span style={`--h: ${(Number(v) / maxMonth) * 100}`}></span>
                         <small>{m}</small>
                       </div>

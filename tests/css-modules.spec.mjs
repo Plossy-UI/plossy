@@ -136,8 +136,9 @@ function chooseLook(page, style, theme, dir = 'ltr') {
 
 async function appearance(page, selector) {
   await page.evaluate(async () => {
-    // Flush the changed theme or focus, then sample the final rendered state.
+    // Let pending theme and focus transitions register before waiting for them.
     void document.body.getBoundingClientRect();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const finite = document.getAnimations().filter((animation) => Number.isFinite(animation.effect?.getTiming().iterations));
     await Promise.allSettled(finite.map((animation) => animation.finished));
   });
@@ -196,7 +197,7 @@ test('minimal Modal matches the full CSS in every preset and theme and keeps key
 });
 
 const COMPOSITION = `<main>
-  <button id="notify" type="button" class="pl-button" data-pl-notification="message: Saved; status: success; timeout: 0">Notify</button>
+  <button id="notify" type="button" class="pl-button" data-pl-notification="Saved" data-pl-notification-options="status: success; timeout: 0">Notify</button>
   <button id="help" type="button" class="pl-button" data-pl-tooltip="More information">Help</button>
   <form id="form" data-pl-form-validate>
     <label for="city">City</label><select class="pl-select" name="city" id="city" required data-pl-combobox><option value="">Choose</option><option value="krk">Kraków</option></select>
@@ -363,4 +364,174 @@ test('Builder compares the unique CDN files with the full stylesheet in all thre
   await check(assets, 'pl');
   await expect(verdict).toBeEmpty();
   await expect.poll(() => page.locator('[data-kreator-css-size]').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+});
+
+test('explicit accent selection resolves canonical package exports and distinguishes omission from empty', () => {
+  expect(paths()).toEqual(['dist/css/base.css', 'dist/css/shared.css']);
+  expect(paths({ accents: [] })).toEqual(['dist/css/base-selective.css', 'dist/css/shared.css']);
+  const assets = resolveCss({ components: ['button'], accents: ['ink', 'moss', 'ink'] });
+  expect(assets.map(({ path }) => path)).toEqual([
+    'dist/css/base-selective.css', 'dist/css/accents/moss.css', 'dist/css/accents/ink.css',
+    'dist/css/components/button.css', 'dist/css/shared.css',
+  ]);
+  for (const { path, specifier } of assets) {
+    expect(fileURLToPath(import.meta.resolve(specifier))).toBe(join(root, path));
+  }
+  expect(() => resolveCss({ accents: null })).toThrow(/must be an array/);
+  expect(() => resolveCss({ accents: ['custom'] })).toThrow(/Unknown CSS accent/);
+  expect(() => resolveCss({ accents: ['../ink'] })).toThrow(/Unknown CSS accent/);
+});
+
+test('selective accents retain rendered colors, contrast and context across nested scopes and generated overlays', async ({ context }) => {
+  const reference = await context.newPage();
+  const selective = await context.newPage();
+  const pages = [reference, selective];
+  const accents = ['ink', 'moss', 'coral'];
+  const markup = `<button id="root" class="pl-button pl-button-primary">Root</button>
+    <section id="outer" data-pl-style="toy" data-pl-theme="dark" data-pl-accent="ink" dir="rtl">
+      <button id="local-ink" class="pl-button pl-button-primary">Ink</button>
+      <section id="inner" data-pl-style="glass" data-pl-theme="light">
+        <button id="inherited" class="pl-button pl-button-primary">Inherited context</button>
+        <button id="custom" class="pl-button pl-button-primary" data-pl-accent="custom"
+          style="--pl-accent-l:.46;--pl-accent-c:.1;--pl-accent-h:250">Custom</button>
+        <button id="tip" class="pl-button pl-button-primary" data-pl-tooltip="Local tooltip">Local tooltip</button>
+      </section>
+      <button id="prompt" class="pl-button pl-button-primary">Prompt</button>
+    </section>`;
+  const selection = { accents, components: ['button', 'tooltip', 'modal'], presets: manifest.presets };
+  for (const page of pages) await page.emulateMedia({ reducedMotion: 'reduce' });
+  await Promise.all([display(reference, full, markup), display(selective, paths(selection), markup)]);
+  for (const page of pages) {
+    await page.evaluate(() => {
+      document.querySelector('#prompt').onclick = () => { void Plossy.modal.prompt('Name', 'Plossy'); };
+    });
+  }
+
+  const compare = async (selector) => expect(await appearance(selective, selector)).toEqual(await appearance(reference, selector));
+  for (const style of manifest.presets) {
+    for (const theme of ['light', 'dark']) {
+      for (const accent of [null, ...accents]) {
+        for (const page of pages) {
+          await page.evaluate(({ style, theme, accent }) => {
+            const root = document.documentElement;
+            Object.assign(root.dataset, { plStyle: style, plTheme: theme });
+            if (accent) root.dataset.plAccent = accent;
+            else delete root.dataset.plAccent;
+            document.querySelector('#outer').dataset.plTheme = theme;
+            document.querySelector('#inner').dataset.plTheme = theme === 'dark' ? 'light' : 'dark';
+          }, { style, theme, accent });
+        }
+        await compare('#root, #local-ink, #inherited, #custom, #tip');
+        if (accent === 'ink') {
+          const samples = await selective.locator('#root, #local-ink').evaluateAll((buttons) => buttons.map((button) => {
+            const css = getComputedStyle(button);
+            const ctx = document.createElement('canvas').getContext('2d');
+            const luminance = (color) => {
+              ctx.fillStyle = color;
+              ctx.fillRect(0, 0, 1, 1);
+              return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).reduce((sum, channel, i) => {
+                const v = channel / 255;
+                return sum + [0.2126, 0.7152, 0.0722][i] * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+              }, 0);
+            };
+            const ends = [luminance(css.color), luminance(css.backgroundColor)].sort((a, b) => a - b);
+            return [Number(css.getPropertyValue('--pl-accent-l')), (ends[1] + 0.05) / (ends[0] + 0.05)];
+          }));
+          for (const [lightness, contrast] of samples) {
+            expect(lightness).toBe(theme === 'dark' ? 0.84 : 0.27);
+            expect(contrast).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  }
+
+  for (const colorScheme of ['light', 'dark']) {
+    for (const page of pages) {
+      await page.emulateMedia({ colorScheme });
+      await page.evaluate(() => {
+        document.documentElement.dataset.plTheme = 'auto';
+        document.documentElement.dataset.plAccent = 'ink';
+      });
+    }
+    await compare('#root, #local-ink, #inherited, #custom');
+    expect(await selective.locator('#root').evaluate((button) =>
+      Number(getComputedStyle(button).getPropertyValue('--pl-accent-l'))
+    )).toBe(colorScheme === 'dark' ? 0.84 : 0.27);
+  }
+
+  for (const page of pages) {
+    await page.locator('#tip').focus();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+  }
+  await compare('.pl-tooltip');
+  for (const page of pages) {
+    await page.evaluate(() => {
+      const inner = document.querySelector('#inner');
+      inner.dataset.plAccent = 'ink';
+      inner.dataset.plTheme = 'light';
+      inner.style.setProperty('--pl-radius-md', '19px');
+    });
+  }
+  await compare('.pl-tooltip, #tip');
+  for (const page of pages) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('tooltip')).toBeHidden();
+    await page.locator('#prompt').press('Enter');
+    await expect(page.locator(':modal input')).toBeFocused();
+  }
+  await compare(':modal, :modal input, :modal button');
+  expect(await screenshot(selective)).toBe(await screenshot(reference));
+  for (const page of pages) {
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#prompt')).toBeFocused();
+    await expect(page.locator('html')).not.toHaveClass(/pl-scroll-lock/);
+  }
+});
+
+test('Builder serializes empty and explicit accent module selections while keeping legacy custom links', async ({ page }) => {
+  const tags = page.locator('[data-kreator-html]');
+  await page.goto('/builder/#style=toy&theme=dark&accent=default&css=modules');
+  await expect(tags).toContainText('dist/css/base.css');
+  await page.getByRole('switch', { name: 'Select accent modules' }).check();
+  await expect(tags).toContainText('dist/css/base-selective.css');
+  await expect(tags).not.toContainText('dist/css/accents/');
+  await page.reload();
+  await expect(tags).toContainText('dist/css/base-selective.css');
+  await expect(tags).not.toContainText('dist/css/accents/');
+  await page.locator('#k-accent input[value=ink]').check();
+  await page.locator('#k-css-accents input[value=plum]').check();
+  await expect(tags).toContainText('dist/css/accents/ink.css');
+  await expect(tags).toContainText('dist/css/accents/plum.css');
+  await page.reload();
+  await expect(tags).toContainText('dist/css/accents/ink.css');
+  await expect(tags).toContainText('dist/css/accents/plum.css');
+  await page.locator('input[name=accentOn]').check();
+  await expect(page.locator('#k-l')).toHaveValue('0.84');
+  await page.reload();
+  await expect(page.locator('#k-l')).toHaveValue('0.84');
+  await expect(tags).not.toContainText('dist/css/accents/ink.css');
+  await page.locator('input[name=accentOn]').uncheck();
+  await expect(tags).toContainText('dist/css/accents/ink.css');
+  await page.goto('/builder/#style=toy&theme=dark&accentOn=1&h=132&css=modules');
+  await expect(tags).toContainText('data-pl-accent="custom"');
+  await expect(tags).toContainText('dist/css/base.css');
+  await expect(page.locator('[data-kreator-css]')).toContainText('--pl-accent-h: 132');
+});
+
+test('Builder module checkboxes fit the available space and update the export by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/builder/#style=soft&theme=light&css=modules');
+  const group = page.locator('#k-css-components');
+  const columns = () => group.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+  expect(await columns()).toBeGreaterThan(1);
+  const modal = group.getByRole('checkbox', { name: 'modal', exact: true });
+  await modal.focus();
+  await modal.press('Space');
+  await expect(modal).toBeChecked();
+  await expect(page.locator('[data-kreator-html]')).toContainText('dist/css/components/modal.css');
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect.poll(columns).toBe(1);
+  await expect(modal).toBeChecked();
+  await expect(modal).toBeFocused();
 });
