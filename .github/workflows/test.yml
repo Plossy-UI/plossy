@@ -25,6 +25,9 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -114,14 +117,17 @@ jobs:
         run: npm run docs
 
       - name: Run all tests including Trust Boundary Integrity
+        id: chromium
         run: npx playwright test
+          --trace=retain-on-failure
 
       - name: Upload test report
-        if: failure()
+        if: ${{ !cancelled() && steps.chromium.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: tests/.report/
+          name: playwright-report-chromium-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: error
           retention-days: 14
 
   # Firefox and Safari (WebKit) — required: supported browsers are enforced, not just reported.
@@ -133,10 +139,16 @@ jobs:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
+        # Each WebKit shard gets a dedicated runner and one browser worker.
+        shard: [1]
+        include:
+          - { browser: webkit, shard: 2 }
+          - { browser: webkit, shard: 3 }
+          - { browser: webkit, shard: 4 }
     env:
       CI: true
       PW_BROWSER: ${{ matrix.browser }}
-      PW_WORKERS: 4
+      PW_WORKERS: ${{ matrix.browser == 'webkit' && 1 || 4 }}
     steps:
       - uses: actions/checkout@v5
 
@@ -160,15 +172,24 @@ jobs:
       - name: Build documentation
         run: npm run docs
 
-      - name: Run all tests including Trust Boundary Integrity
+      - name: Run all Firefox tests including Trust Boundary Integrity
+        if: matrix.browser == 'firefox'
+        id: firefox
         run: npx playwright test
+          --trace=retain-on-failure
+
+      - name: Run WebKit shard ${{ matrix.shard }}/4 including Trust Boundary Integrity
+        if: matrix.browser == 'webkit'
+        id: webkit
+        run: npx playwright test --shard=${{ matrix.shard }}/4 --trace=retain-on-failure
 
       - name: Upload test report
-        if: failure()
+        if: ${{ !cancelled() && (steps.firefox.outcome != 'skipped' || steps.webkit.outcome != 'skipped') }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.browser }}
-          path: tests/.report/
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: error
           retention-days: 14
 
   cascade:
@@ -207,12 +228,14 @@ jobs:
         run: npm run docs
 
       - name: Compare the full CSS cascade on one worker
-        run: npm run test:layers -- --project=${{ matrix.browser }}
+        id: cascade
+        run: npm run test:layers -- --project=${{ matrix.browser }} --trace=retain-on-failure
 
       - name: Upload cascade test report
-        if: failure()
+        if: ${{ !cancelled() && steps.cascade.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-cascade-${{ matrix.browser }}
-          path: tests/.report/
+          name: playwright-cascade-${{ matrix.browser }}-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: error
           retention-days: 14
