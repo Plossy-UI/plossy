@@ -29,6 +29,11 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+      - name: Verify approved 0.12.0 release checksum
+        if: github.ref_name == 'v0.12.0'
+        env:
+          ACTUAL_SHA256: ${{ needs.verify.outputs.sha256 }}
+        run: test "$ACTUAL_SHA256" = "7a4460fe0de5e56de13139c06761b1c59b1366c4af4141f54c2eadfacfb188d6"
       - uses: ./.github/actions/candidate
         with:
           artifact-id: ${{ needs.verify.outputs.artifact_id }}
